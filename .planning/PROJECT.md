@@ -1,8 +1,8 @@
-# SpotifyHub
+# Toolify
 
 ## What This Is
 
-SpotifyHub (spotifyhub.com) is a proposed mobile-first website for Spotify listeners. Its first product is a free community finder for people trying to locate their anonymous 2026 Wrapped Audio Twin. The longer-term business is a unified hub of paid Spotify-related tools inspired by existing open-source projects.
+Toolify (toolify.services) is a proposed mobile-first website for Spotify listeners. It was renamed from "SpotifyHub" on 2026-12-03 because Spotify's Developer Terms VII.1.c and IV.2.3.2 and Developer Policy VI.2 forbid using "Spotify" in a service name or domain. It is presented as "Toolify for Spotify" and is not affiliated with or endorsed by Spotify AB. A landing page comes first. The first product is a free community finder for people trying to locate their anonymous 2026 Wrapped Audio Twin. The longer-term business is a hub of paid tools that work on the user's own Spotify data export.
 
 ## Core Value
 
@@ -13,7 +13,8 @@ Help listeners find and safely connect with the person Spotify described as thei
 - Audience: adults looking for their Audio Twin, and Spotify listeners who want tools for their music and playlists.
 - Revenue: one monthly Creem subscription unlocks all available paid tools; the finder is free.
 - Price: undecided; research comparable services and costs first.
-- Priority: capture the Wrapped trend; release the finder first and paid tools individually as ready.
+- Priority: landing page first, then the finder (launching on its own), then the partner network, then paid tools released individually. Competing finders held about 1M users by 2026-12-03, so the finder trades completeness for timing.
+- Operator: based in the USA (Florida); legal entity form still open.
 
 ## Requirements
 
@@ -24,8 +25,8 @@ None — the product has not been built or tested with users.
 ### Active
 
 - [ ] Free finder with posts, reciprocal clue matching, granular filtering, and safe mutual connections.
-- [ ] Partner exchange and full embeddable finder at finder launch; a real partner is not a launch prerequisite.
-- [ ] Shared account and unified paid tools, released as feasible, with Creem monthly billing.
+- [ ] Partner exchange (v0 two-way lookup) right after finder launch; full embeddable finder later. A real partner is not required.
+- [ ] Shared account and unified paid tools working on uploaded Spotify data exports, processed in the browser; Creem billing goes live with the first tool.
 - [ ] Responsive experience inspired by the supplied Wrapped visual references.
 
 ### Out of Scope
@@ -33,20 +34,22 @@ None — the product has not been built or tested with users.
 - Native mobile apps in the initial scope — mobile-first web is the chosen platform.
 - Automatic confirmation that someone is the actual twin — matching clues is suggestive, not proof.
 - Shipping capabilities before their license, content rights, platform access, and policy review — adapt or omit capabilities that cannot be offered as proposed.
+- Music downloader in any form, free or paid (HUB-02 closed 2026-12-03).
+- Spotify Web API features, Spotify sign-in and live tracking in v1 (HUB-04 backlog; extended access needs a registered organisation with ≥250k MAU).
 
 ## Product Decisions
 
 - Visitors see a preview of real posts. To scroll further or filter, they must sign in and create their own post.
 - Require the user's city and the city Spotify showed for their twin. Other available Wrapped clues are optional. Capture the user's own details and the clues about their twin. Confirm field definitions against actual Wrapped screens; do not conflate listening age with actual age.
-- Use visual profile cards with optional Spotify playlist link and embed, and multiple emoji reactions. People may share email and social links, but only with accepted connections.
-- Rank reciprocal location clues strongly while still allowing broad/partial matches; show matching, missing, and conflicting evidence. Offer opt-in email notifications for strong new matches.
+- Use visual profile cards with an optional Spotify playlist link (a plain link, no Spotify embed; changed 2026-12-03) and multiple emoji reactions. People may share email and social links, but only with accepted connections.
+- Score each direction separately (Spotify says twin matches "aren't necessarily mutual"); rank two-way location agreement highest while still allowing partial and one-way matches; show matching, missing, and conflicting evidence. Filter only by location tier and "mutual only", and reveal other clue values only where they agree with the viewer's own (changed 2026-12-03). Posts expire 60 days after creation. Offer opt-in email notifications for strong new matches.
 - A user sends a connection request with an optional note. The recipient accepts or declines; chosen contact details are revealed after acceptance. Notify recipients in-app and by email. Allow decline, block, and report; prevent repeat requests after a decline.
 - Participation is adults-only. Provide administrative report review and notifications via email and Discord webhook.
 - Support email and Spotify sign-in, but launch with email and manual clues if Spotify approval is unavailable. Do not make the finder depend on Spotify API access.
-- Allow partner sharing only after a deliberate yes/no choice, with no preselected response. Share matching clues and optional playlist, not saved contact details. Users can withdraw consent.
-- Approve partners manually. Exchange posts in both directions; synchronize edits, deletion and consent withdrawal. Mix results into the finder, label their source, and hide stale partner posts during outages.
-- Provide a documented API, examples, test access, integration library, and a full embeddable finder. Embedded visitors use SpotifyHub accounts and a secure SpotifyHub-hosted sign-in flow. Cross-site connection requests are supported where the partner implements them; otherwise link to the original post.
-- One monthly subscription covers all paid tools. Integrate them into one coherent account and interface. Include both ongoing tracking and uploaded history analysis where feasible. Price after research.
+- Allow partner sharing only after a deliberate yes/no choice per named partner, with no preselected response. Share matching clues and optional playlist, not saved contact details. Users can withdraw consent.
+- Approve partners manually. Exchange in both directions (v0: federated lookup, so edits, deletion and withdrawal apply on the next query; replication only if needed). Mix results into the finder, label their source, and hide stale partner posts during outages.
+- Provide a documented API, examples, test access, integration library, and a full embeddable finder. Embedded visitors use Toolify accounts and a secure Toolify-hosted sign-in flow (v1). Cross-site connection requests are supported where the partner implements them; otherwise link to the original post.
+- One subscription covers all paid tools (monthly by default; model and price are decided before Creem go-live). Integrate them into one coherent account and interface. v1 tools analyse uploaded exports in the browser; ongoing tracking is in the backlog (needs the Spotify API or Last.fm commercial consent).
 
 ## Context and Constraints
 
@@ -62,4 +65,4 @@ None — the product has not been built or tested with users.
 At phase transitions, move validated or invalidated requirements appropriately, record decisions, and update project context. At milestone completion, review the core value, scope, and business assumptions.
 
 ---
-*Last updated: 2026-12-03 after project discovery; planning paused before implementation.*
+*Last updated: 2026-12-03 after plan review (`.planning/research/2026-12-03-PLAN-REVIEW.md`); no implementation started.*

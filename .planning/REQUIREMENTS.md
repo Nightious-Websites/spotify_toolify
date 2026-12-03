@@ -1,43 +1,88 @@
-# SpotifyHub Requirements
+# Toolify Requirements
 
-Status: initial discovery captured; requirements and acceptance details need phase-level validation. Nothing has been implemented or validated.
+Status: revised 2026-12-03 after the plan review (`.planning/research/2026-12-03-PLAN-REVIEW.md`). Nothing has been implemented or validated. "Amended" marks wording the user changed in review; new IDs were added in review.
+
+## Brand and landing
+
+- [ ] BRAND-01 (new): The product is named Toolify (`toolify.services`). No name, domain, identifier, sender, cookie, API host or package contains "Spotify" or starts with "Spot". "for Spotify" may be used descriptively, with "Not affiliated with or endorsed by Spotify AB" on every surface. spotifyhub.com is not used. A trademark clearance search precedes launch.
+- [ ] HOME-01 (new): A Toolify landing page ships first. It includes an email waitlist with unticked consent, double opt-in and unsubscribe, collects no Audio Twin clue data, and has legal pages live before the first address is collected.
 
 ## Finder launch
 
-- [ ] FIND-01: Adults can register by email, create, edit, and delete a post describing their own details and the Wrapped clues for their twin; both cities are required and remaining clues are optional.
-- [ ] FIND-02: Visitors see a real-post preview; authentication and a post are required for further scrolling and filtering.
-- [ ] FIND-03: Browse visual cards and filter available clues; rank reciprocal cities highly and show matching, conflicting, and missing evidence without claiming identity verification.
-- [ ] FIND-04: Posts optionally include a Spotify playlist link and embed; signed-in users can add emoji reactions.
-- [ ] FIND-05: Users can send a connection request with an optional note; the recipient accepts or declines; only chosen contact details are revealed upon acceptance.
-- [ ] FIND-06: Notify recipients of requests on site and by email; users may opt into email alerts for strong new matches.
-- [ ] SAFE-01: Restrict participation to adults; support decline, block, report, and prevention of repeat requests after decline.
-- [ ] SAFE-02: Administrators can review reports and act on content or accounts, with email and Discord webhook notifications.
+- [ ] FIND-01 (amended): Adults register by email OTP and create, edit and delete one post. The post holds their own details and the Wrapped clues about their twin, using the verified field set: "close to" city + country for both sides (required); and optionally Age as shown (account age, not Listening Age), Star sign, Usually listens, Joined month/year, and shared artists, genre and gift song. City input uses GeoNames cities15000 with a free-text fallback.
+- [ ] FIND-02: Visitors see a 3-card real-post preview that shows no clue, location, contact or playlist data. Authentication and a post are required for further scrolling and filtering, enforced on the server.
+- [ ] FIND-03 (amended): Browse cards ranked by directional matching (each direction scored separately; "Mutual" only when both agree). Filter only by location tier and "mutual only". Show a candidate's city and country, and their other clue values only where they agree with the viewer's own twin clues. Show agreeing, conflicting and missing evidence without claiming identity verification.
+- [ ] FIND-04 (amended): Posts may include a validated Spotify playlist link, shown as a plain link with no Spotify embed or other Spotify-hosted content. Signed-in users with a post can add emoji reactions.
+- [ ] FIND-05: Users can send a connection request with an optional note. The recipient accepts or declines. Only the contact details the owner chose are revealed upon acceptance.
+- [ ] FIND-06: Notify recipients of requests on site and by email (batched to at most 1 per recipient per hour). Users may opt in to a daily digest of strong new matches (both directions match on city + country, plus at least K agreeing clues).
+- [ ] SAFE-01: Participation is restricted to adults (18+ confirmation). Users can decline, block and report, and a repeat request after a decline is prevented.
+- [ ] SAFE-02: Named moderators review reports (24-hour target) and act on content or accounts. Moderators are notified by email and Discord webhook, with no PII in either.
+- [ ] ABUSE-01 (new): Anti-scraping and re-identification controls:
+  - Turnstile on sign-in and post creation.
+  - Per-account view and filter quotas, and capped cursor paging with no totals.
+  - Evidence-only clue disclosure (FIND-03).
+  - New posts are delayed before they appear.
+  - Gated routes are `noindex`, with per-IP WAF limits and no bulk export.
+  - Partner APIs expose no list endpoint and are capped per key.
+- [ ] DATA-01 (new): Each post expires 60 days after creation and is hard-deleted 30 days later. Posts carry `season` and `clue_schema_version`, and matching never crosses seasons. A deleted account leaves only the locked 30-day abuse tombstone, and backups age out within 7 days.
+- [ ] OPS-01 (new): Email and cost capacity:
+  - OTP sign-in with long sessions.
+  - The Supabase auth email limit is raised above the expected peak hour, with an overflow provider ready.
+  - Budget alarms are in place.
+  - A low/base/spike cost model is maintained (about $65/month at the floor; $480–1,050 in a 200k-signup spike month).
+- [ ] LEGAL-01 (new): Privacy and legal set, live before any data is collected:
+  - Privacy policy covering the controller, the data collected, lawful bases, processors with DPAs, US transfers, retention and rights.
+  - Terms of service, a short DPIA, and a decision on the Art 27 EU/UK representatives (US operator).
+  - A rights-request flow: self-serve deletion, plus export within one month.
+  - Consent per named partner, and an Art 19 disclosure log for partner sharing.
 
-## Partner exchange at finder launch
+## Partner network (after finder launch)
 
-- [ ] PART-01: An author deliberately chooses whether to share a post with approved partners and can revoke sharing; share clues and optional playlist without private contact details.
-- [ ] PART-02: Provide a two-way partner API with managed credentials and synchronization of updates, removals, and revoked consent; hide stale partner posts.
-- [ ] PART-03: Include partner results alongside local posts, label their source, and link to the original. Support cross-site requests when the partner implements them and use the link as fallback otherwise.
-- [ ] PART-04: Provide documentation, examples, test access, integration library, and a fully embeddable finder with SpotifyHub-hosted sign-in; no live partner is required for launch.
+- [ ] PART-01 (amended): For each named partner, the author makes a deliberate yes/no choice to share a post with that partner, and can withdraw it in one click. A new partner requires a fresh opt-in. Shared data is clues and an optional playlist link, never private contact details.
+- [ ] PART-02 (amended): A two-way partner exchange with manually approved partners and managed, rotatable credentials. v0 uses a federated match lookup (no copies), so edits, removals, withdrawals and expiry apply on the next query and unreachable partners are hidden. A replicated feed with tombstones is v1, only if needed.
+- [ ] PART-03 (amended): Include partner results alongside local posts, label their source and link to the original. Cross-site connection requests come in v1 for partners that implement them; the link is the fallback.
+- [ ] PART-04 (amended): v0 provides OpenAPI documentation, examples, a test partner double and test access. v1 adds a generated client and a full embeddable finder with Toolify-hosted sign-in. No live partner is required.
 
 ## Paid hub
 
-- [ ] HUB-01: A unified hub offers approved tools for ongoing listening tracking, uploaded history statistics, playlist export, and deduplication, as each becomes available.
-- [ ] HUB-02: Evaluate the requested downloader and offer it only if a legally and contractually viable form is established; otherwise adapt or omit it.
-- [ ] HUB-03: One Creem monthly subscription unlocks all available paid tools, including lifecycle management and entitlement changes. Set price after research.
-- [ ] HUB-04: Add optional Spotify sign-in and API-dependent tools when the required public access is approved; do not block the free finder on it.
+- [ ] HUB-01 (amended): The hub offers paid tools that work from the user's own Spotify data export, processed in the user's browser and never uploaded. Listening statistics ("Toolify Stats") come first, then playlist CSV export with a duplicate report. No v1 tool calls the Spotify Web API.
+- [x] HUB-02 (closed 2026-12-03, will not build): No downloader, ripper or audio-sourcing feature in any form, free or paid. Reasons: Creem's prohibited list, Spotify Developer Terms IV on stream ripping, and content rights. Metadata export is covered by HUB-01.
+- [ ] HUB-03 (amended): One Creem subscription unlocks all available paid tools, including lifecycle management and entitlement changes. It goes live only together with the first cleared tool. Price and model (monthly by default) are decided before go-live.
+- [ ] LEGAL-02 (new): Subscription consumer-law compliance: renewal terms at checkout, consent to immediate performance, an EU withdrawal button, a two-step cancel flow (DE §312k), California ARL consent records and annual reminders, and billing record retention.
 
 ## Cross-cutting
 
-- [ ] QUAL-01: Responsive, accessible mobile-first design inspired by supplied Wrapped references with a distinct SpotifyHub identity.
-- [ ] QUAL-02: Review upstream licenses, platform terms, content rights, privacy, abuse prevention, and operational needs before launch.
+- [ ] QUAL-01 (amended): Responsive, accessible (WCAG 2.2 AA) mobile-first design inspired by the supplied Wrapped references, with a distinct Toolify identity (no Spotify green or Wrapped wordmark). English at launch with all copy externalized; more languages follow traffic.
+- [ ] QUAL-02: Review upstream licenses, platform terms, content rights, privacy, abuse prevention and operational needs before each release.
+
+## Backlog (v2)
+
+- HUB-04 (moved from v1 on 2026-12-03): Spotify sign-in and API-dependent tools (live tracking, in-place dedup). Out of scope until Toolify is a registered organisation with an approved Spotify extended-quota application (current criteria include ≥250k MAU). No v1 feature uses the Spotify Web API, including development mode, or asks users for their own client IDs. Live tracking through Last.fm would need Last.fm's prior commercial consent.
 
 ## Traceability
 
-| Requirement | Phase |
-| --- | --- |
-| FIND-01–06, SAFE-01–02, QUAL-01 | 1 |
-| PART-01–04 | 2 (required before finder launch) |
-| HUB-03 | 3 |
-| HUB-01–02, HUB-04 | 4 |
-| QUAL-02 | All phases |
+| Requirement | Phase | Draft work package |
+| --- | --- | --- |
+| BRAND-01 | 1 (all surfaces in 2–3) | 01 Decisions + WP0, WP1; 02 WP4; 03 WP3 |
+| HOME-01 | 1 (slice 0) | 01 WP0 |
+| FIND-01 | 1 | 01 WP2 |
+| FIND-02, FIND-03 | 1 | 01 WP3 |
+| FIND-04 | 1 (1B) | 01 WP3 |
+| FIND-05 | 1 | 01 WP4 |
+| FIND-06 | 1 | 01 WP5 |
+| SAFE-01 | 1 | 01 WP2, WP4 |
+| SAFE-02 | 1 | 01 WP4 |
+| ABUSE-01 | 1 (finder), 2 (partner API) | 01 WP3; 02 WP3 |
+| DATA-01 | 1 | 01 WP2 |
+| OPS-01 | 1 | 01 WP1 |
+| LEGAL-01 | 1 (finder), 2 (partners) | 01 WP0, WP6; 02 WP1, WP2 |
+| PART-01 | 2 | 02 WP2 |
+| PART-02, PART-03 | 2 | 02 WP1, WP3 |
+| PART-04 | 2 | 02 WP4 |
+| HUB-01 | 3 | 03 WP1, WP2, WP4 |
+| HUB-02 | closed | 03 Decisions |
+| HUB-03 | 3 | 03 WP3 |
+| LEGAL-02 | 3 | 03 WP3 |
+| QUAL-01 | 1 | 01 WP1, WP6 |
+| QUAL-02 | All phases | 01 WP6; 02 WP5; 03 WP1 |
+| HUB-04 | Backlog (v2) | — |

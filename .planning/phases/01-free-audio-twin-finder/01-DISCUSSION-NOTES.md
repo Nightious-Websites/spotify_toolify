@@ -11,7 +11,7 @@
 - Research and recommend a lean managed technical stack; a provider selection has not yet been approved.
 - Discuss privacy and safety first.
 - Blocking makes both users invisible to each other and prevents further contact.
-- Blocking an accepted connection removes both users’ access to previously shared contact details inside SpotifyHub; it cannot revoke information already copied elsewhere.
+- Blocking an accepted connection removes both users’ access to previously shared contact details inside Toolify (renamed from SpotifyHub 2026-12-03); it cannot revoke information already copied elsewhere.
 - Reporting asks the user to select a reason; a written explanation is optional.
 - Confirm report receipt and notify the reporter when review is complete; avoid disclosing another user’s private account details.
 
