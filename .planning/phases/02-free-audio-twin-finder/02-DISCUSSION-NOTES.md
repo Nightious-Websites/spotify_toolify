@@ -1,6 +1,8 @@
-# Phase 1 discussion notes
+# Phase 2 (finder) discussion notes
 
-**Status:** Discussion paused at the user's request; these are user decisions, not a completed CONTEXT.md. Matching, clues and the public preview have been discussed; other Phase 1 decisions remain open.
+Recorded when the finder was Phase 1; it became Phase 2 on 2026-12-03 when the landing page was split out.
+
+**Status:** Discussion paused at the user's request; these are user decisions, not a completed CONTEXT.md. Matching, clues and the public preview have been discussed; other finder decisions remain open.
 
 ## Decisions
 

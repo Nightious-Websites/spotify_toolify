@@ -1,5 +1,7 @@
 # Phase 3 billing (was Phase 3: Subscription Foundation) - Research
 
+> **Numbering note (2026-12-03):** phase numbers in this document predate the landing split. Current numbering: 1 Landing and Waitlist, 2 Finder, 3 Partner Network, 4 Paid Tools and Billing (see `.planning/ROADMAP.md`). File paths have been updated.
+
 > **Review note (2026-12-03):** Written before the plan review, so it uses the old name ("SpotifyHub") and the old phase layout. Decisions since then: product renamed **Toolify** (`toolify.services`); order is landing → finder → partner network → paid tools; billing (old Phase 3) is folded into the first paid tool (now Phase 3); Phase 2 no longer gates the finder launch. See `.planning/research/2026-12-03-PLAN-REVIEW.md`. Findings below are unchanged.
 
 **Researched:** 2026-12-03 (all sources accessed 2026-12-03)
@@ -26,7 +28,7 @@ No `03-CONTEXT.md` exists; `/gsd-discuss-phase 3` has not been run. These constr
 - "One monthly subscription covers all paid tools. Integrate them into one coherent account and interface." (PROJECT.md:49)
 - "Shipping capabilities before their license, content rights, platform access, and policy review" is out of scope (PROJECT.md:35)
 - HUB-03: "One Creem monthly subscription unlocks all available paid tools, including lifecycle management and entitlement changes. Set price after research."
-- From 03-DRAFT-PLAN.md: "do not launch billing until at least one paid tool has cleared its gates and is ready."
+- From 04-DRAFT.md: "do not launch billing until at least one paid tool has cleared its gates and is ready."
 
 **Claude's discretion (nothing is locked):** integration method (SDK or REST), schema, grace-period policy proposal, and test approach.
 **Deferred:** none recorded.
@@ -491,7 +493,7 @@ This matches the launch-order advisor's 4–7 days.
 | Webhook flood or DoS | DoS | Verify the signature before any DB write; cheap 401 |
 | Test key in production | Tampering | Env assertion at boot |
 
-## Gaps vs 03-DRAFT-PLAN.md
+## Gaps vs 04-DRAFT.md
 
 | # | Severity | Gap | Fix |
 |---|----------|-----|-----|

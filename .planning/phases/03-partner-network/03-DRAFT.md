@@ -1,8 +1,8 @@
-# Phase 2: Partner Network — draft implementation plan
+# Phase 3: Partner Network — draft implementation plan
 
-**Status:** Revised 2026-12-03 after the plan review (`.planning/research/2026-12-03-PLAN-REVIEW.md`). Not approved for execution. This phase follows the Phase 1 finder launch and no longer gates it (user decision, 2026-12-03). Canonical references: `.planning/PROJECT.md`, `.planning/REQUIREMENTS.md`, `01-DRAFT-PLAN.md`, and `02-RESEARCH.md` (written before the rename, so it still says "SpotifyHub" and "finder launch").
+**Status:** Revised 2026-12-03 after the plan review (`.planning/research/2026-12-03-PLAN-REVIEW.md`). Not approved for execution. This phase follows the Phase 2 finder launch and no longer gates it (user decision, 2026-12-03). Canonical references: `.planning/PROJECT.md`, `.planning/REQUIREMENTS.md`, `02-DRAFT.md`, and `03-RESEARCH.md` (written before the rename, so it still says "SpotifyHub" and "finder launch").
 
-## Scope decision and estimates (solo developer; estimates from `02-RESEARCH.md` Gap 1)
+## Scope decision and estimates (solo developer; estimates from `03-RESEARCH.md` Gap 1)
 
 | Release | Scope | Effort |
 |---|---|---|
@@ -11,7 +11,7 @@
 
 **Needs user confirmation:** "exchange posts in both directions" (PROJECT.md) is met in v0 by a two-way lookup. Nothing is copied, so edits, deletions, withdrawals and expiry apply on the next query, and partner outages hide those results by construction. A replicated feed becomes v1 only if lookup is not enough.
 
-## Prerequisites (from Phase 1; each has an owner and a done check in the executable plan)
+## Prerequisites (from Phase 2, the finder; each has an owner and a done check in the executable plan)
 
 - Per-named-partner consent model, opaque post IDs, a deletion and moderation-takedown hook, `season`/`schema_version`/`expires_at` on posts, the retention schedule, and the chosen stack.
 - Counsel-reviewed controller-to-controller data-sharing agreement (DSA). A partner gets production keys only after signing it.

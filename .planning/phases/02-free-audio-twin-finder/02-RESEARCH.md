@@ -1,5 +1,7 @@
 # Phase 1: Free Audio Twin Finder - Research
 
+> **Numbering note (2026-12-03):** phase numbers in this document predate the landing split. Current numbering: 1 Landing and Waitlist, 2 Finder, 3 Partner Network, 4 Paid Tools and Billing (see `.planning/ROADMAP.md`). File paths have been updated.
+
 > **Review note (2026-12-03):** Written before the plan review, so it uses the old name ("SpotifyHub") and the old phase layout. Decisions since then: product renamed **Toolify** (`toolify.services`); order is landing → finder → partner network → paid tools; billing (old Phase 3) is folded into the first paid tool (now Phase 3); Phase 2 no longer gates the finder launch. See `.planning/research/2026-12-03-PLAN-REVIEW.md`. Findings below are unchanged.
 
 **Researched:** 2026-12-03 (all web sources accessed 2026-12)
@@ -14,10 +16,10 @@ Two findings are **blocking for Phase 1 as currently scoped**. First, the Spotif
 
 **Primary recommendation:** Ship a **"1A trend slice" in about 8–10 solo person-days**: Next.js 16 App Router + Supabase (Postgres, Auth with 6-digit email OTP, RLS) on Vercel Pro, Resend Pro as custom SMTP, and Cloudflare Turnstile. Scope: post CRUD, a concealed 3-card preview, a gated ranked feed with evidence, connections with contact reveal, block/report with email and Discord admin alerts, the legal pages, and expiry by season. Launch it **under a non-Spotify name and domain**, **decoupled from Phase 2**. Defer reactions, playlist embeds (click-to-load facade), match-alert emails, a polished admin UI and i18n to "1B".
 
-## User Constraints (from 01-DISCUSSION-NOTES.md; there is no CONTEXT.md)
+## User Constraints (from 02-DISCUSSION-NOTES.md; there is no CONTEXT.md)
 
 <user_constraints>
-### Locked Decisions (verbatim, `.planning/phases/01-free-audio-twin-finder/01-DISCUSSION-NOTES.md:7-29`)
+### Locked Decisions (verbatim, `.planning/phases/02-free-audio-twin-finder/02-DISCUSSION-NOTES.md:7-29`)
 
 - Adult participation: require users to confirm they are 18 or older; do not assume this verifies age.
 - After account deletion, retain the minimum information needed for abuse investigation and block enforcement for 30 days, with longer retention for active investigations. Define and disclose handling for backups, partner copies and applicable legal obligations separately.
@@ -574,7 +576,7 @@ export const playlistId = (url: string) => PLAYLIST.exec(url.trim())?.[1] ?? nul
 | Third-party tracking via embed | Information disclosure | Click-to-load facade |
 | Webhook/email PII leakage | Information disclosure | Payload allow-list; tests |
 
-## Gaps vs 01-DRAFT-PLAN.md
+## Gaps vs 02-DRAFT.md
 
 | # | Gap | Severity |
 |---|---|---|

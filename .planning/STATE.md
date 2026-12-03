@@ -2,10 +2,16 @@
 gsd_state_version: "1.0"
 milestone: v1.0
 current_phase: 1
-current_phase_name: Toolify Landing and Free Audio Twin Finder
+current_phase_name: Toolify Landing and Waitlist
 status: planning
-stopped_at: "Plan review complete; research, findings and revised drafts committed; Phase 1 discussion still unfinished"
-last_updated: "2026-12-03T23:00:00Z"
+stopped_at: Session resumed, proceeding to resume
+last_updated: "2026-12-03T23:29:32.023Z"
+state_head: 6bc0ca2d39c6180800b93b24a3d3b5037a5874c5
+progress:
+  total_phases: 4
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
 milestone_name: Toolify launch
 ---
 
@@ -16,19 +22,19 @@ milestone_name: Toolify launch
 See `.planning/PROJECT.md` for product decisions, `.planning/REQUIREMENTS.md` for requirements, and `.planning/research/2026-12-03-PLAN-REVIEW.md` for the plan review: ranked findings, the user's decisions and the BLOCK ledger.
 
 **Core value:** Help people find and safely connect with their Audio Twin through explainable community matching, then offer privacy-first tools for their own Spotify data.
-**Current focus:** Phase 1 slice 0 (Toolify landing page), then finder slice 1A. Implementation has not started.
+**Current focus:** Phase 1 (Toolify landing and waitlist), then Phase 2 finder slice 1A. Implementation has not started.
 
 ## Current Position
 
-Phase: 1 of 3 (Toolify Landing and Free Audio Twin Finder)
-Plan: none yet. Research-backed drafts exist for all three phases (`phases/0N-*/0N-DRAFT-PLAN.md`).
-Status: Planning. The review restructured the roadmap from 4 phases to 3: billing is folded into paid tools, and Phase 2 no longer gates the finder launch.
+Phase: 1 of 4 (Toolify Landing and Waitlist)
+Plan: none yet. Research-backed drafts exist for Phases 2â€“4 (`phases/0N-*/0N-DRAFT.md`); Phase 1 notes are in `phases/01-toolify-landing-and-waitlist/01-NOTES.md`.
+Status: Planning. On 2026-12-03 the landing page was split into its own Phase 1 and the later phases renumbered (finder 2, partners 3, paid tools 4). Earlier, the review restructured the roadmap from 4 phases to 3: billing is folded into paid tools, and the partner network no longer gates the finder launch.
 
 ## Next Action
 
-1. The user settles the open launch blockers below, starting with the trademark search and domain ownership.
-2. Finish the Phase 1 discussion: carry forward `01-DISCUSSION-NOTES.md` and the review decisions without re-asking, then decide the remaining Phase 1 items.
-3. Run `/gsd-ui-phase 1`, then `/gsd-plan-phase 1` to produce executable plans (slice 0 first).
+1. `/gsd-discuss-phase 1` (landing): waitlist storage (D1 or KV), double opt-in sender (likely Resend), Turnstile, waitlist legal copy. Stack is already Astro on Cloudflare Workers.
+2. `/gsd-ui-phase 1`, then `/gsd-plan-phase 1`, then execute. Launch blockers below gate deploy only, not build.
+3. Finder (Phase 2): settle the "Before Phase 2 (finder) 1A launches" items, then `/gsd-discuss-phase 2` with re-research for Workers.
 
 Research and drafts are not approval to implement or deploy.
 
@@ -38,13 +44,13 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 
 ## Open Decisions and Blockers
 
-**Before slice 0 launches**
+**Before Phase 1 (landing) deploys**
 - Trademark knockout search for TOOLIFY in classes 9, 35 and 42 (USPTO "TOOLIFY.AI" exists in 42/35).
 - Confirm that the `toolify.services` registration at 2026-12-03 22:03Z (NameCheap) is the user's.
 - Legal entity form (sole proprietor or LLC).
 
-**Before 1A launches**
-- Approve the stack (recommended: Next.js + Supabase Pro + Vercel Pro + Resend Pro + Turnstile).
+**Before Phase 2 (finder) 1A launches**
+- Database, auth and email on Workers (D1 + Better Auth, or Supabase from Workers). Stack itself is decided: Astro on Cloudflare Workers + Turnstile.
 - Art 27 EU/UK representatives, decided with counsel.
 - Named moderator(s) and a backup.
 - Budget caps.
@@ -52,22 +58,28 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 - Whether to add Google or Apple sign-in.
 - Strong-match alert clue count K (default 1).
 
-**Phase 2**
+**Phase 3**
 - Confirm that a two-way federated lookup satisfies "exchange posts in both directions" (PART-02).
 - Counsel for the data-sharing agreement and the Art 26 arrangement.
 - External reviewer for the v1 embed.
 
-**Phase 3**
+**Phase 4**
 - Written legal opinion on charging for export analysis.
 - Creem written pre-clearance; legal entity and tax residence on Creem's supported list.
 - Pricing model and price.
 - Whether to contact Last.fm about commercial use.
 - Demand gate (count of "notify me" opt-ins).
 
-**Day-0 task (no code):** the owner requests their own Spotify Account data and Extended streaming history now. Delivery takes up to 30 days, and Phase 3 launch needs real files.
+**Day-0 task (no code):** the owner requests their own Spotify Account data and Extended streaming history now. Delivery takes up to 30 days, and Phase 4 launch needs real files.
 
 ## Session
 
-**Last session:** 2026-12-03T23:00:00Z
-**Stopped at:** Plan review complete; see `.planning/research/2026-12-03-PLAN-REVIEW.md`
+**Last session:** 2026-12-03T23:27:10.531Z
+**Stopped at:** Session resumed, proceeding to resume
 **Resume file:** `.planning/.continue-here.md`
+
+## Accumulated Context
+
+### Roadmap Evolution
+
+- Phase 1 inserted before the finder: Toolify Landing and Waitlist split out of the finder; phases renumbered (finder 2, partners 3, paid tools 4)

@@ -1,12 +1,28 @@
 # Toolify Roadmap
 
-Revised 2026-12-03 after the plan review (`.planning/research/2026-12-03-PLAN-REVIEW.md`). The order agreed with the user is: landing page → finder (launches on its own) → partner network → paid tools, with billing folded into the first paid tool. Estimates are for a solo developer and are not commitments. No implementation has started.
+Revised 2026-12-03 after the plan review (`.planning/research/2026-12-03-PLAN-REVIEW.md`). The order agreed with the user is: landing page → finder (launches on its own) → partner network → paid tools, with billing folded into the first paid tool. Estimates are for a solo developer and are not commitments. On 2026-12-03 the landing page was split out of the finder phase into its own Phase 1, so it ships in days and isn't blocked by finder decisions. Stack: Astro on Cloudflare Workers (`PRODUCT.md`). No implementation has started.
 
-## Phase 1: Toolify Landing and Free Audio Twin Finder
+## Phase 1: Toolify Landing and Waitlist
 
 **Goal:**
-- Ship the Toolify landing page with an email waitlist first (slice 0).
-- Then launch the finder (slice 1A), with:
+- Ship the Toolify landing page with an email waitlist (unticked consent, double opt-in, unsubscribe), Turnstile, the waitlist privacy notice and terms, and the non-affiliation footer.
+- No Audio Twin content and no clue data.
+
+**Success:**
+- A visitor can join the waitlist under published legal terms, and only confirmed emails are stored.
+- Legal pages are live before the first email address is collected.
+- No surface, identifier, cookie or sender uses the Spotify mark.
+
+**Estimate:** 1–2 pd. Deploy waits for the trademark search, domain confirmation and legal entity.
+
+**Depends on:** Nothing
+
+**Requirements:** HOME-01, BRAND-01, LEGAL-01 (waitlist scope). **UI hint:** yes.
+
+## Phase 2: Free Audio Twin Finder
+
+**Goal:**
+- Launch the finder (slice 1A), with:
   - email OTP accounts, adult participation, and structured directional clues;
   - a concealed preview and a server-enforced post gate, evidence-based ranking and narrowed filters;
   - private connection requests, block/report and moderation;
@@ -14,17 +30,18 @@ Revised 2026-12-03 after the plan review (`.planning/research/2026-12-03-PLAN-RE
 - Complete reactions, playlist links, alerts, admin UI and i18n in slice 1B.
 
 **Success:**
-- A visitor can join the waitlist under published legal terms.
 - A user can create a post, discover and assess candidates with directional evidence, and privately connect after mutual acceptance.
 - An administrator can handle reports.
 - Scripted enumeration is stopped by quotas, and expired posts disappear.
 - The finder does not depend on the Spotify API, and no surface uses the Spotify mark in its name.
 
-**Estimate:** slice 0 is 1–2 pd (~2026-12-05); 1A is ≈9.5 pd (~2026-12-16); 1B is 12–16 pd (Jan 2027).
+**Estimate:** 1A is ≈9.5 pd; 1B is 12–16 pd (Jan 2027). Re-estimate after re-research for Workers.
 
-**Requirements:** BRAND-01, HOME-01, FIND-01–06, SAFE-01–02, ABUSE-01, DATA-01, OPS-01, LEGAL-01, QUAL-01, QUAL-02. **UI hint:** yes.
+**Depends on:** Phase 1
 
-## Phase 2: Partner Network
+**Requirements:** BRAND-01 (finder surfaces), FIND-01–06, SAFE-01–02, ABUSE-01, DATA-01, OPS-01, LEGAL-01 (finder), QUAL-01, QUAL-02. **UI hint:** yes.
+
+## Phase 3: Partner Network
 
 **Goal:**
 - After the finder launches, add per-named-partner consent.
@@ -43,7 +60,7 @@ Revised 2026-12-03 after the plan review (`.planning/research/2026-12-03-PLAN-RE
 
 **Requirements:** PART-01–04, ABUSE-01 (partner surface), LEGAL-01 (partner disclosures), QUAL-02. **Launch dependency:** none; this phase follows the finder launch.
 
-## Phase 3: Paid Tools and Billing
+## Phase 4: Paid Tools and Billing
 
 **Goal:**
 - Offer paid tools that work on the user's own Spotify data export, processed in the browser:

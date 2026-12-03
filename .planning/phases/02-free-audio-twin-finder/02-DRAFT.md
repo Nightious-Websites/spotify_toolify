@@ -1,11 +1,11 @@
-# Phase 1: Toolify Landing and Free Audio Twin Finder — draft implementation plan
+# Phase 2: Free Audio Twin Finder — draft implementation plan
 
-**Status:** Revised 2026-12-03 after plan review (`.planning/research/2026-12-03-PLAN-REVIEW.md`). Not approved for execution. Finish the GSD phase discussion, UI-SPEC, executable plans, plan check and security review first. Canonical references: `.planning/PROJECT.md`, `.planning/REQUIREMENTS.md`, `.planning/ROADMAP.md`, `01-DISCUSSION-NOTES.md` (locked decisions), `01-RESEARCH.md` (evidence; written before the rename, so it still says "SpotifyHub").
+**Status:** Revised 2026-12-03 after plan review (`.planning/research/2026-12-03-PLAN-REVIEW.md`). Not approved for execution. Finish the GSD phase discussion, UI-SPEC, executable plans, plan check and security review first. Canonical references: `.planning/PROJECT.md`, `.planning/REQUIREMENTS.md`, `.planning/ROADMAP.md`, `02-DISCUSSION-NOTES.md` (locked decisions), `02-RESEARCH.md` (evidence; written before the rename, so it still says "SpotifyHub").
 
 ## Decisions recorded in review (2026-12-03, user)
 
 - **Brand:** Toolify, domain `toolify.services`. No "Spotify" or "Spot" in the name, domain, identifiers, sender address or cookies. "for Spotify" may be used descriptively. Footer: "Not affiliated with or endorsed by Spotify AB." spotifyhub.com is not used, not even as a redirect (Developer Terms VII.1.c).
-- **Order:** the landing page ships first, then the finder launches on its own. The partner network (Phase 2) follows the finder launch and no longer gates it.
+- **Order:** the landing page ships first (now Phase 1, split out 2026-12-03; its former WP0 lives in `../01-toolify-landing-and-waitlist/01-NOTES.md`), then the finder launches on its own. The partner network (Phase 3) follows the finder launch and no longer gates it.
 - **Filters are narrowed (FIND-03 amended):** filter only by location tier and "mutual only". Show a candidate's other clue values only where they agree with the viewer's own twin clues.
 - **Expiry:** each post expires 60 days after creation and is then hard-deleted 30 days later. Data is versioned per Wrapped season.
 - **Playlists are plain links only:** a validated `open.spotify.com` playlist URL, never a Spotify iframe, so Toolify never accepts Spotify's Developer Terms through a widget (FIND-04 amended).
@@ -15,11 +15,10 @@
 
 Legal entity form (sole proprietor or LLC). Trademark clearance for "Toolify": toolify.ai is an existing AI-tools directory, and no USPTO/EUIPO search has been done. Named moderator(s) and a backup. Budget caps. Account-inactivity deletion period (12 months proposed). Whether to add Google or Apple sign-in to cut email volume. Strong-match alert clue count K (default 1).
 
-## Release slices and estimates (solo developer, estimates from `01-RESEARCH.md` Gap 1)
+## Release slices and estimates (solo developer, estimates from `02-RESEARCH.md` Gap 1)
 
 | Slice | Scope | Effort | Target |
 |---|---|---|---|
-| 0 Landing | Toolify landing, waitlist with unticked consent and double opt-in, privacy policy and terms for the waitlist, non-affiliation footer | 1–2 pd | ~2026-12-05 |
 | 1A Finder launch | WP1–WP6 items marked 1A | ≈9.5 pd | ~2026-12-16 |
 | 1B Finder completion | Items marked 1B | 12–16 pd | Jan 2027 |
 
@@ -27,11 +26,9 @@ Dates assume a full-time start on 2026-12-04 and are not commitments. Competing 
 
 ## Work packages
 
-0. **Landing (slice 0; HOME-01, BRAND-01, LEGAL-01).** Register `toolify.services` (after the trademark check). Build a single static Toolify page that explains the upcoming tools. Email waitlist: unticked consent checkbox, double opt-in confirmation, unsubscribe link. No Audio Twin clue data is collected. Privacy notice covering the waitlist. Turnstile on the form.
-
-1. **Foundation (1A unless marked).** Next.js App Router + Supabase Pro (Postgres, Auth, RLS) on Vercel Pro, Resend Pro as Supabase custom SMTP, Cloudflare Turnstile. This is the research recommendation; the user still has to approve the stack. Pin exact package versions and commit the lockfile, using releases at least 7 days old. Keep the brand name, domain, sender and OG strings in one config module.
+1. **Foundation (1A unless marked).** Astro on Cloudflare Workers with Cloudflare Turnstile (stack confirmed 2026-12-03, `PRODUCT.md`). Database, auth and email providers are open (D1 + Better Auth, or Supabase from Workers; Resend likely). The Supabase/RLS, Vercel and cost details below come from the superseded Next.js + Supabase + Vercel recommendation and must be re-researched for Workers before executable plans. Pin exact package versions and commit the lockfile, using releases at least 7 days old. Keep the brand name, domain, sender and OG strings in one config module.
    - Email capacity (OPS-01): sign-in by 6-digit email OTP (not magic links, which break in in-app browsers) with long sessions. Raise Supabase's auth email limit (default 30/hour with custom SMTP) above the agreed peak hour. Apply for Amazon SES production access on day 1 as overflow. On a provider 429, keep the post draft in `localStorage`.
-   - Budget alarms (OPS-01): Vercel alerts at $50 and $150, Supabase spend cap on, Resend alert at 80% of the plan, daily signup and email counts posted to Discord. Expected cost is about $65/month at the floor and $480–1,050 in a 200k-signup spike month (`01-RESEARCH.md` Gap 5).
+   - Budget alarms (OPS-01): Vercel alerts at $50 and $150, Supabase spend cap on, Resend alert at 80% of the plan, daily signup and email counts posted to Discord. Expected cost is about $65/month at the floor and $480–1,050 in a 200k-signup spike month (`02-RESEARCH.md` Gap 5).
    - Daily Supabase Pro backups (7-day retention). Moderation runs as SQL functions with an audit log and MFA on the dashboard account.
    - 1B: CI, a restore drill with a stated RTO, monitoring dashboards, the full design system, and an admin UI with MFA.
 
@@ -39,7 +36,7 @@ Dates assume a full-time start on 2026-12-04 and are not commitments. Competing 
    - Accounts: OTP registration, a required 18+ confirmation, private settings. Contact details are stored in a separate private table.
    - One post per account. It holds the user's own fields and the twin clues, using the verified field set: "close to" city + country (required, both sides), Age as shown (the account age, not Listening Age, and never used to infer a date of birth), Star sign, Usually listens (an enum plus "Other"; the label set beyond "Late night" is still unverified), Joined Spotify month/year, and optional shared artists, genre and gift song (directional).
    - Location: a country select (ISO-3166 alpha-2, labelled with `Intl.DisplayNames`) and a city typeahead over GeoNames cities15000 including alternate names. "My city isn't listed" falls back to free text. Credit "City data © GeoNames (CC BY 4.0)".
-   - Per-named-partner consent: no rows exist until Phase 2 adds partners. There is no generic "share with partners" flag (EDPB 05/2020 para 65).
+   - Per-named-partner consent: no rows exist until Phase 3 adds partners. There is no generic "share with partners" flag (EDPB 05/2020 para 65).
    - Data lifecycle: posts carry `season` (2026), `clue_schema_version` and `expires_at` = created + 60 days. Expired posts are hidden, then hard-deleted 30 days later, and every query filters by season. A reminder email goes out 7 days before expiry. Deletion hides the post immediately. The locked 30-day abuse tombstone (hashed email, block list and report references; longer while an investigation is open) is kept, and backups age out within 7 days.
 
 3. **Discovery and anti-scraping (1A unless marked; FIND-02, FIND-03, ABUSE-01).**
@@ -84,6 +81,5 @@ Dates assume a full-time start on 2026-12-04 and are not commitments. Competing 
 - 1B: an invalid playlist URL is rejected, and no page makes a request to a Spotify host. A reaction from a user without a post gets 403. A strong-match alert fires only under the rule above, at most once per pair, and respects unsubscribe.
 - Mobile and desktop: axe reports 0 serious violations, contrast is ≥4.5:1, keyboard and screen-reader labels work, and reduced motion is respected. 1B: the restore drill meets the stated RTO.
 - The finder works without Spotify API access. A grep of the domain, cookies, sender and identifiers finds no "spotify".
-- Legal pages are live before the first email address is collected (slice 0).
 
-**Requirement coverage:** HOME-01, BRAND-01, FIND-01–06, SAFE-01–02, ABUSE-01, OPS-01, DATA-01, LEGAL-01, QUAL-01, and applicable QUAL-02. The finder launches without Phase 2.
+**Requirement coverage:** BRAND-01 (finder surfaces), FIND-01–06, SAFE-01–02, ABUSE-01, OPS-01, DATA-01, LEGAL-01, QUAL-01, and applicable QUAL-02. The finder launches without Phase 3. HOME-01 and the waitlist part of LEGAL-01 moved to Phase 1.

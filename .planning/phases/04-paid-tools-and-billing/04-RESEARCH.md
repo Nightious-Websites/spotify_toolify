@@ -1,5 +1,7 @@
 # Phase 3 (was Phase 4): Paid Tools and Billing - Research
 
+> **Numbering note (2026-12-03):** phase numbers in this document predate the landing split. Current numbering: 1 Landing and Waitlist, 2 Finder, 3 Partner Network, 4 Paid Tools and Billing (see `.planning/ROADMAP.md`). File paths have been updated.
+
 > **Review note (2026-12-03):** Written before the plan review, so it uses the old phase numbers (this was Phase 4; billing was Phase 3). Decisions since then: product renamed **Toolify** (`toolify.services`); order is landing → finder → partner network → paid tools; billing (old Phase 3) is folded into the first paid tool (now Phase 3); Phase 2 no longer gates the finder launch. See `.planning/research/2026-12-03-PLAN-REVIEW.md`. Findings below are unchanged.
 
 **Researched:** 2026-12-03 (all web sources accessed 2026-12-03; GitHub data read via `git ls-remote` and the GitHub API the same day)
@@ -25,11 +27,11 @@ No `04-CONTEXT.md` exists, because `/gsd-discuss-phase 4` has not been run. The 
 - "One monthly subscription covers all paid tools. Integrate them into one coherent account and interface. Include both ongoing tracking and uploaded history analysis where feasible. Price after research." (PROJECT.md:49)
 - Out of scope: "Shipping capabilities before their license, content rights, platform access, and policy review — adapt or omit capabilities that cannot be offered as proposed." (PROJECT.md:35)
 - "Support email and Spotify sign-in, but launch with email and manual clues if Spotify approval is unavailable. Do not make the finder depend on Spotify API access." (PROJECT.md:45)
-- 04-DRAFT-PLAN: "Do not advertise a blocked tool as available." "use authorization code with PKCE where applicable … without workarounds for access restrictions."
+- 04-DRAFT: "Do not advertise a blocked tool as available." "use authorization code with PKCE where applicable … without workarounds for access restrictions."
 
 ### Inputs established today (orchestrator; not re-researched unless contradicted)
 - The product is renamed **Toolify**, with the domain **toolify.services**. "SpotifyHub" is dropped (Spotify Developer Terms VII and IV.2, Developer Policy VI).
-- Creem prohibits "Spotify downloaders" (03-RESEARCH.md).
+- Creem prohibits "Spotify downloaders" (04-RESEARCH.md).
 - The launch-order advisor recommends folding Phase 3 billing into the first cleared tool of Phase 4.
 
 ### Claude's discretion
@@ -42,7 +44,7 @@ None recorded.
 
 - The project `CLAUDE.md` asks Claude to offer the `refero-design` skill once if it is missing. That matters for the UI phase, not for this research.
 - Global: use Orca for worktrees and agents, and consult repowise when a `.repowise/` index exists. There is none, and there is no application code.
-- Stack from 01-RESEARCH (recommended, not yet approved): Next.js 16 App Router, Supabase, Vercel Pro, Resend, Turnstile, Vitest 5 and Playwright 1.65. This research stays within it.
+- Stack from 02-RESEARCH (recommended, not yet approved): Next.js 16 App Router, Supabase, Vercel Pro, Resend, Turnstile, Vitest 5 and Playwright 1.65. This research stays within it.
 
 <phase_requirements>
 ## Phase Requirements
@@ -70,7 +72,7 @@ None recorded.
 | Rendering of stats and charts | Browser | — | Pure function of the aggregates |
 | Optional "keep my stats on this device" | Browser (IndexedDB) | — | Off by default; needs a clear-data button |
 | Entitlement check before serving the tool | API / Backend | Database (subscription row) | Same server-side gate as Phase 3. The client-side code is still bypassable (accepted, see Pitfall 6) |
-| Billing (checkout, webhook, portal) | API / Backend | Creem (MoR) | Unchanged from 03-RESEARCH |
+| Billing (checkout, webhook, portal) | API / Backend | Creem (MoR) | Unchanged from 04-RESEARCH |
 | Tool content-security policy | Frontend server (response headers) | — | `connect-src 'self'` proves the files do not leave the device |
 | License notices for ported MIT logic | Static | — | NOTICE file plus an about page |
 
@@ -153,7 +155,7 @@ Sources: Developer Terms "Version 10, effective as of 15 May, 2025" and Develope
 
 - **No authoritative Spotify statement exists**, either way. A targeted search found none (no observation, not a declared absence).
 - **Reading of the text [ASSUMED, needs counsel]:** a service that never calls an API, loads an SDK or embeds a Widget does not "use or otherwise access the Spotify Platform". It therefore never accepts the Developer Agreement and is not an SDA. The user's GDPR Art. 20 portability right, which Spotify's own policy describes, covers handing the file to "another party's service".
-- **The residual risk is the operator, not the tool.** The definition of "Spotify Content" reaches data "made available … by Spotify". If the Toolify operator *is* bound because the finder uses Spotify playlist embeds (01-RESEARCH treats embed use as acceptance), Spotify could argue that Policy III.13 reaches the stats tool. The counter-argument: Policy III lists "types of SDA and functionality that you must not build", and an upload-only tool is not an SDA.
+- **The residual risk is the operator, not the tool.** The definition of "Spotify Content" reaches data "made available … by Spotify". If the Toolify operator *is* bound because the finder uses Spotify playlist embeds (02-RESEARCH treats embed use as acceptance), Spotify could argue that Policy III.13 reaches the stats tool. The counter-argument: Policy III lists "types of SDA and functionality that you must not build", and an upload-only tool is not an SDA.
 - **Mitigations, cheapest first:**
   1. Stats pages load nothing from Spotify: no embeds, no cover art, no API. Links to `open.spotify.com/track/<id>` are plain hyperlinks, which are not Platform.
   2. Never sell or share aggregates. Terms V and IV "transfer to third parties" do not apply when the data never leaves the user's browser.
@@ -198,14 +200,14 @@ Sources: Developer Terms "Version 10, effective as of 15 May, 2025" and Develope
 
 | Criterion | Assessment |
 |---|---|
-| Legal to charge? | **Probably yes** [ASSUMED]: not an SDA; portability right; Creem's prohibited list does not cover it (03-RESEARCH). Mitigate the residual risk with D3 and a written opinion |
+| Legal to charge? | **Probably yes** [ASSUMED]: not an SDA; portability right; Creem's prohibited list does not cover it (04-RESEARCH). Mitigate the residual risk with D3 and a written opinion |
 | Spotify access needed | None |
 | Privacy | Best possible: the operator never receives the file. Art. 9 inference risk (below) stays on the user's device. The CSP makes the claim testable |
 | Compute cost | About $0 marginal (static JS plus one entitlement check). A server-side version would need direct-to-storage uploads (Vercel Functions accept "request bodies up to **4.5 MB** by default", 20 MiB in beta; memory 2–4 GB [VERIFIED: vercel.com/docs/functions/limitations, last_updated 2026-08-24]), plus storage, deletion jobs and breach exposure for 10–300 MB of personal data per user. **Do not build server-side** |
 | Demand | MEDIUM-LOW for *paid*. Free browser-only analysers exist: piebro (MIT), a recent "Show HN: Explore your own Spotify history", and several GitHub dashboards [CITED: web search]. stats.fm charges for import (Plus) [CITED]. The differentiator has to be polish, mobile UX, Wrapped-style shareable cards and privacy ("never uploaded") |
 | Timing | Spotify: extended history "shouldn't take longer than 30 days" (quoted by stats.fm) [CITED: support.spotistats.app]; your_spotify README: "Takes a maximum of 30 days" [VERIFIED]. Users who request after Wrapped (2 Dec) receive files around late December or January. **Launch the tool by about early January and collect "notify me" opt-ins on the finder now** |
 | Effort | About 6 person-days (table below) plus about 5.5 for billing |
-| Subscription fit | **Weak.** It is a one-shot analysis sold as a monthly subscription, so expect month-1 churn and EU 14-day withdrawal refunds (03-RESEARCH: proportionate refund for services; Creem may refund within 60 days). Decision D4 |
+| Subscription fit | **Weak.** It is a one-shot analysis sold as a monthly subscription, so expect month-1 churn and EU 14-day withdrawal refunds (04-RESEARCH: proportionate refund for services; Creem may refund within 60 days). Decision D4 |
 
 **Effort (solo, assumes Phase 1 app, auth and Phase 3 billing code):**
 
@@ -231,7 +233,7 @@ Spotify's account data "Playlist" file includes the "Name of playlist", "Names o
 | `Intl.DateTimeFormat().resolvedOptions().timeZone` | — | Local-time bucketing of the UTC `ts` | No dependency |
 | Canvas `toBlob` | — | Share card PNG generated in the browser | No dependency |
 
-**Not added:** a chart library (CSS bars plus one hand-written SVG column chart cover v1; use the `dataviz` skill in the UI phase), Pyodide/pandas, Plotly, and any analytics or error-telemetry SDK on tool pages. No Creem SDK, per 03-RESEARCH.
+**Not added:** a chart library (CSS bars plus one hand-written SVG column chart cover v1; use the `dataviz` skill in the UI phase), Pyodide/pandas, Plotly, and any analytics or error-telemetry SDK on tool pages. No Creem SDK, per 04-RESEARCH.
 
 ```bash
 npm i fflate@0.8.3
@@ -243,7 +245,7 @@ npm i fflate@0.8.3
 |---|---|---|---|---|---|---|
 | fflate | npm | latest 2026-05-16; repo since 2020 [ASSUMED repo start] | ≈162.9M/week | github.com/101arrowz/fflate (MIT, 3,120 stars, not archived) | OK (gsd gate; no postinstall) | Approved |
 
-**Packages removed due to [SLOP] verdict:** none. **Flagged [SUS]:** none. Phase 1 packages were audited in 01-RESEARCH. Not installed: `spotdl`, `yt-dlp`, `spotipyFree` (HUB-02 dropped).
+**Packages removed due to [SLOP] verdict:** none. **Flagged [SUS]:** none. Phase 1 packages were audited in 02-RESEARCH. Not installed: `spotdl`, `yt-dlp`, `spotipyFree` (HUB-02 dropped).
 
 ## Architecture Patterns
 
@@ -328,8 +330,8 @@ Extended history arrives as multiple JSON files (piebro notes about 10.5 MB each
 **How to avoid:** serve the tool route and chunk only after the server-side entitlement check, and accept the residual risk. The value is low and DRM is not worth building.
 
 ### Pitfall 7: The subscription is sold for a one-shot job
-**What goes wrong:** users subscribe, analyse, then cancel or withdraw within 14 days and are refunded, and chargebacks cost $25 each (03-RESEARCH).
-**How to avoid:** Decision D4 (price model). At minimum, record express consent to immediate performance at checkout, per the 03-RESEARCH compliance section.
+**What goes wrong:** users subscribe, analyse, then cancel or withdraw within 14 days and are refunded, and chargebacks cost $25 each (04-RESEARCH).
+**How to avoid:** Decision D4 (price model). At minimum, record express consent to immediate performance at checkout, per the 04-RESEARCH compliance section.
 
 ### Pitfall 8: Third-party scripts on the tool route
 **What goes wrong:** the Phase 1 app adds analytics or the Turnstile script globally, and they also run on the tool route.
@@ -393,7 +395,7 @@ const isNew = (p: Play) => { const k = `${p.ts}|${p.uri}|${p.ms}`; return seen.h
 
 ## Phase Order (3 → 4)
 
-Confirmed. Merge into a single **"first paid slice" = Toolify Stats + HUB-03 billing**, built in Creem test mode in parallel and taken live together (03-RESEARCH §Phase Order). Prerequisites for the live Creem review:
+Confirmed. Merge into a single **"first paid slice" = Toolify Stats + HUB-03 billing**, built in Creem test mode in parallel and taken live together (04-RESEARCH §Phase Order). Prerequisites for the live Creem review:
 - the tool is live on the custom domain;
 - the pricing page;
 - the legal pages;
@@ -442,7 +444,7 @@ Total about 11.5 person-days, plus 1–3 working days of Creem review.
 1. **D1 Name:** keep "Toolify" after a knockout search, or pick a more distinctive name? Confirm that the 22:03Z registration of toolify.services is yours.
 2. **D2 Requirements:** accept the proposed HUB-01, HUB-02 and HUB-04 wording (upload-only tools; drop the downloader; move API tools and Spotify sign-in to the backlog)?
 3. **D3 Embeds:** replace the finder's Spotify playlist embeds with plain links, so the operator never accepts the Developer Agreement? This lowers the Phase 4 risk at a small UX cost to FIND-04.
-4. **D4 Price model:** monthly $4.99 (per 03-RESEARCH) for a mostly one-shot tool, or argue for a one-time or annual pass? HUB-03 currently says "monthly".
+4. **D4 Price model:** monthly $4.99 (per 04-RESEARCH) for a mostly one-shot tool, or argue for a one-time or annual pass? HUB-03 currently says "monthly".
 5. **D5 Legal opinion:** budget a short written opinion on A1 before taking payments?
 6. **D6 Fixture:** will the user request their own Spotify Account data and Extended streaming history today?
 7. **D7 Last.fm:** email partners@last.fm about commercial use for a future tracking tool, or drop tracking entirely?
@@ -480,7 +482,7 @@ Total about 11.5 person-days, plus 1–3 working days of Creem review.
 | HUB-04 | No Spotify OAuth or API host in the v1 bundle | static check | `! grep -rn "accounts.spotify.com\|api.spotify.com" .next/static src` | ❌ Wave 0 |
 | QUAL-02 | NOTICE contains the MIT texts for ported dedup and piebro logic; no GPL-derived files | static check | `grep -c "MIT License" NOTICE` (≥1) plus manual license review | ❌ Wave 0 |
 | QUAL-02 | Real-export validation: parse the user's real export with zero unknown-record errors | manual (personal data must not be committed) | `npx vitest run tests/manual/real-export.test.ts` with `REAL_EXPORT=path` (skipped in CI) | ❌ Wave 0 |
-| HUB-03 | Billing matrix | per 03-RESEARCH Validation Architecture | (reuse) | ❌ |
+| HUB-03 | Billing matrix | per 04-RESEARCH Validation Architecture | (reuse) | ❌ |
 
 ### Sampling Rate
 - **Per task commit:** `npx vitest run tests/unit/stats` (<10 s)
@@ -520,7 +522,7 @@ Total about 11.5 person-days, plus 1–3 working days of Creem review.
 | Paywall bypass by extracting the bundle | Elevation | Server gate; residual risk accepted (low value) |
 | Shared-device leakage via IndexedDB | Information disclosure | Opt-in persistence, clear on sign-out, delete button |
 
-## Gaps vs 04-DRAFT-PLAN.md
+## Gaps vs 04-DRAFT.md
 
 | # | Severity | Gap | Fix |
 |---|---|---|---|
@@ -552,11 +554,11 @@ Total about 11.5 person-days, plus 1–3 working days of Creem review.
 ### Secondary (MEDIUM)
 - support.spotistats.app (stats.fm import requires Plus; "shouldn't take longer than 30 days"; server-side processing)
 - IAPP, Bird & Bird, Covington summaries of CJEU C-184/20
-- 03-RESEARCH.md and 01-RESEARCH.md (same day; Creem, stack, pricing)
+- 04-RESEARCH.md and 02-RESEARCH.md (same day; Creem, stack, pricing)
 
 ### Tertiary (LOW)
 - Trademark aggregators (markinton.com, trademarks.justia.com, trademarkdir.com) via search: TOOLIFY / TOOLIFY.AI records
-- Web search for free browser-based history analysers; App Store price ranges for stats.fm (search summaries conflict: Spotify-app Plus listed at $1.99–$17.99 vs $4.99–$20.99 in 03-RESEARCH; not resolved)
+- Web search for free browser-based history analysers; App Store price ranges for stats.fm (search summaries conflict: Spotify-app Plus listed at $1.99–$17.99 vs $4.99–$20.99 in 04-RESEARCH; not resolved)
 
 ## Metadata
 

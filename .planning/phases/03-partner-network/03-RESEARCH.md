@@ -1,5 +1,7 @@
 # Phase 2: Partner Network (was "and Finder Launch") - Research
 
+> **Numbering note (2026-12-03):** phase numbers in this document predate the landing split. Current numbering: 1 Landing and Waitlist, 2 Finder, 3 Partner Network, 4 Paid Tools and Billing (see `.planning/ROADMAP.md`). File paths have been updated.
+
 > **Review note (2026-12-03):** Written before the plan review, so it uses the old name ("SpotifyHub") and the old phase layout. Decisions since then: product renamed **Toolify** (`toolify.services`); order is landing → finder → partner network → paid tools; billing (old Phase 3) is folded into the first paid tool (now Phase 3); Phase 2 no longer gates the finder launch. See `.planning/research/2026-12-03-PLAN-REVIEW.md`. Findings below are unchanged.
 
 **Researched:** 2026-12-03 (sources accessed 2026-12-03)
@@ -20,7 +22,7 @@ From `.planning/PROJECT.md` [VERIFIED: .planning/PROJECT.md:27,39,46-48]:
 - L47: "Approve partners manually. Exchange posts in both directions; synchronize edits, deletion and consent withdrawal. Mix results into the finder, label their source, and hide stale partner posts during outages."
 - L48: "Provide a documented API, examples, test access, integration library, and a full embeddable finder. Embedded visitors use SpotifyHub accounts and a secure SpotifyHub-hosted sign-in flow. Cross-site connection requests are supported where the partner implements them; otherwise link to the original post."
 
-From `.planning/phases/01-free-audio-twin-finder/01-DISCUSSION-NOTES.md` [VERIFIED: 01-DISCUSSION-NOTES.md:7-9]:
+From `.planning/phases/02-free-audio-twin-finder/02-DISCUSSION-NOTES.md` [VERIFIED: 02-DISCUSSION-NOTES.md:7-9]:
 - L7: "Adult participation: require users to confirm they are 18 or older; do not assume this verifies age."
 - L8: "...Define and disclose handling for backups, partner copies and applicable legal obligations separately."
 - L9: "Matching clues, including city, are visible only to signed-in users who have created a post. The public real-post preview must conceal those clues."
@@ -203,7 +205,7 @@ src/partners/
 8. Never `postMessage` tokens to the partner page, and never accept `'*'` as targetOrigin or as an origin check.
 
 ### Anti-Patterns to Avoid
-- **Public read-only feed.** Clues are "visible only to signed-in users who have created a post" (01-DISCUSSION-NOTES L9). A public feed breaks that locked decision and is a free scraping endpoint.
+- **Public read-only feed.** Clues are "visible only to signed-in users who have created a post" (02-DISCUSSION-NOTES L9). A public feed breaks that locked decision and is a free scraping endpoint.
 - **Generic "approved partners" consent.** See Gap 3; EDPB requires partners to be named.
 - **Timestamp cursors**, **hard deletes without tombstones**, **global (non-per-partner) IDs**.
 - **`X-Frame-Options: ALLOW-FROM`**: obsolete. Use CSP `frame-ancestors`. It must be an HTTP header; it does not fall back to `default-src` [CITED: MDN frame-ancestors, modified 2026-08-27].
@@ -314,7 +316,7 @@ Implication: the market saturated within 24 hours. A partner network's value is 
 
 Effort below is for a solo developer in person-days (pd). These are estimates [ASSUMED], not measured.
 
-**Full draft (02-DRAFT-PLAN WP1-5), replication model:**
+**Full draft (03-DRAFT WP1-5), replication model:**
 | WP | Content | pd |
 |----|---------|----|
 | 1 Contract | OpenAPI spec, schema with season, partner registry, key issue/rotate/revoke admin, DSA template drafting | 4-6 |
@@ -391,7 +393,7 @@ Required controls, all from the v0:
 - Expiry: both open-source competitors delete at **60 days** [VERIFIED: README / partner page fetched]. Spotify publishes no Wrapped availability end date (search found none) [CITED: search, no result]. Decision: 60 days from creation, or a fixed season close date. At expiry, the feed emits a tombstone and lookups exclude the record.
 - Phase 1 L8 retention (30 days of abuse metadata) must state how partner disclosures are logged and when that log is purged.
 
-## Gaps vs 02-DRAFT-PLAN.md
+## Gaps vs 03-DRAFT.md
 
 | # | Gap | Severity |
 |---|-----|----------|

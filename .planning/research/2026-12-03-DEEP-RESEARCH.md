@@ -1,12 +1,14 @@
 # SpotifyHub research: first two passes
 
-**Date:** 2026-12-03. **Status:** working evidence, not legal advice or completed phase discussion. Sources and prices must be rechecked before implementation and launch. See phase `DRAFT-PLAN.md` files for actionable sequencing and open decisions. The repository contains no application implementation.
+> **Numbering note (2026-12-03):** phase numbers in this document predate the landing split. Current numbering: 1 Landing and Waitlist, 2 Finder, 3 Partner Network, 4 Paid Tools and Billing (see `.planning/ROADMAP.md`). File paths have been updated.
+
+**Date:** 2026-12-03. **Status:** working evidence, not legal advice or completed phase discussion. Sources and prices must be rechecked before implementation and launch. See phase `NN-DRAFT.md` files for actionable sequencing and open decisions. The repository contains no application implementation.
 
 ## Pass 1: evidence and candidate design
 
 ### Audio Twin and data model
 
-[Spotify's announcement](https://newsroom.spotify.com/2026-12-02/wrapped-audio-twin/) says the twin is in another country and gives city, age, star sign, most common time of day to listen and when they joined Spotify; a shared genre or song may appear. Spotify says eligible listeners are 18+. The [Wrapped explanation](https://newsroom.spotify.com/2026-12-02/wrapped-explained-listening-receipts/) describes Listening Age separately. The supplied Audio Twin GIF is a small promotional montage, not a reliable field-by-field specification. Its age label could not be verified: record the shown age separately from listening age and never infer date of birth. Avoid implying reciprocity is guaranteed: Spotify says a match was made but does not establish that both people see one another. The user has since chosen to require city and country for both sides and offer optional Wrapped clues for both; see `01-DISCUSSION-NOTES.md`. Confirm exact clue wording against actual screens.
+[Spotify's announcement](https://newsroom.spotify.com/2026-12-02/wrapped-audio-twin/) says the twin is in another country and gives city, age, star sign, most common time of day to listen and when they joined Spotify; a shared genre or song may appear. Spotify says eligible listeners are 18+. The [Wrapped explanation](https://newsroom.spotify.com/2026-12-02/wrapped-explained-listening-receipts/) describes Listening Age separately. The supplied Audio Twin GIF is a small promotional montage, not a reliable field-by-field specification. Its age label could not be verified: record the shown age separately from listening age and never infer date of birth. Avoid implying reciprocity is guaranteed: Spotify says a match was made but does not establish that both people see one another. The user has since chosen to require city and country for both sides and offer optional Wrapped clues for both; see `02-DISCUSSION-NOTES.md`. Confirm exact clue wording against actual screens.
 
 ### Architecture candidates
 

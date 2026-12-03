@@ -63,26 +63,26 @@ Status: revised 2026-12-03 after the plan review (`.planning/research/2026-12-03
 
 | Requirement | Phase | Draft work package |
 | --- | --- | --- |
-| BRAND-01 | 1 (all surfaces in 2–3) | 01 Decisions + WP0, WP1; 02 WP4; 03 WP3 |
-| HOME-01 | 1 (slice 0) | 01 WP0 |
-| FIND-01 | 1 | 01 WP2 |
-| FIND-02, FIND-03 | 1 | 01 WP3 |
-| FIND-04 | 1 (1B) | 01 WP3 |
-| FIND-05 | 1 | 01 WP4 |
-| FIND-06 | 1 | 01 WP5 |
-| SAFE-01 | 1 | 01 WP2, WP4 |
-| SAFE-02 | 1 | 01 WP4 |
-| ABUSE-01 | 1 (finder), 2 (partner API) | 01 WP3; 02 WP3 |
-| DATA-01 | 1 | 01 WP2 |
-| OPS-01 | 1 | 01 WP1 |
-| LEGAL-01 | 1 (finder), 2 (partners) | 01 WP0, WP6; 02 WP1, WP2 |
-| PART-01 | 2 | 02 WP2 |
-| PART-02, PART-03 | 2 | 02 WP1, WP3 |
-| PART-04 | 2 | 02 WP4 |
-| HUB-01 | 3 | 03 WP1, WP2, WP4 |
-| HUB-02 | closed | 03 Decisions |
-| HUB-03 | 3 | 03 WP3 |
-| LEGAL-02 | 3 | 03 WP3 |
-| QUAL-01 | 1 | 01 WP1, WP6 |
-| QUAL-02 | All phases | 01 WP6; 02 WP5; 03 WP1 |
+| BRAND-01 | 1 (all surfaces in 2–4) | 01 NOTES; 02 Decisions + WP1; 03 WP4; 04 WP3 |
+| HOME-01 | 1 | 01 NOTES |
+| FIND-01 | 2 | 02 WP2 |
+| FIND-02, FIND-03 | 2 | 02 WP3 |
+| FIND-04 | 2 (1B) | 02 WP3 |
+| FIND-05 | 2 | 02 WP4 |
+| FIND-06 | 2 | 02 WP5 |
+| SAFE-01 | 2 | 02 WP2, WP4 |
+| SAFE-02 | 2 | 02 WP4 |
+| ABUSE-01 | 2 (finder), 3 (partner API) | 02 WP3; 03 WP3 |
+| DATA-01 | 2 | 02 WP2 |
+| OPS-01 | 2 | 02 WP1 |
+| LEGAL-01 | 1 (waitlist), 2 (finder), 3 (partners) | 01 NOTES; 02 WP6; 03 WP1, WP2 |
+| PART-01 | 3 | 03 WP2 |
+| PART-02, PART-03 | 3 | 03 WP1, WP3 |
+| PART-04 | 3 | 03 WP4 |
+| HUB-01 | 4 | 04 WP1, WP2, WP4 |
+| HUB-02 | closed | 04 Decisions |
+| HUB-03 | 4 | 04 WP3 |
+| LEGAL-02 | 4 | 04 WP3 |
+| QUAL-01 | 2 | 02 WP1, WP6 |
+| QUAL-02 | All phases | 02 WP6; 03 WP5; 04 WP1 |
 | HUB-04 | Backlog (v2) | — |
