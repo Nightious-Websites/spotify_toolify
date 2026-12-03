@@ -1,0 +1,45 @@
+{
+  "version": "1.0",
+  "timestamp": "2026-12-03T09:39:15Z",
+  "session_id": "01a23b21-f32c-7262-bda1-20ee1431cb97",
+  "role": null,
+  "role_id": null,
+  "phase": null,
+  "phase_name": null,
+  "phase_dir": null,
+  "plan": null,
+  "task": null,
+  "total_tasks": null,
+  "status": "paused",
+  "completed_tasks": [
+    {
+      "id": 1,
+      "name": "Capture discovery, requirements, roadmap, and initial research",
+      "status": "done"
+    }
+  ],
+  "remaining_tasks": [
+    {
+      "id": 2,
+      "name": "Complete research and discuss or plan phase 1 when requested",
+      "status": "not_started"
+    }
+  ],
+  "blockers": [],
+  "async_jobs": [],
+  "human_actions_pending": [],
+  "decisions": [
+    {
+      "decision": "Pause after documenting; do not implement until requested",
+      "rationale": "Explicit user instruction",
+      "phase": null
+    }
+  ],
+  "uncommitted_files": [
+    "?? .claude/",
+    "?? .codex/",
+    "?? .planning/"
+  ],
+  "next_action": "Run $gsd-resume-work; review planning documents and ask whether to continue research or discuss phase 1.",
+  "context_notes": "No implementation has started. Initial research is preliminary. See .planning/.continue-here.md and PROJECT.md for full context."
+}
