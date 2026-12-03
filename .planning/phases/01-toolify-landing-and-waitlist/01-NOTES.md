@@ -7,11 +7,11 @@
 ## Carried decisions (2026-12-03, user)
 
 - **Brand:** Toolify, domain `toolify.services`. No "Spotify" or "Spot" in the name, domain, identifiers, sender address or cookies. "for Spotify" may be used descriptively. Footer: "Not affiliated with or endorsed by Spotify AB."
-- **Landing page only:** no Audio Twin content and no Audio Twin clue data collected.
+- **Audio Twin teaser (amended 2026-12-03, replaces "landing page only, no Audio Twin content"):** the site is an Audio Twin finder first. The page announces the coming finder ("finder coming soon") with a waitlist that notifies people at launch, plus a short "More tools coming, stay tuned" section with an optional, unticked "email me when new tools launch" opt-in (double opt-in, unsubscribe). The finder itself is still built in Phase 2. No Audio Twin clue data is collected. "Audio Twin" and "Spotify Wrapped" are descriptive text only, never a brand.
 
 ## Scope (HOME-01, BRAND-01, LEGAL-01 waitlist scope; 1–2 pd)
 
-Register `toolify.services` (after the trademark check). Build a single static Toolify page that explains the upcoming tools. Email waitlist: unticked consent checkbox, double opt-in confirmation, unsubscribe link. Privacy notice covering the waitlist (lawful basis Art 6(1)(a)). Turnstile on the form, verified server-side.
+Register `toolify.services` (after the trademark check). Build a single static Toolify page that explains the coming Audio Twin finder, with a short "more tools coming" section. Email waitlist for the finder launch, plus a separate optional opt-in for new tools: unticked consent checkboxes, double opt-in confirmation, unsubscribe link. Privacy notice covering the waitlist (lawful basis Art 6(1)(a)). Turnstile on the form, verified server-side.
 
 ## Acceptance
 

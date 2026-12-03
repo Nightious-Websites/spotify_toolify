@@ -50,6 +50,7 @@ None — the product has not been built or tested with users.
 - Approve partners manually. Exchange in both directions (v0: federated lookup, so edits, deletion and withdrawal apply on the next query; replication only if needed). Mix results into the finder, label their source, and hide stale partner posts during outages.
 - Provide a documented API, examples, test access, integration library, and a full embeddable finder. Embedded visitors use Toolify accounts and a secure Toolify-hosted sign-in flow (v1). Cross-site connection requests are supported where the partner implements them; otherwise link to the original post.
 - One subscription covers all paid tools (monthly by default; model and price are decided before Creem go-live). Integrate them into one coherent account and interface. v1 tools analyse uploaded exports in the browser; ongoing tracking is in the backlog (needs the Spotify API or Last.fm commercial consent).
+- Phase 1 is an Audio Twin teaser (changed 2026-12-03, reverses "landing page only, no Audio Twin content"): the site is an Audio Twin finder first, and the landing page announces the coming finder with a waitlist. Other tools are teased in a "more tools coming" section with an optional, unticked opt-in (double opt-in, unsubscribe). No clue data is collected in Phase 1.
 
 ## Context and Constraints
 

@@ -32,7 +32,7 @@ Status: Planning. On 2026-12-03 the landing page was split into its own Phase 1 
 
 ## Next Action
 
-1. `/gsd-discuss-phase 1` (landing): waitlist storage (D1 or KV), double opt-in sender (likely Resend), Turnstile, waitlist legal copy. Stack is already Astro on Cloudflare Workers.
+1. `/gsd-discuss-phase 1` (Audio Twin teaser). Open gray areas: (a) one email field with two separate unticked purposes ("finder launch" and "new tools") or two forms; (b) waitlist storage, D1 or KV; (c) email sender (Resend likely); (d) legal page drafting and the controller field while the entity is undecided; (e) whether the name "Toolify" still fits a twin-first site. Stack is already Astro on Cloudflare Workers.
 2. `/gsd-ui-phase 1`, then `/gsd-plan-phase 1`, then execute. Launch blockers below gate deploy only, not build.
 3. Finder (Phase 2): settle the "Before Phase 2 (finder) 1A launches" items, then `/gsd-discuss-phase 2` with re-research for Workers.
 
@@ -40,7 +40,7 @@ Research and drafts are not approval to implement or deploy.
 
 ## Decisions (2026-12-03 plan review, user)
 
-Name Toolify / `toolify.services`. Order: landing → finder (launches alone) → partners → paid tools. Landing page only, with no Audio Twin content. Billing folded into the first paid tool. Narrowed filters with evidence-only disclosure. 60-day post expiry. Operator in the USA (Florida). Paid tools are upload-only and run in the browser; Spotify sign-in, API tools and live tracking are in the backlog. Downloader dropped. Plain playlist links, no embeds. Pricing decided before Creem go-live.
+Name Toolify / `toolify.services`. Order: landing → finder (launches alone) → partners → paid tools. Phase 1 is an Audio Twin "finder coming soon" teaser with a waitlist, and other tools are teased as "coming" with an optional opt-in (changed 2026-12-03; no clue data in Phase 1). Billing folded into the first paid tool. Narrowed filters with evidence-only disclosure. 60-day post expiry. Operator in the USA (Florida). Paid tools are upload-only and run in the browser; Spotify sign-in, API tools and live tracking are in the backlog. Downloader dropped. Plain playlist links, no embeds. Pricing decided before Creem go-live.
 
 ## Open Decisions and Blockers
 
@@ -83,3 +83,4 @@ Name Toolify / `toolify.services`. Order: landing → finder (launches alone) �
 ### Roadmap Evolution
 
 - Phase 1 inserted before the finder: Toolify Landing and Waitlist split out of the finder; phases renumbered (finder 2, partners 3, paid tools 4)
+- Phase 1 edited (2026-12-03): reframed as an Audio Twin "finder coming soon" teaser with a waitlist; other tools teased as "coming" with an optional opt-in. Name and directory unchanged.

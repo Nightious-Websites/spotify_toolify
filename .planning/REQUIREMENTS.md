@@ -5,7 +5,7 @@ Status: revised 2026-12-03 after the plan review (`.planning/research/2026-12-03
 ## Brand and landing
 
 - [ ] BRAND-01 (new): The product is named Toolify (`toolify.services`). No name, domain, identifier, sender, cookie, API host or package contains "Spotify" or starts with "Spot". "for Spotify" may be used descriptively, with "Not affiliated with or endorsed by Spotify AB" on every surface. spotifyhub.com is not used. A trademark clearance search precedes launch.
-- [ ] HOME-01 (new): A Toolify landing page ships first. It includes an email waitlist with unticked consent, double opt-in and unsubscribe, collects no Audio Twin clue data, and has legal pages live before the first address is collected.
+- [ ] HOME-01 (new; amended 2026-12-03): A Toolify landing page ships first. It announces the coming Audio Twin finder and includes an email waitlist (notified at finder launch) with unticked consent, double opt-in and unsubscribe. A short "more tools coming" section has a separate, optional, unticked "email me when new tools launch" opt-in. The page collects no Audio Twin clue data and has legal pages live before the first address is collected.
 
 ## Finder launch
 
