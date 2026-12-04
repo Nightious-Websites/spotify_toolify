@@ -20,17 +20,30 @@ const stepArt = ['reverb', 'beat', 'echo'] as const;
   <section class="hero">
     <Field name="dusk" class="hero-field hero-field--top" load="high" />
     <Field name="swirl" class="hero-field hero-field--bottom" load="eager" />
-    <svg class="rings" viewBox="-600 -300 1200 600" aria-hidden="true" focusable="false">
-      <ellipse rx="150" ry="70"></ellipse>
-      <ellipse rx="260" ry="125"></ellipse>
-      <ellipse rx="380" ry="185"></ellipse>
-      <ellipse rx="500" ry="245"></ellipse>
-      <ellipse rx="590" ry="292"></ellipse>
-    </svg>
 
     <div class="container hero-text">
-      <h1 class="display lockup" data-echo={hero.h1}>{hero.h1}</h1>
-      <p class="sticker">{hero.eyebrow}</p>
+      <svg class="rings" viewBox="-600 -300 1200 600" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="ring-a" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#a3a3f2"></stop>
+            <stop offset="0.5" stop-color="#4cc4cc"></stop>
+            <stop offset="1" stop-color="#f2928a"></stop>
+          </linearGradient>
+          <linearGradient id="ring-b" x1="1" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f8c068"></stop>
+            <stop offset="0.5" stop-color="#f2928a"></stop>
+            <stop offset="1" stop-color="#a3a3f2"></stop>
+          </linearGradient>
+        </defs>
+        <ellipse rx="330" ry="160" stroke="url(#ring-a)" stroke-width="14"></ellipse>
+        <ellipse rx="430" ry="210" stroke="url(#ring-b)" stroke-width="10"></ellipse>
+        <ellipse rx="520" ry="255" stroke="url(#ring-a)" stroke-width="8"></ellipse>
+        <ellipse rx="595" ry="292" stroke="url(#ring-b)" stroke-width="6"></ellipse>
+      </svg>
+      <div class="lockup-wrap">
+        <h1 class="display lockup" data-echo={hero.h1}>{hero.h1}</h1>
+        <p class="sticker">{hero.eyebrow}</p>
+      </div>
       <p class="hero-sub">{hero.sub}</p>
       <div class="hero-actions">
         <a class="btn btn-primary hero-cta" href={routes.finder}>{hero.cta}</a>
@@ -46,7 +59,8 @@ const stepArt = ['reverb', 'beat', 'echo'] as const;
       {
         how.steps.map((step, i) => (
           <li class={`slide slide--${i + 1}`}>
-            <Field name={stepArt[i]} class="slide-field" sizes="(min-width: 900px) 34vw, 100vw" />
+            <Field name={stepArt[i]} class="slide-field slide-field--top" sizes="(min-width: 900px) 34vw, 100vw" />
+            <Field name={stepArt[i]} class="slide-field slide-field--bottom" sizes="(min-width: 900px) 34vw, 100vw" />
             <span class="slide-num" aria-hidden="true">
               {i + 1}
             </span>
@@ -175,7 +189,7 @@ const stepArt = ['reverb', 'beat', 'echo'] as const;
       --hero-foot: clamp(10rem, 5rem + 16vw, 18rem);
       position: relative;
       isolation: isolate;
-      overflow: clip;
+      overflow-x: clip;
       padding-block: clamp(8.5rem, 5rem + 12vw, 14rem) var(--hero-foot);
       text-align: center;
     }
@@ -192,54 +206,56 @@ const stepArt = ['reverb', 'beat', 'echo'] as const;
       mask-image: linear-gradient(to bottom, #000 35%, transparent);
     }
 
+    /* Rises from black under the caption and runs off the hero's bottom edge, fading out in the gap
+       above the next heading (section padding is 64px, the overhang 3rem). */
     .hero :global(.hero-field--bottom) {
-      inset-block-end: 0;
-      block-size: var(--hero-foot);
-      /* Rises from black under the caption and melts back into the next section. */
-      mask-image: linear-gradient(to top, transparent, #000 18%, #000 50%, transparent);
+      inset-block-end: -3rem;
+      block-size: calc(var(--hero-foot) + 3rem);
+      mask-image: linear-gradient(to top, transparent, #000 3rem, #000 55%, transparent);
     }
 
-    /* Concentric ripple rings behind the type: the one authored motion on the page. */
+    /* Concentric ripple rings around the type: the one authored motion on the page.
+       Thick graded bands, with a hole masked over the copy so no band crosses running text. */
+    .hero-text {
+      position: relative;
+      isolation: isolate;
+    }
+
     .rings {
       position: absolute;
       inset-inline-start: 50%;
       inset-block-start: 50%;
       z-index: -1;
-      inline-size: max(1200px, 110%);
+      inline-size: max(68rem, 130%);
       translate: -50% -50%;
       fill: none;
-      stroke-width: 1.5;
       overflow: visible;
+      opacity: 0.5;
+      mask-image: radial-gradient(var(--hole, 22rem 21rem) at 50% 50%, transparent 90%, #000 100%);
+    }
+
+    @media (min-width: 768px) {
+      .rings {
+        --hole: 40rem 17rem;
+      }
     }
 
     .rings ellipse {
-      stroke: var(--art-lavender);
-      opacity: 0.32;
       transform-origin: center;
       transform-box: fill-box;
       animation: ripple 9s cubic-bezier(0.16, 1, 0.3, 1) infinite;
     }
 
-    .rings ellipse:nth-child(2) {
-      stroke: var(--art-cyan);
-      opacity: 0.26;
-      animation-delay: -1.8s;
+    .rings ellipse:nth-of-type(2) {
+      animation-delay: -2.25s;
     }
 
-    .rings ellipse:nth-child(3) {
-      opacity: 0.2;
-      animation-delay: -3.6s;
+    .rings ellipse:nth-of-type(3) {
+      animation-delay: -4.5s;
     }
 
-    .rings ellipse:nth-child(4) {
-      stroke: var(--art-cyan);
-      opacity: 0.15;
-      animation-delay: -5.4s;
-    }
-
-    .rings ellipse:nth-child(5) {
-      opacity: 0.1;
-      animation-delay: -7.2s;
+    .rings ellipse:nth-of-type(4) {
+      animation-delay: -6.75s;
     }
 
     @keyframes ripple {
@@ -262,10 +278,16 @@ const stepArt = ['reverb', 'beat', 'echo'] as const;
     }
 
     /* Outline-and-echo lockup: white letters, a lime outline copy offset behind them. */
+    .lockup-wrap {
+      position: relative;
+    }
+
+    /* Leans forward like the reference lockups; the echo is inside the same box, so it leans too. */
     .lockup {
       position: relative;
       isolation: isolate;
       max-inline-size: 13ch;
+      transform: skewX(-9deg);
     }
 
     .lockup::before {
@@ -280,17 +302,20 @@ const stepArt = ['reverb', 'beat', 'echo'] as const;
       pointer-events: none;
     }
 
-    /* Sticker on the lockup's corner, like the chips on a recap slide. */
+    /* Sticker slapped on the lockup's top-left corner, like the chips on a recap slide. */
     .sticker {
-      order: -1;
-      margin-block-end: calc(-1 * var(--space-md));
+      position: absolute;
+      inset-block-start: -1.9rem;
+      inset-inline-start: -0.25rem;
+      z-index: 1;
       padding: var(--space-xs) var(--space-md);
       background: var(--accent);
       color: var(--on-accent);
       border-radius: var(--radius-pill);
       font: 800 var(--fs-caption) / 1.4 var(--font-display);
       font-stretch: 112%;
-      rotate: -4deg;
+      rotate: -7deg;
+      box-shadow: 0 6px 16px -6px rgb(0 0 0 / 0.7);
     }
 
     .hero-sub {
@@ -345,37 +370,39 @@ const stepArt = ['reverb', 'beat', 'echo'] as const;
     }
 
     .slide {
-      --field-zone: 9rem;
+      --field-zone: 8rem;
       position: relative;
       isolation: isolate;
       display: flex;
       flex-direction: column;
+      align-items: center;
+      justify-content: center;
       gap: var(--space-md);
-      padding: calc(var(--field-zone) + var(--space-md)) var(--space-lg) var(--space-lg);
+      min-block-size: 32rem;
+      padding: calc(var(--field-zone) + var(--space-sm)) var(--space-lg);
       overflow: hidden;
-      background: var(--ink);
-      border: 1px solid var(--hairline);
+      background: var(--surface);
       border-radius: var(--radius-sheet);
+      text-align: center;
     }
 
-    /* The field owns a fixed zone at one edge and fades out before the numeral starts. */
+    /* Fields bleed in from both edges, as on the recap slides; the middle stays solid for the copy. */
     .slide :global(.slide-field) {
       position: absolute;
       inset-inline: 0;
-      inset-block-start: 0;
       z-index: -1;
-      block-size: calc(var(--field-zone) + var(--space-md));
-      mask-image: linear-gradient(to bottom, #000 45%, transparent);
+      block-size: calc(var(--field-zone) + var(--space-lg));
     }
 
-    /* Middle slide flips the field to the bottom edge, as the recap slides alternate. */
-    .slide--2 {
-      padding-block: var(--space-lg) calc(var(--field-zone) + var(--space-md));
+    .slide :global(.slide-field--top) {
+      inset-block-start: 0;
+      mask-image: linear-gradient(to bottom, #000 40%, transparent);
     }
 
-    .slide--2 :global(.slide-field) {
-      inset-block: auto 0;
-      mask-image: linear-gradient(to top, #000 45%, transparent);
+    .slide :global(.slide-field--bottom) {
+      inset-block-end: 0;
+      scale: -1 -1;
+      mask-image: linear-gradient(to bottom, #000 40%, transparent);
     }
 
     .slide-num {
@@ -400,6 +427,7 @@ const stepArt = ['reverb', 'beat', 'echo'] as const;
     .slide-copy {
       display: grid;
       gap: var(--space-sm);
+      max-inline-size: 30ch;
     }
 
     .slide-copy h3 {
@@ -430,7 +458,8 @@ const stepArt = ['reverb', 'beat', 'echo'] as const;
       }
 
       .slide {
-        --field-zone: 11rem;
+        --field-zone: 9rem;
+        min-block-size: 36rem;
       }
 
       /* Stagger the line-up so it reads as three slides, not a card grid. */

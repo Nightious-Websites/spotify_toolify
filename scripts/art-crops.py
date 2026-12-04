@@ -74,8 +74,8 @@ def export(name, im):
             r.save(tmp.name)
             subprocess.run(
                 ['ffmpeg', '-v', 'error', '-y', '-i', tmp.name, '-map_metadata', '-1',
-                 '-c:v', 'libaom-av1', '-still-picture', '1', '-crf', '30', '-b:v', '0',
-                 '-cpu-used', '4', '-pix_fmt', 'yuv420p', base + '.avif'],
+                 '-c:v', 'libaom-av1', '-still-picture', '1', '-crf', '18', '-b:v', '0',
+                 '-cpu-used', '4', '-pix_fmt', 'yuv444p', base + '.avif'],
                 check=True,
             )
         origin = (f'Crop of third-party campaign texture {os.path.basename(source(CROPS[name][0]))} '
