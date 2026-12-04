@@ -1,90 +1,371 @@
 ---
 import { env } from 'cloudflare:workers';
 import Base from '../layouts/Base.astro';
+import OrbArt from '../components/OrbArt.astro';
 import { brand, copy, routes } from '../config/site';
 
 const siteKey = env.TURNSTILE_SITE_KEY;
-const { errors, updates } = copy;
+const { errors, updates, hero, how, example, trust } = copy;
 // Copy handed to the page script as data, never inlined into executable script.
 const data = JSON.stringify({
   errors,
   submit: updates.submit,
   submitLoading: updates.submitLoading,
 }).replace(/</g, '\\u003c');
+const iconFor = { agrees: 'i-check', differs: 'i-differs', missing: 'i-missing' } as const;
 ---
 
 <Base title={brand.title} description={brand.description} path={routes.home}>
-      <div class="container section stack">
-      <h1>{copy.hero.h1}</h1>
+  <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+    <symbol id="i-check" viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9"></path></symbol>
+    <symbol id="i-differs" viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"></path></symbol>
+    <symbol id="i-missing" viewBox="0 0 20 20"><path d="M5 10h10"></path></symbol>
+  </svg>
 
-      <section id="updates" aria-labelledby="updates-heading">
+  <section class="container section hero">
+    <div class="hero-text">
+      <p class="label eyebrow">{hero.eyebrow}</p>
+      <h1 class="display">{hero.h1}</h1>
+      <p class="hero-sub">{hero.sub}</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary hero-cta" href={routes.finder}>{hero.cta}</a>
+        <a class="tap" href="#how">{hero.cta2}</a>
+      </div>
+      <p class="caption">{hero.note}</p>
+    </div>
+    <OrbArt />
+  </section>
+
+  <section id="how" class="container section" aria-labelledby="how-heading">
+    <div class="section-body">
+      <h2 id="how-heading">{how.heading}</h2>
+      <ol class="steps">
+        {
+          how.steps.map((step, i) => (
+            <li class="panel stack">
+              <span class="label chip">{i + 1}</span>
+              <h3>{step.title}</h3>
+              <p>{step.body}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="container section" aria-labelledby="example-heading">
+    <div class="section-body example">
+      <h2 id="example-heading">{example.heading}</h2>
+      <div class="panel stack example-card">
+        <p class="label chip">{example.label}</p>
+        <dl class="ex-rows">
+          {
+            example.rows.map((row) => (
+              <div class={`ex-row ex-${row.kind}`}>
+                <dt>{row.label}</dt>
+                <dd>
+                  {row.value && <span class="ex-value">{row.value}</span>}
+                  <span class="ex-status">
+                    <svg class="icon" aria-hidden="true" focusable="false">
+                      <use href={`#${iconFor[row.kind]}`} />
+                    </svg>
+                    <span>{example.statusPrefix} {row.status}</span>
+                  </span>
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+        <p class="caption">{example.caption}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="container section" aria-labelledby="trust-heading">
+    <div class="section-body">
+      <h2 id="trust-heading">{trust.heading}</h2>
+      <div class="panel">
+        <ul class="trust-list">
+          {
+            trust.items.map((item) => (
+              <li>
+                <svg class="icon" aria-hidden="true" focusable="false">
+                  <use href="#i-check" />
+                </svg>
+                <span>{item}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="updates" class="container section" aria-labelledby="updates-heading">
+    <div class="section-body updates">
+      <div class="stack">
         <h2 id="updates-heading">{updates.heading}</h2>
-        <p>{updates.sub}</p>
-
-        <div id="signup-panel">
-          <form id="signup" method="post" novalidate>
-            <div>
-              <label for="email">{updates.emailLabel}</label>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                autocomplete="email"
-                inputmode="email"
-                autocapitalize="off"
-                spellcheck="false"
-                maxlength="254"
-                placeholder={updates.emailPlaceholder}
-                aria-describedby="email-helper"
-                required
-              />
-              <p id="email-helper">{updates.emailHelper}</p>
-              <p id="email-error" hidden></p>
-            </div>
-
-            <div>
-              <label for="consent">
-                <input id="consent" name="consent" type="checkbox" aria-describedby="consent-note" required />
-                {updates.consent}
-              </label>
-              <p id="consent-note">
-                {
-                  updates.consentNote.map((s) =>
-                    typeof s === 'string' ? s : <a href={s.href}>{s.text}</a>,
-                  )
-                }
-              </p>
-              <p id="consent-error" hidden></p>
-            </div>
-
-            <div id="turnstile-slot" class="turnstile-slot" data-sitekey={siteKey}></div>
-
-            <div id="form-alert" role="alert" tabindex="-1"></div>
-            <button id="submit" class="btn btn-primary" type="submit">{updates.submit}</button>
-          </form>
-          <noscript><p>{errors.noscript}</p></noscript>
-          <div id="form-status" role="status"></div>
-        </div>
-
-        <template id="success">
-          <h3 tabindex="-1">{updates.successHeading}</h3>
-          <p>
-            {
-              updates.successBody.map((s) =>
-                typeof s === 'string' ? s : <a href={s.href}>{s.text}</a>,
-              )
-            }
-          </p>
-        </template>
-        <script id="page-copy" type="application/json" set:html={data} />
-      </section>
+        <p class="updates-sub">{updates.sub}</p>
       </div>
 
-    <style>
-      .turnstile-slot {
-        min-height: 65px;
+      <div id="signup-panel" class="panel">
+        <form id="signup" method="post" novalidate>
+          <div>
+            <label for="email">{updates.emailLabel}</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              inputmode="email"
+              autocapitalize="off"
+              spellcheck="false"
+              maxlength="254"
+              placeholder={updates.emailPlaceholder}
+              aria-describedby="email-helper"
+              required
+            />
+            <p id="email-helper" class="caption">{updates.emailHelper}</p>
+            <p id="email-error" hidden></p>
+          </div>
+
+          <div>
+            <label for="consent">
+              <input id="consent" name="consent" type="checkbox" aria-describedby="consent-note" required />
+              {updates.consent}
+            </label>
+            <p id="consent-note" class="caption">
+              {
+                updates.consentNote.map((s) =>
+                  typeof s === 'string' ? s : <a href={s.href}>{s.text}</a>,
+                )
+              }
+            </p>
+            <p id="consent-error" hidden></p>
+          </div>
+
+          <div id="turnstile-slot" class="turnstile-slot" data-sitekey={siteKey}></div>
+
+          <div id="form-alert" role="alert" tabindex="-1"></div>
+          <button id="submit" class="btn btn-primary" type="submit">{updates.submit}</button>
+        </form>
+        <noscript><p>{errors.noscript}</p></noscript>
+        <div id="form-status" role="status"></div>
+      </div>
+
+      <template id="success">
+        <h3 tabindex="-1">{updates.successHeading}</h3>
+        <p>
+          {
+            updates.successBody.map((s) =>
+              typeof s === 'string' ? s : <a href={s.href}>{s.text}</a>,
+            )
+          }
+        </p>
+      </template>
+      <script id="page-copy" type="application/json" set:html={data} />
+    </div>
+  </section>
+
+  <style>
+    .sprite {
+      position: absolute;
+    }
+
+    .icon {
+      flex: none;
+      inline-size: 20px;
+      block-size: 1.5rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .chip {
+      align-self: flex-start;
+      padding: var(--space-xs) var(--space-md);
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius-pill);
+    }
+
+    .section-body {
+      display: grid;
+      gap: var(--space-2xl);
+    }
+
+    /* Hero: text, then art. 7 / 5 columns from 1024px. Sized to content, no viewport units. */
+    .hero {
+      overflow-x: clip;
+      display: grid;
+      gap: var(--space-2xl);
+      align-items: center;
+    }
+
+    .hero-text {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-md);
+    }
+
+    .eyebrow {
+      color: var(--text-2);
+    }
+
+    .hero-sub {
+      max-inline-size: var(--measure);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      column-gap: var(--space-lg);
+      row-gap: var(--space-sm);
+      inline-size: 100%;
+    }
+
+    .hero-cta {
+      flex: 1 1 100%;
+      max-inline-size: 360px;
+    }
+
+    @media (min-width: 768px) {
+      .hero-cta {
+        flex: none;
       }
-    </style>
+    }
+
+    @media (min-width: 1024px) {
+      .hero {
+        grid-template-columns: 7fr 5fr;
+        gap: var(--space-xl);
+      }
+    }
+
+    .steps {
+      display: grid;
+      gap: var(--space-lg);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    @media (min-width: 768px) {
+      .steps {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .example,
+      .updates {
+        grid-template-columns: 1fr minmax(0, var(--panel));
+        align-items: start;
+        column-gap: var(--space-xl);
+      }
+    }
+
+    .example-card {
+      max-inline-size: var(--panel);
+      inline-size: 100%;
+    }
+
+    .ex-rows {
+      margin: 0;
+    }
+
+    .ex-row {
+      display: flex;
+      flex-wrap: wrap;
+      column-gap: var(--space-md);
+      row-gap: var(--space-xs);
+      padding-block: var(--space-md);
+      border-block-start: 1px solid var(--hairline);
+    }
+
+    .ex-row dt {
+      flex: 1 1 8rem;
+      font-size: var(--fs-caption);
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--text-2);
+    }
+
+    .ex-row dd {
+      flex: 1 1 11rem;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      margin: 0;
+    }
+
+    .ex-value {
+      font-weight: 700;
+    }
+
+    .ex-status {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-xs);
+    }
+
+    .ex-agrees .icon {
+      color: var(--accent);
+    }
+
+    .ex-differs .icon,
+    .ex-missing .icon {
+      color: var(--text-2);
+    }
+
+    .trust-list {
+      display: grid;
+      gap: var(--space-md);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .trust-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+    }
+
+    .trust-list .icon {
+      color: var(--heading);
+    }
+
+    @media (min-width: 768px) {
+      .trust-list {
+        grid-template-columns: 1fr 1fr;
+        column-gap: var(--space-xl);
+      }
+    }
+
+    .updates-sub {
+      max-inline-size: var(--measure);
+    }
+
+    #signup-panel {
+      max-inline-size: var(--panel);
+      inline-size: 100%;
+    }
+
+    #signup {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .turnstile-slot {
+      min-height: 65px;
+    }
+  </style>
+
     <script>
       type Turnstile = {
         render(el: HTMLElement, o: Record<string, unknown>): string;

@@ -1,0 +1,107 @@
+---
+// Original twin-orb art: two overlapping translucent rings (aqua, amber) over soft contour blobs.
+// Drawn from the UI-SPEC description only. Decorative, so hidden from assistive tech.
+---
+
+<div class="orb-art" aria-hidden="true">
+  <svg viewBox="0 0 400 320" focusable="false">
+    <defs>
+      <filter id="orb-soft" x="-40%" y="-40%" width="180%" height="180%">
+        <feGaussianBlur stdDeviation="30"></feGaussianBlur>
+      </filter>
+    </defs>
+    <g filter="url(#orb-soft)">
+      <ellipse class="blob blob-indigo" cx="120" cy="110" rx="130" ry="86"></ellipse>
+      <ellipse class="blob blob-violet" cx="290" cy="235" rx="120" ry="80"></ellipse>
+      <ellipse class="blob blob-coral drift-blob" cx="330" cy="60" rx="64" ry="46"></ellipse>
+    </g>
+    <g class="contours">
+      <ellipse cx="200" cy="160" rx="190" ry="140"></ellipse>
+      <ellipse cx="200" cy="160" rx="160" ry="116"></ellipse>
+      <ellipse cx="200" cy="160" rx="130" ry="92"></ellipse>
+    </g>
+    <circle class="orb orb-aqua" cx="158" cy="160" r="86"></circle>
+    <circle class="orb orb-amber" cx="242" cy="160" r="86"></circle>
+  </svg>
+</div>
+
+<style>
+  .orb-art {
+    inline-size: 100%;
+    block-size: 280px;
+  }
+
+  @media (min-width: 1024px) {
+    .orb-art {
+      block-size: 400px;
+    }
+  }
+
+  svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+  }
+
+  .blob {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .blob-indigo {
+    fill: var(--art-indigo);
+  }
+
+  .blob-violet {
+    fill: var(--art-violet);
+    opacity: 0.7;
+  }
+
+  .blob-coral {
+    fill: var(--art-coral);
+    opacity: 0.45;
+  }
+
+  .contours ellipse {
+    fill: none;
+    stroke: var(--art-violet);
+    stroke-width: 1;
+    opacity: 0.35;
+  }
+
+  .orb {
+    stroke-width: 6;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .orb-aqua {
+    fill: color-mix(in oklab, var(--art-aqua) 14%, transparent);
+    stroke: var(--art-aqua);
+    animation: drift-a 24s ease-in-out infinite alternate;
+  }
+
+  .orb-amber {
+    fill: color-mix(in oklab, var(--art-amber) 14%, transparent);
+    stroke: var(--art-amber);
+    animation: drift-b 24s ease-in-out infinite alternate;
+  }
+
+  .drift-blob {
+    animation: drift-b 24s ease-in-out infinite alternate;
+  }
+
+  /* Slow drift, transform only. */
+  @keyframes drift-a {
+    to {
+      transform: translate(-10px, 6px);
+    }
+  }
+
+  @keyframes drift-b {
+    to {
+      transform: translate(10px, -6px);
+    }
+  }
+</style>
