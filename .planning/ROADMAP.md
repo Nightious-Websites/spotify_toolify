@@ -22,6 +22,16 @@ Revised 2026-12-03 after the plan review (`.planning/research/2026-12-03-PLAN-RE
 
 **Requirements:** HOME-01, BRAND-01, LEGAL-01 (waitlist scope). **UI hint:** yes.
 
+**Plans:** 6 plans
+
+Plans:
+- [ ] 01-01-PLAN.md — Pinned toolchain and the signup tracer: home page to Worker to Turnstile to local D1 (wave 1)
+- [ ] 01-02-PLAN.md — Self-serve removal endpoint and the full server test suite: edges, abuse paths, rate limit (wave 2)
+- [ ] 01-03-PLAN.md — Design tokens, shared layout and footer, and the home page that explains the finder, plus the OG image (wave 2)
+- [ ] 01-04-PLAN.md — Complete signup form states, the /remove page and the static security headers (wave 3)
+- [ ] 01-05-PLAN.md — Draft privacy notice and terms, 404 page, brand guard script and README (wave 3)
+- [ ] 01-06-PLAN.md — Phase smoke over all pages, Impeccable audit and the owner's screenshot review (wave 4)
+
 ## Phase 2: Free Audio Twin Finder
 
 **Goal:**
