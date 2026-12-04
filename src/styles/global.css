@@ -326,6 +326,11 @@ input[type='checkbox'] {
   gap: var(--space-lg);
 }
 
+/* An author display beats the UA [hidden] rule; form.ts hides the body on success. */
+[data-form-body][hidden] {
+  display: none;
+}
+
 .field > :is(.caption, [data-error-for]) {
   margin-block-start: var(--space-sm);
 }
