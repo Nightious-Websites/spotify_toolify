@@ -1,0 +1,57 @@
+---
+import Base from './Base.astro';
+import DraftNote from '../components/DraftNote.astro';
+import type { LegalSection } from '../config/legal-text';
+import { brand, copy } from '../config/site';
+
+interface Props {
+  title: string;
+  path: string;
+  sections: LegalSection[];
+}
+
+const { title, path, sections } = Astro.props;
+---
+
+<Base title={`${title} | ${brand.name}`} description={brand.description} path={path}>
+  <section class="container section">
+    <div class="legal panel stack">
+      <header class="stack head">
+        <h1>{title}</h1>
+        <p class="caption">{copy.legal.updated}</p>
+      </header>
+      {
+        sections.map((s) => (
+          <section class="stack" aria-labelledby={s.id}>
+            <h2 id={s.id}>{s.heading}</h2>
+            <DraftNote />
+            {s.body.map((para) => (
+              <p>
+                {para.map((seg) => (typeof seg === 'string' ? seg : <a href={seg.href}>{seg.text}</a>))}
+              </p>
+            ))}
+          </section>
+        ))
+      }
+    </div>
+  </section>
+</Base>
+
+<style>
+  .legal {
+    max-inline-size: var(--measure);
+    gap: var(--space-xl);
+  }
+
+  .head {
+    gap: var(--space-sm);
+  }
+
+  .legal section {
+    gap: var(--space-md);
+  }
+
+  .legal a {
+    overflow-wrap: anywhere;
+  }
+</style>

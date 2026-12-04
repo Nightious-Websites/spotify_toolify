@@ -1,0 +1,7 @@
+---
+import LegalPage from '../layouts/LegalPage.astro';
+import { termsSections } from '../config/legal-text';
+import { copy, routes } from '../config/site';
+---
+
+<LegalPage title={copy.terms.title} path={routes.terms} sections={termsSections} />

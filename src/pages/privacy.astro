@@ -1,0 +1,7 @@
+---
+import LegalPage from '../layouts/LegalPage.astro';
+import { privacySections } from '../config/legal-text';
+import { copy, routes } from '../config/site';
+---
+
+<LegalPage title={copy.privacy.title} path={routes.privacy} sections={privacySections} />

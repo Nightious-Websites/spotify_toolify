@@ -1,0 +1,36 @@
+---
+import { copy, legal } from '../config/site';
+---
+
+{
+  !legal.reviewed && (
+    <p class="draft-note caption">
+      <svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 20 20">
+        <path d="M10 3v8M10 15v.5" />
+      </svg>
+      {copy.legal.draftNote}
+    </p>
+  )
+}
+
+<style>
+  .draft-note {
+    display: flex;
+    gap: var(--space-sm);
+    align-items: flex-start;
+    padding: var(--space-sm) var(--space-md);
+    background: var(--ink);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-input);
+  }
+
+  .icon {
+    flex: none;
+    inline-size: 20px;
+    block-size: 20px;
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+</style>
