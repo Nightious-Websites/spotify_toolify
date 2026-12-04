@@ -47,7 +47,7 @@ Build the Toolify landing page (Astro on Cloudflare Workers) explaining the Audi
 - `.planning/phases/01-toolify-landing-and-waitlist/01-NOTES.md` — carried brand decisions, deploy blockers
 - `PRODUCT.md` — brand commitments, accessibility (WCAG 2.2 AA, mobile-first), stack
 - `.planning/research/2026-12-03-PLAN-REVIEW.md` R2 — why no "Spotify"/"Spot" in any identifier
-- `.planning/phases/02-free-audio-twin-finder/02-RESEARCH.md` §brand config, §privacy policy — single brand-config module; privacy-notice contents (historical: says Next.js/Supabase, Workers now decided)
+- `.planning/research/pre-workers/02-RESEARCH.md` §brand config, §privacy policy — single brand-config module; privacy-notice contents (historical: says Next.js/Supabase, Workers now decided)
 - `.mwgrc` — modern-web-guidance baseline `newly`
 
 </canonical_refs>

@@ -4,9 +4,9 @@ milestone: v1.0
 current_phase: 1
 current_phase_name: Toolify Landing and Waitlist
 status: planning
-stopped_at: Phase 1 context gathered
-last_updated: "2026-12-04T00:22:27.621Z"
-state_head: ca6a768143f2b1f239f266676de46fdba7a2ed03
+stopped_at: Phase 1 UI-SPEC approved
+last_updated: "2026-12-04T01:04:55.764Z"
+state_head: c914b52a0189aca352312e7c81596f598c9542fa
 progress:
   total_phases: 4
   completed_phases: 0
@@ -32,15 +32,19 @@ Status: Planning. On 2026-12-03 the landing page was split into its own Phase 1 
 
 ## Next Action
 
-1. Phase 1 context captured (`phases/01-toolify-landing-and-waitlist/01-CONTEXT.md`).
-2. `/gsd-ui-phase 1`, then `/gsd-plan-phase 1`, then execute. Launch blockers below gate deploy only, not build.
-3. Finder (Phase 2): settle the "Before Phase 2 (finder) 1A launches" items, then `/gsd-discuss-phase 2` with re-research for Workers.
+1. Phase 1 context and UI-SPEC approved. Next: `/gsd-autonomous` (all 4 phases, one branch per phase) once the owner says go.
+2. Phases 2–4 must be **re-researched for Workers** at plan time. The pre-Workers research is archived at `.planning/research/pre-workers/` and serves as input only, not as the current RESEARCH.md.
+3. The blockers below gate deploy or go-live only, not build. Autonomous runs continue past them, and no deploy happens without the owner.
 
 Research and drafts are not approval to implement or deploy.
 
 ## Decisions (2026-12-03 plan review, user)
 
 Name Toolify / `toolify.services`. Order: landing → finder (launches alone) → partners → paid tools. Phase 1 is an Audio Twin "finder coming soon" teaser with a waitlist, and other tools are teased as "coming" with an optional opt-in (changed 2026-12-03; no clue data in Phase 1). Billing folded into the first paid tool. Narrowed filters with evidence-only disclosure. 60-day post expiry. Operator in the USA (Florida). Paid tools are upload-only and run in the browser; Spotify sign-in, API tools and live tracking are in the backlog. Downloader dropped. Plain playlist links, no embeds. Pricing decided before Creem go-live.
+
+**Automation (2026-12-03, user):** run autonomously through all 4 phases (`mode: yolo`, `auto_advance`, gates off, discuss in `assumptions` mode, `git.branching_strategy: phase`). Stop for logins and secrets, deploys, decisions with no default, and the `impeccable shot` review at UI phase ends.
+
+**Phase 2 stack (2026-12-03, user):** finder sign-in is **email OTP** as FIND-01 states (supersedes the earlier 'no OTP' note). The OTP sender is **Qboxmail**: verify SMTP from Workers (`cloudflare:sockets` on port 465/587) or an HTTP API during Phase 2 research. Database and auth: **D1 + Better Auth**.
 
 **Phase 1 discussion (2026-12-03, `01-CONTEXT.md`):** one optional, unticked opt-in for all future Toolify launches; single opt-in (supersedes double opt-in); D1, no email sender; self-serve removal form; Claude drafts legal pages with a `{CONTROLLER}` placeholder; keep Toolify; Phase 1 built now, deploys with the Phase 2 finder (no teaser deploy).
 
@@ -52,24 +56,23 @@ Name Toolify / `toolify.services`. Order: landing → finder (launches alone) �
 - Legal entity form (sole proprietor or LLC).
 
 **Before Phase 2 (finder) 1A launches**
-- Finder sign-in: user said 'no OTP'; method to be decided in /gsd-discuss-phase 2.
-- Database, auth and email on Workers (D1 + Better Auth, or Supabase from Workers). Stack itself is decided: Astro on Cloudflare Workers + Turnstile.
+- Qboxmail account, sending domain (SPF/DKIM/DMARC on toolify.services) and SMTP credentials (owner action; local dev uses a stub sender).
 - Art 27 EU/UK representatives, decided with counsel.
 - Named moderator(s) and a backup.
 - Budget caps.
-- Account-inactivity deletion period (12 months proposed).
-- Whether to add Google or Apple sign-in.
-- Strong-match alert clue count K (default 1).
+- Account-inactivity deletion period: build with 12 months (default; owner may change before launch).
+- Google or Apple sign-in: not in 1A (default); revisit after launch.
+- Strong-match alert clue count K: build with 1 (default).
 
 **Phase 3**
-- Confirm that a two-way federated lookup satisfies "exchange posts in both directions" (PART-02).
+- PART-02: build the two-way federated lookup as the reading of "exchange posts in both directions" (default); owner confirms before partner go-live.
 - Counsel for the data-sharing agreement and the Art 26 arrangement.
 - External reviewer for the v1 embed.
 
 **Phase 4**
 - Written legal opinion on charging for export analysis.
 - Creem written pre-clearance; legal entity and tax residence on Creem's supported list.
-- Pricing model and price.
+- Pricing model and price: build with config placeholders; owner sets them before Creem go-live. Creem test-mode keys are an owner action.
 - Whether to contact Last.fm about commercial use.
 - Demand gate (count of "notify me" opt-ins).
 
@@ -77,9 +80,9 @@ Name Toolify / `toolify.services`. Order: landing → finder (launches alone) �
 
 ## Session
 
-**Last session:** 2026-12-04T00:22:27.588Z
-**Stopped at:** Phase 1 context gathered
-**Resume file:** .planning/phases/01-toolify-landing-and-waitlist/01-CONTEXT.md
+**Last session:** 2026-12-04T01:04:55.721Z
+**Stopped at:** Phase 1 UI-SPEC approved
+**Resume file:** .planning/phases/01-toolify-landing-and-waitlist/01-UI-SPEC.md
 
 ## Accumulated Context
 

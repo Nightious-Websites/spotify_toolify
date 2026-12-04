@@ -10,10 +10,10 @@
 Not legal advice. All effort figures are estimates for a solo developer.
 
 **Evidence files** (research written before the restructure carries a review note at the top):
-- Phase 1: `phases/02-free-audio-twin-finder/02-RESEARCH.md`
-- Phase 2: `phases/03-partner-network/03-RESEARCH.md` (was `02-partner-network-and-finder-launch`)
-- Phase 3 (was Phase 4): `phases/04-paid-tools-and-billing/04-RESEARCH.md`
-- Billing (was Phase 3): `phases/04-paid-tools-and-billing/04-BILLING-RESEARCH.md`
+- Phase 1: `.planning/research/pre-workers/02-RESEARCH.md`
+- Phase 2: `.planning/research/pre-workers/03-RESEARCH.md` (was `02-partner-network-and-finder-launch`)
+- Phase 3 (was Phase 4): `.planning/research/pre-workers/04-RESEARCH.md`
+- Billing (was Phase 3): `.planning/research/pre-workers/04-BILLING-RESEARCH.md`
 
 **Plan-checker results on the original drafts:**
 

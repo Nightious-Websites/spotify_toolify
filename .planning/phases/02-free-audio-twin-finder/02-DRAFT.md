@@ -1,6 +1,6 @@
 # Phase 2: Free Audio Twin Finder — draft implementation plan
 
-**Status:** Revised 2026-12-03 after plan review (`.planning/research/2026-12-03-PLAN-REVIEW.md`). Not approved for execution. Finish the GSD phase discussion, UI-SPEC, executable plans, plan check and security review first. Canonical references: `.planning/PROJECT.md`, `.planning/REQUIREMENTS.md`, `.planning/ROADMAP.md`, `02-DISCUSSION-NOTES.md` (locked decisions), `02-RESEARCH.md` (evidence; written before the rename, so it still says "SpotifyHub").
+**Status:** Revised 2026-12-03 after plan review (`.planning/research/2026-12-03-PLAN-REVIEW.md`). Not approved for execution. Finish the GSD phase discussion, UI-SPEC, executable plans, plan check and security review first. Canonical references: `.planning/PROJECT.md`, `.planning/REQUIREMENTS.md`, `.planning/ROADMAP.md`, `02-DISCUSSION-NOTES.md` (locked decisions), `.planning/research/pre-workers/02-RESEARCH.md` (evidence; written before the rename, so it still says "SpotifyHub").
 
 ## Decisions recorded in review (2026-12-03, user)
 
@@ -15,7 +15,7 @@
 
 Legal entity form (sole proprietor or LLC). Trademark clearance for "Toolify": toolify.ai is an existing AI-tools directory, and no USPTO/EUIPO search has been done. Named moderator(s) and a backup. Budget caps. Account-inactivity deletion period (12 months proposed). Whether to add Google or Apple sign-in to cut email volume. Strong-match alert clue count K (default 1).
 
-## Release slices and estimates (solo developer, estimates from `02-RESEARCH.md` Gap 1)
+## Release slices and estimates (solo developer, estimates from `.planning/research/pre-workers/02-RESEARCH.md` Gap 1)
 
 | Slice | Scope | Effort | Target |
 |---|---|---|---|
@@ -28,7 +28,7 @@ Dates assume a full-time start on 2026-12-04 and are not commitments. Competing 
 
 1. **Foundation (1A unless marked).** Astro on Cloudflare Workers with Cloudflare Turnstile (stack confirmed 2026-12-03, `PRODUCT.md`). Database, auth and email providers are open (D1 + Better Auth, or Supabase from Workers; Resend likely). The Supabase/RLS, Vercel and cost details below come from the superseded Next.js + Supabase + Vercel recommendation and must be re-researched for Workers before executable plans. Pin exact package versions and commit the lockfile, using releases at least 7 days old. Keep the brand name, domain, sender and OG strings in one config module.
    - Email capacity (OPS-01): sign-in by 6-digit email OTP (not magic links, which break in in-app browsers) with long sessions. Raise Supabase's auth email limit (default 30/hour with custom SMTP) above the agreed peak hour. Apply for Amazon SES production access on day 1 as overflow. On a provider 429, keep the post draft in `localStorage`.
-   - Budget alarms (OPS-01): Vercel alerts at $50 and $150, Supabase spend cap on, Resend alert at 80% of the plan, daily signup and email counts posted to Discord. Expected cost is about $65/month at the floor and $480–1,050 in a 200k-signup spike month (`02-RESEARCH.md` Gap 5).
+   - Budget alarms (OPS-01): Vercel alerts at $50 and $150, Supabase spend cap on, Resend alert at 80% of the plan, daily signup and email counts posted to Discord. Expected cost is about $65/month at the floor and $480–1,050 in a 200k-signup spike month (`.planning/research/pre-workers/02-RESEARCH.md` Gap 5).
    - Daily Supabase Pro backups (7-day retention). Moderation runs as SQL functions with an audit log and MFA on the dashboard account.
    - 1B: CI, a restore drill with a stated RTO, monitoring dashboards, the full design system, and an admin UI with MFA.
 

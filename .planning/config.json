@@ -1,19 +1,20 @@
 {
-  "mode": "interactive",
+  "mode": "yolo",
   "granularity": "standard",
   "model_profile": "balanced",
   "workflow": {
     "research": true,
     "plan_check": true,
     "verifier": true,
-    "auto_advance": false,
+    "auto_advance": true,
     "nyquist_validation": true,
     "ui_phase": true,
     "ui_safety_gate": true,
     "ui_review": true,
     "code_review": true,
     "security_enforcement": true,
-    "ai_integration_phase": true
+    "ai_integration_phase": true,
+    "discuss_mode": "assumptions"
   },
   "parallelization": {
     "enabled": true,
@@ -22,14 +23,14 @@
     "max_concurrent_agents": 3
   },
   "git": {
-    "branching_strategy": "none"
+    "branching_strategy": "phase"
   },
   "planning": {
     "commit_docs": true
   },
   "gates": {
-    "execute_next_plan": true,
-    "confirm_transition": true,
-    "confirm_milestone_scope": true
+    "execute_next_plan": false,
+    "confirm_transition": false,
+    "confirm_milestone_scope": false
   }
 }

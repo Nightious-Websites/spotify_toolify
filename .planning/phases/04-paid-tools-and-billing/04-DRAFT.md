@@ -1,6 +1,6 @@
 # Phase 4: Paid Tools and Billing — draft implementation plan
 
-**Status:** Revised 2026-12-03 after the plan review (`.planning/research/2026-12-03-PLAN-REVIEW.md`). Not approved for execution. This phase (numbered 3 until the landing split on 2026-12-03) merges the original Phase 3 (Subscription Foundation) and Phase 4 (Paid Tools): billing goes live only together with the first cleared tool (user decision). Evidence lives in `04-RESEARCH.md` (tools, policy, pinned upstreams) and `04-BILLING-RESEARCH.md` (Creem, consumer law, pricing). Both were written under the old numbering.
+**Status:** Revised 2026-12-03 after the plan review (`.planning/research/2026-12-03-PLAN-REVIEW.md`). Not approved for execution. This phase (numbered 3 until the landing split on 2026-12-03) merges the original Phase 3 (Subscription Foundation) and Phase 4 (Paid Tools): billing goes live only together with the first cleared tool (user decision). Evidence lives in `.planning/research/pre-workers/04-RESEARCH.md` (tools, policy, pinned upstreams) and `.planning/research/pre-workers/04-BILLING-RESEARCH.md` (Creem, consumer law, pricing). Both were written under the old numbering.
 
 ## Decisions recorded in review (2026-12-03, user)
 
@@ -36,7 +36,7 @@ Target: around early January 2027. Spotify delivers the extended history in up t
    - Ask Creem support for written pre-clearance. Quote the tool description ("analyses the user's own data export in their browser; no Spotify API, no downloading") and describe the finder as a music community, not dating or people-search (both are on Creem's prohibited list). If the finder is refused, host it on a separate domain.
 
 1. **Clearance (HUB-01, QUAL-02).**
-   - All five upstreams are **reference only**; record their pinned SHAs as listed in `04-RESEARCH.md`.
+   - All five upstreams are **reference only**; record their pinned SHAs as listed in `.planning/research/pre-workers/04-RESEARCH.md`.
    - Port only the MIT spotify-dedup matching rule (about 40 lines) and the field knowledge from piebro, with a NOTICE file. Copy no your_spotify client code: it is GPL-3.0, and shipping it in a JS bundle counts as conveying.
    - Tool pages load nothing from Spotify (no embeds, cover art or API calls), only plain links.
    - Record a go/no-go decision for each tool, with the reviewer named.

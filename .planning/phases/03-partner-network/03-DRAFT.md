@@ -1,8 +1,8 @@
 # Phase 3: Partner Network — draft implementation plan
 
-**Status:** Revised 2026-12-03 after the plan review (`.planning/research/2026-12-03-PLAN-REVIEW.md`). Not approved for execution. This phase follows the Phase 2 finder launch and no longer gates it (user decision, 2026-12-03). Canonical references: `.planning/PROJECT.md`, `.planning/REQUIREMENTS.md`, `02-DRAFT.md`, and `03-RESEARCH.md` (written before the rename, so it still says "SpotifyHub" and "finder launch").
+**Status:** Revised 2026-12-03 after the plan review (`.planning/research/2026-12-03-PLAN-REVIEW.md`). Not approved for execution. This phase follows the Phase 2 finder launch and no longer gates it (user decision, 2026-12-03). Canonical references: `.planning/PROJECT.md`, `.planning/REQUIREMENTS.md`, `02-DRAFT.md`, and `.planning/research/pre-workers/03-RESEARCH.md` (written before the rename, so it still says "SpotifyHub" and "finder launch").
 
-## Scope decision and estimates (solo developer; estimates from `03-RESEARCH.md` Gap 1)
+## Scope decision and estimates (solo developer; estimates from `.planning/research/pre-workers/03-RESEARCH.md` Gap 1)
 
 | Release | Scope | Effort |
 |---|---|---|
