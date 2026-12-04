@@ -1,6 +1,6 @@
 # Toolify Roadmap
 
-Revised 2026-12-03 after the plan review (`.planning/research/2026-12-03-PLAN-REVIEW.md`). The order agreed with the user is: landing page → finder (launches on its own) → partner network → paid tools, with billing folded into the first paid tool. Estimates are for a solo developer and are not commitments. On 2026-12-03 the landing page was split out of the finder phase into its own Phase 1, so it ships in days and isn't blocked by finder decisions. Later that day Phase 1 became an Audio Twin teaser; the Phase 1 discussion then replaced the teaser-first deploy with a joint launch: Phase 1 is built now and deploys together with the Phase 2 finder (`phases/01-toolify-landing-and-waitlist/01-CONTEXT.md`). Stack: Astro on Cloudflare Workers (`PRODUCT.md`). No implementation has started.
+Revised 2026-12-03 after the plan review (`.planning/research/2026-12-03-PLAN-REVIEW.md`). The order agreed with the user is: landing page → finder (launches on its own) → partner network → paid tools, with billing folded into the first paid tool. Estimates are for a solo developer and are not commitments. On 2026-12-03 the landing page was split out of the finder phase into its own Phase 1, so it ships in days and isn't blocked by finder decisions. Later that day Phase 1 became an Audio Twin teaser; the Phase 1 discussion then replaced the teaser-first deploy with a joint launch: Phase 1 is built now and deploys together with the Phase 2 finder (`phases/01-toolify-landing-and-waitlist/01-CONTEXT.md`). Stack: Astro on Cloudflare Workers (`PRODUCT.md`). Phase 1 was built and verified on 2026-12-04 (not deployed).
 
 ## Phase 1: Toolify Landing and Waitlist
 
@@ -22,7 +22,7 @@ Revised 2026-12-03 after the plan review (`.planning/research/2026-12-03-PLAN-RE
 
 **Requirements:** HOME-01, BRAND-01, LEGAL-01 (waitlist scope). **UI hint:** yes.
 
-**Plans:** 6/6 plans executed
+**Plans:** 6/6 plans complete
 
 Plans:
 **Wave 1**
