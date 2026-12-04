@@ -15,6 +15,7 @@ const iconFor = { agrees: 'i-check', differs: 'i-differs', missing: 'i-missing' 
     <symbol id="i-missing" viewBox="0 0 20 20"><path d="M5 10h10"></path></symbol>
   </svg>
 
+  <div class="hero-clip">
   <section class="container section hero">
     <div class="hero-text">
       <p class="label eyebrow">{hero.eyebrow}</p>
@@ -28,6 +29,7 @@ const iconFor = { agrees: 'i-check', differs: 'i-differs', missing: 'i-missing' 
     </div>
     <OrbArt />
   </section>
+  </div>
 
   <section id="how" class="container section" aria-labelledby="how-heading">
     <div class="section-body">
@@ -138,8 +140,12 @@ const iconFor = { agrees: 'i-check', differs: 'i-differs', missing: 'i-missing' 
     }
 
     /* Hero: text, then art. 7 / 5 columns from 1024px. Sized to content, no viewport units. */
-    .hero {
+    /* Clip the blurred art at the viewport edge (no horizontal scroll at 320px) instead of at the container box, which cut it flat. */
+    .hero-clip {
       overflow-x: clip;
+    }
+
+    .hero {
       display: grid;
       gap: var(--space-2xl);
       align-items: center;
