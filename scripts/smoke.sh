@@ -94,7 +94,63 @@ post_json "$BASE/api/waitlist" '{"email":"nope@example.com","consent":true}'
 
 grep -qi '^set-cookie:' <<<"$ALL_HEADERS" && fail "a response carried Set-Cookie"
 
-# ---- Section: plan 02 appends removal, privacy/terms and rate-limit checks here ----
+# row_count -> number of waitlist rows in local D1
+row_count() {
+  npx wrangler d1 execute DB --local --json --command "SELECT count(*) AS c FROM waitlist" |
+    node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s)[0].results[0].c))'
+}
+
+# ---- Section: consent, malformed body, removal (plan 02) ----
+post_json "$BASE/api/waitlist" '{"email":"c@example.com","consent":false,"cf-turnstile-response":"XXXX.DUMMY.TOKEN.XXXX"}'
+[ "$STATUS" = 400 ] || fail "consent false status $STATUS"
+[ "$BODY_OUT" = '{"ok":false,"code":"consent_required"}' ] || fail "consent false body: $BODY_OUT"
+
+# text/plain must get JSON, never an HTML error page
+TP=$(curl -s -D /tmp/smoke-tp.$$ -w '\n%{http_code}' -X POST -H 'content-type: text/plain' --data 'a@b.co' "$BASE/api/waitlist" | tr -d '\r')
+[ "${TP##*$'\n'}" = 400 ] || fail "text/plain status ${TP##*$'\n'}"
+[ "${TP%$'\n'*}" = '{"ok":false,"code":"email_invalid"}' ] || fail "text/plain body: ${TP%$'\n'*}"
+grep -qi '^content-type: application/json' /tmp/smoke-tp.$$ || fail "text/plain answer is not application/json"
+rm -f /tmp/smoke-tp.$$
+
+# removal: hit and miss are byte-identical, then the row is gone
+REMOVE='{"email":" SMOKE@example.com ","cf-turnstile-response":"XXXX.DUMMY.TOKEN.XXXX"}'
+[ "$(row_count)" = 1 ] || fail "expected 1 row before removal"
+post_json "$BASE/api/remove" "$REMOVE"
+[ "$STATUS" = 200 ] || fail "remove status $STATUS"
+[ "$BODY_OUT" = '{"ok":true}' ] || fail "remove body: $BODY_OUT"
+HIT="$STATUS $BODY_OUT"
+post_json "$BASE/api/remove" "$REMOVE"
+[ "$STATUS $BODY_OUT" = "$HIT" ] || fail "removal of a missing address differs: $STATUS $BODY_OUT"
+[ "$(row_count)" = 0 ] || fail "row still present after removal"
+grep -qi '^set-cookie:' <<<"$ALL_HEADERS" && fail "a removal or consent response carried Set-Cookie"
+
+# ---- Section: always-fail Turnstile secret (plan 02) ----
+stop_server
+PORT=$(free_port)
+start_server "$PORT" --var "TURNSTILE_SECRET_KEY:2x0000000000000000000000000000000AA"
+BASE="http://127.0.0.1:$PORT"
+post_json "$BASE/api/waitlist" "$SIGNUP"
+[ "$STATUS" = 403 ] || fail "always-fail secret status $STATUS"
+[ "$BODY_OUT" = '{"ok":false,"code":"turnstile_failed"}' ] || fail "always-fail secret body: $BODY_OUT"
+[ "$(row_count)" = 0 ] || fail "row stored despite a rejected token"
+
+# ---- Section: hostname mismatch, then the 11th request is rate limited (plan 02) ----
+stop_server
+PORT=$(free_port)
+start_server "$PORT" --var "TURNSTILE_HOSTNAMES:toolify.services"
+BASE="http://127.0.0.1:$PORT"
+for i in $(seq 1 11); do
+  post_json "$BASE/api/waitlist" "$SIGNUP"
+  if [ "$i" = 1 ]; then
+    [ "$STATUS" = 403 ] || fail "hostname mismatch status $STATUS"
+    [ "$BODY_OUT" = '{"ok":false,"code":"turnstile_failed"}' ] || fail "hostname mismatch body: $BODY_OUT"
+  fi
+done
+[ "$STATUS" = 429 ] || fail "11th request status $STATUS, expected 429"
+[ "$BODY_OUT" = '{"ok":false,"code":"rate_limited"}' ] || fail "11th request body: $BODY_OUT"
+[ "$(row_count)" = 0 ] || fail "row stored despite a hostname mismatch"
+
+# ---- Section: a later plan appends privacy/terms checks here ----
 # ---- Section: plan 06 appends the brand and build-output checks here ----
 
 stop_server

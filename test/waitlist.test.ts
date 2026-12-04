@@ -1,0 +1,166 @@
+import { env } from 'cloudflare:workers';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { copy, legal } from '../src/config/site';
+import { joinWaitlist, type FormDeps } from '../src/lib/waitlist';
+
+const limiter = (success = true) => ({ limit: async () => ({ success }) });
+const deps = (over: Partial<FormDeps> = {}): FormDeps => ({
+  db: env.DB,
+  limiter: limiter(),
+  secret: env.TURNSTILE_SECRET_KEY,
+  hostnames: env.TURNSTILE_HOSTNAMES,
+  ...over,
+});
+const req = (body: unknown, contentType = 'application/json') =>
+  new Request('http://x/api/waitlist', {
+    method: 'POST',
+    headers: { 'content-type': contentType },
+    body: typeof body === 'string' ? body : JSON.stringify(body),
+  });
+const good = (over: Record<string, unknown> = {}) => ({
+  email: 'a@b.co',
+  consent: true,
+  'cf-turnstile-response': 'XXXX.DUMMY.TOKEN.XXXX',
+  ...over,
+});
+type Row = { email: string; consent_at: string; consent_version: string };
+const rows = async () => (await env.DB.prepare('SELECT * FROM waitlist').all<Row>()).results;
+
+let fetchSpy: ReturnType<typeof vi.spyOn>;
+const siteverify = (body: object = { success: true, hostname: 'example.com' }) =>
+  (fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json(body)));
+
+beforeEach(async () => {
+  await env.DB.exec('DELETE FROM waitlist');
+  siteverify();
+});
+afterEach(() => vi.restoreAllMocks());
+
+describe('joinWaitlist', () => {
+  it('stores a normalised row with a server-written consent record', async () => {
+    const res = await joinWaitlist(req(good({ email: ' A@B.co ' })), deps());
+    expect(res.status).toBe(200);
+    expect(await res.text()).toBe('{"ok":true}');
+    expect(res.headers.get('cache-control')).toBe('no-store');
+    expect(res.headers.has('set-cookie')).toBe(false);
+    const [row] = await rows();
+    expect(row!.email).toBe('a@b.co');
+    expect(row!.consent_at).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
+    expect(row!.consent_version).toBe(legal.consentVersion);
+  });
+
+  it('ignores consent_at and consent_version sent by the client', async () => {
+    await joinWaitlist(req(good({ consent_at: '1999-01-01T00:00:00.000Z', consent_version: 'forged' })), deps());
+    const [row] = await rows();
+    expect(row!.consent_at).not.toContain('1999');
+    expect(row!.consent_version).toBe(legal.consentVersion);
+  });
+
+  it('treats padded and re-cased duplicates as one address and keeps the first consent record', async () => {
+    const first = await joinWaitlist(req(good({ email: ' A@B.co ' })), deps());
+    const [before] = await rows();
+    await new Promise((r) => setTimeout(r, 5));
+    const second = await joinWaitlist(req(good({ email: 'a@b.co' })), deps());
+    expect(second.status).toBe(first.status);
+    expect(await second.text()).toBe(await first.clone().text());
+    const after = await rows();
+    expect(after).toHaveLength(1);
+    expect(after[0]).toEqual(before);
+  });
+
+  it('keeps exactly one row when two signups for one address race', async () => {
+    const [a, b] = await Promise.all([
+      joinWaitlist(req(good()), deps()),
+      joinWaitlist(req(good({ email: 'A@b.CO' })), deps()),
+    ]);
+    expect([a.status, b.status]).toEqual([200, 200]);
+    expect(await a.text()).toBe('{"ok":true}');
+    expect(await b.text()).toBe('{"ok":true}');
+    expect(await rows()).toHaveLength(1);
+  });
+
+  it.each([
+    ['empty string', good({ email: '' })],
+    ['whitespace only', good({ email: '   ' })],
+    ['null email', good({ email: null })],
+    ['missing email', { consent: true, 'cf-turnstile-response': 't' }],
+    ['255-char email', good({ email: `${'a'.repeat(243)}@example.com` })],
+    ['JSON array body', []],
+    ['empty object', {}],
+    ['malformed JSON', '{not json'],
+  ])('400 email_invalid and no row for %s', async (_n, body) => {
+    const res = await joinWaitlist(req(body), deps());
+    expect(res.status).toBe(400);
+    expect(res.headers.get('content-type')).toBe('application/json');
+    expect(await res.text()).toBe('{"ok":false,"code":"email_invalid"}');
+    expect(await rows()).toHaveLength(0);
+  });
+
+  it('400 email_invalid JSON for a text/plain body', async () => {
+    const res = await joinWaitlist(req('a@b.co', 'text/plain'), deps());
+    expect(res.status).toBe(400);
+    expect(res.headers.get('content-type')).toBe('application/json');
+    expect(await res.text()).toBe('{"ok":false,"code":"email_invalid"}');
+  });
+
+  it.each([['false', false], ['missing', undefined], ['the string "true"', 'true']])(
+    '400 consent_required and no row when consent is %s',
+    async (_n, consent) => {
+      const res = await joinWaitlist(req(good({ consent })), deps());
+      expect(res.status).toBe(400);
+      expect(await res.json()).toEqual({ ok: false, code: 'consent_required' });
+      expect(await rows()).toHaveLength(0);
+    },
+  );
+
+  it('403 turnstile_failed and no row when siteverify says success false', async () => {
+    siteverify({ success: false });
+    const res = await joinWaitlist(req(good()), deps());
+    expect(res.status).toBe(403);
+    expect(await res.json()).toEqual({ ok: false, code: 'turnstile_failed' });
+    expect(await rows()).toHaveLength(0);
+  });
+
+  it('403 turnstile_failed for a hostname outside TURNSTILE_HOSTNAMES', async () => {
+    siteverify({ success: true, hostname: 'evil.test' });
+    const res = await joinWaitlist(req(good()), deps());
+    expect(res.status).toBe(403);
+    expect(await rows()).toHaveLength(0);
+  });
+
+  it('403 turnstile_failed without a token, never reaching siteverify', async () => {
+    const res = await joinWaitlist(req(good({ 'cf-turnstile-response': undefined })), deps());
+    expect(res.status).toBe(403);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it('429 rate_limited before siteverify when the limiter refuses', async () => {
+    const res = await joinWaitlist(req(good()), deps({ limiter: limiter(false) }));
+    expect(res.status).toBe(429);
+    expect(await res.json()).toEqual({ ok: false, code: 'rate_limited' });
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(await rows()).toHaveLength(0);
+  });
+
+  it('500 server_error when the DB throws, without logging the address', async () => {
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const broken = {
+      prepare: () => {
+        throw new Error('boom a@b.co');
+      },
+    } as unknown as D1Database;
+    const res = await joinWaitlist(req(good()), deps({ db: broken }));
+    expect(res.status).toBe(500);
+    expect(await res.json()).toEqual({ ok: false, code: 'server_error' });
+    expect(JSON.stringify([err.mock.calls, log.mock.calls])).not.toContain('a@b.co');
+  });
+});
+
+describe('consent record pairing', () => {
+  // Bump legal.consentVersion whenever the consent sentence or the privacy scope changes, then update both literals here.
+  it('names the exact consent sentence and its version together', () => {
+    expect(copy.updates.consent).toBe('Email me when Toolify launches new tools.');
+    expect(legal.consentVersion).toBe('2026-12-v1');
+  });
+});
