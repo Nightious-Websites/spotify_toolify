@@ -8,6 +8,9 @@ const verify = (over: Partial<Parameters<typeof verifyTurnstile>[0]> = {}) =>
 
 afterEach(() => vi.restoreAllMocks());
 
+// Every failure after the token check logs exactly one reason code and nothing else.
+const logged = () => vi.spyOn(console, 'error').mockImplementation(() => {});
+
 describe('verifyTurnstile fails closed', () => {
   it.each([
     ['empty', ''],
@@ -65,5 +68,50 @@ describe('verifyTurnstile fails closed', () => {
   it('returns false for an empty allowlist', async () => {
     spy(async () => ok());
     expect(await verify({ expectedHostnames: '' })).toBe(false);
+  });
+});
+
+describe('verifyTurnstile logs one reason code per failure', () => {
+  it.each([
+    ['unset', undefined],
+    ['empty', ''],
+    ['blank', '   '],
+  ])('fails closed on a %s secret without calling siteverify', async (_n, secret) => {
+    const f = spy(async () => ok());
+    const log = logged();
+    expect(await verify({ secret: secret as string })).toBe(false);
+    expect(f).not.toHaveBeenCalled();
+    expect(log.mock.calls).toEqual([['turnstile:missing-secret']]);
+  });
+
+  it.each([
+    ['turnstile:http', () => new Response('{}', { status: 500 })],
+    ['turnstile:rejected', () => ok({ success: false })],
+    ['turnstile:hostname', () => ok({ hostname: 'evil.test' })],
+  ])('logs %s', async (code, answer) => {
+    spy(async () => answer());
+    const log = logged();
+    expect(await verify()).toBe(false);
+    expect(log.mock.calls).toEqual([[code]]);
+  });
+
+  it.each([
+    ['turnstile:timeout', new DOMException('timed out', 'TimeoutError')],
+    ['turnstile:network', new Error('network')],
+  ])('logs %s when fetch rejects', async (code, err) => {
+    spy(async () => {
+      throw err;
+    });
+    const log = logged();
+    expect(await verify()).toBe(false);
+    expect(log.mock.calls).toEqual([[code]]);
+  });
+
+  it('logs nothing on success or on a missing token', async () => {
+    spy(async () => ok());
+    const log = logged();
+    expect(await verify()).toBe(true);
+    expect(await verify({ token: '' })).toBe(false);
+    expect(log).not.toHaveBeenCalled();
   });
 });
