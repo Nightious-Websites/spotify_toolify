@@ -51,7 +51,7 @@ export const privacySections: LegalSection[] = [
     id: 'how-long-we-keep-it',
     heading: 'How long we keep it',
     body: [
-      ['We keep your email address until you remove it or we close the list. Removing it deletes it straight away, and we keep no copy.'],
+      ['We keep your email address until you remove it or we close the list. Removing it deletes it from the live list straight away. Our database host may keep backups that still contain it for up to 30 days, after which it is gone from them too. Our logs do not contain your email address.'],
     ],
   },
   {
