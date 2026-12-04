@@ -1,5 +1,6 @@
 <!doctype html>
-<!-- Source of public/og.png (1200x630). Original CSS/SVG only; no file from references/.
+<!-- Source of public/og.png (1200x630). Art: two crops from public/art/ (scripts/art-crops.py), the same
+     logo-free thermal-field bands the home hero uses. Type and rings are original CSS/SVG.
      Render: serve the repo root over http (python3 -m http.server --bind 127.0.0.1 PORT),
      open /scripts/og-image.html in a 1200x630 viewport and capture it. The font loads from node_modules. -->
 <html lang="en">
@@ -8,14 +9,10 @@
     <title>Toolify OG image</title>
     <style>
       @font-face {
-        font-family: 'Unbounded Variable';
-        font-weight: 200 900;
-        src: url('/node_modules/@fontsource-variable/unbounded/files/unbounded-latin-wght-normal.woff2') format('woff2-variations');
-      }
-      @font-face {
-        font-family: 'Figtree Variable';
-        font-weight: 300 900;
-        src: url('/node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2') format('woff2-variations');
+        font-family: 'Archivo Variable';
+        font-weight: 100 900;
+        font-stretch: 62% 125%;
+        src: url('/node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2') format('woff2-variations');
       }
       * { box-sizing: border-box; }
       html, body { margin: 0; }
@@ -24,43 +21,57 @@
         inline-size: 1200px;
         block-size: 630px;
         overflow: hidden;
-        background: #131118;
-        color: #f4f2ff;
-        font-family: 'Figtree Variable', system-ui, sans-serif;
+        background: #121212;
+        color: #fff;
+        font-family: 'Archivo Variable', system-ui, sans-serif;
+        text-align: center;
       }
-      .art { overflow: visible; position: absolute; inset-block: 0; inset-inline-end: 0; inline-size: 640px; block-size: 630px; }
+      .field { position: absolute; inset-inline: 0; inline-size: 1200px; object-fit: cover; }
+      .top { inset-block-start: 0; block-size: 190px; mask-image: linear-gradient(to bottom, #000 30%, transparent); }
+      .bottom { inset-block-end: 0; block-size: 220px; mask-image: linear-gradient(to top, #000 40%, transparent); }
+      .rings { position: absolute; inset: 0; fill: none; stroke-width: 1.5; }
       .grain {
         position: absolute;
         inset: 0;
-        opacity: 0.06;
+        opacity: 0.07;
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
       }
-      .text { position: absolute; inset-block-start: 190px; inset-inline-start: 80px; inline-size: 560px; }
-      .word { margin: 0; font-family: 'Unbounded Variable', system-ui, sans-serif; font-weight: 700; font-size: 104px; line-height: 1.1; letter-spacing: -0.01em; color: #a9a2ff; }
-      .tag { margin: 24px 0 0; font-size: 36px; font-weight: 700; line-height: 1.25; color: #f4f2ff; }
+      .text { position: absolute; inset-inline: 0; inset-block-start: 168px; display: grid; justify-items: center; gap: 22px; }
+      .tag { margin: 0; padding: 6px 22px; background: #cdf070; color: #121212; border-radius: 999px; font-size: 30px; font-weight: 800; font-stretch: 112%; rotate: -4deg; }
+      .word {
+        position: relative;
+        margin: 0;
+        font-size: 128px;
+        font-weight: 900;
+        font-stretch: 125%;
+        line-height: 0.92;
+        letter-spacing: -0.03em;
+        text-transform: uppercase;
+      }
+      .word::before {
+        content: attr(data-echo);
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        translate: 0.045em 0.06em;
+        color: transparent;
+        -webkit-text-stroke: 0.025em #cdf070;
+      }
+      .word { isolation: isolate; }
+      .sub { margin: 0; font-size: 34px; font-weight: 700; font-stretch: 112%; }
     </style>
   </head>
   <body>
-    <svg class="art" viewBox="0 0 640 630" aria-hidden="true">
-      <defs>
-        <filter id="soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="50" /></filter>
-      </defs>
-      <g filter="url(#soft)">
-        <ellipse cx="260" cy="200" rx="260" ry="170" fill="#3b2fa8" />
-        <ellipse cx="450" cy="470" rx="240" ry="160" fill="#6c5ce7" opacity="0.7" />
-        <ellipse cx="560" cy="90" rx="130" ry="90" fill="#ff7a66" opacity="0.45" />
-      </g>
-      <g fill="none" stroke="#6c5ce7" stroke-width="1.5" opacity="0.35">
-        <ellipse cx="350" cy="315" rx="300" ry="270" />
-        <ellipse cx="350" cy="315" rx="250" ry="220" />
-        <ellipse cx="350" cy="315" rx="200" ry="172" />
-      </g>
-      <circle cx="285" cy="315" r="145" fill="#5ce1e6" fill-opacity="0.14" stroke="#5ce1e6" stroke-width="10" />
-      <circle cx="425" cy="315" r="145" fill="#ffb547" fill-opacity="0.14" stroke="#ffb547" stroke-width="10" />
+    <img class="field top" src="/public/art/field-dusk-1600.webp" alt="" />
+    <img class="field bottom" src="/public/art/field-swirl-1600.webp" alt="" />
+    <svg class="rings" viewBox="-600 -315 1200 630" aria-hidden="true">
+      <g stroke="#a3a3f2" opacity="0.3"><ellipse rx="230" ry="110" /><ellipse rx="470" ry="230" /></g>
+      <g stroke="#4cc4cc" opacity="0.22"><ellipse rx="350" ry="170" /><ellipse rx="580" ry="290" /></g>
     </svg>
     <div class="text">
-      <p class="word">Toolify</p>
-      <p class="tag">Look for your Audio Twin</p>
+      <p class="tag">Audio Twin finder</p>
+      <p class="word" data-echo="Toolify">Toolify</p>
+      <p class="sub">Look for your Audio Twin</p>
     </div>
     <div class="grain"></div>
   </body>
