@@ -23,7 +23,7 @@
     "max_concurrent_agents": 3
   },
   "git": {
-    "branching_strategy": "phase"
+    "branching_strategy": "none"
   },
   "planning": {
     "commit_docs": true
