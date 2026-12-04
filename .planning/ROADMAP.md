@@ -22,11 +22,11 @@ Revised 2026-12-03 after the plan review (`.planning/research/2026-12-03-PLAN-RE
 
 **Requirements:** HOME-01, BRAND-01, LEGAL-01 (waitlist scope). **UI hint:** yes.
 
-**Plans:** 6 plans
+**Plans:** 1/6 plans executed
 
 Plans:
 **Wave 1**
-- [ ] 01-01-PLAN.md — Pinned toolchain and the signup tracer: home page to Worker to Turnstile to local D1 (wave 1)
+- [x] 01-01-PLAN.md — Pinned toolchain and the signup tracer: home page to Worker to Turnstile to local D1 (wave 1)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 01-02-PLAN.md — Self-serve removal endpoint and the full server test suite: edges, abuse paths, rate limit (wave 2)

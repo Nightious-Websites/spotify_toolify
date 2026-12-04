@@ -1,17 +1,17 @@
 ---
 gsd_state_version: "1.0"
 milestone: v1.0
-current_phase: 1
+current_phase: 01
 current_phase_name: Toolify Landing and Waitlist
-status: planning
-stopped_at: Phase 1 UI-SPEC approved
-last_updated: "2026-12-04T18:53:02.337Z"
-state_head: 7fd1f254754b142d074a8cd02f5bca218f5e0beb
+status: executing
+stopped_at: Completed 01-01-PLAN.md
+last_updated: "2026-12-04T19:00:37.963Z"
+state_head: 8895ae60f30337d5323a2774a7041c7746ea5369
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 6
-  completed_plans: 0
+  completed_plans: 1
 milestone_name: Toolify launch
 ---
 
@@ -22,13 +22,13 @@ milestone_name: Toolify launch
 See `.planning/PROJECT.md` for product decisions, `.planning/REQUIREMENTS.md` for requirements, and `.planning/research/2026-12-03-PLAN-REVIEW.md` for the plan review: ranked findings, the user's decisions and the BLOCK ledger.
 
 **Core value:** Help people find and safely connect with their Audio Twin through explainable community matching, then offer privacy-first tools for their own Spotify data.
-**Current focus:** Phase 1 (Toolify landing and waitlist), then Phase 2 finder slice 1A. Implementation has not started.
+**Current focus:** Phase 01 — Toolify Landing and Waitlist
 
 ## Current Position
 
-Phase: 1 (Toolify Landing and Waitlist) — READY TO EXECUTE
-Plan: none yet. Research-backed drafts exist for Phases 2–4 (`phases/0N-*/0N-DRAFT.md`); Phase 1 notes are in `phases/01-toolify-landing-and-waitlist/01-NOTES.md`.
-Status: Planning. On 2026-12-03 the landing page was split into its own Phase 1 and the later phases renumbered (finder 2, partners 3, paid tools 4). Earlier, the review restructured the roadmap from 4 phases to 3: billing is folded into paid tools, and the partner network no longer gates the finder launch.
+Phase: 01 (Toolify Landing and Waitlist) — EXECUTING
+Plan: 2 of 6
+Status: Ready to execute
 
 ## Next Action
 
@@ -80,9 +80,9 @@ Name Toolify / `toolify.services`. Order: landing → finder (launches alone) �
 
 ## Session
 
-**Last session:** 2026-12-04T01:04:55.721Z
-**Stopped at:** Phase 1 UI-SPEC approved
-**Resume file:** .planning/phases/01-toolify-landing-and-waitlist/01-UI-SPEC.md
+**Last session:** 2026-12-04T19:00:37.922Z
+**Stopped at:** Completed 01-01-PLAN.md
+**Resume file:** None
 
 ## Accumulated Context
 
@@ -90,3 +90,14 @@ Name Toolify / `toolify.services`. Order: landing → finder (launches alone) �
 
 - Phase 1 inserted before the finder: Toolify Landing and Waitlist split out of the finder; phases renumbered (finder 2, partners 3, paid tools 4)
 - Phase 1 edited (2026-12-03): reframed as an Audio Twin "finder coming soon" teaser with a waitlist; other tools teased as "coming" with an optional opt-in. Name and directory unchanged.
+
+## Performance Metrics
+
+| Plan | Duration | Tasks | Files |
+|------|----------|-------|-------|
+| Phase 01 P01 | 15 min | 2 tasks | 14 files |
+
+## Decisions
+
+- [Phase 01]: Package legitimacy via exact pins plus registry provenance command (no blocking checkpoint in yolo mode)
+- [Phase 01]: handleForm(request, deps, {prefix, requireConsent, run}) is the shared signup/removal pipeline; Turnstile fails closed with hostname allowlist
