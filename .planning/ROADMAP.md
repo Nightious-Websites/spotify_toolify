@@ -22,7 +22,7 @@ Revised 2026-12-03 after the plan review (`.planning/research/2026-12-03-PLAN-RE
 
 **Requirements:** HOME-01, BRAND-01, LEGAL-01 (waitlist scope). **UI hint:** yes.
 
-**Plans:** 5/6 plans executed
+**Plans:** 6/6 plans executed
 
 Plans:
 **Wave 1**
@@ -37,7 +37,7 @@ Plans:
 - [x] 01-05-PLAN.md — Draft privacy notice and terms, 404 page, brand guard script and README (wave 3)
 
 **Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 01-06-PLAN.md — Phase smoke over all pages, Impeccable audit and the owner's screenshot review (wave 4)
+- [x] 01-06-PLAN.md — Phase smoke over all pages, Impeccable audit and the owner's screenshot review (wave 4)
 
 ## Phase 2: Free Audio Twin Finder
 

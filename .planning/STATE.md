@@ -3,15 +3,15 @@ gsd_state_version: "1.0"
 milestone: v1.0
 current_phase: 01
 current_phase_name: Toolify Landing and Waitlist
-status: executing
-stopped_at: Completed 01-05-PLAN.md
-last_updated: "2026-12-04T19:32:38.729Z"
-state_head: d9b768d6f6ec08b4b7073011132f61afe16eb22e
+status: verifying
+stopped_at: Completed 01-06-PLAN.md
+last_updated: "2026-12-04T22:30:09.903Z"
+state_head: 794cd88543bb9fb0295ff024986092aa9b54eb68
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 6
-  completed_plans: 5
+  completed_plans: 6
 milestone_name: Toolify launch
 ---
 
@@ -28,7 +28,7 @@ See `.planning/PROJECT.md` for product decisions, `.planning/REQUIREMENTS.md` fo
 
 Phase: 01 (Toolify Landing and Waitlist) â€” EXECUTING
 Plan: 6 of 6
-Status: Ready to execute
+Status: Phase complete â€” ready for verification
 
 ## Next Action
 
@@ -80,8 +80,8 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 
 ## Session
 
-**Last session:** 2026-12-04T19:32:38.678Z
-**Stopped at:** Completed 01-05-PLAN.md
+**Last session:** 2026-12-04T22:30:09.861Z
+**Stopped at:** Completed 01-06-PLAN.md
 **Resume file:** None
 
 ## Accumulated Context
@@ -100,6 +100,7 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 | Phase 01 P03 | 14 min | 2 tasks | 8 files |
 | Phase 1 P04 | 15 min | 2 tasks | 9 files |
 | Phase 01 P05 | 6 min | 2 tasks | 8 files |
+| Phase 01 P06 | n/a | 3 tasks | 3 files |
 
 ## Decisions
 
@@ -110,3 +111,4 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 - [Phase 1]: 01-04: Turnstile renders compact when its slot is under 300px (flexible has a 300px minimum and overflowed the 320px panel)
 - [Phase 1]: 01-04: static CSP style-src 'self' and no assetsInlineLimit change needed; Turnstile callbacks show messages without taking focus
 - [Phase 01]: 01-05: legal-text.ts holds no trademark (interpolates brand.nonAffiliation); privacy notice names rate-limit use of visitor IP; cookie claim scoped to Toolify itself (Turnstile storage left to counsel); brand guard Rules A/B/C proven by mutation probes
+- [Phase 01]: Smoke footer checks scoped to the footer element; DraftNote is an inline callout (no nested cards); home example caption sits beside the card
