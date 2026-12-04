@@ -22,7 +22,7 @@ Revised 2026-12-03 after the plan review (`.planning/research/2026-12-03-PLAN-RE
 
 **Requirements:** HOME-01, BRAND-01, LEGAL-01 (waitlist scope). **UI hint:** yes.
 
-**Plans:** 2/6 plans executed
+**Plans:** 3/6 plans executed
 
 Plans:
 **Wave 1**
@@ -30,7 +30,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [x] 01-02-PLAN.md — Self-serve removal endpoint and the full server test suite: edges, abuse paths, rate limit (wave 2)
-- [ ] 01-03-PLAN.md — Design tokens, shared layout and footer, and the home page that explains the finder, plus the OG image (wave 2)
+- [x] 01-03-PLAN.md — Design tokens, shared layout and footer, and the home page that explains the finder, plus the OG image (wave 2)
 
 **Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 01-04-PLAN.md — Complete signup form states, the /remove page and the static security headers (wave 3)
