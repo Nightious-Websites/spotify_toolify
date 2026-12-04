@@ -5,9 +5,10 @@ interface Props {
   name: 'dusk' | 'swirl' | 'reverb' | 'beat' | 'echo' | 'blob' | 'tide' | 'glow';
   class?: string;
   sizes?: string;
-  priority?: boolean;
+  /** high: the LCP image (eager + fetchpriority high). eager: above the fold, normal priority. */
+  load?: 'high' | 'eager' | 'lazy';
 }
-const { name, class: cls, sizes = '100vw', priority = false } = Astro.props;
+const { name, class: cls, sizes = '100vw', load = 'lazy' } = Astro.props;
 // Top-band crops are 1920x330, bottom-band crops 1920x400.
 const height = ['dusk', 'echo', 'blob'].includes(name) ? 275 : 333;
 const set = (ext: string) => `/art/field-${name}-800.${ext} 800w, /art/field-${name}-1600.${ext} 1600w`;
@@ -23,8 +24,8 @@ const set = (ext: string) => `/art/field-${name}-800.${ext} 800w, /art/field-${n
     height={height}
     alt=""
     decoding="async"
-    loading={priority ? 'eager' : 'lazy'}
-    fetchpriority={priority ? 'high' : undefined}
+    loading={load === 'lazy' ? 'lazy' : 'eager'}
+    fetchpriority={load === 'high' ? 'high' : undefined}
   />
 </picture>
 

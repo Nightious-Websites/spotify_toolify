@@ -28,17 +28,18 @@ LOCKUP = (340, 660)  # vertical band holding the lockup on every 1920x1080 sourc
 # name -> (source prefix, box)
 CROPS = {
     'field-dusk': ('3.Bass-P_', TOP),  # hero top edge
-    'field-swirl': ('3.Bass-R_', BOTTOM),  # hero bottom edge (LCP)
+    'field-swirl': ('3.Bass-G_', BOTTOM),  # hero bottom edge
     'field-reverb': ('1.Reverb-G_', BOTTOM),  # step 1
     'field-beat': ('2.Beat-P_', BOTTOM),  # step 2
-    'field-echo': ('4.Echo-R_', TOP),  # step 3
+    'field-echo': ('4.Echo-P_', TOP),  # step 3
     'field-blob': ('2.Beat-G_', TOP),  # receipt header
     'field-tide': ('1.Reverb-P_', BOTTOM),  # privacy band
     'field-glow': ('4.Echo-G_', BOTTOM),  # signup panel edge
 }
 
 # Per-file budgets in bytes (plan: LCP <= 200 KB at 1600w, everything else <= 120 KB).
-LCP = 'field-swirl'
+# PRODUCT.md bans the platform's green: the -R source variants carry it, so only -G / -P sources are used.
+LCP = 'field-dusk'
 BUDGET_LCP = 200_000
 BUDGET = 120_000
 
