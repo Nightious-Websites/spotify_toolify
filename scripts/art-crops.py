@@ -6,7 +6,8 @@ logo, wordmark, UI or face reaches public/. Re-check the contact sheet by eye af
     python3 scripts/art-crops.py --sheet .impeccable/review/crops-sheet.jpg
 Output names stay neutral (no brand word) so scripts/check-brand.sh stays green.
 shortcut: sources are 1920 wide, so widths stop at 1600 (no 2400 upscale); add 2400 if larger masters arrive.
-Needs Pillow (WebP) and ffmpeg with libaom-av1 (AVIF).
+Needs Pillow (WebP) and ffmpeg with libaom-av1 (AVIF). Each output gets its origin embedded with the
+Impeccable launcher (AVIF falls back to a .json sidecar) so every shipped raster carries provenance.
 """
 import argparse
 import glob
@@ -20,6 +21,7 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'references', 'other')
 OUT = os.path.join(ROOT, 'public', 'art')
+LAUNCHER = os.path.join(ROOT, '.claude', 'skills', 'impeccable', 'scripts', 'impeccable')
 WIDTHS = (800, 1600)
 TOP = (0, 0, 1920, 330)
 BOTTOM = (0, 680, 1920, 1080)
@@ -76,7 +78,12 @@ def export(name, im):
                  '-cpu-used', '4', '-pix_fmt', 'yuv420p', base + '.avif'],
                 check=True,
             )
+        origin = (f'Crop of third-party campaign texture {os.path.basename(source(CROPS[name][0]))} '
+                  f'(references/other), box {CROPS[name][1]}, cut by scripts/art-crops.py. '
+                  'Accepted pre-launch risk: license or replace before deploy (README, Deploy is held).')
         for ext in ('avif', 'webp'):
+            subprocess.run([LAUNCHER, 'embed-prompt', f'{base}.{ext}', '--prompt', origin],
+                           check=True, stdout=subprocess.DEVNULL)
             size = os.path.getsize(f'{base}.{ext}')
             cap = BUDGET_LCP if name == LCP else BUDGET
             assert size <= cap, f'{base}.{ext} is {size} B, over {cap}'
