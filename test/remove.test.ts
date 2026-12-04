@@ -26,9 +26,10 @@ const seed = (email = 'a@b.co') =>
 let fetchSpy: ReturnType<typeof vi.spyOn>;
 beforeEach(async () => {
   await env.DB.exec('DELETE FROM waitlist');
+  // Fresh Response per call: a shared one has its body consumed by the first siteverify.
   fetchSpy = vi
     .spyOn(globalThis, 'fetch')
-    .mockResolvedValue(Response.json({ success: true, hostname: 'example.com' }));
+    .mockImplementation(async () => Response.json({ success: true, hostname: 'example.com' }));
 });
 afterEach(() => vi.restoreAllMocks());
 

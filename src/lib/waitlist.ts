@@ -73,3 +73,12 @@ export const joinWaitlist = (request: Request, deps: FormDeps) =>
         .bind(email, new Date().toISOString(), legal.consentVersion)
         .run(),
   });
+
+// Hard delete (D-05). The result is never read: hit and miss answer identically so the list cannot be probed.
+export async function removeEmail(request: Request, deps: FormDeps): Promise<Response> {
+  return handleForm(request, deps, {
+    prefix: 'remove',
+    requireConsent: false,
+    run: (db, email) => db.prepare('DELETE FROM waitlist WHERE email = ?1').bind(email).run(),
+  });
+}
