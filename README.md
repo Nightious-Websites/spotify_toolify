@@ -27,3 +27,4 @@ The site is not deployed yet. Before it can be, the owner has to:
 3. Store the Turnstile secret as a Worker secret.
 4. Set up the `privacy@` contact alias in Cloudflare Email Routing.
 5. Replace the controller value in `src/config/site.ts` and the governing-law placeholder in `src/config/legal-text.ts`, then have counsel review the privacy notice and terms.
+6. Clear or replace the home page art. `public/art/*` and `public/og.png` are crops of third-party campaign artwork (cut by `scripts/art-crops.py` from `references/`, logo-free). Shipping them is an accepted pre-launch risk recorded on 2026-12-04; before launch, license them or swap in original art made with the same pipeline. This sits next to the trademark knockout search as a launch blocker.

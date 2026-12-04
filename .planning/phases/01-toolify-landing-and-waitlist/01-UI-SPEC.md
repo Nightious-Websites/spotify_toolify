@@ -440,3 +440,14 @@ npm packages declared by this contract: `@fontsource-variable/unbounded@5.3.0` a
 - [x] Dimension 7 Inventory Provenance: PASS
 
 **Approval:** approved 2026-12-03 (gsd-ui-checker, revision 1)
+
+## Addendum 2026-12-04: home redesign around `references/` (supersedes Color, Typography and the art sections)
+
+Phase 1 was reopened for the home page only. The owner decided the page must read as `references/` (year-end recap campaign art), shipping real crops of that art where possible. This addendum supersedes **Color**, **Typography**, **Visual Direction and Reference Provenance** and the orb-art parts of **Page Anatomy**. Copywriting, interaction, accessibility and brand-config contracts are unchanged. `DESIGN.md` at the repo root is now the design-system source; the surface brief is `.impeccable/surfaces/src-pages-index-astro.md`.
+
+- **Direction:** pinned whole to `references/` (no concept roll). The home page is a recap story slide: near-black stage, thermal-field crops bleeding in at the top and bottom edges, one enormous statement in the middle.
+- **Color:** ground `#121212`, surface `#1c1c1c`, hairline `#2e2e2e`, text `#ffffff`, secondary text `#b3b3b3`, links `#b4b4f5`, focus `#4cc4cc`, danger `#ff8f80`. Action: lime `#cdf070` pill with `#121212` text. Art-only colours sampled from the reference numerals: lime `#cdf070`, cyan `#4cc4cc`, coral `#f2928a`, lavender `#a3a3f2`, butter `#f8c068`.
+- **Type:** display is Archivo Variable (`@fontsource-variable/archivo@5.3.0`, OFL-1.1, provenance-checked like 01-01) at `font-stretch: 125%`, weights 800–900; the h1 is an uppercase lockup with a lime outline echo. Body stays Figtree. Unbounded removed.
+- **Art:** eight logo-free texture bands cut by `scripts/art-crops.py` into `public/art/` (AVIF + WebP, 800/1600 w). Every crop was checked by eye for logos, wordmarks, UI and faces. Rings, grain, lockup, receipt and story-slide cards are original CSS/SVG. `OrbArt.astro` is retired; `public/og.png` was regenerated from the same crops.
+- **Risk:** the crops are third-party campaign art. Accepted for review builds; a deploy blocker until licensed or replaced (README "Deploy is held", item 6).
+- **Scope:** `/remove`, the legal pages and the 404 page only inherit the new tokens in this pass. Carrying the look to them follows the owner's review of the home page.

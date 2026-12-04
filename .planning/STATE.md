@@ -3,7 +3,7 @@ gsd_state_version: "1.0"
 milestone: v1.0
 current_phase: 02
 current_phase_name: Free Audio Twin Finder
-status: planning
+status: awaiting-review
 stopped_at: Phase 1 complete, ready to plan Phase 02
 last_updated: "2026-12-04T22:46:21.097Z"
 state_head: cb405c5a9ae2cb7909592f4520b2c419b2809fd9
@@ -32,11 +32,15 @@ Status: Ready to plan
 
 ## Next Action
 
-1. Phase 1 built and verified on `gsd/phase-01-toolify-landing-and-waitlist` (VERIFICATION passed, SECURITY secured, owner visual review done). Next: owner sign-off on the Phase 1 branch, then branch `gsd/phase-02-free-audio-twin-finder` from it and run `/gsd-autonomous --only 2`.
+1. **Waiting on the owner:** review the redesigned home page (references/ look, 2026-12-04) live in Orca. After approval, carry the look to `/remove`, the legal pages and the 404 page, then branch `gsd/phase-02-free-audio-twin-finder` from the Phase 1 branch and run `/gsd-autonomous --only 2`. Phase 2 is on hold until then.
 2. Phases 2–4 must be **re-researched for Workers** at plan time. The pre-Workers research is archived at `.planning/research/pre-workers/` and serves as input only, not as the current RESEARCH.md.
 3. The blockers below gate deploy or go-live only, not build. Autonomous runs continue past them, and no deploy happens without the owner.
 
 Research and drafts are not approval to implement or deploy.
+
+## Decisions (2026-12-04, user): home redesign around `references/`
+
+Phase 1 reopened for the home page only. Ship real logo-free crops of the reference art (custom pieces only where a crop cannot work); redesign the home page first, owner reviews it, then carry the look to `/remove`, legal and 404; Phase 2 stays on hold until the owner approves. Accepted risk: the crops are third-party campaign art, now a deploy blocker next to the trademark item (README item 6). Built on `gsd/phase-01-toolify-landing-and-waitlist`; see the 01-UI-SPEC addendum and `DESIGN.md`.
 
 ## Decisions (2026-12-03 plan review, user)
 
@@ -51,6 +55,7 @@ Name Toolify / `toolify.services`. Order: landing → finder (launches alone) �
 ## Open Decisions and Blockers
 
 **Before Phase 1 (landing) deploys**
+- Home page imagery: `public/art/*` and `public/og.png` are crops of third-party campaign art (accepted risk 2026-12-04); license or replace before launch.
 - Trademark knockout search for TOOLIFY in classes 9, 35 and 42 (USPTO "TOOLIFY.AI" exists in 42/35).
 - Confirm that the `toolify.services` registration at 2026-12-03 22:03Z (NameCheap) is the user's.
 - Legal entity form (sole proprietor or LLC).
