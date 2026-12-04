@@ -2,7 +2,7 @@
   "name": "toolify",
   "main": "@astrojs/cloudflare/entrypoints/server",
   "compatibility_date": "2026-12-04",
-  "assets": { "binding": "ASSETS", "directory": "./dist", "not_found_handling": "404-page" },
+  "assets": { "binding": "ASSETS", "directory": "./dist", "not_found_handling": "404-page", "run_worker_first": ["/api/*"] },
   "d1_databases": [
     {
       "binding": "DB",
