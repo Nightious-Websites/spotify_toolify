@@ -1,0 +1,482 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T23:50:52Z",
+  "title": "Design System: Toolify",
+  "extensions": {
+    "colorMeta": {
+      "accent": {
+        "role": "primary",
+        "displayName": "Recap Lime",
+        "canonical": "#cdf070",
+        "tonalRamp": [
+          "oklch(15% 0.040 122)",
+          "oklch(26% 0.070 122)",
+          "oklch(38% 0.101 122)",
+          "oklch(49% 0.131 122)",
+          "oklch(61% 0.158 122)",
+          "oklch(72% 0.127 122)",
+          "oklch(84% 0.097 122)",
+          "oklch(95% 0.066 122)"
+        ]
+      },
+      "accent-hover": {
+        "role": "primary",
+        "displayName": "Pale Lime",
+        "canonical": "#dcf596",
+        "tonalRamp": [
+          "oklch(15% 0.031 121)",
+          "oklch(26% 0.054 121)",
+          "oklch(38% 0.077 121)",
+          "oklch(49% 0.101 121)",
+          "oklch(61% 0.121 121)",
+          "oklch(72% 0.098 121)",
+          "oklch(84% 0.074 121)",
+          "oklch(95% 0.051 121)"
+        ]
+      },
+      "accent-active": {
+        "role": "primary",
+        "displayName": "Pressed Lime",
+        "canonical": "#b6d85c",
+        "tonalRamp": [
+          "oklch(15% 0.039 123)",
+          "oklch(26% 0.068 123)",
+          "oklch(38% 0.098 123)",
+          "oklch(49% 0.128 123)",
+          "oklch(61% 0.154 123)",
+          "oklch(72% 0.124 123)",
+          "oklch(84% 0.094 123)",
+          "oklch(95% 0.065 123)"
+        ]
+      },
+      "art-cyan": {
+        "role": "secondary",
+        "displayName": "Thermal Cyan",
+        "canonical": "#4cc4cc",
+        "tonalRamp": [
+          "oklch(15% 0.026 201)",
+          "oklch(26% 0.047 201)",
+          "oklch(38% 0.067 201)",
+          "oklch(49% 0.087 201)",
+          "oklch(61% 0.105 201)",
+          "oklch(72% 0.084 201)",
+          "oklch(84% 0.064 201)",
+          "oklch(95% 0.044 201)"
+        ]
+      },
+      "art-coral": {
+        "role": "secondary",
+        "displayName": "Warm Coral",
+        "canonical": "#f2928a",
+        "tonalRamp": [
+          "oklch(15% 0.029 25)",
+          "oklch(26% 0.052 25)",
+          "oklch(38% 0.074 25)",
+          "oklch(49% 0.097 25)",
+          "oklch(61% 0.116 25)",
+          "oklch(72% 0.094 25)",
+          "oklch(84% 0.071 25)",
+          "oklch(95% 0.049 25)"
+        ]
+      },
+      "art-lavender": {
+        "role": "tertiary",
+        "displayName": "Soft Lavender",
+        "canonical": "#a3a3f2",
+        "tonalRamp": [
+          "oklch(15% 0.028 283)",
+          "oklch(26% 0.050 283)",
+          "oklch(38% 0.071 283)",
+          "oklch(49% 0.093 283)",
+          "oklch(61% 0.112 283)",
+          "oklch(72% 0.090 283)",
+          "oklch(84% 0.069 283)",
+          "oklch(95% 0.047 283)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Stage Black",
+        "canonical": "#121212",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(26% 0.000 90)",
+          "oklch(38% 0.000 90)",
+          "oklch(49% 0.000 90)",
+          "oklch(61% 0.000 90)",
+          "oklch(72% 0.000 90)",
+          "oklch(84% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "ink-deep": {
+        "role": "neutral",
+        "displayName": "Deep Black",
+        "canonical": "#0b0b0b",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(26% 0.000 90)",
+          "oklch(38% 0.000 90)",
+          "oklch(49% 0.000 90)",
+          "oklch(61% 0.000 90)",
+          "oklch(72% 0.000 90)",
+          "oklch(84% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Raised Charcoal",
+        "canonical": "#1c1c1c",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(26% 0.000 90)",
+          "oklch(38% 0.000 90)",
+          "oklch(49% 0.000 90)",
+          "oklch(61% 0.000 90)",
+          "oklch(72% 0.000 90)",
+          "oklch(84% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#2e2e2e",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(26% 0.000 90)",
+          "oklch(38% 0.000 90)",
+          "oklch(49% 0.000 90)",
+          "oklch(61% 0.000 90)",
+          "oklch(72% 0.000 90)",
+          "oklch(84% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "control-border": {
+        "role": "neutral",
+        "displayName": "Control Grey",
+        "canonical": "#8c8c8c",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(26% 0.000 90)",
+          "oklch(38% 0.000 90)",
+          "oklch(49% 0.000 90)",
+          "oklch(61% 0.000 90)",
+          "oklch(72% 0.000 90)",
+          "oklch(84% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(26% 0.000 90)",
+          "oklch(38% 0.000 90)",
+          "oklch(49% 0.000 90)",
+          "oklch(61% 0.000 90)",
+          "oklch(72% 0.000 90)",
+          "oklch(84% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "text-2": {
+        "role": "neutral",
+        "displayName": "Muted Grey",
+        "canonical": "#b3b3b3",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(26% 0.000 90)",
+          "oklch(38% 0.000 90)",
+          "oklch(49% 0.000 90)",
+          "oklch(61% 0.000 90)",
+          "oklch(72% 0.000 90)",
+          "oklch(84% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "link": {
+        "role": "tertiary",
+        "displayName": "Link Lavender",
+        "canonical": "#b4b4f5",
+        "tonalRamp": [
+          "oklch(15% 0.023 284)",
+          "oklch(26% 0.040 284)",
+          "oklch(38% 0.058 284)",
+          "oklch(49% 0.075 284)",
+          "oklch(61% 0.091 284)",
+          "oklch(72% 0.073 284)",
+          "oklch(84% 0.056 284)",
+          "oklch(95% 0.038 284)"
+        ]
+      },
+      "danger": {
+        "role": "error",
+        "displayName": "Alarm Coral",
+        "canonical": "#ff8f80",
+        "tonalRamp": [
+          "oklch(15% 0.035 29)",
+          "oklch(26% 0.061 29)",
+          "oklch(38% 0.087 29)",
+          "oklch(49% 0.113 29)",
+          "oklch(61% 0.136 29)",
+          "oklch(72% 0.110 29)",
+          "oklch(84% 0.084 29)",
+          "oklch(95% 0.058 29)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Uppercase hero lockup h1 only, max 13ch, with a lime outline echo."
+      },
+      "numeral": {
+        "displayName": "Numeral",
+        "purpose": "Giant step number on a story slide, in an art colour."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section headings, each in one art colour."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Story-slide titles, matching the slide numeral colour."
+      },
+      "statement": {
+        "displayName": "Statement",
+        "purpose": "Privacy chips and receipt values."
+      },
+      "body-lead": {
+        "displayName": "Body Lead",
+        "purpose": "Hero sub and section intros, 32 to 40ch."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text, max 65ch."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Form labels, receipt row labels, chips."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Helper text, notes, footer, in muted grey."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "Pill button labels."
+      }
+    },
+    "shadows": [
+      {
+        "name": "sheet-drop",
+        "value": "0 24px 60px -20px rgb(0 0 0 / 0.8)",
+        "purpose": "Receipt sheet over the stage."
+      },
+      {
+        "name": "chip-drop",
+        "value": "0 12px 32px -12px rgb(0 0 0 / 0.7)",
+        "purpose": "Privacy chips and CTA sitting on the field band."
+      },
+      {
+        "name": "coral-glow",
+        "value": "background #f2928a; filter: blur(48px); opacity: 0.35; inset 12%",
+        "purpose": "Glow behind the signup panel field edge."
+      },
+      {
+        "name": "ink-halo",
+        "value": "0 0 0 6px #121212",
+        "purpose": "Under the focus ring of chips on art, keeps 3:1 over any field."
+      },
+      {
+        "name": "grain",
+        "value": "SVG fractalNoise (baseFrequency 0.8, 2 octaves) at opacity 0.07 over body",
+        "purpose": "Static grain over the whole page; off in forced colors."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-expo-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Button lift and ripple ring breathing."
+      },
+      {
+        "name": "duration-state",
+        "value": "150ms",
+        "purpose": "Colour and border state changes, link colour."
+      },
+      {
+        "name": "duration-lift",
+        "value": "200ms",
+        "purpose": "Primary button 2px hover rise."
+      },
+      {
+        "name": "ripple",
+        "value": "9s infinite, scale 0.94 -> 1.04 -> 0.94, delays stepped by -1.8s",
+        "purpose": "The one authored motion: hero ripple rings. Off under reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "steps",
+        "value": "900px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "receipt-row",
+        "value": "420px (container query)"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one lime action: finder CTA, form submit.",
+      "html": "<button class=\"ds-btn-primary\">Find your Audio Twin</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 8px 24px; background: var(--accent, #cdf070); color: var(--on-accent, #121212); border: 2px solid transparent; border-radius: 999px; font: 800 1rem/1.2 'Archivo Variable', system-ui, sans-serif; font-stretch: 112%; cursor: pointer; transition: background-color 150ms, translate 200ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-primary:hover { background: var(--accent-hover, #dcf596); translate: 0 -2px; } .ds-btn-primary:active { background: var(--accent-active, #b6d85c); } .ds-btn-primary:focus-visible { outline: 3px solid var(--focus, #4cc4cc); outline-offset: 2px; }"
+    },
+    {
+      "name": "Outline Danger Button",
+      "kind": "button",
+      "refersTo": "button-outline-danger",
+      "description": "Destructive account actions such as removal.",
+      "html": "<button class=\"ds-btn-danger\">Remove my data</button>",
+      "css": ".ds-btn-danger { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 8px 24px; background: transparent; color: var(--danger, #ff8f80); border: 2px solid var(--danger, #ff8f80); border-radius: 999px; font: 800 1rem/1.2 'Archivo Variable', system-ui, sans-serif; font-stretch: 112%; cursor: pointer; transition: background-color 150ms; } .ds-btn-danger:hover { background: color-mix(in oklab, #ff8f80 14%, transparent); } .ds-btn-danger:focus-visible { outline: 3px solid #4cc4cc; outline-offset: 2px; }"
+    },
+    {
+      "name": "Email Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Pill text field with label above.",
+      "html": "<label class=\"ds-field\">Email<input class=\"ds-input\" type=\"email\" placeholder=\"you@example.com\"></label>",
+      "css": ".ds-field { display: block; color: #fff; font: 700 0.875rem/1.4 'Figtree Variable', system-ui, sans-serif; } .ds-input { display: block; width: 100%; min-height: 48px; margin-top: 8px; padding: 8px 24px; background: var(--surface, #1c1c1c); color: var(--text, #fff); border: 2px solid var(--control-border, #8c8c8c); border-radius: 999px; font: 400 1rem/1.5 'Figtree Variable', system-ui, sans-serif; caret-color: #cdf070; } .ds-input::placeholder { color: #b3b3b3; } .ds-input:focus-visible { outline: 3px solid #4cc4cc; outline-offset: 2px; } .ds-input[aria-invalid='true'] { border-color: #ff8f80; }"
+    },
+    {
+      "name": "Nav Chips",
+      "kind": "nav",
+      "refersTo": "chip-nav",
+      "description": "Wordmark and one link as black pills over the hero field.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-chip ds-wordmark\" href=\"#\">Toolify</a><a class=\"ds-chip\" href=\"#\">Get updates</a></nav>",
+      "css": ".ds-nav { display: flex; justify-content: space-between; gap: 16px; padding: 16px; background: linear-gradient(120deg, #4cc4cc, #cdf070 35%, #f2928a 70%, #a3a3f2); } .ds-chip { display: inline-flex; align-items: center; min-height: 48px; padding-inline: 24px; background: #121212; color: #fff; border-radius: 999px; font: 700 1rem/1.5 'Figtree Variable', system-ui, sans-serif; text-decoration: none; } .ds-chip:hover { text-decoration: underline; text-underline-offset: 0.2em; } .ds-chip:focus-visible { outline: 3px solid #4cc4cc; outline-offset: 0; box-shadow: 0 0 0 6px #121212; } .ds-wordmark { font: 900 1.125rem/1.5 'Archivo Variable', system-ui, sans-serif; font-stretch: 125%; letter-spacing: -0.02em; }"
+    },
+    {
+      "name": "Status Chips",
+      "kind": "chip",
+      "refersTo": "status-chip",
+      "description": "Receipt status: icon plus word, colour never alone.",
+      "html": "<div class=\"ds-status-row\"><span class=\"ds-status ds-agrees\"><svg viewBox=\"0 0 20 20\"><path d=\"M4 10.5l4 4 8-9\"/></svg>Agrees</span><span class=\"ds-status ds-differs\"><svg viewBox=\"0 0 20 20\"><path d=\"M5 5l10 10M15 5L5 15\"/></svg>Differs</span><span class=\"ds-status ds-missing\"><svg viewBox=\"0 0 20 20\"><path d=\"M5 10h10\"/></svg>Not shared</span></div>",
+      "css": ".ds-status-row { display: flex; gap: 8px; flex-wrap: wrap; padding: 16px; background: #0b0b0b; } .ds-status { display: inline-flex; align-items: center; gap: 4px; padding: 4px 16px 4px 8px; border: 1px solid #2e2e2e; border-radius: 999px; font: 700 0.875rem/1.4 'Figtree Variable', system-ui, sans-serif; } .ds-status svg { width: 20px; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; } .ds-agrees { color: #cdf070; border-color: currentColor; } .ds-differs { color: #f2928a; border-color: currentColor; } .ds-missing { color: #b3b3b3; }"
+    },
+    {
+      "name": "Story Slide",
+      "kind": "card",
+      "refersTo": "story-slide",
+      "description": "Step card: field at one edge, giant art-coloured numeral, title, body.",
+      "html": "<div class=\"ds-slide\"><div class=\"ds-slide-field\"></div><span class=\"ds-slide-num\">1</span><h3 class=\"ds-slide-title\">Post your clues</h3><p class=\"ds-slide-body\">Copy the fields from your recap.</p></div>",
+      "css": ".ds-slide { position: relative; isolation: isolate; display: flex; flex-direction: column; gap: 16px; max-width: 340px; padding: calc(9rem + 16px) 24px 24px; overflow: hidden; background: #121212; border: 1px solid #2e2e2e; border-radius: 28px; color: #fff; } .ds-slide-field { position: absolute; inset: 0 0 auto; z-index: -1; height: calc(9rem + 16px); background: linear-gradient(120deg, #4cc4cc, #cdf070 35%, #f2928a 70%, #a3a3f2); mask-image: linear-gradient(to bottom, #000 45%, transparent); } .ds-slide-num { font: 900 7rem/0.8 'Archivo Variable', system-ui, sans-serif; font-stretch: 125%; letter-spacing: -0.04em; color: #cdf070; } .ds-slide-title { margin: 0; font: 900 1.375rem/1.25 'Archivo Variable', system-ui, sans-serif; font-stretch: 125%; color: #cdf070; } .ds-slide-body { margin: 0; color: #b3b3b3; font: 400 1rem/1.5 'Figtree Variable', system-ui, sans-serif; }"
+    },
+    {
+      "name": "Receipt Sheet",
+      "kind": "custom",
+      "refersTo": "receipt-sheet",
+      "description": "Example match: field header with ink label chip, dashed-divided rows.",
+      "html": "<div class=\"ds-receipt\"><div class=\"ds-receipt-head\"><span class=\"ds-receipt-label\">Example match</span></div><dl class=\"ds-receipt-rows\"><div class=\"ds-receipt-row\"><dt>Top genre</dt><dd>Bedroom pop</dd></div><div class=\"ds-receipt-row\"><dt>Listening age</dt><dd>27</dd></div></dl></div>",
+      "css": ".ds-receipt { max-width: 520px; overflow: hidden; background: #0b0b0b; border: 1px solid #2e2e2e; border-radius: 28px; box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.8); color: #fff; } .ds-receipt-head { display: flex; align-items: flex-end; min-height: 9rem; padding: 24px; background: linear-gradient(120deg, #4cc4cc, #cdf070 35%, #f2928a 70%, #a3a3f2); } .ds-receipt-label { padding: 4px 16px; background: #121212; border-radius: 999px; font: 700 0.875rem/1.4 'Figtree Variable', system-ui, sans-serif; } .ds-receipt-rows { margin: 0; padding: 8px 24px 24px; } .ds-receipt-row { display: grid; row-gap: 4px; padding-block: 16px; } .ds-receipt-row + .ds-receipt-row { border-top: 1px dashed #2e2e2e; } .ds-receipt-row dt { color: #b3b3b3; font: 700 0.875rem/1.4 'Figtree Variable', system-ui, sans-serif; } .ds-receipt-row dd { margin: 0; font: 800 1.125rem/1.3 'Archivo Variable', system-ui, sans-serif; font-stretch: 112%; }"
+    },
+    {
+      "name": "Glow-Edged Signup Panel",
+      "kind": "card",
+      "refersTo": "signup-panel",
+      "description": "Ink panel in a 3px field frame with a blurred coral glow behind.",
+      "html": "<div class=\"ds-glow\"><div class=\"ds-glow-panel\"><p>Get updates when the finder opens.</p></div></div>",
+      "css": ".ds-glow { position: relative; isolation: isolate; max-width: 520px; padding: 3px; border-radius: 31px; background: linear-gradient(120deg, #4cc4cc, #cdf070 35%, #f2928a 70%, #a3a3f2); } .ds-glow::before { content: ''; position: absolute; inset: 12%; z-index: -1; background: #f2928a; border-radius: inherit; filter: blur(48px); opacity: 0.35; } .ds-glow-panel { padding: 32px; background: #121212; border-radius: 28px; color: #fff; font: 400 1rem/1.5 'Figtree Variable', system-ui, sans-serif; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Recap Story Slide",
+    "overview": "\n**Creative North Star: \"The Recap Story Slide\"**\n\nEvery surface is a story slide from a year-end listening recap: a near-black stage, a liquid thermal field bleeding in from one or two edges, grain over everything, and one enormous statement in heavy extended type. The art never sits behind text; it owns the edges and fades to black before the copy starts. Text and controls live on solid black, so legibility never depends on which field colour is underneath.",
+    "keyCharacteristics": [
+      "Near-black ground with static grain; dark theme only.",
+      "Thermal-field crops at section edges, masked to black, never behind text.",
+      "White uppercase extended display type with a lime outline echo.",
+      "Giant art-coloured numerals and art-coloured section headings.",
+      "Black pill chips sitting on art; one lime pill action.",
+      "One authored motion: ripple rings breathing behind the hero type."
+    ],
+    "rules": [
+      {
+        "name": "The Lime Is The Action Rule",
+        "body": "Lime fills belong to the primary action. Lime also appears as art (outline echo, step 1, agrees status, check icons) but never as a second filled button style.",
+        "section": "colors"
+      },
+      {
+        "name": "The Art Colours Are Statements Rule",
+        "body": "Cyan, coral, lavender and lime colour headings, numerals, status and art only, never body copy. Each sits at 7:1 or better on the ink ground.",
+        "section": "colors"
+      },
+      {
+        "name": "The No Platform Green Rule",
+        "body": "The third-party platform's green never appears, in tokens or in art. Source variants carrying it are excluded from the crop pipeline.",
+        "section": "colors"
+      },
+      {
+        "name": "The Width Is The Voice Rule",
+        "body": "Every heading, numeral, button and statement uses Archivo with the width axis widened (125 or 112). Archivo at normal width, or a system display face, is off-voice.",
+        "section": "typography"
+      },
+      {
+        "name": "The rem Only Rule",
+        "body": "All type sizes are rem or rem-based clamps so the OS text scale is respected.",
+        "section": "typography"
+      },
+      {
+        "name": "The Art Owns The Edges Rule",
+        "body": "Field crops sit at a container's top or bottom edge (or fill a header or band) and are masked to black before any text begins. Text is never set directly on art; it sits on a black chip or the black stage.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Still Field Rule",
+        "body": "Fields and grain never move. The ripple rings are the one authored motion (9s breathing scale, `cubic-bezier(0.16, 1, 0.3, 1)`), and all motion is off under reduced motion.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Imagery Rule",
+        "body": "Crops come only from logo-free texture regions of the recap campaign art in `references/`: no logo, wordmark, platform UI, faces or album art. They are produced by `scripts/art-crops.py`, which crops top (0 to 330) and bottom (680 to 1080) bands clear of the lockup band on the 1920 by 1080 sources, writes AVIF and WebP, enforces budgets (LCP crop at most 200 KB, every other file at most 120 KB) and embeds provenance in every output. Only the -G and -P source variants are used, because PRODUCT.md bans the platform's green. Shipping these crops is an accepted pre-launch risk and a deploy blocker until they are licensed or replaced with original art.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "Do set text and controls on Stage Black (#121212) or a black chip, never directly on a field crop.",
+      "Do place field crops at a container's top or bottom edge and mask them to black before the copy.",
+      "Do give each section heading one art colour (lime, cyan, coral, lavender) and use the same colour for a slide's numeral and title.",
+      "Do use the lime pill for the primary action only, at 48px minimum and 56px for key actions.",
+      "Do set headings, numerals, buttons and statements in Archivo with the width axis widened (125 or 112).",
+      "Do pair every status colour with an icon and a word.",
+      "Do keep the 3px cyan focus ring, adding a 6px ink halo when the control sits on art.",
+      "Do turn every field, ring and echo off in forced-colors mode and every animation off under reduced motion."
+    ],
+    "donts": [
+      "Don't use the third-party platform's green anywhere, or any source crop variant that carries it.",
+      "Don't take colour, type or mood from anywhere but `references/`; Refero informs layout anatomy only.",
+      "Don't crop art that contains a logo, wordmark, platform UI, face or album art, or ship a crop outside `scripts/art-crops.py` and its budgets.",
+      "Don't set body copy in an art colour.",
+      "Don't animate fields or grain; the ripple rings are the only authored motion.",
+      "Don't build a split hero with a product mock beside the copy, or a row of icon cards.",
+      "Don't add a light theme; the system is dark only."
+    ]
+  }
+}

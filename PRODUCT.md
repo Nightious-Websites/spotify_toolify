@@ -70,7 +70,7 @@ Phase 2 success:
 ## Evidence on Hand
 
 - There are no users, testimonials, metrics, partners or press yet. Do not fabricate any of them.
-- `references/` (gitignored) holds Spotify Wrapped screens and an Audio Twin GIF. Use them only as inspiration and as the source for verifying clue fields. They carry rights and branding restrictions and must not be reused or reproduced.
+- `references/` (gitignored) holds Spotify Wrapped screens and an Audio Twin GIF. Use them only as inspiration and as the source for verifying clue fields. They carry rights and branding restrictions and must not be reused or reproduced. Owner exception (2026-12-04): logo-free texture crops from this folder ship on the home page (`public/art/`, made by `scripts/art-crops.py`) as an accepted pre-launch risk; they are a deploy blocker until licensed or replaced.
 - Planning sources: `.planning/PROJECT.md`, `REQUIREMENTS.md`, `ROADMAP.md` and `.planning/research/`.
 
 ## Product Principles
