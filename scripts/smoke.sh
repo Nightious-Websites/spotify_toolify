@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+# End-to-end smoke: build, run `wrangler dev` locally, drive the real endpoints.
+# Local only: Turnstile test keys, local D1, no login, no deploy.
+# Later plans append their own sections where marked.
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+SITE_KEY=1x00000000000000000000AA
+TEST_SECRET=1x0000000000000000000000000000000AA
+SERVER_PID=""
+LOG=$(mktemp)
+
+fail() { echo "FAIL: $*" >&2; exit 1; }
+
+free_port() {
+  python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])'
+}
+
+# start_server PORT [extra wrangler dev args...]
+start_server() {
+  local port=$1; shift
+  : > "$LOG"
+  setsid npx wrangler dev --port "$port" \
+    --var "TURNSTILE_SECRET_KEY:$TEST_SECRET" --var "TURNSTILE_HOSTNAMES:example.com" "$@" \
+    >"$LOG" 2>&1 &
+  SERVER_PID=$!
+  for _ in $(seq 1 60); do
+    curl -sf "http://127.0.0.1:$port/" >/dev/null 2>&1 && return 0
+    sleep 1
+  done
+  tail -n 30 "$LOG" >&2
+  fail "server did not start on port $port"
+}
+
+# Stop by saved PID (process group), never by command-line pattern.
+stop_server() {
+  if [ -n "$SERVER_PID" ]; then
+    kill -- "-$SERVER_PID" 2>/dev/null || kill "$SERVER_PID" 2>/dev/null || true
+    wait "$SERVER_PID" 2>/dev/null || true
+    SERVER_PID=""
+  fi
+}
+trap 'stop_server; rm -f "$LOG"' EXIT
+
+# post_json URL BODY -> sets STATUS, BODY_OUT, HEADERS_OUT
+post_json() {
+  local out
+  out=$(curl -s -D - -o /tmp/smoke-body.$$ -w '%{http_code}' -X POST -H 'content-type: application/json' \
+    --data "$2" "$1" | tr -d '\r')
+  STATUS=${out##*$'\n'}
+  HEADERS_OUT=${out%$'\n'*}
+  BODY_OUT=$(cat /tmp/smoke-body.$$)
+  rm -f /tmp/smoke-body.$$
+  ALL_HEADERS+="$HEADERS_OUT"$'\n'
+}
+ALL_HEADERS=""
+
+# ---- Section: setup (clean local state, schema, build) ----
+rm -rf .wrangler/state
+npx wrangler d1 migrations apply DB --local >/dev/null
+npx astro build >/dev/null
+
+PORT=$(free_port)
+start_server "$PORT"
+BASE="http://127.0.0.1:$PORT"
+
+# ---- Section: home page (plan 01) ----
+PAGE=$(curl -s -w '\n%{http_code}' -D /tmp/smoke-home.$$ "$BASE/")
+[ "${PAGE##*$'\n'}" = 200 ] || fail "GET / not 200"
+grep -q 'name="email"' <<<"$PAGE" || fail "home page has no email input"
+grep -q 'api.js?render=explicit' <<<"$PAGE" || fail "home page has no Turnstile script"
+grep -q "$SITE_KEY" <<<"$PAGE" || fail "home page lacks the Turnstile site key"
+ALL_HEADERS+=$(tr -d '\r' </tmp/smoke-home.$$)$'\n'; rm -f /tmp/smoke-home.$$
+
+# ---- Section: signup (plan 01) ----
+SIGNUP='{"email":" Smoke@Example.COM ","consent":true,"cf-turnstile-response":"XXXX.DUMMY.TOKEN.XXXX"}'
+post_json "$BASE/api/waitlist" "$SIGNUP"
+[ "$STATUS" = 200 ] || fail "signup status $STATUS"
+[ "$BODY_OUT" = '{"ok":true}' ] || fail "signup body: $BODY_OUT"
+FIRST="$STATUS $BODY_OUT"
+post_json "$BASE/api/waitlist" "$SIGNUP"
+[ "$STATUS $BODY_OUT" = "$FIRST" ] || fail "duplicate signup differs: $STATUS $BODY_OUT"
+
+ROWS=$(npx wrangler d1 execute DB --local --json --command "SELECT email, consent_version FROM waitlist")
+node -e '
+  const r = JSON.parse(process.argv[1])[0].results;
+  if (r.length !== 1 || r[0].email !== "smoke@example.com" || !r[0].consent_version) {
+    console.error("rows: " + JSON.stringify(r)); process.exit(1);
+  }' "$ROWS" || fail "waitlist rows unexpected"
+
+post_json "$BASE/api/waitlist" '{"email":"nope@example.com","consent":true}'
+[ "$STATUS" = 403 ] || fail "missing token status $STATUS"
+[ "$BODY_OUT" = '{"ok":false,"code":"turnstile_failed"}' ] || fail "missing token body: $BODY_OUT"
+
+grep -qi '^set-cookie:' <<<"$ALL_HEADERS" && fail "a response carried Set-Cookie"
+
+# ---- Section: plan 02 appends removal, privacy/terms and rate-limit checks here ----
+# ---- Section: plan 06 appends the brand and build-output checks here ----
+
+stop_server
+echo "SMOKE OK"
