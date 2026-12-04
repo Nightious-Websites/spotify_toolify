@@ -50,6 +50,25 @@ findings:
   medium: 2
   low: 11
   total: 14
+fixes:
+  fixed:
+    HI-01: 8fdf0b4
+    ME-01: daeb64c
+    ME-02: 78256c1
+    LO-01: 82f10db
+    LO-02: fed1e34
+    LO-04: 6e84d14
+    LO-05: bd67312
+    SEC-03-nosniff-and-header-asserts: 92206c9
+    UI-REVIEW-2-accent-and-lavender: bd99df1
+    UI-REVIEW-3-hero-art-clip: 40f1253
+  deferred:
+    LO-03: "email strictness is a Phase 4 concern (send/export)"
+    LO-06: "owner/deploy item (native-submit fallback)"
+    LO-07: "owner deploy items (placeholders, predeploy guard)"
+    IN-01..IN-04: info items, not in scope
+    UI-REVIEW-4..9: minor items, not in scope
+fixed_at: 2026-12-04
 status: issues_found
 ---
 
@@ -86,6 +105,8 @@ Two things are accepted risks and not defects: single opt-in with no confirmatio
 
 ### HI-01: `[data-form-body] { display: flex }` overrides the `hidden` attribute, so the form stays visible after success
 
+**Resolution:** fixed in `8fdf0b4`.
+
 **File:** `src/styles/global.css:323` (consumer: `src/scripts/form.ts:143`)
 **Evidence:** `form.ts` finishes a successful submit with `body.hidden = true; success.hidden = false;`. `global.css:323` declares `[data-form-body] { display: flex; flex-direction: column; gap: ... }`. The user-agent rule `[hidden] { display: none }` is in a lower cascade origin than any author rule, whatever the specificity. The `hidden` attribute therefore has no visual effect on this element. The built CSS confirms there is no counter-rule: `dist/client/_astro/Base.*.css` contains `[data-form-body]{...display:flex}`, and a repo-wide search for `[hidden]` in `src/styles`, `src/components` and `src/layouts` finds no override.
 
@@ -105,6 +126,8 @@ Verify with `impeccable shot` after a mocked 200.
 
 ### ME-01: Privacy notice says removal leaves "no copy", but D1 Time Travel and Workers observability retain data
 
+**Resolution:** fixed in `daeb64c`.
+
 **File:** `src/config/legal-text.ts:54` (also `wrangler.jsonc:19`)
 **Evidence:** The "How long we keep it" section says "Removing it deletes it straight away, and we keep no copy." The header comment of the same file says "Every claim here must match the build."
 - D1 has point-in-time recovery (Time Travel, 30 days) enabled by default. A hard `DELETE` stays recoverable from backup for that period. This is Cloudflare platform behaviour and is not visible in the repo.
@@ -119,6 +142,8 @@ The text is only a draft pending counsel review, but it is the claim counsel wil
 Alternatively disable Time Travel, which is not possible on D1, so the text change is the right fix. Bump `legal.consentVersion` only if the consent scope changes. A retention clarification alone does not require it.
 
 ### ME-02: Fail-closed Turnstile is silent, and a missing secret is coerced to the string "undefined"
+
+**Resolution:** fixed in `78256c1`.
 
 **File:** `src/lib/turnstile.ts:12` and `src/lib/waitlist.ts:50-56`
 **Evidence:**
@@ -141,6 +166,8 @@ Add `'error-codes'?: string[]` to the response type.
 
 ### LO-01: Request body is read and parsed before any size check (Warning)
 
+**Resolution:** fixed in `82f10db`.
+
 **File:** `src/lib/waitlist.ts:41`
 **Evidence:** `await request.json()` buffers the whole body. It runs after the rate limiter but before Turnstile. A 10-per-minute-per-IP bucket still allows 10 multi-megabyte bodies a minute from each of many IPs, each parsed by the Worker, and the limiter is eventually consistent per location. All valid payloads are under 3 KB, since the token cap is 2048 and the email cap is 254.
 **Fix:**
@@ -151,6 +178,8 @@ if (len > 4096) return fail('email_invalid', 413 /* or 400 */);
 Alternatively read `request.text()`, reject if `length > 4096`, then `JSON.parse`.
 
 ### LO-02: Content-type guard is a substring match (Warning, defense in depth)
+
+**Resolution:** fixed in `fed1e34`.
 
 **File:** `src/lib/waitlist.ts:35`
 **Evidence:** `includes('application/json')` accepts `text/plain; x=application/json`. A browser classifies that as the CORS-safelisted `text/plain`, so it needs no preflight, and `request.json()` ignores the content type. T-01-07 (CSRF) therefore depends on Astro's origin middleware. That middleware does catch this value, because `hasFormLikeHeader` also uses `includes` and sees `text/plain`. I checked `node_modules/astro/dist/core/app/origin-check.js`. The API route's own guard is still weaker than its comment implies, and Astro's own source marks its check as a transitional `TODO: remove in Astro 8`.
@@ -163,17 +192,23 @@ Add a unit case for `text/plain; x=application/json`.
 
 ### LO-03: Email validation accepts junk the plan's later phases may mishandle (Warning)
 
+**Resolution:** deferred: email strictness is a Phase 4 concern (send/export).
+
 **File:** `src/lib/waitlist.ts:25` (mirrored at `src/scripts/form.ts:13`)
 **Evidence:** `/^[^\s@]+@[^\s@]+\.[^\s@]+$/` accepts `a@..x`, `a@b.c,d@e.f`, `<a>@b.co`, `"x"@y.zz` and values containing NUL or zero-width characters. A comma-joined value is a mail-header or CSV-injection vector when Phase 4 sends or exports the list (`To:` and CSV fields). Newlines are already excluded by `\s`.
 **Fix:** Use a stricter ASCII-local-part pattern, for example `/^[A-Za-z0-9.!#$%&'*+/=?^_\`{|}~-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/` (add IDN handling later), and keep the client regex identical.
 
 ### LO-04: Rate-limit key is per-IP, with a shared fallback bucket (Info)
 
+**Resolution:** fixed in `6e84d14`.
+
 **File:** `src/lib/waitlist.ts:36-37`
 **Evidence:** The key is the raw `cf-connecting-ip`. An IPv6 attacker has a /64 of addresses and gets a fresh bucket per address. Absent the header (local dev only), all callers share the `'local'` bucket, which would lock out the whole site after 10 requests. In production the header is always set.
 **Fix:** Key IPv6 on the /64 prefix, and fail the fallback closed or log it. Turnstile is the primary control, so this is a hardening item only.
 
 ### LO-05: Production routing of `POST /api/*` is verified only against `wrangler dev` (Warning, unverified)
+
+**Resolution:** fixed in `bd67312`.
 
 **File:** `wrangler.jsonc:5`
 **Evidence:** `assets.not_found_handling: "404-page"` is set, but `run_worker_first` is not. The smoke test proves the API is reachable locally. I could not verify from the repo that Cloudflare's production asset router hands non-matching `POST /api/*` to the Worker rather than answering with `404.html` when this mode is set. This is a cheap thing to make explicit.
@@ -185,11 +220,15 @@ Re-run `npm run smoke`. Confirm this against Cloudflare docs before deploy.
 
 ### LO-06: Native form submission if the enhancement script fails to load (Warning)
 
+**Resolution:** deferred: owner/deploy item (native-submit fallback).
+
 **File:** `src/components/SignupForm.astro:9`, `src/components/RemoveForm.astro:9`
 **Evidence:** The forms have `method="post"` and no `action`. The CSS hides the form body only under `@media (scripting: none)`. If JS is enabled but `form.ts` fails to load or throw (blocked asset, network error), the visible form submits natively and POSTs a urlencoded body to the page URL (`/` or `/remove`). The address is not in the URL, so there is no leak, but the user gets an unhelpful 404 or 405 page, and the Turnstile check never ran. This also depends on routing behaviour I could not confirm (see LO-05).
 **Fix:** Hide the form until `form.ts` has attached (for example `form[data-form]:not([data-ready])` styled hidden, with `form.dataset.ready = ''` set at the end of `enhance`), or add a `submit` fallback. Combine with the `[scripting: none]` rule.
 
 ### LO-07: Placeholders, a dead CTA target and no pre-deploy guard (Info)
+
+**Resolution:** deferred: owner deploy items (placeholders, predeploy guard).
 
 **File:** `src/config/site.ts:39` (`{CONTROLLER}`), `src/config/legal-text.ts:127` (`{GOVERNING_LAW}`), `wrangler.jsonc:10,18` (zero `database_id`, Cloudflare test site key), `src/pages/index.astro:24` (`/finder` does not exist yet), `src/config/site.ts:44` (`reviewed: false`)
 **Evidence:** All of these are intentional and held by D-06, and the README lists them. Nothing mechanical stops `wrangler deploy`. The built footer currently shows the literal `© {CONTROLLER}`, the hero CTA leads to the 404 page, and the draft banner appears on every legal section. A fail-closed Turnstile would stop signups, but not the page going live with placeholders.
