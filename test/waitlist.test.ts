@@ -1,7 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { copy, legal } from '../src/config/site';
-import { joinWaitlist, type FormDeps } from '../src/lib/waitlist';
+import { ipBucket, joinWaitlist, type FormDeps } from '../src/lib/waitlist';
 
 const limiter = (success = true) => ({ limit: async () => ({ success }) });
 const deps = (over: Partial<FormDeps> = {}): FormDeps => ({
@@ -199,5 +199,38 @@ describe('consent record pairing', () => {
   it('names the exact consent sentence and its version together', () => {
     expect(copy.updates.consent).toBe('Email me when Toolify launches new tools.');
     expect(legal.consentVersion).toBe('2026-12-v1');
+  });
+});
+
+describe('ipBucket', () => {
+  it('leaves IPv4 and the local fallback alone', () => {
+    expect(ipBucket('203.0.113.9')).toBe('203.0.113.9');
+    expect(ipBucket(null)).toBe('local');
+  });
+
+  it('maps every IPv6 address in one /64 to one bucket, in any notation', () => {
+    const one = ipBucket('2001:db8:abcd:12::1');
+    expect(one).toBe('2001:db8:abcd:12::/64');
+    expect(ipBucket('2001:0DB8:abcd:0012:ffff:ffff:ffff:ffff')).toBe(one);
+    expect(ipBucket('2001:db8:abcd:12:1:2:3:4')).toBe(one);
+    expect(ipBucket('2001:db8:abcd:13::1')).not.toBe(one);
+  });
+
+  it('handles :: at the start, middle and end', () => {
+    expect(ipBucket('::1')).toBe('0:0:0:0::/64');
+    expect(ipBucket('2001:db8::')).toBe('2001:db8:0:0::/64');
+    expect(ipBucket('fe80::1:2:3:4')).toBe('fe80:0:0:0::/64');
+  });
+
+  it('keys the limiter with the bucket, one prefix per route', async () => {
+    const keys: string[] = [];
+    const spyLimiter = { limit: async (o: { key: string }) => (keys.push(o.key), { success: true }) };
+    const r = new Request('http://x/api/waitlist', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'cf-connecting-ip': '2001:db8:abcd:12::7' },
+      body: JSON.stringify(good()),
+    });
+    await joinWaitlist(r, deps({ limiter: spyLimiter }));
+    expect(keys).toEqual(['waitlist:2001:db8:abcd:12::/64']);
   });
 });

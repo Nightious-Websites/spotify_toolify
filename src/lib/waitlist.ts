@@ -19,6 +19,17 @@ const json = (body: { ok: true } | { ok: false; code: Code }, status = 200) =>
 
 const MAX_BODY = 4096;
 
+// Rate-limit bucket: IPv4 as-is; IPv6 collapses to its /64 so one subscriber cannot mint a bucket per address.
+export function ipBucket(ip: string | null): string {
+  if (!ip) return 'local';
+  if (!ip.includes(':') || ip.includes('.')) return ip; // IPv4, or v4-mapped (never sent by Cloudflare for v4 clients)
+  const [head = '', tail] = ip.toLowerCase().split('::');
+  const h = head ? head.split(':') : [];
+  const t = tail ? tail.split(':') : [];
+  const groups = tail === undefined ? h : [...h, ...Array<string>(Math.max(0, 8 - h.length - t.length)).fill('0'), ...t];
+  return `${groups.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, '')).join(':')}::/64`;
+}
+
 const fail = (code: Code, status: number) => json({ ok: false, code }, status);
 
 export function normalizeEmail(input: unknown): string | null {
@@ -37,7 +48,7 @@ export async function handleForm(
     // Exact media type, parameters (charset) allowed; a substring match let `text/plain; x=application/json` through.
     if (request.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase() !== 'application/json') return fail('email_invalid', 400);
     const ip = request.headers.get('cf-connecting-ip');
-    const { success } = await deps.limiter.limit({ key: `${opts.prefix}:${ip ?? 'local'}` });
+    const { success } = await deps.limiter.limit({ key: `${opts.prefix}:${ipBucket(ip)}` });
     if (!success) return fail('rate_limited', 429);
     // Valid payloads are under 3 KB; refuse anything bigger before buffering or parsing it.
     if (Number(request.headers.get('content-length') ?? 0) > MAX_BODY) return fail('email_invalid', 413);
