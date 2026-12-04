@@ -1,11 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
-import OrbArt from '../components/OrbArt.astro';
+import Field from '../components/Field.astro';
 import SignupForm from '../components/SignupForm.astro';
 import { brand, copy, routes } from '../config/site';
 
 const { updates, hero, how, example, trust } = copy;
 const iconFor = { agrees: 'i-check', differs: 'i-differs', missing: 'i-missing' } as const;
+// One field crop and one numeral colour per story-slide step.
+const stepArt = ['reverb', 'beat', 'echo'] as const;
 ---
 
 <Base title={brand.title} description={brand.description} path={routes.home}>
@@ -15,97 +17,116 @@ const iconFor = { agrees: 'i-check', differs: 'i-differs', missing: 'i-missing' 
     <symbol id="i-missing" viewBox="0 0 20 20"><path d="M5 10h10"></path></symbol>
   </svg>
 
-  <div class="hero-clip">
-  <section class="container section hero">
-    <div class="hero-text">
-      <p class="label eyebrow">{hero.eyebrow}</p>
-      <h1 class="display">{hero.h1}</h1>
+  <section class="hero">
+    <Field name="dusk" class="hero-field hero-field--top" />
+    <Field name="swirl" class="hero-field hero-field--bottom" priority />
+    <svg class="rings" viewBox="-600 -300 1200 600" aria-hidden="true" focusable="false">
+      <ellipse rx="150" ry="70"></ellipse>
+      <ellipse rx="260" ry="125"></ellipse>
+      <ellipse rx="380" ry="185"></ellipse>
+      <ellipse rx="500" ry="245"></ellipse>
+      <ellipse rx="590" ry="292"></ellipse>
+    </svg>
+
+    <div class="container hero-text">
+      <h1 class="display lockup" data-echo={hero.h1}>{hero.h1}</h1>
+      <p class="sticker">{hero.eyebrow}</p>
       <p class="hero-sub">{hero.sub}</p>
       <div class="hero-actions">
         <a class="btn btn-primary hero-cta" href={routes.finder}>{hero.cta}</a>
-        <a class="tap" href="#how">{hero.cta2}</a>
+        <a class="tap hero-link" href="#how">{hero.cta2}</a>
       </div>
-      <p class="caption">{hero.note}</p>
+      <p class="caption hero-note">{hero.note}</p>
     </div>
-    <OrbArt />
   </section>
-  </div>
 
   <section id="how" class="container section" aria-labelledby="how-heading">
-    <div class="section-body">
-      <h2 id="how-heading">{how.heading}</h2>
-      <ol class="steps">
-        {
-          how.steps.map((step, i) => (
-            <li class="panel stack">
-              <span class="label chip">{i + 1}</span>
+    <h2 id="how-heading" class="section-heading">{how.heading}</h2>
+    <ol class="steps">
+      {
+        how.steps.map((step, i) => (
+          <li class={`slide slide--${i + 1}`}>
+            <Field name={stepArt[i]} class="slide-field" sizes="(min-width: 900px) 34vw, 100vw" />
+            <span class="slide-num" aria-hidden="true">
+              {i + 1}
+            </span>
+            <div class="slide-copy">
               <h3>{step.title}</h3>
               <p>{step.body}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="container section example" aria-labelledby="example-heading">
+    <div class="example-intro">
+      <h2 id="example-heading" class="section-heading">{example.heading}</h2>
+      <p class="example-caption">{example.caption}</p>
+    </div>
+    <div class="receipt">
+      <div class="receipt-head">
+        <Field name="blob" class="receipt-field" sizes="(min-width: 1024px) 480px, 100vw" />
+        <p class="receipt-label">{example.label}</p>
+      </div>
+      <dl class="receipt-rows">
+        {
+          example.rows.map((row, i) => (
+            <div class={`receipt-row is-${row.kind}`}>
+              <span class="receipt-rank" aria-hidden="true">
+                {i + 1}
+              </span>
+              <dt>{row.label}</dt>
+              <dd>
+                {row.value && <span class="receipt-value">{row.value}</span>}
+                <span class="status">
+                  <svg class="icon" aria-hidden="true" focusable="false">
+                    <use href={`#${iconFor[row.kind]}`} />
+                  </svg>
+                  <span>
+                    <span class="sr-only">{example.statusPrefix} </span>
+                    {row.status}
+                  </span>
+                </span>
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <section class="trust" aria-labelledby="trust-heading">
+    <div class="container">
+      <h2 id="trust-heading" class="section-heading">{trust.heading}</h2>
+    </div>
+    <div class="trust-band">
+      <Field name="tide" class="trust-field" />
+      <ul class="container trust-list">
+        {
+          trust.items.map((item) => (
+            <li>
+              <svg class="icon" aria-hidden="true" focusable="false">
+                <use href="#i-check" />
+              </svg>
+              <span>{item}</span>
             </li>
           ))
         }
-      </ol>
+      </ul>
     </div>
   </section>
 
-  <section class="container section" aria-labelledby="example-heading">
-    <div class="section-body example">
-      <div class="stack example-intro">
-        <h2 id="example-heading">{example.heading}</h2>
-        <p>{example.caption}</p>
-      </div>
-      <div class="panel stack example-card">
-        <p class="label chip">{example.label}</p>
-        <dl class="ex-rows">
-          {
-            example.rows.map((row) => (
-              <div class={`ex-row ex-${row.kind}`}>
-                <dt>{row.label}</dt>
-                <dd>
-                  {row.value && <span class="ex-value">{row.value}</span>}
-                  <span class="ex-status">
-                    <svg class="icon" aria-hidden="true" focusable="false">
-                      <use href={`#${iconFor[row.kind]}`} />
-                    </svg>
-                    <span>{example.statusPrefix} {row.status}</span>
-                  </span>
-                </dd>
-              </div>
-            ))
-          }
-        </dl>
-      </div>
+  <section id="updates" class="container section updates" aria-labelledby="updates-heading">
+    <div class="updates-intro">
+      <h2 id="updates-heading" class="section-heading">{updates.heading}</h2>
+      <p class="updates-sub">{updates.sub}</p>
     </div>
-  </section>
 
-  <section class="container section" aria-labelledby="trust-heading">
-    <div class="section-body">
-      <h2 id="trust-heading">{trust.heading}</h2>
-      <div class="panel">
-        <ul class="trust-list">
-          {
-            trust.items.map((item) => (
-              <li>
-                <svg class="icon" aria-hidden="true" focusable="false">
-                  <use href="#i-check" />
-                </svg>
-                <span>{item}</span>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <section id="updates" class="container section" aria-labelledby="updates-heading">
-    <div class="section-body updates">
-      <div class="stack">
-        <h2 id="updates-heading">{updates.heading}</h2>
-        <p class="updates-sub">{updates.sub}</p>
-      </div>
-
-      <div id="signup-panel" class="panel">
+    <div class="glow-edge">
+      <Field name="glow" class="glow-field" sizes="(min-width: 1024px) 520px, 100vw" />
+      <div id="signup-panel" class="signup-panel">
         <SignupForm />
       </div>
     </div>
@@ -122,54 +143,149 @@ const iconFor = { agrees: 'i-check', differs: 'i-differs', missing: 'i-missing' 
       block-size: 1.5rem;
       fill: none;
       stroke: currentColor;
-      stroke-width: 2;
+      stroke-width: 2.5;
       stroke-linecap: round;
       stroke-linejoin: round;
     }
 
-    .chip {
-      align-self: flex-start;
-      padding: var(--space-xs) var(--space-md);
-      border: 1px solid var(--control-border);
-      border-radius: var(--radius-pill);
+    .section-heading {
+      font-size: var(--fs-heading);
+      font-weight: 900;
     }
 
-    .section-body {
-      display: grid;
-      gap: var(--space-2xl);
-    }
-
-    /* Hero: text, then art. 7 / 5 columns from 1024px. Sized to content, no viewport units. */
-    /* Clip the blurred art at the viewport edge (no horizontal scroll at 320px) instead of at the container box, which cut it flat. */
-    .hero-clip {
-      overflow-x: clip;
-    }
-
+    /* ---- Hero: a recap story slide. Field at the top and bottom edges, black stage in the middle. ---- */
     .hero {
-      display: grid;
-      gap: var(--space-2xl);
-      align-items: center;
+      --hero-foot: clamp(10rem, 5rem + 16vw, 18rem);
+      position: relative;
+      isolation: isolate;
+      overflow: clip;
+      padding-block: clamp(8.5rem, 5rem + 12vw, 14rem) var(--hero-foot);
+      text-align: center;
+    }
+
+    .hero :global(.hero-field) {
+      position: absolute;
+      inset-inline: 0;
+      z-index: -1;
+    }
+
+    .hero :global(.hero-field--top) {
+      inset-block-start: 0;
+      block-size: clamp(9rem, 4rem + 16vw, 17rem);
+      mask-image: linear-gradient(to bottom, #000 35%, transparent);
+    }
+
+    .hero :global(.hero-field--bottom) {
+      inset-block-end: 0;
+      block-size: var(--hero-foot);
+      /* Rises from black under the caption and melts back into the next section. */
+      mask-image: linear-gradient(to top, transparent, #000 18%, #000 50%, transparent);
+    }
+
+    /* Concentric ripple rings behind the type: the one authored motion on the page. */
+    .rings {
+      position: absolute;
+      inset-inline-start: 50%;
+      inset-block-start: 50%;
+      z-index: -1;
+      inline-size: max(1200px, 110%);
+      translate: -50% -50%;
+      fill: none;
+      stroke-width: 1.5;
+      overflow: visible;
+    }
+
+    .rings ellipse {
+      stroke: var(--art-lavender);
+      opacity: 0.32;
+      transform-origin: center;
+      transform-box: fill-box;
+      animation: ripple 9s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+    }
+
+    .rings ellipse:nth-child(2) {
+      stroke: var(--art-cyan);
+      opacity: 0.26;
+      animation-delay: -1.8s;
+    }
+
+    .rings ellipse:nth-child(3) {
+      opacity: 0.2;
+      animation-delay: -3.6s;
+    }
+
+    .rings ellipse:nth-child(4) {
+      stroke: var(--art-cyan);
+      opacity: 0.15;
+      animation-delay: -5.4s;
+    }
+
+    .rings ellipse:nth-child(5) {
+      opacity: 0.1;
+      animation-delay: -7.2s;
+    }
+
+    @keyframes ripple {
+      0% {
+        scale: 0.94;
+      }
+      50% {
+        scale: 1.04;
+      }
+      100% {
+        scale: 0.94;
+      }
     }
 
     .hero-text {
       display: flex;
       flex-direction: column;
-      align-items: flex-start;
-      gap: var(--space-md);
+      align-items: center;
+      gap: var(--space-lg);
     }
 
-    .eyebrow {
-      color: var(--text-2);
+    /* Outline-and-echo lockup: white letters, a lime outline copy offset behind them. */
+    .lockup {
+      position: relative;
+      isolation: isolate;
+      max-inline-size: 13ch;
+    }
+
+    .lockup::before {
+      content: attr(data-echo);
+      content: attr(data-echo) / '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      translate: 0.045em 0.06em;
+      color: transparent;
+      -webkit-text-stroke: 0.025em var(--art-lime);
+      pointer-events: none;
+    }
+
+    /* Sticker on the lockup's corner, like the chips on a recap slide. */
+    .sticker {
+      order: -1;
+      margin-block-end: calc(-1 * var(--space-md));
+      padding: var(--space-xs) var(--space-md);
+      background: var(--accent);
+      color: var(--on-accent);
+      border-radius: var(--radius-pill);
+      font: 800 var(--fs-caption) / 1.4 var(--font-display);
+      font-stretch: 112%;
+      rotate: -4deg;
     }
 
     .hero-sub {
-      max-inline-size: var(--measure);
+      max-inline-size: 36ch;
+      font-size: 1.125rem;
     }
 
     .hero-actions {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
+      justify-content: center;
       column-gap: var(--space-lg);
       row-gap: var(--space-sm);
       inline-size: 100%;
@@ -178,19 +294,29 @@ const iconFor = { agrees: 'i-check', differs: 'i-differs', missing: 'i-missing' 
     .hero-cta {
       flex: 1 1 100%;
       max-inline-size: 360px;
+      min-block-size: 56px;
+      font-size: 1.125rem;
+    }
+
+    .hero-link {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .hero-note {
+      color: var(--text-2);
     }
 
     @media (min-width: 768px) {
       .hero-cta {
         flex: none;
+        padding-inline: var(--space-xl);
       }
     }
 
-    @media (min-width: 1024px) {
-      .hero {
-        grid-template-columns: 7fr 5fr;
-        gap: var(--space-xl);
-      }
+    /* ---- How it works: three story slides in a row, like a phone line-up. ---- */
+    .section-heading + .steps {
+      margin-block-start: var(--space-2xl);
     }
 
     .steps {
@@ -201,85 +327,241 @@ const iconFor = { agrees: 'i-check', differs: 'i-differs', missing: 'i-missing' 
       list-style: none;
     }
 
-    @media (min-width: 768px) {
+    .slide {
+      position: relative;
+      isolation: isolate;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: var(--space-md);
+      min-block-size: 24rem;
+      padding: var(--space-lg);
+      overflow: hidden;
+      background: var(--ink);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-sheet);
+    }
+
+    .slide :global(.slide-field) {
+      position: absolute;
+      inset-inline: 0;
+      inset-block-start: 0;
+      z-index: -1;
+      block-size: 55%;
+      mask-image: linear-gradient(to bottom, #000 40%, transparent);
+    }
+
+    /* Middle slide flips the field to the bottom edge, as the recap slides alternate. */
+    .slide--2 {
+      justify-content: flex-start;
+    }
+
+    .slide--2 :global(.slide-field) {
+      inset-block: auto 0;
+      mask-image: linear-gradient(to top, #000 40%, transparent);
+    }
+
+    .slide-num {
+      font: 900 clamp(7rem, 5rem + 8vw, 10rem) / 0.8 var(--font-display);
+      font-stretch: 125%;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .slide--1 .slide-num {
+      color: var(--art-lime);
+    }
+
+    .slide--2 .slide-num {
+      color: var(--art-cyan);
+    }
+
+    .slide--3 .slide-num {
+      color: var(--art-coral);
+    }
+
+    .slide-copy {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .slide-copy p {
+      color: var(--text-2);
+    }
+
+    @media (min-width: 900px) {
       .steps {
         grid-template-columns: repeat(3, 1fr);
+        align-items: start;
+      }
+
+      .slide {
+        min-block-size: 30rem;
+      }
+
+      /* Stagger the line-up so it reads as three slides, not a card grid. */
+      .slide--2 {
+        margin-block-start: var(--space-3xl);
+      }
+
+      .slide--3 {
+        margin-block-start: var(--space-xl);
       }
     }
 
-    @media (min-width: 1024px) {
-      .example,
-      .updates {
-        grid-template-columns: 1fr minmax(0, var(--panel));
-        align-items: start;
-        column-gap: var(--space-xl);
-      }
+    /* ---- Example match: a black receipt with a field header. ---- */
+    .example {
+      display: grid;
+      gap: var(--space-2xl);
+    }
+
+    .example-intro {
+      display: grid;
+      gap: var(--space-md);
+      align-content: start;
+    }
+
+    .example-caption {
+      max-inline-size: 32ch;
+      font-size: 1.125rem;
+      color: var(--text-2);
     }
 
     @media (min-width: 1024px) {
       .example {
+        grid-template-columns: 1fr minmax(0, 520px);
         align-items: center;
+        column-gap: var(--space-3xl);
       }
     }
 
-    .example-card {
-      max-inline-size: var(--panel);
+    .receipt {
       inline-size: 100%;
+      max-inline-size: 520px;
+      overflow: hidden;
+      background: #0b0b0b;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-sheet);
+      box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.8);
     }
 
-    .ex-rows {
-      margin: 0;
-    }
-
-    .ex-row {
+    .receipt-head {
+      position: relative;
       display: flex;
-      flex-wrap: wrap;
-      column-gap: var(--space-md);
+      align-items: flex-end;
+      min-block-size: 9rem;
+      padding: var(--space-lg);
+    }
+
+    .receipt-head :global(.receipt-field) {
+      position: absolute;
+      inset: 0;
+    }
+
+    .receipt-label {
+      position: relative;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--ink);
+      border-radius: var(--radius-pill);
+      font-size: var(--fs-caption);
+      font-weight: 700;
+    }
+
+    .receipt-rows {
+      margin: 0;
+      padding: var(--space-sm) var(--space-lg) var(--space-lg);
+    }
+
+    .receipt-row {
+      display: grid;
+      grid-template-columns: 2.25rem 1fr;
+      column-gap: var(--space-sm);
       row-gap: var(--space-xs);
       padding-block: var(--space-md);
-      border-block-start: 1px solid var(--hairline);
     }
 
-    .ex-row dt {
-      flex: 1 1 8rem;
+    .receipt-row + .receipt-row {
+      border-block-start: 1px dashed var(--hairline);
+    }
+
+    .receipt-rank {
+      grid-row: span 2;
+      font: 900 1.5rem / 1 var(--font-display);
+      font-stretch: 125%;
+      color: var(--art-lime);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .receipt-row dt {
       font-size: var(--fs-caption);
       font-weight: 700;
       line-height: 1.4;
       color: var(--text-2);
     }
 
-    .ex-row dd {
-      flex: 1 1 11rem;
+    .receipt-row dd {
       display: flex;
-      flex-direction: column;
-      gap: var(--space-xs);
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs) var(--space-md);
       margin: 0;
     }
 
-    .ex-value {
+    .receipt-value {
+      font: 800 1.125rem / 1.3 var(--font-display);
+      font-stretch: 112%;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-md) var(--space-xs) var(--space-sm);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-pill);
+      font-size: var(--fs-caption);
       font-weight: 700;
     }
 
-    .ex-status {
-      display: flex;
-      align-items: flex-start;
-      gap: var(--space-xs);
+    .is-agrees .status {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--on-accent);
     }
 
-    .ex-agrees .icon {
-      color: var(--accent);
+    .is-differs .status {
+      color: var(--art-coral);
+      border-color: currentColor;
     }
 
-    .ex-differs .icon,
-    .ex-missing .icon {
+    .is-missing .status {
       color: var(--text-2);
+    }
+
+    /* ---- Privacy: statement rows set on a field band. ---- */
+    .trust {
+      padding-block-start: var(--space-3xl);
+    }
+
+    .trust-band {
+      position: relative;
+      isolation: isolate;
+      margin-block-start: var(--space-2xl);
+      padding-block: var(--space-3xl);
+    }
+
+    .trust-band :global(.trust-field) {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
     }
 
     .trust-list {
       display: grid;
       gap: var(--space-md);
-      margin: 0;
-      padding: 0;
+      margin-block: 0;
+      padding-block: 0;
       list-style: none;
     }
 
@@ -287,26 +569,110 @@ const iconFor = { agrees: 'i-check', differs: 'i-differs', missing: 'i-missing' 
       display: flex;
       align-items: flex-start;
       gap: var(--space-md);
+      max-inline-size: 40rem;
+      padding: var(--space-md) var(--space-lg);
+      background: var(--ink);
+      border-radius: var(--radius-sheet);
+      font: 800 clamp(1.0625rem, 0.9rem + 0.7vw, 1.375rem) / 1.3 var(--font-display);
+      font-stretch: 112%;
+      box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.7);
     }
 
     .trust-list .icon {
-      color: var(--text-2);
+      color: var(--art-lime);
+      block-size: 1.3em;
     }
 
     @media (min-width: 768px) {
-      .trust-list {
-        grid-template-columns: 1fr 1fr;
-        column-gap: var(--space-xl);
+      /* Rows step across the band instead of stacking flush left. */
+      .trust-list li:nth-child(even) {
+        margin-inline-start: auto;
       }
     }
 
-    .updates-sub {
-      max-inline-size: var(--measure);
+    /* ---- Updates signup: a black panel with a glowing field edge. ---- */
+    .updates {
+      display: grid;
+      gap: var(--space-2xl);
     }
 
-    #signup-panel {
-      max-inline-size: var(--panel);
+    .updates-intro {
+      display: grid;
+      gap: var(--space-md);
+      align-content: start;
+    }
+
+    .updates-sub {
+      max-inline-size: 40ch;
+      font-size: 1.125rem;
+      color: var(--text-2);
+    }
+
+    @media (min-width: 1024px) {
+      .updates {
+        grid-template-columns: 1fr minmax(0, 520px);
+        align-items: start;
+        column-gap: var(--space-3xl);
+      }
+    }
+
+    .glow-edge {
+      position: relative;
+      isolation: isolate;
       inline-size: 100%;
+      max-inline-size: 520px;
+      padding: 3px;
+      border-radius: calc(var(--radius-sheet) + 3px);
+    }
+
+    .glow-edge :global(.glow-field) {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: inherit;
+    }
+
+    /* The glow: the same field, blurred out behind the edge. */
+    .glow-edge::before {
+      content: '';
+      position: absolute;
+      inset: 12%;
+      z-index: -2;
+      background: var(--art-coral);
+      border-radius: inherit;
+      filter: blur(48px);
+      opacity: 0.35;
+    }
+
+    .signup-panel {
+      padding: var(--space-lg);
+      background: var(--ink);
+      border-radius: var(--radius-sheet);
+    }
+
+    @media (min-width: 768px) {
+      .signup-panel {
+        padding: var(--space-xl);
+      }
+    }
+
+    #signup-panel :global(.btn-primary) {
+      inline-size: 100%;
+      min-block-size: 56px;
+    }
+
+    @media (forced-colors: active) {
+      .slide,
+      .receipt,
+      .signup-panel,
+      .trust-list li {
+        border: 1px solid CanvasText;
+      }
+
+      .lockup::before,
+      .rings {
+        display: none;
+      }
     }
   </style>
 </Base>

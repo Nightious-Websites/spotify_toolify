@@ -1,0 +1,50 @@
+---
+// One thermal-field crop from public/art/ (built by scripts/art-crops.py). Decorative: empty alt.
+// AVIF first, WebP fallback, two widths; the parent sizes it and object-fit covers.
+interface Props {
+  name: 'dusk' | 'swirl' | 'reverb' | 'beat' | 'echo' | 'blob' | 'tide' | 'glow';
+  class?: string;
+  sizes?: string;
+  priority?: boolean;
+}
+const { name, class: cls, sizes = '100vw', priority = false } = Astro.props;
+// Top-band crops are 1920x330, bottom-band crops 1920x400.
+const height = ['dusk', 'echo', 'blob'].includes(name) ? 275 : 333;
+const set = (ext: string) => `/art/field-${name}-800.${ext} 800w, /art/field-${name}-1600.${ext} 1600w`;
+---
+
+<picture class:list={['field', cls]}>
+  <source type="image/avif" srcset={set('avif')} sizes={sizes} />
+  <img
+    src={`/art/field-${name}-1600.webp`}
+    srcset={set('webp')}
+    sizes={sizes}
+    width="1600"
+    height={height}
+    alt=""
+    decoding="async"
+    loading={priority ? 'eager' : 'lazy'}
+    fetchpriority={priority ? 'high' : undefined}
+  />
+</picture>
+
+<style>
+  .field {
+    display: block;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  @media (forced-colors: active) {
+    .field {
+      display: none;
+    }
+  }
+</style>
