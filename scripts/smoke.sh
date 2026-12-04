@@ -53,6 +53,7 @@ post_json() {
   rm -f /tmp/smoke-body.$$
   ALL_HEADERS+="$HEADERS_OUT"$'\n'
   grep -qi '^cache-control:.*no-store' <<<"$HEADERS_OUT" || fail "POST $1 response lacks cache-control no-store"
+  grep -qi '^x-content-type-options:[[:space:]]*nosniff' <<<"$HEADERS_OUT" || fail "POST $1 response lacks nosniff"
 }
 ALL_HEADERS=""
 
@@ -108,6 +109,9 @@ for name, route in [("home", "/"), ("remove", "/remove"), ("privacy", "/privacy"
         if 'type="checkbox"' in m and re.search(r"\bchecked\b", m): bad(route, "checkbox is pre-ticked")
     if name == "notfound" and "The link may be old or mistyped." not in html: bad(route, "404 copy missing")
     if name == "remove" and "noindex" not in html: bad(route, "missing noindex")
+    if not re.search(r"^x-frame-options:\s*DENY", hdr, re.I | re.M): bad(route, "missing X-Frame-Options DENY")
+    if not re.search(r"^referrer-policy:\s*strict-origin-when-cross-origin", hdr, re.I | re.M): bad(route, "missing Referrer-Policy")
+    if not re.search(r"^permissions-policy:.*camera=\(\).*microphone=\(\)", hdr, re.I | re.M): bad(route, "missing Permissions-Policy")
     if name in ("home", "remove"):
         if "frame-ancestors 'none'" not in hdr: bad(route, "CSP lacks frame-ancestors 'none'")
         if not re.search(r"^x-content-type-options:\s*nosniff", hdr, re.I | re.M): bad(route, "missing nosniff")

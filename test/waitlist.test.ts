@@ -42,6 +42,7 @@ describe('joinWaitlist', () => {
     expect(res.status).toBe(200);
     expect(await res.text()).toBe('{"ok":true}');
     expect(res.headers.get('cache-control')).toBe('no-store');
+    expect(res.headers.get('x-content-type-options')).toBe('nosniff');
     expect(res.headers.has('set-cookie')).toBe(false);
     const [row] = await rows();
     expect(row!.email).toBe('a@b.co');

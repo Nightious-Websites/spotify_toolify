@@ -10,11 +10,11 @@ export type FormDeps = {
 
 type Code = 'email_invalid' | 'consent_required' | 'turnstile_failed' | 'rate_limited' | 'server_error';
 
-// One place for headers: JSON, never cached, never a cookie.
+// One place for headers: JSON, never cached, never sniffed, never a cookie (the Worker's answers get no _headers).
 const json = (body: { ok: true } | { ok: false; code: Code }, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
+    headers: { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' },
   });
 
 const MAX_BODY = 4096;
