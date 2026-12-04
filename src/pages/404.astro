@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import { brand, copy, routes } from '../config/site';
+
+const { notFound } = copy;
+---
+
+<Base title={`${notFound.h1} | ${brand.name}`} description={brand.description} path="/404" noindex>
+  <section class="container section">
+    <div class="not-found stack">
+      <h1>{notFound.h1}</h1>
+      <p>{notFound.body}</p>
+      <p><a class="btn btn-primary" href={routes.home}>{notFound.cta}</a></p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .not-found {
+    max-inline-size: var(--measure);
+    gap: var(--space-lg);
+  }
+</style>
