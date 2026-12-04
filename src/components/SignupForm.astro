@@ -1,0 +1,60 @@
+---
+import FormStatus from './FormStatus.astro';
+import TurnstileField from './TurnstileField.astro';
+import { copy } from '../config/site';
+
+const { updates, errors } = copy;
+---
+
+<form method="post" novalidate data-form data-endpoint="/api/waitlist" data-consent>
+  <div data-form-body>
+    <div class="field">
+      <label for="email">{updates.emailLabel}</label>
+      <input
+        id="email"
+        name="email"
+        type="email"
+        autocomplete="email"
+        inputmode="email"
+        autocapitalize="off"
+        spellcheck="false"
+        maxlength="254"
+        placeholder={updates.emailPlaceholder}
+        aria-describedby="email-helper"
+        required
+      />
+      <p id="email-helper" class="caption">{updates.emailHelper}</p>
+      <p id="email-error" data-error-for="email"></p>
+    </div>
+
+    <div class="field">
+      <label for="consent">
+        <input id="consent" name="consent" type="checkbox" aria-describedby="consent-note" required />
+        <span>{updates.consent}</span>
+      </label>
+      <p id="consent-note" class="caption">
+        {updates.consentNote.map((s) => (typeof s === 'string' ? s : <a href={s.href}>{s.text}</a>))}
+      </p>
+      <p id="consent-error" data-error-for="consent"></p>
+    </div>
+
+    <TurnstileField />
+    <FormStatus />
+    <button class="btn btn-primary" type="submit" data-label-loading={updates.submitLoading}>
+      {updates.submit}
+    </button>
+  </div>
+
+  <div data-success role="status" hidden>
+    <div class="stack">
+      <h3 tabindex="-1">{updates.successHeading}</h3>
+      <p>{updates.successBody.map((s) => (typeof s === 'string' ? s : <a href={s.href}>{s.text}</a>))}</p>
+    </div>
+  </div>
+
+  <noscript><p>{errors.noscript}</p></noscript>
+</form>
+
+<script>
+  import '../scripts/form.ts';
+</script>

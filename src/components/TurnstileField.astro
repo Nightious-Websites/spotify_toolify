@@ -1,0 +1,15 @@
+---
+import { env } from 'cloudflare:workers';
+---
+
+<!-- 65px reserved before api.js loads so the widget never shifts the layout (CLS 0). -->
+<div class="turnstile-slot" data-turnstile data-sitekey={env.TURNSTILE_SITE_KEY}></div>
+<!-- No SRI hash: Cloudflare serves api.js unversioned and changes it in place, so a pinned hash would
+     break the check. The CSP limits script and frame sources to self and challenges.cloudflare.com. -->
+<script is:inline defer src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"></script>
+
+<style>
+  .turnstile-slot {
+    min-block-size: 65px;
+  }
+</style>

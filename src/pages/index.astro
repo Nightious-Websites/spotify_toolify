@@ -1,17 +1,10 @@
 ---
-import { env } from 'cloudflare:workers';
 import Base from '../layouts/Base.astro';
 import OrbArt from '../components/OrbArt.astro';
+import SignupForm from '../components/SignupForm.astro';
 import { brand, copy, routes } from '../config/site';
 
-const siteKey = env.TURNSTILE_SITE_KEY;
-const { errors, updates, hero, how, example, trust } = copy;
-// Copy handed to the page script as data, never inlined into executable script.
-const data = JSON.stringify({
-  errors,
-  submit: updates.submit,
-  submitLoading: updates.submitLoading,
-}).replace(/</g, '\\u003c');
+const { updates, hero, how, example, trust } = copy;
 const iconFor = { agrees: 'i-check', differs: 'i-differs', missing: 'i-missing' } as const;
 ---
 
@@ -109,61 +102,8 @@ const iconFor = { agrees: 'i-check', differs: 'i-differs', missing: 'i-missing' 
       </div>
 
       <div id="signup-panel" class="panel">
-        <form id="signup" method="post" novalidate>
-          <div>
-            <label for="email">{updates.emailLabel}</label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              autocomplete="email"
-              inputmode="email"
-              autocapitalize="off"
-              spellcheck="false"
-              maxlength="254"
-              placeholder={updates.emailPlaceholder}
-              aria-describedby="email-helper"
-              required
-            />
-            <p id="email-helper" class="caption">{updates.emailHelper}</p>
-            <p id="email-error" hidden></p>
-          </div>
-
-          <div>
-            <label for="consent">
-              <input id="consent" name="consent" type="checkbox" aria-describedby="consent-note" required />
-              {updates.consent}
-            </label>
-            <p id="consent-note" class="caption">
-              {
-                updates.consentNote.map((s) =>
-                  typeof s === 'string' ? s : <a href={s.href}>{s.text}</a>,
-                )
-              }
-            </p>
-            <p id="consent-error" hidden></p>
-          </div>
-
-          <div id="turnstile-slot" class="turnstile-slot" data-sitekey={siteKey}></div>
-
-          <div id="form-alert" role="alert" tabindex="-1"></div>
-          <button id="submit" class="btn btn-primary" type="submit">{updates.submit}</button>
-        </form>
-        <noscript><p>{errors.noscript}</p></noscript>
-        <div id="form-status" role="status"></div>
+        <SignupForm />
       </div>
-
-      <template id="success">
-        <h3 tabindex="-1">{updates.successHeading}</h3>
-        <p>
-          {
-            updates.successBody.map((s) =>
-              typeof s === 'string' ? s : <a href={s.href}>{s.text}</a>,
-            )
-          }
-        </p>
-      </template>
-      <script id="page-copy" type="application/json" set:html={data} />
     </div>
   </section>
 
@@ -354,152 +294,5 @@ const iconFor = { agrees: 'i-check', differs: 'i-differs', missing: 'i-missing' 
       max-inline-size: var(--panel);
       inline-size: 100%;
     }
-
-    #signup {
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-lg);
-    }
-
-    .turnstile-slot {
-      min-height: 65px;
-    }
   </style>
-
-    <script>
-      type Turnstile = {
-        render(el: HTMLElement, o: Record<string, unknown>): string;
-        reset(id?: string): void;
-        remove(id?: string): void;
-      };
-      type PageCopy = { errors: Record<string, string>; submit: string; submitLoading: string };
-
-      const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
-      const form = $<HTMLFormElement>('#signup');
-      const emailEl = $<HTMLInputElement>('#email');
-      const consentEl = $<HTMLInputElement>('#consent');
-      const emailErr = $('#email-error');
-      const consentErr = $('#consent-error');
-      const alertEl = $('#form-alert');
-      const button = $<HTMLButtonElement>('#submit');
-      const panel = $('#signup-panel');
-      const copy = JSON.parse($('#page-copy').textContent ?? '{}') as PageCopy;
-
-      let token: string | null = null;
-      let widgetId: string | undefined;
-      let busy = false;
-
-      const ts = () => (window as unknown as { turnstile?: Turnstile }).turnstile;
-      const resetWidget = () => {
-        token = null;
-        if (widgetId !== undefined) ts()?.reset(widgetId);
-      };
-      const fieldError = (el: HTMLElement, input: HTMLInputElement, msg: string) => {
-        el.textContent = msg;
-        el.hidden = false;
-        input.setAttribute('aria-invalid', 'true');
-        input.setAttribute('aria-describedby', `${input.getAttribute('aria-describedby') ?? ''} ${el.id}`.trim());
-      };
-      const clearErrors = () => {
-        for (const [el, input] of [[emailErr, emailEl], [consentErr, consentEl]] as const) {
-          el.hidden = true;
-          el.textContent = '';
-          input.removeAttribute('aria-invalid');
-          input.setAttribute(
-            'aria-describedby',
-            (input.getAttribute('aria-describedby') ?? '').split(' ').filter((id) => id !== el.id).join(' '),
-          );
-        }
-        alertEl.textContent = '';
-      };
-      const showAlert = (msg: string) => {
-        alertEl.textContent = msg;
-        alertEl.focus();
-      };
-      const setBusy = (on: boolean) => {
-        busy = on;
-        button.textContent = on ? copy.submitLoading : copy.submit;
-        button.toggleAttribute('aria-busy', on);
-        button.setAttribute('aria-disabled', String(on));
-        emailEl.readOnly = on;
-      };
-
-      const initWidget = () => {
-        const t = ts();
-        if (!t || widgetId !== undefined) return;
-        widgetId = t.render($('#turnstile-slot'), {
-          sitekey: $('#turnstile-slot').dataset.sitekey,
-          theme: 'dark',
-          size: 'flexible',
-          appearance: 'interaction-only',
-          callback: (t: string) => (token = t),
-          'error-callback': () => {
-            token = null;
-            showAlert(copy.errors.turnstileFailed);
-          },
-          'expired-callback': () => {
-            token = null;
-            showAlert(copy.errors.turnstileExpired);
-          },
-          'timeout-callback': () => {
-            token = null;
-            showAlert(copy.errors.turnstileExpired);
-          },
-        });
-      };
-      // api.js loads after this module (document order); it calls this once ready.
-      (window as unknown as { initTurnstile: () => void }).initTurnstile = initWidget;
-      initWidget();
-
-      form.addEventListener('submit', async (ev) => {
-        ev.preventDefault();
-        if (busy) return;
-        clearErrors();
-        const email = emailEl.value.trim();
-        if (!email) fieldError(emailErr, emailEl, copy.errors.emailEmpty);
-        else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fieldError(emailErr, emailEl, copy.errors.emailInvalid);
-        if (!consentEl.checked) fieldError(consentErr, consentEl, copy.errors.consentRequired);
-        const firstBad = form.querySelector<HTMLElement>('[aria-invalid="true"]');
-        if (firstBad) return firstBad.focus();
-        if (!token) return showAlert(copy.errors.turnstileFailed);
-
-        setBusy(true);
-        try {
-          const res = await fetch('/api/waitlist', {
-            method: 'POST',
-            headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ email, consent: consentEl.checked, 'cf-turnstile-response': token }),
-            signal: AbortSignal.timeout(10000),
-          });
-          const out = (await res.json().catch(() => null)) as { ok?: boolean; code?: string } | null;
-          if (out?.ok === true) {
-            const tpl = $<HTMLTemplateElement>('#success');
-            form.remove();
-            // cast: the Workers typings shadow HTMLElement.append
-            ($('#form-status') as unknown as ParentNode).append(tpl.content.cloneNode(true));
-            $('#form-status h3').focus();
-          } else if (out?.code === 'email_invalid') {
-            fieldError(emailErr, emailEl, copy.errors.emailInvalid);
-            emailEl.focus();
-          } else if (out?.code === 'consent_required') {
-            fieldError(consentErr, consentEl, copy.errors.consentRequired);
-            consentEl.focus();
-          } else if (out?.code === 'turnstile_failed') showAlert(copy.errors.turnstileFailed);
-          else if (out?.code === 'rate_limited') showAlert(copy.errors.rateLimited);
-          else showAlert(copy.errors.server);
-        } catch {
-          showAlert(copy.errors.network);
-        } finally {
-          if (panel.contains(form)) {
-            resetWidget();
-            setBusy(false);
-          } else if (widgetId !== undefined) ts()?.remove(widgetId); // form (and widget slot) is gone
-        }
-      });
-    </script>
-    <script
-      is:inline
-      defer
-      src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=initTurnstile"
-    ></script>
 </Base>

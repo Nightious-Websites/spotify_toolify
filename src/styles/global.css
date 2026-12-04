@@ -320,15 +320,55 @@ input[type='checkbox'] {
   margin: 0;
 }
 
-[id$='-error'],
+[data-form-body] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.field > :is(.caption, [data-error-for]) {
+  margin-block-start: var(--space-sm);
+}
+
+[data-error-for],
 [role='alert'] {
   color: var(--danger);
   font-size: var(--fs-caption);
+  line-height: 1.5;
+}
+
+[data-error-for]:empty {
+  display: none;
 }
 
 [role='alert']:not(:empty) {
   padding-inline-start: var(--space-md);
   border-inline-start: 4px solid var(--danger);
+}
+
+/* Error icon from a mask so it follows the text colour; the message itself is the real signal. */
+[data-error-for]:not(:empty),
+[role='alert']:not(:empty) {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+}
+
+[data-error-for]:not(:empty)::before,
+[role='alert']:not(:empty)::before {
+  content: '';
+  flex: none;
+  inline-size: 20px;
+  block-size: 1.5rem;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='7.5'/%3E%3Cpath d='M10 6v5M10 13.5v.01'/%3E%3C/svg%3E") center / 20px no-repeat;
+}
+
+/* With scripting off the bot check cannot run, so the form gives way to the noscript message. */
+@media (scripting: none) {
+  [data-form-body] {
+    display: none;
+  }
 }
 
 /* Motion off for everyone who asks. */
@@ -364,5 +404,11 @@ input[type='checkbox'] {
 
   svg {
     forced-color-adjust: auto;
+  }
+
+  [data-error-for]:not(:empty)::before,
+  [role='alert']:not(:empty)::before {
+    forced-color-adjust: none;
+    background: CanvasText;
   }
 }
