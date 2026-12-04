@@ -1,22 +1,22 @@
 # Toolify Roadmap
 
-Revised 2026-12-03 after the plan review (`.planning/research/2026-12-03-PLAN-REVIEW.md`). The order agreed with the user is: landing page → finder (launches on its own) → partner network → paid tools, with billing folded into the first paid tool. Estimates are for a solo developer and are not commitments. On 2026-12-03 the landing page was split out of the finder phase into its own Phase 1, so it ships in days and isn't blocked by finder decisions. Later that day Phase 1 became an Audio Twin teaser: the site is an Audio Twin finder first, and the page announces the coming finder and teases other tools as "coming". Stack: Astro on Cloudflare Workers (`PRODUCT.md`). No implementation has started.
+Revised 2026-12-03 after the plan review (`.planning/research/2026-12-03-PLAN-REVIEW.md`). The order agreed with the user is: landing page → finder (launches on its own) → partner network → paid tools, with billing folded into the first paid tool. Estimates are for a solo developer and are not commitments. On 2026-12-03 the landing page was split out of the finder phase into its own Phase 1, so it ships in days and isn't blocked by finder decisions. Later that day Phase 1 became an Audio Twin teaser; the Phase 1 discussion then replaced the teaser-first deploy with a joint launch: Phase 1 is built now and deploys together with the Phase 2 finder (`phases/01-toolify-landing-and-waitlist/01-CONTEXT.md`). Stack: Astro on Cloudflare Workers (`PRODUCT.md`). No implementation has started.
 
 ## Phase 1: Toolify Landing and Waitlist
 
 **Goal:**
-- Ship an Audio Twin "finder coming soon" landing page with an email waitlist that notifies people when the finder launches (unticked consent, double opt-in, unsubscribe).
-- Add a short "More tools coming, stay tuned" section with an optional, unticked "email me when new tools launch" opt-in (double opt-in, unsubscribe). Its count is the Phase 4 demand signal.
-- Turnstile, the waitlist privacy notice and terms, and the non-affiliation footer.
+- Build the Toolify landing page explaining the Audio Twin finder, with one optional, unticked email opt-in for all future Toolify launches (single opt-in, stored in D1, no email sender). Its count is the Phase 4 demand signal.
+- A self-serve removal form (email + Turnstile) deletes an address.
+- Turnstile, the signup privacy notice and terms, and the non-affiliation footer.
 - No Audio Twin clue data is collected. "Audio Twin" and "Spotify Wrapped" appear only as descriptive text, not as a brand.
 
 **Success:**
-- The page explains the coming Audio Twin finder.
-- A visitor can join the waitlist under published legal terms, and only confirmed emails are stored.
+- The page explains the Audio Twin finder.
+- A visitor can join the list under published legal terms; a submission without a valid Turnstile token is rejected.
 - Legal pages are live before the first email address is collected.
 - No surface, identifier, cookie or sender uses the Spotify mark.
 
-**Estimate:** 1–2 pd. Deploy waits for the trademark search, domain confirmation and legal entity.
+**Estimate:** 1–2 pd. Deploys together with the Phase 2 finder launch, and waits for the trademark search, domain confirmation and legal entity.
 
 **Depends on:** Nothing
 

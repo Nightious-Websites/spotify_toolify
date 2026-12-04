@@ -12,11 +12,11 @@ Mobile-first responsive web. Native apps are out of scope.
 
 Astro on Cloudflare Workers (confirmed 2026-12-03; replaces the unapproved Next.js/Vercel recommendation in `.planning/phases/02-*/02-DRAFT.md`). Cloudflare Turnstile handles bot checks.
 
-Open: database, auth and email providers. The draft plan assumed Supabase and Resend; decide waitlist storage and sender in the Phase 1 (landing) discussion, and the finder's database/auth before Phase 2.
+Open: database, auth and email providers. The draft plan assumed Supabase and Resend; Phase 1 decided D1 for the signup list and no sender; and the finder's database/auth before Phase 2.
 
 ## Users
 
-- **Primary (Phase 2, finder; Phase 1 is an Audio Twin "finder coming soon" teaser and waitlist):** adults (18+) who just saw their anonymous 2026 Wrapped "Audio Twin" and want to find that person. They arrive from Wrapped screens, often on a phone and inside an in-app browser. Their job is to post their own clues and the clues Spotify showed about their twin, assess candidates, and connect safely.
+- **Primary (Phase 2, finder; Phase 1 is the Toolify landing page and signup, launched together with the finder):** adults (18+) who just saw their anonymous 2026 Wrapped "Audio Twin" and want to find that person. They arrive from Wrapped screens, often on a phone and inside an in-app browser. Their job is to post their own clues and the clues Spotify showed about their twin, assess candidates, and connect safely.
 - **Later (Phase 4):** Spotify listeners who want tools for their own Spotify data export (listening statistics, playlist CSV export).
 - **Partners (Phase 3):** operators of other Audio Twin finder sites who exchange matches through a documented API.
 
@@ -24,9 +24,9 @@ Open: database, auth and email providers. The draft plan assumed Supabase and Re
 
 Toolify is a free community finder for Audio Twins that grows into a partner network and then a hub of paid tools. One Creem subscription unlocks every paid tool. The finder stays free.
 
-Order: Audio Twin teaser page with waitlist, other tools teased as "coming" (Phase 1) → finder (launches on its own) → partner network → paid tools, with billing going live alongside the first tool. Competing finders already held about 1M users by 2026-12-03, so the finder trades completeness for launch timing.
+Order: landing page with one opt-in for future Toolify launches (Phase 1, deploys with the finder) → finder → partner network → paid tools, with billing going live alongside the first tool. Competing finders already held about 1M users by 2026-12-03, so the finder trades completeness for launch timing.
 
-Phase 1 success: the page explains the coming Audio Twin finder, and a visitor can join the finder waitlist (and optionally the "new tools" list) under published legal terms.
+Phase 1 success: the page explains the Audio Twin finder, and a visitor can join the list for future Toolify launches under published legal terms.
 
 Phase 2 success:
 - A user can create a post, discover and assess candidates with directional evidence, and privately connect after mutual acceptance.
@@ -56,7 +56,7 @@ Phase 2 success:
 - **Safety (SAFE):** 18+ confirmation, decline, block and report, and no repeat requests after a decline.
 - **Abuse (ABUSE):** Turnstile on sign-in and post creation, per-account view and filter quotas, capped cursor paging with no totals, delayed publication of new posts, `noindex` on gated routes, per-IP WAF limits, no bulk export, and no list endpoint on partner APIs.
 - **Data (DATA):** posts carry `season` and `clue_schema_version`. A deleted account leaves only a locked 30-day abuse tombstone, and backups age out within 7 days.
-- **Legal (LEGAL):** the privacy policy, terms, DPIA and rights-request flow are live before any data is collected, including waitlist emails. The waitlist uses unticked consent, double opt-in and unsubscribe, and collects no clue data. Subscriptions comply with EU, DE and California consumer law (LEGAL-02).
+- **Legal (LEGAL):** the privacy policy, terms, DPIA and rights-request flow are live before any data is collected, including waitlist emails. The Phase 1 signup uses unticked consent and single opt-in (consent timestamp and version recorded), offers a self-serve removal form, sends no email and collects no clue data. Subscriptions comply with EU, DE and California consumer law (LEGAL-02).
 - **Not in v1:** the Spotify Web API, Spotify sign-in and live tracking (backlog HUB-04). There is no downloader, ripper or audio sourcing in any form (HUB-02, closed).
 - **Undecided:** subscription price and model (monthly by default), the operator's legal entity form (US, Florida), and the database, auth and email providers. A trademark clearance search comes before launch.
 
