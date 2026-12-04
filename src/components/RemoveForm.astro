@@ -1,0 +1,50 @@
+---
+import FormStatus from './FormStatus.astro';
+import TurnstileField from './TurnstileField.astro';
+import { copy, routes } from '../config/site';
+
+const { remove, errors } = copy;
+---
+
+<form method="post" novalidate data-form data-endpoint="/api/remove">
+  <div data-form-body>
+    <div class="field">
+      <label for="email">{remove.emailLabel}</label>
+      <input
+        id="email"
+        name="email"
+        type="email"
+        autocomplete="email"
+        inputmode="email"
+        autocapitalize="off"
+        spellcheck="false"
+        maxlength="254"
+        aria-describedby="email-helper"
+        required
+      />
+      <p id="email-helper" class="caption">{remove.emailHelper}</p>
+      <p id="email-error" data-error-for="email"></p>
+    </div>
+
+    <TurnstileField />
+    <FormStatus />
+    <button class="btn btn-outline-danger" type="submit" data-label-loading={remove.submitLoading}>
+      {remove.submit}
+    </button>
+  </div>
+
+  <!-- Same markup whatever the server did, so a hit and a miss look identical (D-05). -->
+  <div data-success role="status" hidden>
+    <div class="stack">
+      <h2 tabindex="-1">{remove.successHeading}</h2>
+      <p>{remove.successBody}</p>
+      <a class="tap" href={routes.home}>{remove.successLink}</a>
+    </div>
+  </div>
+
+  <noscript><p>{errors.noscript}</p></noscript>
+</form>
+
+<script>
+  import '../scripts/form.ts';
+</script>

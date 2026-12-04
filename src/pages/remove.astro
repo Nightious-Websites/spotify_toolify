@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import RemoveForm from '../components/RemoveForm.astro';
+import { brand, copy, routes } from '../config/site';
+
+const { remove } = copy;
+---
+
+<Base
+  title={`${remove.title} | ${brand.name}`}
+  description={remove.intro}
+  path={routes.remove}
+  noindex
+>
+  <section class="container section">
+    <div class="remove stack">
+      <h1>{remove.title}</h1>
+      <p>{remove.intro}</p>
+      <div class="panel">
+        <RemoveForm />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .remove {
+    max-inline-size: var(--panel);
+    gap: var(--space-lg);
+  }
+</style>
