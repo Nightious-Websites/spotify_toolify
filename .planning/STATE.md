@@ -4,14 +4,14 @@ milestone: v1.0
 current_phase: 01
 current_phase_name: Toolify Landing and Waitlist
 status: executing
-stopped_at: Completed 01-01-PLAN.md
-last_updated: "2026-12-04T19:00:37.963Z"
-state_head: 8895ae60f30337d5323a2774a7041c7746ea5369
+stopped_at: Completed 01-02-PLAN.md
+last_updated: "2026-12-04T19:04:50.141Z"
+state_head: 4428be24cb50a354c9207ae7c83725c2d99250bf
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 6
-  completed_plans: 1
+  completed_plans: 2
 milestone_name: Toolify launch
 ---
 
@@ -27,7 +27,7 @@ See `.planning/PROJECT.md` for product decisions, `.planning/REQUIREMENTS.md` fo
 ## Current Position
 
 Phase: 01 (Toolify Landing and Waitlist) â€” EXECUTING
-Plan: 2 of 6
+Plan: 3 of 6
 Status: Ready to execute
 
 ## Next Action
@@ -80,8 +80,8 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 
 ## Session
 
-**Last session:** 2026-12-04T19:00:37.922Z
-**Stopped at:** Completed 01-01-PLAN.md
+**Last session:** 2026-12-04T19:04:50.089Z
+**Stopped at:** Completed 01-02-PLAN.md
 **Resume file:** None
 
 ## Accumulated Context
@@ -96,8 +96,10 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 | Plan | Duration | Tasks | Files |
 |------|----------|-------|-------|
 | Phase 01 P01 | 15 min | 2 tasks | 14 files |
+| Phase 01 P02 | 10 min | 2 tasks | 9 files |
 
 ## Decisions
 
 - [Phase 01]: Package legitimacy via exact pins plus registry provenance command (no blocking checkpoint in yolo mode)
 - [Phase 01]: handleForm(request, deps, {prefix, requireConsent, run}) is the shared signup/removal pipeline; Turnstile fails closed with hostname allowlist
+- [Phase 01]: removeEmail never reads the D1 change count; one DELETE on both branches so hit and miss answer identically (T-01-09)
