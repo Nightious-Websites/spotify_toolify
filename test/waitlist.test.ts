@@ -125,6 +125,21 @@ describe('joinWaitlist', () => {
     expect(await rows()).toHaveLength(0);
   });
 
+  it('accepts application/json with a charset parameter, any case', async () => {
+    const res = await joinWaitlist(req(good(), 'Application/JSON; charset=utf-8'), deps());
+    expect(res.status).toBe(200);
+  });
+
+  it.each(['text/plain; x=application/json', 'application/jsonp', 'text/plain', 'application/json-x'])(
+    '400 email_invalid for content-type %s',
+    async (ct) => {
+      const res = await joinWaitlist(req(good(), ct), deps());
+      expect(res.status).toBe(400);
+      expect(await res.json()).toEqual({ ok: false, code: 'email_invalid' });
+      expect(await rows()).toHaveLength(0);
+    },
+  );
+
   it.each([['false', false], ['missing', undefined], ['the string "true"', 'true']])(
     '400 consent_required and no row when consent is %s',
     async (_n, consent) => {

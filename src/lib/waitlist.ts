@@ -34,7 +34,8 @@ export async function handleForm(
   opts: { prefix: string; requireConsent: boolean; run: (db: D1Database, email: string) => Promise<unknown> },
 ): Promise<Response> {
   try {
-    if (!request.headers.get('content-type')?.includes('application/json')) return fail('email_invalid', 400);
+    // Exact media type, parameters (charset) allowed; a substring match let `text/plain; x=application/json` through.
+    if (request.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase() !== 'application/json') return fail('email_invalid', 400);
     const ip = request.headers.get('cf-connecting-ip');
     const { success } = await deps.limiter.limit({ key: `${opts.prefix}:${ip ?? 'local'}` });
     if (!success) return fail('rate_limited', 429);
