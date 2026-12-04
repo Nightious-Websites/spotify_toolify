@@ -1,0 +1,54 @@
+---
+import { copy, legal, routes } from '../config/site';
+
+// Build-time year; the page is static.
+const year = new Date().getFullYear();
+const contactLead = copy.footer.contact.replace(legal.contactEmail, '');
+const links = [
+  { text: copy.footer.privacy, href: routes.privacy },
+  { text: copy.footer.terms, href: routes.terms },
+  { text: copy.footer.remove, href: routes.remove },
+];
+---
+
+<footer class="site-footer">
+  <div class="container stack">
+    <div class="stack footer-notes">
+      <p class="caption">{copy.footer.nonAffiliation}</p>
+      <p class="caption">{copy.footer.trademarks}</p>
+    </div>
+    <ul class="footer-links">
+      {links.map((l) => <li><a class="tap" href={l.href}>{l.text}</a></li>)}
+    </ul>
+    <p class="caption">
+      {contactLead}<a class="contact" href={`mailto:${legal.contactEmail}`}>{legal.contactEmail}</a>
+    </p>
+    <p class="caption">{copy.footer.copyright(year)}</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    position: relative;
+    padding-block: var(--space-xl);
+    background: var(--surface);
+    border-block-start: 1px solid var(--hairline);
+  }
+
+  .footer-notes {
+    gap: var(--space-xs);
+  }
+
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-lg);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .contact {
+    overflow-wrap: anywhere;
+  }
+</style>

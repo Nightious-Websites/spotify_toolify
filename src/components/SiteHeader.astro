@@ -1,0 +1,36 @@
+---
+import { brand, copy, routes } from '../config/site';
+
+interface Props {
+  path: string;
+}
+const { path } = Astro.props;
+const updatesHref = path === routes.home ? routes.updates : routes.home + routes.updates;
+---
+
+<header class="site-header">
+  <div class="container site-header__row">
+    <a class="wordmark tap" href={routes.home}>{brand.name}</a>
+    <a class="tap" href={updatesHref}>{copy.nav.updates}</a>
+  </div>
+</header>
+
+<style>
+  /* No fixed height: wraps and tolerates text-spacing overrides. */
+  .site-header__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: var(--space-md);
+    min-block-size: 64px;
+  }
+
+  .wordmark {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: var(--fs-body);
+    line-height: 1.3;
+    text-decoration: none;
+  }
+</style>

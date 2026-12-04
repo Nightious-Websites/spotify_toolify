@@ -1,6 +1,7 @@
 ---
 import { env } from 'cloudflare:workers';
-import { brand, copy } from '../config/site';
+import Base from '../layouts/Base.astro';
+import { brand, copy, routes } from '../config/site';
 
 const siteKey = env.TURNSTILE_SITE_KEY;
 const { errors, updates } = copy;
@@ -12,17 +13,8 @@ const data = JSON.stringify({
 }).replace(/</g, '\\u003c');
 ---
 
-<!doctype html>
-<html lang={brand.locale}>
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark" />
-    <title>{brand.title}</title>
-    <meta name="description" content={brand.description} />
-  </head>
-  <body>
-    <main id="main">
+<Base title={brand.title} description={brand.description} path={routes.home}>
+      <div class="container section stack">
       <h1>{copy.hero.h1}</h1>
 
       <section id="updates" aria-labelledby="updates-heading">
@@ -68,7 +60,7 @@ const data = JSON.stringify({
             <div id="turnstile-slot" class="turnstile-slot" data-sitekey={siteKey}></div>
 
             <div id="form-alert" role="alert" tabindex="-1"></div>
-            <button id="submit" type="submit">{updates.submit}</button>
+            <button id="submit" class="btn btn-primary" type="submit">{updates.submit}</button>
           </form>
           <noscript><p>{errors.noscript}</p></noscript>
           <div id="form-status" role="status"></div>
@@ -86,7 +78,7 @@ const data = JSON.stringify({
         </template>
         <script id="page-copy" type="application/json" set:html={data} />
       </section>
-    </main>
+      </div>
 
     <style>
       .turnstile-slot {
@@ -229,5 +221,4 @@ const data = JSON.stringify({
       defer
       src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=initTurnstile"
     ></script>
-  </body>
-</html>
+</Base>
