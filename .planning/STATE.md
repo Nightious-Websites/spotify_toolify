@@ -4,9 +4,9 @@ milestone: v1.0
 current_phase: 1
 current_phase_name: Toolify Landing and Waitlist
 status: planning
-stopped_at: "Paused before Phase 1 discussion: run /gsd-discuss-phase 1"
-last_updated: "2026-12-03T23:43:00.695Z"
-state_head: 913fedaf8bc153fdf0286d85511552dd168dbf5f
+stopped_at: Phase 1 context gathered
+last_updated: "2026-12-04T00:22:27.621Z"
+state_head: ca6a768143f2b1f239f266676de46fdba7a2ed03
 progress:
   total_phases: 4
   completed_phases: 0
@@ -32,7 +32,7 @@ Status: Planning. On 2026-12-03 the landing page was split into its own Phase 1 
 
 ## Next Action
 
-1. `/gsd-discuss-phase 1` (Audio Twin teaser). Open gray areas: (a) one email field with two separate unticked purposes ("finder launch" and "new tools") or two forms; (b) waitlist storage, D1 or KV; (c) email sender (Resend likely); (d) legal page drafting and the controller field while the entity is undecided; (e) whether the name "Toolify" still fits a twin-first site. Stack is already Astro on Cloudflare Workers.
+1. Phase 1 context captured (`phases/01-toolify-landing-and-waitlist/01-CONTEXT.md`).
 2. `/gsd-ui-phase 1`, then `/gsd-plan-phase 1`, then execute. Launch blockers below gate deploy only, not build.
 3. Finder (Phase 2): settle the "Before Phase 2 (finder) 1A launches" items, then `/gsd-discuss-phase 2` with re-research for Workers.
 
@@ -42,6 +42,8 @@ Research and drafts are not approval to implement or deploy.
 
 Name Toolify / `toolify.services`. Order: landing → finder (launches alone) → partners → paid tools. Phase 1 is an Audio Twin "finder coming soon" teaser with a waitlist, and other tools are teased as "coming" with an optional opt-in (changed 2026-12-03; no clue data in Phase 1). Billing folded into the first paid tool. Narrowed filters with evidence-only disclosure. 60-day post expiry. Operator in the USA (Florida). Paid tools are upload-only and run in the browser; Spotify sign-in, API tools and live tracking are in the backlog. Downloader dropped. Plain playlist links, no embeds. Pricing decided before Creem go-live.
 
+**Phase 1 discussion (2026-12-03, `01-CONTEXT.md`):** one optional, unticked opt-in for all future Toolify launches; single opt-in (supersedes double opt-in); D1, no email sender; self-serve removal form; Claude drafts legal pages with a `{CONTROLLER}` placeholder; keep Toolify; Phase 1 built now, deploys with the Phase 2 finder (no teaser deploy).
+
 ## Open Decisions and Blockers
 
 **Before Phase 1 (landing) deploys**
@@ -50,6 +52,7 @@ Name Toolify / `toolify.services`. Order: landing → finder (launches alone) �
 - Legal entity form (sole proprietor or LLC).
 
 **Before Phase 2 (finder) 1A launches**
+- Finder sign-in: user said 'no OTP'; method to be decided in /gsd-discuss-phase 2.
 - Database, auth and email on Workers (D1 + Better Auth, or Supabase from Workers). Stack itself is decided: Astro on Cloudflare Workers + Turnstile.
 - Art 27 EU/UK representatives, decided with counsel.
 - Named moderator(s) and a backup.
@@ -74,9 +77,9 @@ Name Toolify / `toolify.services`. Order: landing → finder (launches alone) �
 
 ## Session
 
-**Last session:** 2026-12-03T23:43:00.654Z
-**Stopped at:** Paused before Phase 1 discussion: run /gsd-discuss-phase 1
-**Resume file:** `.planning/.continue-here.md`
+**Last session:** 2026-12-04T00:22:27.588Z
+**Stopped at:** Phase 1 context gathered
+**Resume file:** .planning/phases/01-toolify-landing-and-waitlist/01-CONTEXT.md
 
 ## Accumulated Context
 
