@@ -1,0 +1,4 @@
+# Cloudflare's public Turnstile TEST values (always-pass secret answers with hostname example.com).
+# Copied to the gitignored .dev.vars by `npm run typegen`. Never put a real secret here.
+TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
+TURNSTILE_HOSTNAMES=example.com

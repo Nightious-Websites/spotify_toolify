@@ -1,1 +1,9 @@
 references/
+
+# Toolify build output and local runtime
+node_modules/
+dist/
+.astro/
+.wrangler/
+.dev.vars
+worker-configuration.d.ts
