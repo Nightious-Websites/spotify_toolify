@@ -22,7 +22,7 @@ Revised 2026-12-03 after the plan review (`.planning/research/2026-12-03-PLAN-RE
 
 **Requirements:** HOME-01, BRAND-01, LEGAL-01 (waitlist scope). **UI hint:** yes.
 
-**Plans:** 3/6 plans executed
+**Plans:** 4/6 plans executed
 
 Plans:
 **Wave 1**
@@ -33,7 +33,7 @@ Plans:
 - [x] 01-03-PLAN.md — Design tokens, shared layout and footer, and the home page that explains the finder, plus the OG image (wave 2)
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 01-04-PLAN.md — Complete signup form states, the /remove page and the static security headers (wave 3)
+- [x] 01-04-PLAN.md — Complete signup form states, the /remove page and the static security headers (wave 3)
 - [ ] 01-05-PLAN.md — Draft privacy notice and terms, 404 page, brand guard script and README (wave 3)
 
 **Wave 4** *(blocked on Wave 3 completion)*

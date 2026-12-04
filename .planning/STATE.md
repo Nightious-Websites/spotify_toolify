@@ -4,14 +4,14 @@ milestone: v1.0
 current_phase: 01
 current_phase_name: Toolify Landing and Waitlist
 status: executing
-stopped_at: Completed 01-03-PLAN.md
-last_updated: "2026-12-04T19:13:21.782Z"
-state_head: 496404792da661fe8ed636e37fe1eb8621a78d9f
+stopped_at: Completed 01-04-PLAN.md
+last_updated: "2026-12-04T19:27:08.981Z"
+state_head: f5b3292e2b4764685e789bec9ccdfdfc65d1ba5c
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 6
-  completed_plans: 3
+  completed_plans: 4
 milestone_name: Toolify launch
 ---
 
@@ -27,7 +27,7 @@ See `.planning/PROJECT.md` for product decisions, `.planning/REQUIREMENTS.md` fo
 ## Current Position
 
 Phase: 01 (Toolify Landing and Waitlist) â€” EXECUTING
-Plan: 4 of 6
+Plan: 5 of 6
 Status: Ready to execute
 
 ## Next Action
@@ -80,8 +80,8 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 
 ## Session
 
-**Last session:** 2026-12-04T19:13:21.740Z
-**Stopped at:** Completed 01-03-PLAN.md
+**Last session:** 2026-12-04T19:27:08.937Z
+**Stopped at:** Completed 01-04-PLAN.md
 **Resume file:** None
 
 ## Accumulated Context
@@ -98,6 +98,7 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 | Phase 01 P01 | 15 min | 2 tasks | 14 files |
 | Phase 01 P02 | 10 min | 2 tasks | 9 files |
 | Phase 01 P03 | 14 min | 2 tasks | 8 files |
+| Phase 1 P04 | 15 min | 2 tasks | 9 files |
 
 ## Decisions
 
@@ -105,3 +106,5 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 - [Phase 01]: handleForm(request, deps, {prefix, requireConsent, run}) is the shared signup/removal pipeline; Turnstile fails closed with hostname allowlist
 - [Phase 01]: removeEmail never reads the D1 change count; one DELETE on both branches so hit and miss answer identically (T-01-09)
 - [Phase 01]: 01-03: icons live in a three-symbol SVG sprite in index.astro; grain is an absolute 6% body overlay hidden under forced-colors; footer contact email linked by splitting copy.footer.contact
+- [Phase 1]: 01-04: Turnstile renders compact when its slot is under 300px (flexible has a 300px minimum and overflowed the 320px panel)
+- [Phase 1]: 01-04: static CSP style-src 'self' and no assetsInlineLimit change needed; Turnstile callbacks show messages without taking focus
