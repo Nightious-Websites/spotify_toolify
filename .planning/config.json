@@ -14,7 +14,8 @@
     "code_review": true,
     "security_enforcement": true,
     "ai_integration_phase": true,
-    "discuss_mode": "assumptions"
+    "discuss_mode": "assumptions",
+    "use_worktrees": false
   },
   "parallelization": {
     "enabled": true,
