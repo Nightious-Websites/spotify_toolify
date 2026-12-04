@@ -62,6 +62,7 @@ npx wrangler d1 migrations apply DB --local >/dev/null
 npx astro build >/dev/null
 BRAND=$(bash scripts/check-brand.sh) || fail "check-brand.sh: $BRAND"
 case "$BRAND" in "BRAND OK"*) ;; *) fail "check-brand.sh did not print BRAND OK: $BRAND" ;; esac
+[ "$(bash scripts/check-brand-probe.sh)" = "PROBE OK" ] || fail "brand mutation probe did not print PROBE OK"
 
 PORT=$(free_port)
 start_server "$PORT"
