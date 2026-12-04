@@ -87,10 +87,12 @@ for name, route in [("home", "/"), ("remove", "/remove"), ("privacy", "/privacy"
     html = open(f"{d}/{name}.html", encoding="utf-8").read()
     hdr = open(f"{d}/{name}.hdr", encoding="utf-8").read()
     if len(re.findall(r"<h1[\s>]", html)) != 1: bad(route, "expected exactly one h1")
-    i = html.find(FOOT)
-    if i < 0 or i > html.rfind('href="/privacy"'): bad(route, "non-affiliation line missing or after the footer links")
+    m = re.search(r"<footer\b.*?</footer>", html, re.S)
+    foot = m.group(0) if m else ""
+    i = foot.find(FOOT)
+    if i < 0 or i > foot.rfind('href="/privacy"'): bad(route, "footer non-affiliation line missing or after the footer links")
     for h in ("/privacy", "/terms", "/remove"):
-        if f'href="{h}"' not in html: bad(route, f"footer link {h} missing")
+        if f'href="{h}"' not in foot: bad(route, f"footer link {h} missing")
     if re.search(r"^set-cookie:", hdr, re.I | re.M): bad(route, "response set a cookie")
     ts = html.count("api.js?render=explicit")
     if ts != (1 if name in ("home", "remove") else 0): bad(route, f"Turnstile script count {ts}")
