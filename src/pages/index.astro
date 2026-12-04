@@ -48,7 +48,10 @@ const iconFor = { agrees: 'i-check', differs: 'i-differs', missing: 'i-missing' 
 
   <section class="container section" aria-labelledby="example-heading">
     <div class="section-body example">
-      <h2 id="example-heading">{example.heading}</h2>
+      <div class="stack example-intro">
+        <h2 id="example-heading">{example.heading}</h2>
+        <p>{example.caption}</p>
+      </div>
       <div class="panel stack example-card">
         <p class="label chip">{example.label}</p>
         <dl class="ex-rows">
@@ -69,7 +72,6 @@ const iconFor = { agrees: 'i-check', differs: 'i-differs', missing: 'i-missing' 
             ))
           }
         </dl>
-        <p class="caption">{example.caption}</p>
       </div>
     </div>
   </section>
@@ -205,6 +207,12 @@ const iconFor = { agrees: 'i-check', differs: 'i-differs', missing: 'i-missing' 
         grid-template-columns: 1fr minmax(0, var(--panel));
         align-items: start;
         column-gap: var(--space-xl);
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .example {
+        align-items: center;
       }
     }
 
