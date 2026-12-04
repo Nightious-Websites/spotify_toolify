@@ -103,6 +103,28 @@ describe('joinWaitlist', () => {
     expect(await res.text()).toBe('{"ok":false,"code":"email_invalid"}');
   });
 
+  it('413 email_invalid for an oversized body, declared or not, before siteverify', async () => {
+    const big = JSON.stringify(good({ pad: 'x'.repeat(5000) }));
+    const declared = new Request('http://x/api/waitlist', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'content-length': String(big.length) },
+      body: big,
+    });
+    // A lying header proves the header check runs before the body is read.
+    const lying = new Request('http://x/api/waitlist', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'content-length': '99999' },
+      body: JSON.stringify(good()),
+    });
+    for (const r of [declared, lying, req(big)]) {
+      const res = await joinWaitlist(r, deps());
+      expect(res.status).toBe(413);
+      expect(await res.json()).toEqual({ ok: false, code: 'email_invalid' });
+    }
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(await rows()).toHaveLength(0);
+  });
+
   it.each([['false', false], ['missing', undefined], ['the string "true"', 'true']])(
     '400 consent_required and no row when consent is %s',
     async (_n, consent) => {

@@ -17,6 +17,8 @@ const json = (body: { ok: true } | { ok: false; code: Code }, status = 200) =>
     headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
   });
 
+const MAX_BODY = 4096;
+
 const fail = (code: Code, status: number) => json({ ok: false, code }, status);
 
 export function normalizeEmail(input: unknown): string | null {
@@ -36,9 +38,13 @@ export async function handleForm(
     const ip = request.headers.get('cf-connecting-ip');
     const { success } = await deps.limiter.limit({ key: `${opts.prefix}:${ip ?? 'local'}` });
     if (!success) return fail('rate_limited', 429);
+    // Valid payloads are under 3 KB; refuse anything bigger before buffering or parsing it.
+    if (Number(request.headers.get('content-length') ?? 0) > MAX_BODY) return fail('email_invalid', 413);
     let body: Record<string, unknown>;
     try {
-      const parsed: unknown = await request.json();
+      const text = await request.text(); // shortcut: chunked bodies are still buffered, then length-checked; stream-cap if abuse shows up
+      if (text.length > MAX_BODY) return fail('email_invalid', 413);
+      const parsed: unknown = JSON.parse(text);
       if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return fail('email_invalid', 400);
       body = parsed as Record<string, unknown>;
     } catch {
