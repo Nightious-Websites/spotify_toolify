@@ -52,6 +52,7 @@ post_json() {
   BODY_OUT=$(cat /tmp/smoke-body.$$)
   rm -f /tmp/smoke-body.$$
   ALL_HEADERS+="$HEADERS_OUT"$'\n'
+  grep -qi '^cache-control:.*no-store' <<<"$HEADERS_OUT" || fail "POST $1 response lacks cache-control no-store"
 }
 ALL_HEADERS=""
 
@@ -59,10 +60,58 @@ ALL_HEADERS=""
 rm -rf .wrangler/state
 npx wrangler d1 migrations apply DB --local >/dev/null
 npx astro build >/dev/null
+BRAND=$(bash scripts/check-brand.sh) || fail "check-brand.sh: $BRAND"
+case "$BRAND" in "BRAND OK"*) ;; *) fail "check-brand.sh did not print BRAND OK: $BRAND" ;; esac
 
 PORT=$(free_port)
 start_server "$PORT"
 BASE="http://127.0.0.1:$PORT"
+
+# ---- Section: phase pages, footer, Turnstile, headers (plan 06; before any collection, D-07) ----
+PAGES_DIR=$(mktemp -d)
+trap 'stop_server; rm -rf "$LOG" "$PAGES_DIR"' EXIT
+for pair in home:/ remove:/remove privacy:/privacy terms:/terms notfound:/no-such-page-$RANDOM; do
+  name=${pair%%:*}; route=${pair#*:}
+  code=$(curl -sS -L -D "$PAGES_DIR/$name.hdr" -o "$PAGES_DIR/$name.html" -w '%{http_code}' "$BASE$route")
+  want=200; [ "$name" = notfound ] && want=404
+  [ "$code" = "$want" ] || fail "GET $route status $code, expected $want"
+done
+python3 -I - "$PAGES_DIR" <<'PY' || exit 1
+import re, sys
+d = sys.argv[1]
+FOOT = "Not affiliated with or endorsed by"
+DRAFT = "Draft. Needs counsel review before launch."
+errs = []
+def bad(route, rule): errs.append(f"{route}: {rule}")
+for name, route in [("home", "/"), ("remove", "/remove"), ("privacy", "/privacy"), ("terms", "/terms"), ("notfound", "404 page")]:
+    html = open(f"{d}/{name}.html", encoding="utf-8").read()
+    hdr = open(f"{d}/{name}.hdr", encoding="utf-8").read()
+    if len(re.findall(r"<h1[\s>]", html)) != 1: bad(route, "expected exactly one h1")
+    i = html.find(FOOT)
+    if i < 0 or i > html.rfind('href="/privacy"'): bad(route, "non-affiliation line missing or after the footer links")
+    for h in ("/privacy", "/terms", "/remove"):
+        if f'href="{h}"' not in html: bad(route, f"footer link {h} missing")
+    if re.search(r"^set-cookie:", hdr, re.I | re.M): bad(route, "response set a cookie")
+    ts = html.count("api.js?render=explicit")
+    if ts != (1 if name in ("home", "remove") else 0): bad(route, f"Turnstile script count {ts}")
+    names = set(re.findall(r'<input\b[^>]*\bname="([^"]*)"', html))
+    want = {"home": {"email", "consent"}, "remove": {"email"}}.get(name)
+    if want is not None and names != want: bad(route, f"input names {sorted(names)}, expected {sorted(want)}")
+    for m in re.findall(r"<input\b[^>]*>", html):
+        if 'type="checkbox"' in m and re.search(r"\bchecked\b", m): bad(route, "checkbox is pre-ticked")
+    if name == "notfound" and "The link may be old or mistyped." not in html: bad(route, "404 copy missing")
+    if name == "remove" and "noindex" not in html: bad(route, "missing noindex")
+    if name in ("home", "remove"):
+        if "frame-ancestors 'none'" not in hdr: bad(route, "CSP lacks frame-ancestors 'none'")
+        if not re.search(r"^x-content-type-options:\s*nosniff", hdr, re.I | re.M): bad(route, "missing nosniff")
+    if name in ("privacy", "terms"):
+        body = html.split("<footer")[0]
+        n, h2 = body.count(DRAFT), len(re.findall(r"<h2[\s>]", body))
+        if n != h2 or h2 < 6: bad(route, f"draft notes {n} vs h2 {h2} (need equal and >= 6)")
+if errs:
+    print("\n".join("FAIL: " + e for e in errs), file=sys.stderr)
+    sys.exit(1)
+PY
 
 # ---- Section: home page (plan 01) ----
 PAGE=$(curl -s -w '\n%{http_code}' -D /tmp/smoke-home.$$ "$BASE/")
