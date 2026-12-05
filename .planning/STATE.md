@@ -4,14 +4,14 @@ milestone: v1.0
 current_phase: "01.1"
 current_phase_name: Glass revamp
 status: executing
-stopped_at: Completed 01.1-05-PLAN.md
-last_updated: "2026-12-05T04:52:33.449Z"
-state_head: 0087f584aaba2a18a603a0a32ff5175dbac4d9d3
+stopped_at: Completed 01.1-06-PLAN.md
+last_updated: "2026-12-05T05:35:20.887Z"
+state_head: 1fde9556856ae8f279a8d5801c9e327ea308d91f
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 16
-  completed_plans: 11
+  completed_plans: 12
 milestone_name: Toolify launch
 ---
 
@@ -27,7 +27,7 @@ See `.planning/PROJECT.md` for product decisions, `.planning/REQUIREMENTS.md` fo
 ## Current Position
 
 Phase: 01.1 (Glass revamp) â€” EXECUTING
-Plan: 6 of 10
+Plan: 7 of 10
 Status: Ready to execute
 
 ## Next Action
@@ -96,8 +96,8 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 
 ## Session
 
-**Last session:** 2026-12-05T04:52:33.350Z
-**Stopped at:** Completed 01.1-05-PLAN.md
+**Last session:** 2026-12-05T05:35:20.781Z
+**Stopped at:** Completed 01.1-06-PLAN.md
 **Resume file:** None
 
 ## Accumulated Context
@@ -123,6 +123,7 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 | Phase 01.1 P03 | 12 min | 2 tasks | 70 files |
 | Phase 01.1 P04 | 20 min | 2 tasks | 2 files |
 | Phase 01.1 P05 | 25 min | 2 tasks | 5 files |
+| Phase 01.1 P06 | 45min | 3 tasks | 5 files |
 
 ## Decisions
 
@@ -144,3 +145,4 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 - [Phase 01.1]: Plan 05: trust section is the isolated parent holding one glass-2 panel; signup section lost its container class and gained an inner container updates-grid so the bd-signup backdrop runs full-bleed
 - [Phase 01.1]: Plan 05: trust rows slide in with new 24px translate-only row-in keyframes (no opacity); old from-left/from-right deleted
 - [Phase 01.1]: Plan 05: scripts/og-image.html repointed to bd-hero-1600 (field-dusk/swirl deleted); public/og.png not re-rendered
+- [Phase 01.1]: Plan 06: step art mask is a bleed-only linear feather (not radial closest-side 80%); step cards 20rem phone / 30rem desktop; Turnstile slot left empty by design (interaction-only); blur budget 6/6 desktop, 4/4 phone accepted for Wave A
