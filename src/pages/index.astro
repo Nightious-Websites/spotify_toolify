@@ -7,11 +7,11 @@ import { brand, copy, routes } from '../config/site';
 const { updates, hero, how, example, trust } = copy;
 const iconFor = { agrees: 'i-check', differs: 'i-differs', missing: 'i-missing' } as const;
 // One field crop and one numeral colour per story-slide step.
-const stepArt = ['reverb', 'beat', 'echo'] as const;
+const stepArt = ['field-reverb', 'field-beat', 'field-echo'] as const;
 // Bands taller than the plate's ratio crop to a narrow slice under object-fit: cover; on narrow screens
 // ask for the 1600w plate so the slice isn't upscaled.
 const wideBand = '(max-width: 1100px) 1600px, 100vw';
-const stepArtBottom = ['ripple', 'pulse', 'drift'] as const;
+const stepArtBottom = ['field-ripple', 'field-pulse', 'field-drift'] as const;
 // Clue ticker: each example clue with its status (never its value, so nothing reads as a real person's data),
 // repeated so the track outruns any viewport. Row B runs the clues in reverse.
 const tickerA = example.rows;
@@ -26,10 +26,9 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
     <symbol id="i-missing" viewBox="0 0 20 20"><path d="M5 10h10"></path></symbol>
   </svg>
 
-  <section class="hero">
-    <!-- The bottom band is taller, so it is the LCP element. -->
-    <Field name="dusk" class="hero-field hero-field--top drift" load="eager" sizes={wideBand} />
-    <Field name="swirl" class="hero-field hero-field--bottom drift" load="high" sizes={wideBand} />
+  <section class="hero world-hero">
+    <!-- The backdrop is the LCP image and the only eager one on the page. -->
+    <Field name="bd-hero" class="backdrop" load="high" sizes={wideBand} />
 
     <div class="container hero-text">
       <svg class="rings" viewBox="-600 -300 1200 600" preserveAspectRatio="none" aria-hidden="true" focusable="false">
@@ -61,16 +60,19 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
           <ellipse rx="595" ry="292" stroke="url(#ring-b)" stroke-width="6"></ellipse>
         </g>
       </svg>
-      <div class="lockup-wrap">
-        <h1 class="display lockup" data-echo={hero.h1}>{hero.h1}</h1>
-        <p class="sticker">{hero.eyebrow}</p>
+      <div class="hero-card glass-2">
+        <div class="hero-progress" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div class="lockup-wrap">
+          <h1 class="display lockup" data-echo={hero.h1}>{hero.h1}</h1>
+          <p class="sticker">{hero.eyebrow}</p>
+        </div>
+        <p class="hero-sub">{hero.sub}</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary hero-cta" href={routes.finder}>{hero.cta}</a>
+          <a class="tap hero-link" href="#how">{hero.cta2}</a>
+        </div>
+        <p class="caption hero-note">{hero.note}</p>
       </div>
-      <p class="hero-sub">{hero.sub}</p>
-      <div class="hero-actions">
-        <a class="btn btn-primary hero-cta" href={routes.finder}>{hero.cta}</a>
-        <a class="tap hero-link" href="#how">{hero.cta2}</a>
-      </div>
-      <p class="caption hero-note">{hero.note}</p>
     </div>
   </section>
 
@@ -96,7 +98,7 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
   </section>
 
   <div class="ticker" aria-hidden="true">
-    <Field name="echo" class="ticker-field drift" sizes={wideBand} />
+    <Field name="field-echo" class="ticker-field" sizes={wideBand} />
     {
       [tickerA, tickerB].map((row, r) => (
         <div class:list={['ticker-row', r === 1 && 'ticker-row--b']}>
@@ -123,7 +125,7 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
     </div>
     <div class="receipt">
       <div class="receipt-head">
-        <Field name="blob" class="receipt-field" sizes="(min-width: 1024px) 480px, 100vw" />
+        <Field name="field-blob" class="receipt-field" sizes="(min-width: 1024px) 480px, 100vw" />
         <p class="receipt-label">{example.label}</p>
       </div>
       <dl class="receipt-rows">
@@ -152,7 +154,7 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
 
   <section class="trust" aria-labelledby="trust-heading">
     <div class="trust-band">
-      <Field name="tide" class="trust-field drift" sizes={wideBand} />
+      <Field name="field-tide" class="trust-field" sizes={wideBand} />
       <div class="container">
         <h2 id="trust-heading" class="trust-heading tone-cyan">{trust.heading}</h2>
       </div>
@@ -175,14 +177,14 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
   </section>
 
   <section id="updates" class="container section updates" aria-labelledby="updates-heading">
-    <Field name="glow" class="updates-field drift" sizes={wideBand} />
+    <Field name="field-glow" class="updates-field" sizes={wideBand} />
     <div class="updates-intro">
       <h2 id="updates-heading" class="section-heading tone-lavender">{updates.heading}</h2>
       <p class="updates-sub">{updates.sub}</p>
     </div>
 
     <div class="glow-edge">
-      <Field name="glow" class="glow-field" sizes="(min-width: 1024px) 520px, 100vw" />
+      <Field name="field-glow" class="glow-field" sizes="(min-width: 1024px) 520px, 100vw" />
       <div id="signup-panel" class="signup-panel">
         <SignupForm />
       </div>
@@ -227,7 +229,7 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
       color: var(--art-lavender);
     }
 
-    /* ---- Hero: a recap story slide. Field at the top and bottom edges, black stage in the middle. ---- */
+    /* ---- Hero: a recap story slide. Full-bleed backdrop art with one frosted story card on top. ---- */
     .hero {
       --hero-foot: clamp(10rem, 5rem + 16vw, 18rem);
       position: relative;
@@ -237,17 +239,11 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
       text-align: center;
     }
 
-    .hero :global(.hero-field) {
-      position: absolute;
-      inset-inline: 0;
-      z-index: -1;
-    }
-
     /* Vignette: pulls the field's edges into the deep ground so the centre glows. */
     .hero::after {
       content: '';
       position: absolute;
-      /* Reaches as far down as the bottom field's bleed, so the vignette has no seam at the hero's edge. */
+      /* Reaches past the hero's bottom edge, so the vignette has no seam there. */
       inset: 0 0 calc(-1 * var(--space-3xl) + 0.5rem);
       z-index: -1;
       background: radial-gradient(ellipse 75% 60% at 50% 42%, transparent 55%, rgb(0 0 0 / 0.6));
@@ -255,22 +251,8 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
       pointer-events: none;
     }
 
-    .hero :global(.hero-field--top) {
-      inset-block-start: 0;
-      block-size: clamp(9rem, 4rem + 16vw, 17rem);
-      mask-image: linear-gradient(to bottom, #000 35%, transparent);
-    }
-
-    /* Rises from black under the caption and runs off the hero's bottom edge through the whole section
-       gap, fading only in the last 1.5rem above the next heading. */
-    .hero :global(.hero-field--bottom) {
-      inset-block-end: calc(-1 * var(--space-3xl) + 0.5rem);
-      block-size: calc(var(--hero-foot) + var(--space-3xl));
-      mask-image: linear-gradient(to top, transparent, #000 1.5rem, #000 55%, transparent);
-    }
-
     /* Concentric ripple rings around the type: one ripple on arrival, then they swell as the hero scrolls away.
-       Thick graded bands, with a hole masked over the copy so no band crosses running text. */
+       Thick graded bands that read through the frosted card above them. */
     .hero-text {
       position: relative;
       isolation: isolate;
@@ -287,8 +269,6 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
       opacity: 0.5;
       inline-size: 150%;
       block-size: 135%;
-      /* Phones: the copy spans the column, so only the arcs above it and below it show. */
-      mask-image: linear-gradient(to bottom, #000 34%, transparent 40%, transparent 88%, #000 93%);
     }
 
     .rings ellipse {
@@ -297,10 +277,6 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
 
     /* Phones show a narrow slice of each band; frame it on a contour edge, not the soft middle. */
     @media (max-width: 767px) {
-      .hero :global(.hero-field--bottom img) {
-        object-position: 18% 50%;
-      }
-
       .trust-band :global(.trust-field img) {
         object-position: 60% 50%;
       }
@@ -310,8 +286,6 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
       .rings {
         inline-size: max(68rem, 130%);
         block-size: auto;
-        /* Soft-edged hole so the fade doesn't draw a dark ring of its own. */
-        mask-image: radial-gradient(46rem 22rem at 50% 50%, transparent 62%, #000 100%);
       }
     }
 
@@ -330,11 +304,39 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
       }
     }
 
-    .hero-text {
+    /* The glass card holds all hero copy; no overflow clipping (the sticker overhangs). */
+    .hero-card {
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: var(--space-lg);
+      max-inline-size: 44rem;
+      margin-inline: auto;
+    }
+
+    /* Phones: narrower side padding than the glass default. */
+    @media (max-width: 767px) {
+      .hero-text .hero-card {
+        padding: var(--space-lg) var(--space-md);
+      }
+    }
+
+    /* Static story-progress ticks across the card's top (decorative). */
+    .hero-progress {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      inline-size: 100%;
+    }
+
+    .hero-progress span {
+      block-size: 4px;
+      border-radius: 999px;
+      background: rgb(255 255 255 / 0.28);
+    }
+
+    .hero-progress span:first-child {
+      background: rgb(255 255 255 / 0.9);
     }
 
     /* Outline-and-echo lockup: white letters, a lime outline copy offset behind them. */
@@ -347,6 +349,7 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
       position: relative;
       isolation: isolate;
       max-inline-size: 13ch;
+      overflow-wrap: anywhere;
       transform: skewX(-9deg);
     }
 
@@ -1005,13 +1008,6 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
           animation-range: exit 0% exit 100%;
         }
 
-        /* Fields drift inside their own frame as they cross the viewport. */
-        /* The .drift class sits on the Field component, outside this file's scope. */
-        :global(.drift img) {
-          animation: field-drift linear both;
-          animation-timeline: view();
-        }
-
         .ticker-row {
           animation: ticker-a linear both;
           animation-timeline: view();
@@ -1102,17 +1098,6 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
     @keyframes rings-out {
       to {
         scale: 1.18;
-      }
-    }
-
-    @keyframes field-drift {
-      from {
-        scale: 1.14;
-        translate: -3% -5%;
-      }
-      to {
-        scale: 1.14;
-        translate: 3% 5%;
       }
     }
 

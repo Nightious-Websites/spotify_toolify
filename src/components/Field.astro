@@ -1,27 +1,27 @@
 ---
 // One thermal-field crop from public/art/ (built by scripts/art-crops.py). Decorative: empty alt.
-// AVIF first, WebP fallback, two widths; the parent sizes it and object-fit covers.
+// AVIF first, WebP fallback, widths and size from art-manifest.json; the parent sizes it and object-fit covers.
+import manifest from '../config/art-manifest.json';
 interface Props {
-  name: 'dusk' | 'swirl' | 'reverb' | 'beat' | 'echo' | 'blob' | 'tide' | 'glow' | 'ripple' | 'pulse' | 'drift';
+  name: keyof typeof manifest;
   class?: string;
   sizes?: string;
   /** high: the LCP image (eager + fetchpriority high). eager: above the fold, normal priority. */
   load?: 'high' | 'eager' | 'lazy';
 }
 const { name, class: cls, sizes = '100vw', load = 'lazy' } = Astro.props;
-// Top-band crops are 1920x330, bottom-band crops 1920x400.
-const height = ['dusk', 'echo', 'blob', 'ripple', 'pulse'].includes(name) ? 275 : 333;
-const set = (ext: string) => `/art/field-${name}-800.${ext} 800w, /art/field-${name}-1600.${ext} 1600w`;
+const m = manifest[name];
+const set = (ext: string) => m.widths.map((w) => `/art/${name}-${w}.${ext} ${w}w`).join(', ');
 ---
 
 <picture class:list={['field', cls]}>
   <source type="image/avif" srcset={set('avif')} sizes={sizes} />
   <img
-    src={`/art/field-${name}-1600.webp`}
+    src={`/art/${name}-${Math.max(...m.widths)}.webp`}
     srcset={set('webp')}
     sizes={sizes}
-    width="1600"
-    height={height}
+    width={m.width}
+    height={m.height}
     alt=""
     decoding="async"
     loading={load === 'lazy' ? 'lazy' : 'eager'}
@@ -33,7 +33,7 @@ const set = (ext: string) => `/art/field-${name}-800.${ext} 800w, /art/field-${n
   .field {
     position: relative;
     display: block;
-    /* clip, not hidden: a scroll container would capture the drifting image's view() timeline. */
+    /* clip, not hidden: a scroll container would capture the view() timelines of descendants. */
     overflow: clip;
     pointer-events: none;
   }
@@ -53,6 +53,7 @@ const set = (ext: string) => `/art/field-${name}-800.${ext} 800w, /art/field-${n
     inline-size: 100%;
     block-size: 100%;
     object-fit: cover;
+    object-position: var(--art-pos, 50% 50%);
   }
 
   @media (forced-colors: active) {

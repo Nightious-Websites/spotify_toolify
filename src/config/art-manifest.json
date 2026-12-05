@@ -1,0 +1,98 @@
+{
+  "field-dusk": {
+    "widths": [
+      800,
+      1600
+    ],
+    "width": 1600,
+    "height": 275
+  },
+  "field-swirl": {
+    "widths": [
+      800,
+      1600
+    ],
+    "width": 1600,
+    "height": 333
+  },
+  "field-reverb": {
+    "widths": [
+      800,
+      1600
+    ],
+    "width": 1600,
+    "height": 333
+  },
+  "field-beat": {
+    "widths": [
+      800,
+      1600
+    ],
+    "width": 1600,
+    "height": 333
+  },
+  "field-echo": {
+    "widths": [
+      800,
+      1600
+    ],
+    "width": 1600,
+    "height": 275
+  },
+  "field-blob": {
+    "widths": [
+      800,
+      1600
+    ],
+    "width": 1600,
+    "height": 275
+  },
+  "field-tide": {
+    "widths": [
+      800,
+      1600
+    ],
+    "width": 1600,
+    "height": 333
+  },
+  "field-glow": {
+    "widths": [
+      800,
+      1600
+    ],
+    "width": 1600,
+    "height": 333
+  },
+  "field-ripple": {
+    "widths": [
+      800,
+      1600
+    ],
+    "width": 1600,
+    "height": 275
+  },
+  "field-pulse": {
+    "widths": [
+      800,
+      1600
+    ],
+    "width": 1600,
+    "height": 275
+  },
+  "field-drift": {
+    "widths": [
+      800,
+      1600
+    ],
+    "width": 1600,
+    "height": 333
+  },
+  "bd-hero": {
+    "widths": [
+      800,
+      1600
+    ],
+    "width": 1600,
+    "height": 508
+  }
+}

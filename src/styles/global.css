@@ -57,6 +57,18 @@
   /* Depth: lifted panels catch a thin top light and throw a long soft shadow onto the near-black ground. */
   --highlight: inset 0 1px 0 rgb(255 255 255 / 0.06);
   --shadow-lift: 0 32px 80px -28px rgb(0 0 0 / 0.95), 0 10px 24px -12px rgb(0 0 0 / 0.8);
+
+  /* Glass: smoked tint over art. The backdrop-filter values live as literals in the glass rules below
+     (var() inside backdrop-filter breaks the build's -webkit- copy):
+     L1 blur 12px brightness .62, L2 24px / .5, L3 32px / .5, saturate 1.35 (cap: olive drifts green above ~1.4),
+     phones (max-width 40rem) 10 / 16 / 20px. */
+  --glass-tint-1: rgb(6 6 6 / 0.32);
+  --glass-tint-2: rgb(6 6 6 / 0.58);
+  --glass-tint-3: rgb(6 6 6 / 0.66);
+  --glass-dense: rgb(14 14 16 / 0.94);
+  --glass-rim: rgb(255 255 255 / 0.14);
+  --glass-sheen: linear-gradient(180deg in oklab, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0) 42%);
+  --spill: #3a3a3a; /* required default; each .world-* class sets its own */
 }
 
 @media (min-width: 768px) {
@@ -237,6 +249,100 @@ a:hover {
 @media (min-width: 768px) {
   .panel {
     padding: var(--space-xl);
+  }
+}
+
+/* Glass. --glass-edge and --glass-drop are declared here, not on :root, so each section's --spill reaches
+   the rim and the drop glow. Only the unprefixed backdrop-filter is written, with literal numbers: the build
+   generates the -webkit- copy, and a var() inside either value would break it. */
+:is(.glass-1, .glass-2, .glass-3) {
+  --glass-edge:
+    inset 0 1px 0 rgb(255 255 255 / 0.28), inset 1px 0 0 rgb(255 255 255 / 0.1),
+    inset 0 -1px 0 color-mix(in oklab, var(--spill) 45%, transparent);
+  --glass-drop:
+    0 28px 64px -28px rgb(0 0 0 / 0.75), 0 48px 96px -56px color-mix(in oklab, var(--spill) 55%, transparent);
+  border: 1px solid var(--glass-rim);
+  box-shadow: var(--glass-edge), var(--glass-drop);
+}
+
+.glass-1 {
+  background: var(--glass-sheen), var(--glass-tint-1);
+  backdrop-filter: blur(12px) saturate(1.35) brightness(0.62);
+}
+
+.glass-2 {
+  background: var(--glass-sheen), var(--glass-tint-2);
+  backdrop-filter: blur(24px) saturate(1.35) brightness(0.5);
+}
+
+.glass-3 {
+  background: var(--glass-sheen), var(--glass-tint-3);
+  backdrop-filter: blur(32px) saturate(1.35) brightness(0.5);
+}
+
+.glass-2,
+.glass-3 {
+  border-radius: var(--radius-sheet);
+  padding: var(--space-lg);
+}
+
+@media (min-width: 768px) {
+  .glass-2,
+  .glass-3 {
+    padding: var(--space-xl);
+  }
+}
+
+@media (max-width: 40rem) {
+  .glass-1 {
+    backdrop-filter: blur(10px) saturate(1.35) brightness(0.62);
+  }
+
+  .glass-2 {
+    backdrop-filter: blur(16px) saturate(1.35) brightness(0.5);
+  }
+
+  .glass-3 {
+    backdrop-filter: blur(20px) saturate(1.35) brightness(0.5);
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :is(.glass-1, .glass-2, .glass-3) {
+    background: var(--glass-dense);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :is(.glass-1, .glass-2, .glass-3) {
+    background: var(--glass-dense);
+    backdrop-filter: none;
+  }
+}
+
+/* Art stage: a sibling of the glass, behind it, fading to ink over its first and last 96px.
+   The element type lifts specificity over Field's scoped `.field[data-astro-cid]` (position: relative). */
+picture.field.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  mask-image: linear-gradient(to bottom, transparent, #000 6rem, #000 calc(100% - 6rem), transparent);
+}
+
+/* Ink halo under the global focus ring, so focus reads on any glass or art. */
+:is(.glass-1, .glass-2, .glass-3) :focus-visible {
+  box-shadow: 0 0 0 6px var(--ink);
+}
+
+/* Per-section worlds set --spill and --art-pos only (no inline styles under the CSP). */
+.world-hero {
+  --spill: #423c7e;
+  --art-pos: 50% 50%;
+}
+
+@media (max-width: 40rem) {
+  .world-hero {
+    --art-pos: 30% 50%; /* start value, tuned by eye */
   }
 }
 
@@ -445,6 +551,14 @@ input[type='checkbox'] {
   .panel,
   .skip-link {
     border-color: CanvasText;
+  }
+
+  :is(.glass-1, .glass-2, .glass-3) {
+    background: Canvas;
+    color: CanvasText;
+    border-color: CanvasText;
+    box-shadow: none;
+    backdrop-filter: none;
   }
 
   .btn-primary,
