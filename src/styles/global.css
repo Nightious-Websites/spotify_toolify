@@ -61,13 +61,6 @@
   --acc: #a9cdf5;
   --on-acc: #0a0d12;
 
-  /* Sampled from the recap story slides: numerals and art only, never body text. 01.1 sections only; Plans 03-04 delete them. */
-  --art-lime: #cdf070;
-  --art-cyan: #4cc4cc;
-  --art-coral: #f2928a;
-  --art-lavender: #a3a3f2;
-  --art-butter: #f8c068;
-
   --space-xs: 4px;
   --space-sm: 8px;
   --space-md: 16px;
@@ -112,7 +105,7 @@
   --glass-dense: #15161b;
   --glass-rim: rgb(255 255 255 / 0.14);
   --glass-sheen: linear-gradient(135deg in oklab, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.02));
-  --spill: #3a3a3a; /* required default; each plate or glass surface sets its own */
+  --spill: #3a3a3a; /* required default; each plate and each glass surface sets its own (plates via a spill class, glass via its panel rule) */
 
   /* Display case: the surface a tile or plate frame sits in (case high to case low). */
   --case: linear-gradient(201deg, var(--surface) 14%, var(--surface-lo));
@@ -643,71 +636,9 @@ a:hover {
   }
 }
 
-/* Art stage: a sibling of the glass, behind it, fading to ink over its first and last 96px.
-   The element type lifts specificity over Field's scoped `.field[data-astro-cid]` (position: relative). */
-picture.field.backdrop {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  mask-image: linear-gradient(to bottom, transparent, #000 6rem, #000 calc(100% - 6rem), transparent);
-}
-
 /* Ink halo under the global focus ring, so focus reads on any glass or art. */
 :is(.glass-1, .glass-2, .glass-3) :focus-visible {
   box-shadow: 0 0 0 6px var(--ink);
-}
-
-/* Per-section worlds set --spill and --art-pos only (no inline styles under the CSP). */
-.world-hero {
-  --spill: #423c7e;
-  --art-pos: 50% 50%;
-}
-
-@media (max-width: 40rem) {
-  .world-hero {
-    --art-pos: 62% 50%; /* butter and mint bands beside the card; 30% read as a dim violet slice (Plan 06) */
-  }
-}
-
-.world-step-1 {
-  --spill: #9d94f3;
-  --art-pos: 50% 50%;
-}
-
-.world-step-2 {
-  --spill: #79c2e2;
-  --art-pos: 50% 50%;
-}
-
-.world-step-3 {
-  --spill: #5f5ebf;
-  --art-pos: 50% 50%;
-}
-
-.world-ticker {
-  --spill: #e97563;
-  --art-pos: 50% 50%;
-}
-
-.world-receipt {
-  --spill: #da7558;
-  --art-pos: 50% 50%;
-}
-
-.world-trust {
-  --spill: #7ca88e;
-  --art-pos: 50% 50%; /* the bd-trust crop is already the mint and sage slice of the plate */
-}
-
-@media (max-width: 40rem) {
-  .world-trust {
-    --art-pos: 90% 50%; /* the sage-led end of the narrow crop (31% sage, 1% butter at a phone's width); the middle is violet */
-  }
-}
-
-.world-signup {
-  --spill: #ab92e5;
-  --art-pos: 50% 50%;
 }
 
 /* Skip link: first in the DOM; on focus a light chip above the sticky rail (z-index 20). */

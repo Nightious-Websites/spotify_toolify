@@ -12,16 +12,10 @@ const stepPlates = [
   { name: 'ev-step2', family: 'swirl', tier: 'plate-b', spill: 'spill-rose', grain: true },
   { name: 'ev2-step3', family: 'melon', tier: 'plate-b', spill: 'spill-nets', grain: false },
 ] as const;
-// Bands taller than the plate's ratio crop to a narrow slice under object-fit: cover; on narrow screens
-// ask for the 1600w plate so the slice isn't upscaled.
-const wideBand = '(max-width: 1100px) 1600px, 100vw';
 ---
 
 <Base title={brand.title} description={brand.description} path={routes.home}>
   <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
-    <symbol id="i-check" viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9"></path></symbol>
-    <symbol id="i-differs" viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"></path></symbol>
-    <symbol id="i-missing" viewBox="0 0 20 20"><path d="M5 10h10"></path></symbol>
     <symbol id="s-agrees" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="currentColor"></circle></symbol>
     <symbol id="s-differs" viewBox="0 0 14 14">
       <circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.2"></circle>
@@ -247,16 +241,21 @@ const wideBand = '(max-width: 1100px) 1600px, 100vw';
     </div>
   </section>
 
-  <section id="updates" class="section updates world-signup" aria-labelledby="updates-heading">
-    <Field name="bd-signup" family="bd-signup" class="backdrop" sizes={wideBand} />
-    <div class="container updates-grid">
-      <div class="updates-intro glass-2">
-        <h2 id="updates-heading" class="section-heading tone-lavender">{updates.heading}</h2>
-        <p class="updates-sub">{updates.sub}</p>
+  <section id="updates" class="ch ch-next" aria-labelledby="updates-heading">
+    <div class="wrap">
+      <div class="opener">
+        <h2 id="updates-heading">{updates.heading}</h2>
       </div>
+      <p class="deck">{updates.sub}</p>
 
-      <div id="signup-panel" class="signup-panel glass-3">
-        <SignupForm />
+      <div class="close-unit">
+        <figure class="plate plate-b spill-close">
+          <Field name="ev-close" family="plate-beat" load="lazy" sizes="(min-width: 60rem) 64rem, 88vw" />
+        </figure>
+
+        <div id="signup-panel" class="signup-panel glass-2">
+          <SignupForm />
+        </div>
       </div>
     </div>
   </section>
@@ -266,24 +265,6 @@ const wideBand = '(max-width: 1100px) 1600px, 100vw';
   </script>
 
   <style>
-    .sprite {
-      position: absolute;
-    }
-
-    .section-heading {
-      font-size: var(--fs-heading);
-      font-weight: 900;
-    }
-
-    /* Statements take an art colour, as on the recap slides (all >= 7:1 on the ink ground). */
-    .tone-coral {
-      color: var(--art-coral);
-    }
-
-    .tone-lavender {
-      color: var(--art-lavender);
-    }
-
     /* ---- Hero: V3 masthead over a strip of three framed plates (UI-SPEC chapter 1). ---- */
     .spill-ice {
       --spill: #5a91c0;
@@ -868,44 +849,66 @@ const wideBand = '(max-width: 1100px) 1600px, 100vw';
       }
     }
 
-    /* ---- Updates signup: a glass intro card beside a glass-3 form panel, over the lavender backdrop. ---- */
-    .updates {
-      position: relative;
-      isolation: isolate;
+    /* ---- Signup: the closing plate with the glass-2 form panel laid over its lower edge (UI-SPEC chapter 5). ---- */
+    .ch-next {
+      padding-block-end: clamp(5rem, 9vw, 8rem);
+      text-align: center;
     }
 
-    .updates-grid {
+    /* The opener rule stays full width; the heading centres under it. */
+    .ch-next .opener {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: center;
+    }
+
+    .ch-next .opener h2 {
+      max-inline-size: 16ch;
+    }
+
+    .spill-close {
+      --spill: #8d9bc5;
+    }
+
+    .close-unit {
       display: grid;
-      gap: var(--space-2xl);
+      grid-template-columns: minmax(0, 1fr);
+      max-inline-size: 64rem;
+      margin: clamp(2.5rem, 5vw, 4rem) auto 0;
+      text-align: start;
     }
 
-    @media (min-width: 1024px) {
-      .updates-grid {
-        grid-template-columns: 1fr minmax(0, 520px);
-        align-items: start;
-        column-gap: var(--space-3xl);
-      }
+    .close-unit .plate {
+      grid-area: 1 / 1;
     }
 
-    .updates-intro {
-      display: grid;
-      gap: var(--space-md);
-      align-content: start;
+    /* Phones: a 14rem band cropped toward the left third of the plate. */
+    .close-unit :global(picture.field) {
+      --art-pos: 35% 50%;
+      block-size: 14rem;
     }
 
-    .updates-sub {
-      max-inline-size: 40ch;
-      font-size: 1.125rem;
-    }
-
+    /* The panel is a sibling of the plate, never inside it, so the blur has a backdrop to work on. */
     .signup-panel {
-      inline-size: 100%;
-      max-inline-size: 520px;
+      --spill: #8d9bc5;
+      grid-area: 2 / 1;
+      justify-self: center;
+      position: relative;
+      z-index: 2;
+      inline-size: min(100% - 24px, 36rem);
+      margin-block-start: -4rem;
     }
 
-    #signup-panel :global(.btn-primary) {
-      inline-size: 100%;
-      min-block-size: 56px;
+    @media (min-width: 60rem) {
+      .close-unit :global(picture.field) {
+        aspect-ratio: 1320 / 610;
+        block-size: auto;
+      }
+
+      .signup-panel {
+        inline-size: min(100%, 36rem);
+        /* -12rem: the declared overlap, 192px of the plate under the panel. */
+        margin-block-start: -12rem;
+      }
     }
 
     /* ---- Motion: the one authored moment. The four receipt rows print in once as the receipt enters the viewport.

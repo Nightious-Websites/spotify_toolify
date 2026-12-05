@@ -112,8 +112,8 @@ export const copy = {
     pullSource: 'From the match card, Exhibit A',
   },
   updates: {
-    heading: 'More tools are coming',
-    sub: 'The finder is the first Toolify tool. Next up: tools for your own Spotify listening data. Leave your email to hear when one launches.',
+    heading: 'More tools, in the next issue',
+    sub: 'The finder is the first Toolify tool. Tools for your own listening data come next. Leave your email to hear when one launches.',
     emailLabel: 'Email address',
     emailHelper:
       "Only used to tell you about new Toolify tools. We haven't sent anything yet, and we don't send a confirmation email.",
