@@ -113,6 +113,9 @@
   --glass-rim: rgb(255 255 255 / 0.14);
   --glass-sheen: linear-gradient(135deg in oklab, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.02));
   --spill: #3a3a3a; /* required default; each plate or glass surface sets its own */
+
+  /* Display case: the surface a tile or plate frame sits in (case high to case low). */
+  --case: linear-gradient(201deg, var(--surface) 14%, var(--surface-lo));
 }
 
 @media (min-width: 768px) {
@@ -251,7 +254,7 @@ p {
   font: 500 0.75rem / 1.4 var(--font-ui);
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--meta);
+  color: var(--text-2);
 }
 
 a {
@@ -296,10 +299,11 @@ a:hover {
   gap: var(--space-md);
 }
 
+/* Interim case surface for /remove, legal and 404 until Wave B turns forms panels into glass-3. */
 .panel {
   background: var(--surface);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-sheet);
   padding: var(--space-lg);
 }
 
@@ -432,8 +436,146 @@ a:hover {
 .textlink {
   display: inline-flex;
   align-items: center;
-  min-block-size: var(--space-2xl);
+  min-block-size: 3rem;
+  color: var(--link);
   font: 500 1rem / 1.2 var(--font-ui);
+}
+
+/* Chapter opener: a 1px rule in the chapter accent, then the Opener heading (two columns from 60rem). */
+.opener {
+  display: grid;
+  gap: var(--space-md);
+  padding-block-start: var(--space-lg);
+  border-block-start: 1px solid color-mix(in oklab, var(--acc) 55%, var(--hairline));
+}
+
+.opener h2 {
+  font: 400 var(--fs-heading) / 0.9 var(--font-display);
+  letter-spacing: 0.005em;
+  text-wrap: balance;
+}
+
+@media (min-width: 60rem) {
+  .opener {
+    grid-template-columns: 1fr 1fr;
+    align-items: end;
+    column-gap: var(--space-xl);
+  }
+}
+
+/* Contained tiles: case surface, 1px hairline, top inner highlight. */
+.tile {
+  min-width: 0;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  background: var(--case);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+
+.tile-fact {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 12rem;
+}
+
+.tile-tint {
+  --tint: var(--surface-2);
+  background: var(--tint);
+  border-color: var(--hairline-strong);
+}
+
+/* Figure and unit: the poster numerals of the fact tiles. */
+.fig {
+  margin: 0;
+  font: 400 clamp(4.5rem, 3rem + 4vw, 7rem) / 0.8 var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.unit {
+  font: 400 clamp(1.5rem, 1rem + 1.4vw, 2.25rem) / 1 var(--font-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Chip: a 48px pill button. Hover is gated to real hover devices; the pinned state looks the same. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-block-size: 3rem;
+  padding-inline: var(--space-md);
+  background: var(--surface);
+  color: var(--heading);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-pill);
+  font: 500 1rem / 1.2 var(--font-ui);
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s,
+    box-shadow 0.25s;
+}
+
+.chip svg {
+  flex: none;
+}
+
+.chip[aria-pressed='true'] {
+  background: var(--surface-3);
+  border-color: var(--heading);
+}
+
+@media (hover: hover) {
+  .chip:hover {
+    background: var(--surface-3);
+    border-color: var(--heading);
+  }
+}
+
+/* Pip: a 52px swatch over its label. The page lights it with a :has() rule on its chip. */
+.pip {
+  display: grid;
+  gap: var(--space-sm);
+  font: 500 0.75rem / 1.3 var(--font-ui);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+.pip::before {
+  content: '';
+  block-size: 52px;
+  border-radius: 8px;
+  transition: box-shadow 0.25s;
+}
+
+.pip[data-kind='agrees']::before {
+  background: var(--heading);
+}
+
+.pip[data-kind='differs']::before {
+  background: linear-gradient(90deg, var(--heading) 50%, transparent 0);
+  border: 1px solid var(--heading);
+}
+
+.pip[data-kind='missing']::before {
+  border: 2px dashed var(--heading);
+}
+
+/* Inline symbol sheet (zero-size, kept out of flow) and the 1em icon that references it. */
+.sprite {
+  position: absolute;
+  inline-size: 0;
+  block-size: 0;
+  overflow: hidden;
+}
+
+.icon {
+  inline-size: 1em;
+  block-size: 1em;
+  fill: currentColor;
 }
 
 /* Glass. --glass-edge and --glass-drop are declared on levels 2 and 3, not on :root, so each surface's --spill reaches
@@ -756,10 +898,41 @@ input[type='checkbox'] {
   }
 
   :focus-visible {
-    outline-color: Highlight;
+    outline: 2px solid Highlight;
   }
 
   .panel {
+    border-color: CanvasText;
+  }
+
+  /* Photo plates (and their captions) are hidden; the text tiles keep a system-colour border. */
+  .plate {
+    display: none;
+  }
+
+  .tile,
+  .chip {
+    border: 1px solid CanvasText;
+  }
+
+  /* Pips repaint in system colours; their text labels carry the meaning. */
+  .pip {
+    forced-color-adjust: none;
+    background: Canvas;
+    color: CanvasText;
+    border-color: CanvasText;
+  }
+
+  .pip[data-kind='agrees']::before {
+    background: CanvasText;
+  }
+
+  .pip[data-kind='differs']::before {
+    background: linear-gradient(90deg, CanvasText 50%, Canvas 0);
+    border-color: CanvasText;
+  }
+
+  .pip[data-kind='missing']::before {
     border-color: CanvasText;
   }
 
