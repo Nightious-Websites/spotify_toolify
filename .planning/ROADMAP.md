@@ -88,7 +88,7 @@ Plans:
 
 **Requirements:** HOME-01, BRAND-01 (design revamp; no new requirements). **UI hint:** yes.
 **Depends on:** Phase 1
-**Plans:** 8/15 plans executed
+**Plans:** 9/15 plans executed
 
 Plans:
 **Wave 1**
@@ -116,7 +116,7 @@ Plans:
 - [x] 01.2-08-PLAN.md — Two-step copy re-baseline, review evidence, Wave A reviewer batch (orchestrator)
 
 **Wave 9** *(blocked on Wave 8 completion)*
-- [ ] 01.2-09-PLAN.md — Wave A fix batch, reviewer re-check, owner live review (blocking)
+- [x] 01.2-09-PLAN.md — Wave A fix batch, reviewer re-check, owner live review (blocking)
 
 **Wave 10** *(blocked on Wave 9 completion)*
 - [ ] 01.2-10-PLAN.md — Owner decision on the thin photo pool (blocking), Wave B art research and ev3 crops
