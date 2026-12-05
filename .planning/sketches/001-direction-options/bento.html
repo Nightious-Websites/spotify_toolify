@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toolify | Direction C: Bento board (DRAFT)</title>
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Figtree:wght@400..700&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
+<link rel="preload" as="image" type="image/avif" imagesrcset="art/bn-hero-480.avif 480w, art/bn-hero-960.avif 960w" imagesizes="(min-width: 1024px) 500px, 92vw" fetchpriority="high">
+<style>
+:root {
+  --ground: #0b0b0d; --tile: #131316; --tier: #1a1a1f; --line: rgb(255 255 255 / .08);
+  --text: #f2f0f1; --muted: #a2a2ab; --dim: #8e8e96;
+  --lime: #cdf070; --lime-hover: #dcf596;
+  --ice: #cceefe; --cyan: #8dcde9; --coral: #ea7579; --peri: #a09bf7; --sea: #95c1be; --candle: #d9aa8e;
+  --r-tile: 24px; --r-panel: 14px; --gap: 16px;
+  --display: "Archivo", system-ui, sans-serif; --body: "Figtree", system-ui, sans-serif; --mono: "Geist Mono", ui-monospace, monospace;
+  color-scheme: dark;
+  scrollbar-color: #3a3a42 var(--ground);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--ground); -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: var(--text); font: 400 1rem/1.6 var(--body); overflow-x: clip; caret-color: var(--lime); }
+::selection { background: var(--lime); color: var(--ground); }
+img { display: block; max-width: 100%; }
+a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px; }
+:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; border-radius: 6px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: 12px; top: -60px; z-index: 20; background: var(--lime); color: var(--ground); padding: 8px 14px; border-radius: 999px; font-weight: 600; text-decoration: none; }
+.skip:focus { top: 12px; }
+
+/* Plain ground, one centred column. Gutters are 5.5vw a side so no tile ever reaches 90% of the viewport. */
+.wrap { width: 100%; max-width: calc(1216px + 2 * max(20px, 5.5vw)); margin-inline: auto; padding-inline: max(20px, 5.5vw); }
+
+/* Header */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 22px 26px; }
+.wordmark { font: 800 1.375rem/1 var(--display); font-stretch: 125%; letter-spacing: -.02em; text-decoration: none; }
+.top a.updates { font-weight: 500; font-size: .9375rem; color: var(--text); text-decoration: none; padding: 9px 16px; border: 1px solid rgb(255 255 255 / .16); border-radius: 999px; transition: border-color .2s, background-color .2s; }
+.top a.updates:hover { border-color: rgb(255 255 255 / .4); background: rgb(255 255 255 / .04); }
+
+/* Board */
+.cluster { margin-block-end: clamp(72px, 9vw, 104px); }
+.board { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.board > * { grid-column: span 2; }
+.h2 { font: 650 clamp(1.75rem, 1.2rem + 1.8vw, 2.25rem)/1.1 var(--display); letter-spacing: -.035em; margin: 0 0 24px; text-wrap: balance; }
+.tile { position: relative; isolation: isolate; overflow: hidden; border-radius: 20px; background: var(--tile); border: 1px solid var(--line); padding: 20px; min-width: 0; }
+.h3 { font: 650 1.5rem/1.15 var(--display); letter-spacing: -.03em; margin: 0; }
+.kicker-line { margin: 4px 0 0; color: var(--muted); font-weight: 500; }
+.body { margin: 12px 0 0; color: var(--muted); max-width: 46ch; text-wrap: pretty; }
+.mono { font: 500 .75rem/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.example { font-size: .8125rem; color: var(--muted); margin: 0; }
+
+/* Art lives inside a tile only: absolutely filled, clipped by the tile radius. */
+.art { position: absolute; inset: 0; z-index: -1; }
+.art img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Glass: only over the tile's own art. Dark enough that white text clears AA on the brightest blurred pixel. */
+.glass {
+  background: rgb(14 14 18 / .72);
+  -webkit-backdrop-filter: blur(20px) saturate(140%) brightness(.85);
+  backdrop-filter: blur(20px) saturate(140%) brightness(.85);
+  border: 1px solid rgb(255 255 255 / .14); border-radius: var(--r-panel);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), 0 8px 28px -8px rgb(0 0 0 / .6);
+}
+@media (max-width: 639px) { .glass { -webkit-backdrop-filter: blur(12px) saturate(140%) brightness(.85); backdrop-filter: blur(12px) saturate(140%) brightness(.85); } }
+@media (prefers-reduced-transparency: reduce) { .glass { background: rgb(14 14 18 / .9); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+.glass .muted { color: #c9c9d1; }
+
+/* T1 hero copy */
+.t-copy { display: flex; flex-direction: column; justify-content: space-between; gap: 32px; padding: 28px 22px 24px; }
+.t-copy h1 { font: 700 clamp(2.5rem, 1.6rem + 4vw, 4.5rem)/.98 var(--display); letter-spacing: -.04em; margin: 0; text-wrap: balance; max-width: 13ch; }
+.t-copy .sub { font-size: clamp(1.0625rem, 1rem + .3vw, 1.25rem); line-height: 1.5; color: #c4c4cc; margin: 20px 0 0; max-width: 34ch; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
+.cta { display: inline-flex; align-items: center; gap: 10px; background: var(--lime); color: var(--ground); font: 650 1.0625rem/1 var(--body); padding: 17px 24px; border-radius: 999px; text-decoration: none; box-shadow: 0 10px 24px -12px rgb(0 0 0 / .7); transition: background-color .2s; }
+.cta:hover { background: var(--lime-hover); }
+.cta svg { width: 18px; height: 18px; }
+.link { font-weight: 550; text-decoration: underline; text-decoration-color: rgb(255 255 255 / .35); }
+.link:hover { text-decoration-color: currentColor; }
+.note { margin: 14px 0 0; font-size: .875rem; color: var(--muted); }
+
+/* T2 match meter */
+.t-meter { display: flex; flex-direction: column; justify-content: flex-end; min-height: 520px; padding: 16px; }
+.meter { position: relative; padding: 26px 20px 18px; }
+.disc { position: absolute; width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font: 700 .8125rem/1 var(--display); font-stretch: 112%; border: 2px solid var(--ground); }
+.disc.you { top: -22px; left: 18px; background: var(--sea); color: #0b1514; }
+.disc.them { top: -22px; right: 18px; background: var(--peri); color: #15122e; font-size: 1.125rem; }
+.score { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+.score b { font: 750 clamp(3.25rem, 2.5rem + 3vw, 4.5rem)/.9 var(--display); font-stretch: 125%; letter-spacing: -.04em; font-variant-numeric: tabular-nums; color: var(--text); }
+.score span { font: 600 1.125rem/1.2 var(--display); }
+.stats { list-style: none; margin: 20px 0 16px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stat { display: grid; justify-items: center; gap: 6px; text-align: center; font-size: .8125rem; color: #c9c9d1; padding: 10px 4px; border-radius: 12px; transition: background-color .25s, color .25s; }
+.stat i { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font: 700 1.25rem/1 var(--display); font-stretch: 120%; font-style: normal; color: var(--text); border: 2px solid; background: rgb(255 255 255 / .04); transition: background-color .25s, transform .25s; }
+.stat[data-kind="agrees"] i { border-color: var(--ice); }
+.stat[data-kind="differs"] i { border-color: var(--coral); }
+.stat[data-kind="missing"] i { border: 2px dashed var(--dim); }
+.meter-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px 16px; flex-wrap: wrap; border-top: 1px solid rgb(255 255 255 / .12); padding-top: 12px; }
+.meter-foot .example { color: #c9c9d1; }
+.meter-foot a { font-size: .875rem; font-weight: 600; }
+
+/* T3 overlap chips: each chip lights its status in the meter (CSS :has, no JS needed for hover/focus) */
+.t-chips { display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; min-height: 172px; padding: 16px; }
+.chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 14px 8px 10px; border-radius: 999px; color: var(--text); font: 550 .9375rem/1.1 var(--body); white-space: nowrap; cursor: pointer; border: 1px solid rgb(255 255 255 / .16); transition: border-color .2s, background-color .2s; }
+.chip .dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid; flex: none; display: grid; place-items: center; }
+.chip .dot svg { width: 12px; height: 12px; stroke: currentColor; stroke-width: 2.4; fill: none; stroke-linecap: round; }
+.chip[data-kind="agrees"] .dot { color: var(--ice); }
+.chip[data-kind="differs"] .dot { color: var(--coral); }
+.chip[data-kind="missing"] .dot { color: var(--dim); border-style: dashed; }
+.chip:hover, .chip[aria-pressed="true"] { border-color: rgb(255 255 255 / .5); background: rgb(14 14 18 / .78); }
+.chips-label { align-self: flex-start; padding: 6px 12px; border-radius: 999px; color: #c9c9d1; }
+.hero:has(.chip[data-kind="agrees"]:is(:hover, :focus-visible, [aria-pressed="true"])) .stat[data-kind="agrees"],
+.hero:has(.chip[data-kind="differs"]:is(:hover, :focus-visible, [aria-pressed="true"])) .stat[data-kind="differs"],
+.hero:has(.chip[data-kind="missing"]:is(:hover, :focus-visible, [aria-pressed="true"])) .stat[data-kind="missing"] { background: rgb(255 255 255 / .1); color: var(--text); }
+.hero:has(.chip[data-kind="agrees"]:is(:hover, :focus-visible, [aria-pressed="true"])) .stat[data-kind="agrees"] i { background: color-mix(in oklab, var(--ice) 26%, transparent); }
+.hero:has(.chip[data-kind="differs"]:is(:hover, :focus-visible, [aria-pressed="true"])) .stat[data-kind="differs"] i { background: color-mix(in oklab, var(--coral) 30%, transparent); }
+.hero:has(.chip[data-kind="missing"]:is(:hover, :focus-visible, [aria-pressed="true"])) .stat[data-kind="missing"] i { background: rgb(255 255 255 / .14); }
+
+/* Step tiles */
+.t-post { display: grid; gap: 0; padding: 0; }
+.t-post .window { position: relative; aspect-ratio: 16 / 10; overflow: hidden; }
+.t-post .window img { width: 100%; height: 100%; object-fit: cover; object-position: 20% 60%; }
+.t-post .copy { padding: 22px 22px 20px; }
+.step-n { position: absolute; top: 14px; left: 14px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 700 .875rem/1 var(--display); font-stretch: 120%; background: rgb(11 11 13 / .78); border: 1px solid rgb(255 255 255 / .2); }
+.t-compare { display: flex; flex-direction: column; padding: 22px; }
+.t-compare .step-n { position: static; margin-bottom: 18px; background: var(--tier); }
+.legend { list-style: none; margin: auto 0 0; padding: 22px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.legend li { display: inline-flex; align-items: center; gap: 9px; padding: 7px 14px 7px 8px; border-radius: 999px; background: var(--tier); border: 1px solid var(--line); font-size: .875rem; font-weight: 550; }
+.legend .dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid; display: grid; place-items: center; }
+.legend .dot svg { width: 12px; height: 12px; stroke: currentColor; stroke-width: 2.4; fill: none; stroke-linecap: round; }
+.legend .agrees .dot { color: var(--ice); } .legend .differs .dot { color: var(--coral); } .legend .missing .dot { color: var(--dim); border-style: dashed; }
+.status { display: inline-flex; align-items: center; gap: 8px; font-size: .8125rem; font-weight: 600; white-space: nowrap; }
+.status::before { content: ""; width: 9px; height: 9px; border-radius: 50%; border: 2px solid; }
+.status.agrees { color: var(--ice); } .status.differs { color: var(--coral); } .status.missing { color: var(--muted); }
+.status.missing::before { border-style: dashed; }
+.t-connect { display: flex; flex-direction: column; padding: 0; }
+.t-connect .window { position: relative; flex: 1 1 auto; min-height: 240px; overflow: hidden; }
+.t-connect .window img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 50%; }
+.handshake { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: flex; align-items: center; gap: 0; }
+.handshake .disc { position: static; border-color: rgb(11 11 13 / .6); }
+.handshake .bridge { width: 54px; border-top: 2px dashed var(--text); }
+.t-connect .copy { padding: 20px 22px 22px; background: var(--tile); }
+
+/* Fact tiles: only true product facts in big type */
+.fact { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; padding: 20px; min-height: 150px; }
+.fact b { font: 750 clamp(2.75rem, 2rem + 3vw, 4.25rem)/.85 var(--display); font-stretch: 125%; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
+.fact b small { font-size: .42em; letter-spacing: -.02em; font-stretch: 100%; margin-left: .12em; }
+.fact p { margin: 0; color: var(--muted); font-weight: 500; max-width: 22ch; }
+.f-60 b { color: var(--ice); } .f-18 b { color: var(--coral); } .f-0 b { color: var(--peri); }
+.f-60 { background: radial-gradient(120% 90% at 100% 0%, color-mix(in oklab, var(--ice) 9%, var(--tile)), var(--tile) 60%); }
+
+/* Live match: receipt rising from the tile's bottom edge */
+.t-receipt { display: flex; flex-direction: column; justify-content: flex-end; padding: 20px 16px 0; min-height: 440px; }
+.receipt { border-radius: var(--r-panel) var(--r-panel) 0 0; border-bottom: 0; padding: 22px 20px 20px; }
+.rows { list-style: none; margin: 0; padding: 0; }
+.rows li { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; align-items: center; padding: 12px 0; border-top: 1px solid rgb(255 255 255 / .12); }
+.rows .label { font-weight: 600; }
+.rows .value { grid-column: 1; font: 500 .875rem/1.3 var(--mono); color: #c9c9d1; }
+.rows .status { grid-column: 2; grid-row: 1 / span 2; justify-self: end; padding: 6px 11px; border-radius: 999px; background: rgb(11 11 13 / .55); border: 1px solid rgb(255 255 255 / .12); }
+.rows li.no-value .status { grid-row: 1; }
+.receipt .caption { margin: 12px 0 0; font-size: .875rem; color: #c9c9d1; }
+.receipt .cols { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 10px; }
+.receipt .cols .example { margin: 0; text-align: center; }
+.receipt .cols .mono { color: #b4b4bc; }
+
+.t-private { display: flex; flex-direction: column; gap: 22px; padding: 24px 22px; }
+.t-private .lead { font: 600 clamp(1.5rem, 1.1rem + 1.4vw, 2.25rem)/1.12 var(--display); letter-spacing: -.025em; margin: 0; text-wrap: balance; }
+.redact { margin-top: auto; background: var(--tier); border: 1px solid var(--line); border-radius: var(--r-panel); padding: 8px 18px; display: grid; }
+.redact .row + .row { border-top: 1px solid var(--line); }
+.redact .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; }
+.redact .bar { height: 14px; border-radius: 6px; background: #34343d; flex: 1; max-width: 62%; }
+.redact .bar.short { max-width: 40%; }
+.t-private .small { margin: 0; color: var(--muted); }
+
+/* Signup */
+.t-signup { padding: 28px 22px 26px; display: grid; gap: 28px; }
+.pitch h2 { font: 700 clamp(2.5rem, 1.6rem + 3.6vw, 4.25rem)/.95 var(--display); font-stretch: 112%; letter-spacing: -.04em; margin: 0; }
+.pitch .sub { margin: 16px 0 0; color: #c4c4cc; font-size: 1.0625rem; max-width: 34ch; text-wrap: pretty; }
+.field label { display: block; font-weight: 600; margin-bottom: 8px; }
+.field .row { display: flex; gap: 10px; flex-wrap: wrap; }
+.field input[type="email"] { flex: 1 1 220px; min-width: 0; height: 52px; padding: 0 16px; border-radius: 12px; border: 1px solid #6a6a76; background: #0e0e12; color: var(--text); font: 400 1rem var(--body); }
+.field input::placeholder { color: #8e8e98; }
+.field input:hover { border-color: #5e5e6a; }
+.field .help { margin: 8px 0 0; font-size: .8125rem; color: #c9c9d1; }
+.consent { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin-top: 18px; align-items: start; }
+.consent input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--lime); }
+.consent label { font-weight: 550; }
+.consent p { grid-column: 2; margin: 0; font-size: .8125rem; color: #c9c9d1; }
+.submit { margin-top: 20px; border: 0; cursor: pointer; }
+
+.draft { position: fixed; right: 12px; bottom: 12px; z-index: 30; font: 600 .75rem/1 var(--mono); letter-spacing: .04em; background: #f2f0f1; color: #0b0b0d; padding: 8px 11px; border-radius: 999px; box-shadow: 0 6px 20px -6px rgb(0 0 0 / .7); }
+
+/* Phone: art windows above glass, chips scroll in one row */
+@media (max-width: 639px) {
+  .t-meter { min-height: 500px; }
+  .t-chips .chips { flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: -16px; padding-inline: 16px; padding-block: 6px; margin-block: -6px; scrollbar-width: none; }
+  .t-chips .chip { scroll-snap-align: start; flex: none; }
+  .fact.f-18, .fact.f-0 { grid-column: span 1; }
+  .t-receipt { padding-top: 150px; }
+  .receipt .cols { flex-wrap: wrap; }
+  .receipt .cols .example { order: -1; width: 100%; text-align: left; margin-bottom: 8px; }
+}
+
+/* Tablet: 6 columns */
+@media (min-width: 640px) {
+  .board { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+  .board > * { grid-column: span 6; }
+  .tile { border-radius: var(--r-tile); }
+  .t-meter, .t-chips { grid-column: span 3; }
+  .t-meter { min-height: 460px; }
+  .t-post, .t-compare { grid-column: span 3; }
+  .fact { grid-column: span 2; }
+  .t-signup { padding: 32px; }
+}
+
+/* Desktop: 12 columns, interlocking spans (7/5, 5/4/3, 4/2/3, 7/5, 10) so no row of equal tiles forms */
+@media (min-width: 1024px) {
+  .board { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap); }
+  .t-copy { grid-column: 1 / 8; grid-row: 1 / 3; padding: 40px 40px 34px; }
+  .t-meter { grid-column: 8 / 13; grid-row: 1 / 4; min-height: 0; padding: 22px; }
+  .t-chips { grid-column: 1 / 8; grid-row: 3; padding: 20px; }
+  .t-post { grid-column: 1 / 6; grid-row: 1; }
+  .t-compare { grid-column: 6 / 10; grid-row: 1; }
+  .t-connect { grid-column: 10 / 13; grid-row: 1 / 3; }
+  .f-60 { grid-column: 1 / 5; } .f-18 { grid-column: 5 / 7; } .f-0 { grid-column: 7 / 10; }
+  .fact { grid-row: 2; min-height: 176px; padding: 24px; }
+  .t-post .window { aspect-ratio: auto; height: 210px; }
+  .t-receipt { grid-column: 1 / 8; padding: 28px 28px 0; min-height: 520px; }
+  .receipt { padding: 24px 26px 22px; }
+  .t-private { grid-column: 8 / 13; padding: 30px 28px; }
+  .t-signup { grid-column: 2 / 12; padding: 44px 44px 40px; grid-template-columns: 5fr 6fr; gap: 56px; align-items: start; }
+  .panel { border-left: 1px solid var(--line); padding-left: 44px; }
+  .cluster-head { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; }
+}
+@media (min-width: 1280px) { .t-copy h1 { font-size: 4.75rem; } }
+
+/* One authored moment: on load the overlap chips settle their status rims in sequence and the meter stats follow.
+   Default state is the final state, so reduced motion simply shows it. */
+@media (prefers-reduced-motion: no-preference) {
+  .chip .dot, .stat i { animation: settle .7s cubic-bezier(.16, 1, .3, 1) backwards; }
+  .chips li:nth-child(1) .dot { animation-delay: .15s; } .chips li:nth-child(2) .dot { animation-delay: .3s; }
+  .chips li:nth-child(3) .dot { animation-delay: .45s; } .chips li:nth-child(4) .dot { animation-delay: .6s; }
+  .stat:nth-child(1) i { animation-delay: .35s; } .stat:nth-child(2) i { animation-delay: .55s; } .stat:nth-child(3) i { animation-delay: .7s; }
+  .score b { animation: rise 1s cubic-bezier(.16, 1, .3, 1) .2s backwards; }
+}
+@keyframes settle { from { border-color: rgb(255 255 255 / .18); scale: .82; } }
+@keyframes rise { from { opacity: .25; filter: blur(6px); translate: 0 6px; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-check" viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9"/></symbol>
+  <symbol id="i-differs" viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></symbol>
+  <symbol id="i-missing" viewBox="0 0 20 20"><path d="M5 10h10"/></symbol>
+</svg>
+
+<header class="wrap top">
+  <a class="wordmark" href="#main">Toolify</a>
+  <a class="updates" href="#updates">Get updates</a>
+</header>
+
+<main id="main" class="wrap">
+
+  <!-- Cluster 1: hero board -->
+  <section class="cluster hero" aria-labelledby="h1">
+    <div class="board">
+      <div class="tile t-copy">
+        <div>
+          <h1 id="h1">Find the person who listens like you.</h1>
+          <p class="sub">Post your Wrapped clues. Compare the evidence. Connect only if you both say yes.</p>
+        </div>
+        <div>
+          <div class="actions">
+            <a class="cta" href="/finder">Find your Audio Twin <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5"/></svg></a>
+            <a class="link" href="#how">How it works</a>
+          </div>
+          <p class="note">Free. 18+ only. No Spotify login needed.</p>
+        </div>
+      </div>
+
+      <div class="tile t-meter" role="group" aria-labelledby="meter-score">
+        <div class="art" data-art-family="plate-echo">
+          <picture>
+            <source type="image/avif" srcset="art/bn-hero-480.avif 480w, art/bn-hero-960.avif 960w" sizes="(min-width: 1024px) 500px, (min-width: 640px) 45vw, 89vw">
+            <img src="art/bn-hero-960.webp" srcset="art/bn-hero-480.webp 480w, art/bn-hero-960.webp 960w" sizes="(min-width: 1024px) 500px, (min-width: 640px) 45vw, 89vw" width="960" height="610" alt="" fetchpriority="high">
+          </picture>
+        </div>
+        <div class="glass meter">
+          <span class="disc you" aria-hidden="true">You</span>
+          <span class="disc them" aria-hidden="true">?</span>
+          <p class="score" id="meter-score"><b>2 of 4</b><span>clues agree</span></p>
+          <ul class="stats">
+            <li class="stat" data-kind="agrees"><i>2</i>Agrees</li>
+            <li class="stat" data-kind="differs"><i>1</i>Differs</li>
+            <li class="stat" data-kind="missing"><i>1</i>Not shared</li>
+          </ul>
+          <div class="meter-foot">
+            <p class="example">Example only. Not a real person.</p>
+            <a href="#match">How we compare</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="tile t-chips">
+        <div class="art" data-art-family="plate-pink">
+          <picture>
+            <source type="image/avif" srcset="art/bn-overlap-480.avif 480w, art/bn-overlap-960.avif 960w" sizes="(min-width: 1024px) 700px, (min-width: 640px) 45vw, 89vw">
+            <img src="art/bn-overlap-960.webp" srcset="art/bn-overlap-480.webp 480w, art/bn-overlap-960.webp 960w" sizes="(min-width: 1024px) 700px, (min-width: 640px) 45vw, 89vw" width="960" height="330" alt="" loading="lazy">
+          </picture>
+        </div>
+        <p class="glass chips-label example">Example only. Not a real person.</p>
+        <ul class="chips" aria-label="Example clues and their status">
+          <li><button class="chip glass" type="button" data-kind="agrees" aria-pressed="false"><span class="dot"><svg aria-hidden="true"><use href="#i-check"/></svg></span>Close to you<span class="sr-only">, status: Agrees</span></button></li>
+          <li><button class="chip glass" type="button" data-kind="agrees" aria-pressed="false"><span class="dot"><svg aria-hidden="true"><use href="#i-check"/></svg></span>Age as shown<span class="sr-only">, status: Agrees</span></button></li>
+          <li><button class="chip glass" type="button" data-kind="differs" aria-pressed="false"><span class="dot"><svg aria-hidden="true"><use href="#i-differs"/></svg></span>Star sign<span class="sr-only">, status: Differs</span></button></li>
+          <li><button class="chip glass" type="button" data-kind="missing" aria-pressed="false"><span class="dot"><svg aria-hidden="true"><use href="#i-missing"/></svg></span>Usually listens<span class="sr-only">, status: Not shared</span></button></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cluster 2: steps plus facts -->
+  <section class="cluster" id="how" aria-labelledby="how-h">
+    <h2 class="h2" id="how-h">How it works</h2>
+    <ol class="board" style="list-style:none;margin:0;padding:0">
+      <li class="tile t-post">
+        <div class="window" data-art-family="plate-bass">
+          <picture>
+            <source type="image/avif" srcset="art/bn-signup-400.avif 400w, art/bn-signup-820.avif 820w" sizes="(min-width: 1024px) 500px, (min-width: 640px) 45vw, 89vw">
+            <img src="art/bn-signup-820.webp" srcset="art/bn-signup-400.webp 400w, art/bn-signup-820.webp 820w" sizes="(min-width: 1024px) 500px, (min-width: 640px) 45vw, 89vw" width="820" height="400" alt="" loading="lazy">
+          </picture>
+          <span class="step-n" aria-hidden="true">1</span>
+        </div>
+        <div class="copy">
+          <h3 class="h3">Post</h3>
+          <p class="kicker-line">city, age, star sign and more</p>
+          <p class="body">Add the city, age, star sign and other details Wrapped showed about your twin, plus a few about you.</p>
+        </div>
+      </li>
+
+      <li class="tile t-compare">
+        <span class="step-n" aria-hidden="true">2</span>
+        <h3 class="h3">Compare</h3>
+        <p class="kicker-line">agrees, differs, not shared</p>
+        <p class="body">Every match shows which clues agree, which differ and which are missing. We never claim to confirm anyone's identity.</p>
+        <ul class="legend" aria-label="The three statuses">
+          <li class="agrees"><span class="dot"><svg aria-hidden="true"><use href="#i-check"/></svg></span>Agrees</li>
+          <li class="differs"><span class="dot"><svg aria-hidden="true"><use href="#i-differs"/></svg></span>Differs (value hidden)</li>
+          <li class="missing"><span class="dot"><svg aria-hidden="true"><use href="#i-missing"/></svg></span>Not shared</li>
+        </ul>
+      </li>
+
+      <li class="tile t-connect">
+        <div class="window" data-art-family="plate-blue">
+          <picture>
+            <source type="image/avif" srcset="art/bn-connect-360.avif 360w, art/bn-connect-720.avif 720w" sizes="(min-width: 1024px) 300px, 89vw">
+            <img src="art/bn-connect-720.webp" srcset="art/bn-connect-360.webp 360w, art/bn-connect-720.webp 720w" sizes="(min-width: 1024px) 300px, 89vw" width="720" height="610" alt="" loading="lazy">
+          </picture>
+          <span class="step-n" aria-hidden="true">3</span>
+          <span class="handshake" aria-hidden="true"><span class="disc you">You</span><span class="bridge"></span><span class="disc them">?</span></span>
+        </div>
+        <div class="copy">
+          <h3 class="h3">Connect</h3>
+          <p class="kicker-line">only after they accept</p>
+          <p class="body">Send a request with an optional note. Contact details are shared only after the other person accepts.</p>
+        </div>
+      </li>
+
+      <li class="tile fact f-60"><b>60<small>days</small></b><p>Posts expire on their own</p></li>
+      <li class="tile fact f-18"><b>18+</b><p>Adults only</p></li>
+      <li class="tile fact f-0"><b>0<small>logins</small></b><p>You type the clues yourself</p></li>
+    </ol>
+  </section>
+
+  <!-- Cluster 3: the live receipt -->
+  <section class="cluster" id="match" aria-labelledby="match-h">
+    <h2 class="h2" id="match-h">A live match, explained</h2>
+    <div class="board">
+      <div class="tile t-receipt">
+        <div class="art" data-art-family="swirl">
+          <picture>
+            <source type="image/avif" srcset="art/bn-receipt-400.avif 400w, art/bn-receipt-616.avif 616w" sizes="(min-width: 1024px) 700px, 89vw">
+            <img src="art/bn-receipt-616.webp" srcset="art/bn-receipt-400.webp 400w, art/bn-receipt-616.webp 616w" sizes="(min-width: 1024px) 700px, 89vw" width="616" height="508" alt="" loading="lazy">
+          </picture>
+        </div>
+        <div class="glass receipt">
+          <div class="cols"><span class="mono" aria-hidden="true">Clue</span><p class="example muted">Example only. Not a real person.</p><span class="mono" aria-hidden="true">Status</span></div>
+          <ul class="rows">
+            <li><span class="label">Close to you</span><span class="value">Lisbon, Portugal</span><span class="status agrees"><span class="sr-only">Status: </span>Agrees</span></li>
+            <li><span class="label">Age as shown</span><span class="value">29</span><span class="status agrees"><span class="sr-only">Status: </span>Agrees</span></li>
+            <li class="no-value"><span class="label">Star sign</span><span class="status differs"><span class="sr-only">Status: </span>Differs (value hidden)</span></li>
+            <li class="no-value"><span class="label">Usually listens</span><span class="status missing"><span class="sr-only">Status: </span>Not shared</span></li>
+          </ul>
+          <p class="caption">We show a clue's value only when it agrees with yours.</p>
+        </div>
+      </div>
+
+      <div class="tile t-private">
+        <h3 class="h3">Private by design</h3>
+        <p class="lead">Contact details stay hidden until a request is accepted.</p>
+        <div class="redact" aria-hidden="true">
+          <div class="row"><span class="mono">Contact</span><span class="bar"></span></div>
+          <div class="row"><span class="mono">Email</span><span class="bar short"></span></div>
+          <div class="row"><span class="mono">Note</span><span class="bar"></span></div>
+        </div>
+        <p class="small">Adults only, with block and report on every match.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cluster 4: updates -->
+  <section class="cluster" id="updates" aria-labelledby="updates-h">
+    <div class="board">
+      <div class="tile t-signup">
+        <div class="pitch">
+          <h2 id="updates-h">What's next</h2>
+          <p class="sub">The finder is tool #1. Tools for your own listening data come next. Leave your email to hear first.</p>
+        </div>
+        <form class="panel" action="#" onsubmit="return false" novalidate>
+          <div class="field">
+            <label for="email">Email address</label>
+            <div class="row"><input id="email" type="email" name="email" autocomplete="email" placeholder="name@example.com" aria-describedby="email-help"></div>
+            <p class="help" id="email-help">Only used to tell you about new Toolify tools. We haven't sent anything yet, and we don't send a confirmation email.</p>
+          </div>
+          <div class="consent">
+            <input id="consent" type="checkbox" name="consent" aria-describedby="consent-note">
+            <label for="consent">Email me when Toolify launches new tools.</label>
+            <p id="consent-note">Optional. Read how we use your email in the <a href="/privacy">privacy notice</a>. You can <a href="/remove">remove your address</a> any time.</p>
+          </div>
+          <button class="cta submit" type="submit">Join the list</button>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<p class="draft" aria-hidden="true">DRAFT · Direction C: Bento board</p>
+
+<script>
+  // Tapping a chip pins its highlight in the meter (hover and focus already do it in CSS); only one pinned at a time.
+  document.querySelector('.chips').addEventListener('click', (e) => {
+    const chip = e.target.closest('.chip'); if (!chip) return;
+    const on = chip.getAttribute('aria-pressed') !== 'true';
+    document.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', 'false'));
+    chip.setAttribute('aria-pressed', String(on));
+  });
+</script>
+</body>
+</html>

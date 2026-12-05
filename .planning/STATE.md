@@ -4,7 +4,7 @@ milestone: v1.0
 current_phase: "01.2"
 current_phase_name: "Site revamp: owner-chosen direction"
 status: executing
-stopped_at: "Phase 01.2 Step 1: building the three direction mockups (001-direction-options)"
+stopped_at: "Phase 01.2 Step 1 owner stop: pick a direction from sketch 001 (served on 10.0.10.212:4323)"
 last_updated: "2026-12-05T15:07:59.929Z"
 state_head: 18efea556470b63e1d9e1f60d9731b1b0afcb3df
 progress:
@@ -28,7 +28,7 @@ See `.planning/PROJECT.md` for product decisions, `.planning/REQUIREMENTS.md` fo
 
 Phase: 01.2 (Site revamp: owner-chosen direction) — SKETCHING
 Plan: none yet (direction mockups come first)
-Status: Step 1, three direction mockups
+Status: Step 1 owner stop. Sketch 001 built, critiqued (A 20, B 20, C 21/32 before fixes), fixed, gates green
 
 ## Next Action
 
@@ -106,7 +106,7 @@ Name Toolify / `toolify.services`. Order: landing → finder (launches alone) �
 ## Session
 
 **Last session:** 2026-12-05T05:49:51.389Z
-**Stopped at:** Phase 01.2 Step 1, direction mockups
+**Stopped at:** Phase 01.2 Step 1 owner stop (sketch 001 direction pick)
 **Resume file:** .planning/STATE.md (Next Action)
 
 ## Accumulated Context

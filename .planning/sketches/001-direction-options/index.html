@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toolify · direction options (DRAFT)</title>
+<style>
+  :root { color-scheme: dark; font: 15px/1.4 system-ui, sans-serif; }
+  body { margin: 0; background: #111; color: #eee; }
+  nav { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 16px; background: #1b1b1b; border-bottom: 1px solid #333; }
+  nav strong { margin-right: 8px; }
+  button { font: inherit; color: inherit; background: #262626; border: 1px solid #444; border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  button[aria-pressed="true"] { background: #eee; color: #111; border-color: #eee; }
+  .spacer { flex: 1; }
+  a { color: #9cd; }
+  main { display: grid; grid-template-columns: 1fr 390px; gap: 16px; padding: 16px; align-items: start; }
+  iframe { width: 100%; border: 1px solid #333; border-radius: 8px; background: #000; }
+  .desk { height: calc(100vh - 90px); }
+  .phone { height: 844px; }
+  figure { margin: 0; }
+  figcaption { font-size: 13px; color: #aaa; margin-bottom: 6px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } .desk-fig { display: none; } .phone { height: calc(100vh - 110px); } }
+</style>
+</head>
+<body>
+<nav aria-label="Directions">
+  <strong>Pick a direction</strong>
+  <button type="button" data-d="editorial" aria-pressed="true">A · Dark editorial</button>
+  <button type="button" data-d="ambient" aria-pressed="false">B · Ambient canvas</button>
+  <button type="button" data-d="bento" aria-pressed="false">C · Bento board</button>
+  <span class="spacer"></span>
+  <a id="open" href="editorial.html" target="_blank" rel="noopener">Open full page ↗</a>
+  <a href="REFERENCES.md" target="_blank" rel="noopener">References</a>
+  <a href="COPY-DECK.md" target="_blank" rel="noopener">Copy deck</a>
+</nav>
+<main>
+  <figure class="desk-fig"><figcaption>Desktop</figcaption><iframe class="desk" id="desk" title="Desktop view" src="editorial.html"></iframe></figure>
+  <figure><figcaption>Phone (390 px)</figcaption><iframe class="phone" id="phone" title="Phone view" src="editorial.html"></iframe></figure>
+</main>
+<script>
+  const pick = (d) => {
+    for (const b of document.querySelectorAll('nav button')) b.setAttribute('aria-pressed', String(b.dataset.d === d));
+    desk.src = phone.src = open.href = `${d}.html`;
+    history.replaceState(null, '', `#${d}`);
+  };
+  document.querySelector('nav').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) pick(b.dataset.d); });
+  const h = location.hash.slice(1); if (['editorial', 'ambient', 'bento'].includes(h)) pick(h);
+</script>
+</body>
+</html>

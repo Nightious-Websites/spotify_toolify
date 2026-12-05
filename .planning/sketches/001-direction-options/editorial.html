@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toolify · Direction A: Dark editorial (draft)</title>
+<meta name="color-scheme" content="dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400&family=Hanken+Grotesk:wght@400;500;600&display=swap">
+<link rel="preload" as="image" type="image/avif" href="art/ed-cover-1200.avif" imagesrcset="art/ed-cover-600.avif 600w, art/ed-cover-1200.avif 1200w" imagesizes="(min-width: 60rem) 34vw, 88vw" fetchpriority="high">
+<style>
+/* Throwaway direction sketch. Tokens follow research/01-editorial.md ("The Issue"). */
+:root {
+  --ink: #0e0b0b;          /* the only page ground */
+  --stage: #000;           /* plate mats only */
+  --graphite: #2d2828;
+  --rule: rgb(255 255 255 / .14);
+  --porcelain: #f4f1eb;
+  --silver: #a3a09f;
+  --flame: #e89c73;        /* CTA fill + focus only */
+  --flame-hi: #f2b493;
+  --wax: #fcdcd6;          /* marginalia only */
+  --on-glass-2: #c9c4bd;   /* secondary text on glass */
+  --serif: "Bodoni Moda", "Didot", Georgia, serif;
+  --cond: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --sans: "Hanken Grotesk", system-ui, sans-serif;
+  --pad: clamp(1.5rem, 4.7vw, 4.25rem);
+  --max: 92rem;
+  --chapter: clamp(5rem, 9vw, 8rem);
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scrollbar-color: var(--graphite) var(--ink); scroll-padding-top: 4.5rem; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+body {
+  margin: 0; background: var(--ink); color: var(--porcelain);
+  font: 400 1rem/1.6 var(--sans); -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+::selection { background: var(--porcelain); color: var(--ink); }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px; }
+:focus-visible { outline: 2px solid var(--flame); outline-offset: 3px; border-radius: 2px; }
+.wrap { width: min(100%, var(--max)); margin-inline: auto; padding-inline: var(--pad); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: 1rem; top: -4rem; z-index: 50; background: var(--porcelain); color: var(--ink); padding: .6rem 1rem; border-radius: 4px; }
+.skip:focus { top: 1rem; }
+
+/* Header: thin rail, no glass (glass is kept for the two print surfaces). */
+.masthead { position: sticky; top: 0; z-index: 20; background: rgb(14 11 11 / .92); border-bottom: .5px solid var(--rule); }
+.masthead .wrap { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-block-size: 3.5rem; gap: 1rem; }
+.wordmark { font: 500 1.375rem/1 var(--serif); letter-spacing: -.01em; text-decoration: none; justify-self: start; }
+.folio { font: 500 .875rem/1 var(--cond); letter-spacing: .14em; text-transform: uppercase; color: var(--silver); margin: 0; }
+.masthead .updates { justify-self: end; font: 500 .9375rem/1 var(--sans); text-decoration: underline; text-decoration-color: rgb(244 241 235 / .4); padding-block: .75rem; }
+.masthead .updates:hover { text-decoration-color: currentColor; }
+@media (max-width: 44.99rem) { .masthead .folio { display: none; } .masthead .wrap { grid-template-columns: 1fr auto; } }
+
+/* Plates: art always sits in a frame inside the layout, never as a section ground. */
+.plate { margin: 0; }
+.plate picture { display: block; background: var(--stage); }
+.plate img { width: 100%; }
+.frame { border: 1px solid rgb(244 241 235 / .5); padding: .375rem; background: var(--stage); }
+.frame picture { outline: .5px solid rgb(244 241 235 / .22); outline-offset: .25rem; padding: .5rem; }
+.credit { margin-top: .75rem; font: 500 .75rem/1.4 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--silver); display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+
+/* Hero: the cover. */
+.cover { padding-block: clamp(2rem, 4vw, 3rem) 0; }
+.cover-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
+h1 {
+  margin: 0; font: 600 clamp(2.75rem, 1rem + 5vw, 5.5rem)/.86 var(--cond);
+  text-transform: uppercase; letter-spacing: -.005em; text-wrap: balance;
+}
+.lede { margin: 1.75rem 0 0; font-size: clamp(1.0625rem, 1rem + .3vw, 1.25rem); line-height: 1.55; max-width: 34em; text-wrap: pretty; color: var(--porcelain); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.75rem; margin-top: 2rem; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; min-block-size: 3rem; padding: .75rem 1.375rem;
+  background: var(--flame); color: var(--ink); border: 0; border-radius: 4px;
+  font: 600 1rem/1.2 var(--sans); text-decoration: none; cursor: pointer;
+  transition: background-color .2s var(--ease-out);
+}
+.btn:hover { background: var(--flame-hi); }
+.btn:active { background: #d98d64; }
+.textlink { font-weight: 500; text-decoration: underline; text-decoration-color: rgb(244 241 235 / .4); padding-block: .5rem; }
+.textlink:hover { text-decoration-color: currentColor; }
+.note { margin: 1.25rem 0 0; font-size: .875rem; color: var(--silver); }
+.cover-plate { width: 100%; }
+
+/* Contents bar: the issue's table of contents, doubling as anchors. */
+.contents { margin-top: clamp(2.5rem, 5vw, 4rem); border-block: .5px solid var(--rule); display: grid; }
+.contents h2 { margin: 0; padding-block: 1.1rem .25rem; font: 600 .875rem/1 var(--cond); letter-spacing: .16em; text-transform: uppercase; color: var(--silver); }
+.contents ol { list-style: none; margin: 0; padding: 0; display: grid; }
+.contents li + li { border-top: .5px solid var(--rule); }
+.contents a { display: grid; grid-template-columns: 3.5rem 1fr; align-items: baseline; gap: .75rem; padding-block: 1rem; text-decoration: none; }
+.contents .pg { font: 500 1.25rem/1 var(--cond); letter-spacing: .04em; color: var(--silver); font-variant-numeric: tabular-nums; }
+.contents .t { font: 400 clamp(1.125rem, 1rem + .4vw, 1.375rem)/1.25 var(--serif); }
+.contents a:hover .t { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+
+@media (min-width: 60rem) {
+  .cover-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 1.25rem; align-items: end; }
+  .cover-copy { grid-column: 1 / 8; align-self: center; }
+  .cover-plate { grid-column: 8 / 13; }
+  .contents { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 1.25rem; }
+  .contents h2 { grid-column: 1 / 3; padding-block: 1.35rem; }
+  .contents ol { grid-column: 3 / 13; grid-template-columns: repeat(3, 1fr); column-gap: 1.25rem; }
+  .contents li + li { border-top: 0; border-left: .5px solid var(--rule); padding-left: 1.25rem; }
+}
+
+/* Chapters share one ground; only type and frames mark the boundaries. */
+.chapter { padding-block: var(--chapter) 0; }
+.chapter-lead { margin: 0; font: 400 clamp(2.125rem, 1.4rem + 2.2vw, 3.25rem)/1.08 var(--serif); letter-spacing: -.012em; text-wrap: balance; max-width: 18ch; }
+
+/* Steps: three plates, numeral outside the image (image over figure). */
+.steps { list-style: none; margin: clamp(2.5rem, 5vw, 4rem) 0 0; padding: 0; display: grid; gap: 3.5rem; }
+.step .plate img { aspect-ratio: 4 / 3; object-fit: cover; }
+.step { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); column-gap: 1.25rem; align-content: start; }
+.step > :not(.plate, .num) { grid-column: 1 / -1; }
+.step .num { display: block; align-self: end; margin: 0 0 1.9rem; font: 500 clamp(3.5rem, 2.8rem + 2vw, 4.5rem)/.9 var(--cond); letter-spacing: .02em; }
+.step h3 { margin: 1rem 0 0; font: 600 1.1875rem/1.3 var(--sans); }
+.step p { margin: .5rem 0 0; color: var(--silver); max-width: 34ch; text-wrap: pretty; }
+.step .credit { margin-top: .625rem; }
+.swirl img { filter: url(#duo); object-position: 0% 0%; }
+.bloom picture { overflow: hidden; }
+/* crop away the olive arc along the top edge of the source */
+.step .plate.bloom img { scale: 1.6; transform-origin: 100% 100%; }
+@media (min-width: 48rem) {
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+  .step { grid-template-columns: minmax(0, 1fr); }
+  .step > * { grid-column: 1 / -1; }
+  .step .num { margin: 1.5rem 0 0; }
+  .step > :not(.plate) { padding-right: 1rem; }
+}
+
+/* Exhibit A: portrait plate with the glass receipt laid over its edge. */
+.exhibit .chapter-lead { max-width: 30ch; }
+.unit { margin: clamp(3rem, 6vw, 4.5rem) 0 0; max-width: 72rem; display: grid; grid-template-columns: minmax(0, 1fr); text-align: start; }
+.unit .plate { grid-area: 1 / 1; }
+.unit .plate img { aspect-ratio: 580 / 640; object-fit: cover; }
+.receipt {
+  grid-area: 1 / 1; align-self: start; position: relative; z-index: 2;
+  margin: 72% .75rem 0;
+  padding: 1.5rem 1.375rem 1.25rem;
+  border-radius: 16px; border: 1px solid rgb(244 241 235 / .16);
+  background: linear-gradient(rgb(135 135 135 / .14), rgb(0 0 0 / .26)), rgb(18 13 12 / .58);
+  -webkit-backdrop-filter: blur(24px) saturate(1.15); backdrop-filter: blur(24px) saturate(1.15);
+  box-shadow: 0 2rem 4rem -2rem rgb(0 0 0 / .85);
+}
+.receipt-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-bottom: .875rem; border-bottom: .5px dashed rgb(244 241 235 / .3); }
+.receipt-head p { margin: 0; font: 500 .75rem/1.4 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--on-glass-2); }
+.receipt-head .mark { font: 600 .875rem/1 var(--cond); letter-spacing: .16em; color: var(--porcelain); }
+.receipt dl { margin: 0; }
+.row { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: .25rem 1rem; padding-block: 1rem; border-bottom: .5px solid rgb(244 241 235 / .14); }
+.row:last-child { border-bottom: 0; padding-bottom: .25rem; }
+.row dt { grid-column: 1 / -1; font: 500 .75rem/1.3 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--on-glass-2); }
+.row .val { font: 400 clamp(1.375rem, 1.1rem + .9vw, 1.75rem)/1.15 var(--serif); }
+.row .status { display: inline-flex; align-items: center; gap: .45rem; font: 500 .875rem/1.3 var(--sans); white-space: nowrap; }
+.row .status svg { flex: none; }
+@media (max-width: 23.75rem) { .row { grid-template-columns: minmax(0, 1fr); } }
+.redacted { display: inline-block; width: 6.5rem; height: .95em; vertical-align: -.05em; border-radius: 2px; background: repeating-linear-gradient(-45deg, rgb(244 241 235 / .5) 0 1.5px, transparent 0 6px); }
+.absent { display: inline-block; width: 6.5rem; border-bottom: 1px dashed rgb(244 241 235 / .45); height: .9em; }
+/* The annotation belongs to the Star sign row: in the row on phones, in the margin on desktop. */
+.margin-note { grid-column: 1 / -1; position: relative; margin: .625rem 0 0; padding-left: 2rem; font: 400 .875rem/1.5 var(--sans); color: var(--wax); text-wrap: pretty; }
+.margin-note::before { content: ""; position: absolute; left: 0; top: .75em; width: 1.25rem; border-top: 1px solid var(--wax); }
+.unit .credit { grid-area: 2 / 1; margin-top: 2.25rem; } /* clears the receipt's 2rem lay-down travel */
+@media (min-width: 52rem) {
+  .unit { grid-template-columns: minmax(0, 6fr) minmax(0, 2fr) minmax(0, 5fr) minmax(0, 3.5fr); }
+  .unit .plate { grid-area: 1 / 1 / 2 / 3; }
+  .receipt { grid-area: 1 / 2 / 2 / 4; margin: 4rem 0 0; padding: 1.75rem 1.75rem 1.25rem; }
+  .unit .credit { grid-area: 2 / 1 / 3 / 2; margin-top: .75rem; }
+}
+@media (min-width: 80rem) {
+  .row-noted { position: relative; }
+  .margin-note { position: absolute; left: calc(100% + 4.5rem); top: 1.85rem; width: 13rem; margin: 0; padding: 0; font-size: .9375rem; }
+  .margin-note::before { left: -2.75rem; width: 2.25rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes lay-down { from { translate: 0 2rem; } }
+    .receipt { animation: lay-down linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+  }
+}
+
+/* The next issue: back-page plate with the glass signup card. */
+.next { padding-bottom: clamp(6rem, 10vw, 9rem); }
+.next-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
+.next .lede { color: var(--silver); margin-top: 1.25rem; }
+.close-unit { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.close-unit .plate { grid-area: 1 / 1; }
+/* min-height keeps the seated card inside the frame; position keeps the olive right edge out of view */
+.close-unit .plate img { min-height: 22rem; object-fit: cover; object-position: 70% 50%; }
+.signup {
+  grid-area: 1 / 1; align-self: end; position: relative; z-index: 2; margin: 1.125rem;
+  padding: 1.5rem; border-radius: 16px; border: 1px solid rgb(244 241 235 / .16);
+  background: linear-gradient(rgb(126 175 205 / .10), rgb(0 0 0 / .32)), rgb(14 11 11 / .6);
+  -webkit-backdrop-filter: blur(27px) saturate(1.1); backdrop-filter: blur(27px) saturate(1.1);
+  box-shadow: 0 2rem 4rem -2rem rgb(0 0 0 / .85);
+}
+.signup label { display: block; font: 600 .9375rem/1.3 var(--sans); }
+.field { display: flex; flex-wrap: wrap; gap: .625rem; margin-top: .625rem; }
+.signup input {
+  flex: 1 1 13rem; min-width: 0; min-block-size: 3rem; padding: .75rem .875rem;
+  background: rgb(10 8 8 / .72); color: var(--porcelain); caret-color: var(--flame);
+  border: 1px solid rgb(244 241 235 / .3); border-radius: 4px; font: 400 1rem/1.2 var(--sans);
+}
+.signup input::placeholder { color: #a8a39d; }
+.signup input:hover { border-color: rgb(244 241 235 / .5); }
+.signup .btn { flex: 0 0 auto; }
+.helper { margin: .875rem 0 0; font-size: .8125rem; line-height: 1.5; color: var(--on-glass-2); max-width: 40ch; }
+@media (min-width: 60rem) {
+  .next-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 1.25rem; align-items: center; }
+  .next-copy { grid-column: 1 / 6; padding-top: 1rem; }
+  .close-unit { grid-column: 6 / 13; }
+  .close-unit .plate img { aspect-ratio: 2.2 / 1; min-height: 21rem; object-position: 15% 50%; }
+  .signup { justify-self: end; width: min(calc(100% - 3.5rem), 30rem); margin: 1.75rem; padding: 1.75rem; }
+}
+
+.draft-tag {
+  position: fixed; left: .75rem; bottom: .75rem; z-index: 40; margin: 0;
+  padding: .4rem .65rem; border: 1px solid rgb(244 241 235 / .35); border-radius: 4px;
+  background: rgb(14 11 11 / .9); color: var(--porcelain);
+  font: 600 .75rem/1 var(--cond); letter-spacing: .12em; text-transform: uppercase;
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+
+<!-- Duotone for Plate IV: ink #140c0b / oxblood #79412e / wax #fcdcd6. Removes the source's green band. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <filter id="duo" color-interpolation-filters="sRGB">
+    <feColorMatrix type="saturate" values="0"/>
+    <feComponentTransfer><feFuncR type="linear" slope="1.5" intercept="-.12"/><feFuncG type="linear" slope="1.5" intercept="-.12"/><feFuncB type="linear" slope="1.5" intercept="-.12"/></feComponentTransfer>
+    <feComponentTransfer>
+      <feFuncR type="table" tableValues="0.078 0.475 0.988"/>
+      <feFuncG type="table" tableValues="0.047 0.255 0.863"/>
+      <feFuncB type="table" tableValues="0.043 0.180 0.839"/>
+    </feComponentTransfer>
+  </filter>
+</svg>
+
+<header class="masthead">
+  <div class="wrap">
+    <a class="wordmark" href="#main">Toolify</a>
+    <p class="folio">No. 01, The Audio Twin issue</p>
+    <a class="updates" href="#updates">Get updates</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="cover" aria-labelledby="h1">
+    <div class="wrap">
+      <div class="cover-grid">
+        <div class="cover-copy">
+          <h1 id="h1">Somewhere out there, someone listened like you.</h1>
+          <p class="lede">Wrapped gave you an Audio Twin and no way to reach them. Post the clues, read the evidence, and meet only if you both say yes.</p>
+          <div class="actions">
+            <a class="btn" href="#updates">Find your Audio Twin</a>
+            <a class="textlink" href="#how">Read how it works</a>
+          </div>
+          <p class="note">Free. 18+ only. No Spotify login needed.</p>
+        </div>
+        <figure class="plate cover-plate" data-art-family="beanie">
+          <div class="frame">
+            <picture>
+              <source type="image/avif" srcset="art/ed-cover-600.avif 600w, art/ed-cover-1200.avif 1200w" sizes="(min-width: 60rem) 34vw, 88vw">
+              <img src="art/ed-cover-600.webp" srcset="art/ed-cover-600.webp 600w, art/ed-cover-1200.webp 1200w" sizes="(min-width: 60rem) 34vw, 88vw" width="1200" height="1500" alt="" fetchpriority="high">
+            </picture>
+          </div>
+          <figcaption class="credit"><span>Plate I. Candlelight, detail</span><span>No. 01</span></figcaption>
+        </figure>
+      </div>
+
+      <nav class="contents" aria-labelledby="contents-h">
+        <h2 id="contents-h">Contents</h2>
+        <ol>
+          <li><a href="#how"><span class="pg">p. 2</span><span class="t">Three steps, no guesswork</span></a></li>
+          <li><a href="#exhibit"><span class="pg">p. 3</span><span class="t">Exhibit A: a match, annotated</span></a></li>
+          <li><a href="#updates"><span class="pg">p. 4</span><span class="t">Hear the moment the finder opens</span></a></li>
+        </ol>
+      </nav>
+    </div>
+  </section>
+
+  <section class="chapter" id="how" aria-labelledby="how-h">
+    <div class="wrap">
+      <h2 class="chapter-lead" id="how-h">Three steps, no guesswork</h2>
+      <ol class="steps">
+        <li class="step">
+          <figure class="plate" data-art-family="beanie">
+            <picture>
+              <source type="image/avif" srcset="art/ed-step-toile-400.avif 400w, art/ed-step-toile-640.avif 640w" sizes="(min-width: 48rem) 30vw, 88vw">
+              <img src="art/ed-step-toile-400.webp" srcset="art/ed-step-toile-400.webp 400w, art/ed-step-toile-640.webp 640w" sizes="(min-width: 48rem) 30vw, 88vw" width="640" height="480" alt="">
+            </picture>
+            <figcaption class="credit">Plate II. Candle on toile, detail</figcaption>
+          </figure>
+          <span class="num" aria-hidden="true">I</span>
+          <h3><span class="sr">Step 1: </span>Post your clues.</h3>
+          <p>The city, age and star sign Wrapped showed about your twin, plus a few about you.</p>
+        </li>
+        <li class="step">
+          <figure class="plate bloom" data-art-family="plate">
+            <picture>
+              <source type="image/avif" srcset="art/ed-step-bloom-440.avif 440w" sizes="(min-width: 48rem) 30vw, 88vw">
+              <img src="art/ed-step-bloom-440.webp" width="440" height="330" alt="">
+            </picture>
+            <figcaption class="credit">Plate III. Thermal bloom, detail</figcaption>
+          </figure>
+          <span class="num" aria-hidden="true">II</span>
+          <h3><span class="sr">Step 2: </span>Read the evidence.</h3>
+          <p>Each match lists what agrees, what differs and what's missing. We never claim to know who anyone is.</p>
+        </li>
+        <li class="step">
+          <figure class="plate swirl" data-art-family="swirl">
+            <picture>
+              <source type="image/avif" srcset="art/ed-step-swirl-400.avif 400w, art/ed-step-swirl-575.avif 575w" sizes="(min-width: 48rem) 30vw, 88vw">
+              <img src="art/ed-step-swirl-400.webp" srcset="art/ed-step-swirl-400.webp 400w, art/ed-step-swirl-575.webp 575w" sizes="(min-width: 48rem) 30vw, 88vw" width="575" height="325" alt="">
+            </picture>
+            <figcaption class="credit">Plate IV. Swirl, duotone</figcaption>
+          </figure>
+          <span class="num" aria-hidden="true">III</span>
+          <h3><span class="sr">Step 3: </span>Say yes, or don't.</h3>
+          <p>Send a request with an optional note. Contact details stay hidden until they accept.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="chapter exhibit" id="exhibit" aria-labelledby="ex-h">
+    <div class="wrap">
+      <h2 class="chapter-lead" id="ex-h">Exhibit A: a match, annotated</h2>
+      <div class="unit">
+        <figure class="plate" data-art-family="gems">
+          <picture>
+            <source type="image/avif" srcset="art/am-gems-400.avif 400w, art/am-gems-580.avif 580w" sizes="(min-width: 52rem) 36vw, 88vw">
+            <img src="art/am-gems-400.webp" srcset="art/am-gems-400.webp 400w, art/am-gems-580.webp 580w" sizes="(min-width: 52rem) 36vw, 88vw" width="580" height="640" alt="">
+          </picture>
+        </figure>
+
+        <article class="receipt" aria-label="Example match">
+          <div class="receipt-head">
+            <p>Example only. Not a real person.</p>
+            <span class="mark" aria-hidden="true">A</span>
+          </div>
+          <dl>
+            <div class="row">
+              <dt>Close to you</dt>
+              <dd class="val" style="margin:0">Lisbon, Portugal</dd>
+              <dd class="status" style="margin:0"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="#f4f1eb"/></svg><span class="sr">Status:</span> Agrees</dd>
+            </div>
+            <div class="row">
+              <dt>Age as shown</dt>
+              <dd class="val" style="margin:0">29</dd>
+              <dd class="status" style="margin:0"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="#f4f1eb"/></svg><span class="sr">Status:</span> Agrees</dd>
+            </div>
+            <div class="row row-noted">
+              <dt>Star sign</dt>
+              <dd class="val" style="margin:0"><span class="redacted" aria-hidden="true"></span></dd>
+              <dd class="status" style="margin:0"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="none" stroke="#f4f1eb" stroke-width="1.2"/><path d="M7 1.5a5.5 5.5 0 0 1 0 11z" fill="#f4f1eb"/></svg><span class="sr">Status:</span> Differs (value hidden)</dd>
+              <dd class="margin-note">We show a clue's value only when it agrees with yours.</dd>
+            </div>
+            <div class="row">
+              <dt>Usually listens</dt>
+              <dd class="val" style="margin:0"><span class="absent" aria-hidden="true"></span></dd>
+              <dd class="status" style="margin:0"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="none" stroke="#c9c4bd" stroke-width="1.2" stroke-dasharray="2 2"/></svg><span class="sr">Status:</span> Not shared</dd>
+            </div>
+          </dl>
+        </article>
+
+        <p class="credit">Plate V. Gem setting, detail</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter next" id="updates" aria-labelledby="up-h">
+    <div class="wrap next-grid">
+      <div class="next-copy">
+        <h2 class="chapter-lead" id="up-h">Hear the moment the finder opens</h2>
+        <p class="lede">The finder is the first Toolify tool. Tools for your own listening data come next. Leave your email to hear when one launches.</p>
+      </div>
+      <div class="close-unit">
+        <figure class="plate" data-art-family="plate">
+          <div class="frame">
+            <picture>
+              <source type="image/avif" srcset="art/ed-close-ink-450.avif 450w, art/ed-close-ink-900.avif 900w" sizes="(min-width: 60rem) 52vw, 88vw">
+              <img src="art/ed-close-ink-450.webp" srcset="art/ed-close-ink-450.webp 450w, art/ed-close-ink-900.webp 900w" sizes="(min-width: 60rem) 52vw, 88vw" width="900" height="330" alt="">
+            </picture>
+          </div>
+        </figure>
+        <form class="signup" action="#" onsubmit="return false">
+          <label for="email">Email address</label>
+          <div class="field">
+            <input id="email" name="email" type="email" autocomplete="email" placeholder="name@example.com" aria-describedby="email-help">
+            <button class="btn" type="submit">Join the list</button>
+          </div>
+          <p class="helper" id="email-help">Only used to tell you about new Toolify tools. We haven't sent anything yet, and we don't send a confirmation email.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<p class="draft-tag">DRAFT · Direction A: Dark editorial</p>
+</body>
+</html>
