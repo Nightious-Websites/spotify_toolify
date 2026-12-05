@@ -278,5 +278,43 @@
     ],
     "width": 1600,
     "height": 470
+  },
+  "ev2-step3": {
+    "widths": [
+      400,
+      800
+    ],
+    "width": 800,
+    "height": 600
+  },
+  "ev2-tile-a": {
+    "widths": [
+      400,
+      620
+    ],
+    "width": 620,
+    "height": 310
+  },
+  "ev2-tile-b": {
+    "widths": [
+      400,
+      660
+    ],
+    "width": 660,
+    "height": 1320
+  },
+  "ev2-tile-d": {
+    "widths": [
+      430
+    ],
+    "width": 430,
+    "height": 225
+  },
+  "ev2-tile-e": {
+    "widths": [
+      420
+    ],
+    "width": 420,
+    "height": 420
   }
 }

@@ -117,6 +117,22 @@ CROPS = {
     'ev-close': _e('2.Beat-P_', ((300, 0, 1620, 330), (300, 680, 1620, 1080)), kind='stack', widths=(800, 1320)),
     'ev-spare': _e('2026_Wrapped_Static_Logo_Melon_Tease_Global_Clean_16x9_', (100, 0, 1700, 470), folder='miscimages',
                    size=(3840, 2160), widths=(800, 1600), exclude=(), avoid=((0, 470, 2400, 1100), (1100, 600, 3000, 2160))),  # arm, hand, melon
+    # sketch 002 critiques (research/05, ev2 section): real-subject photos replace five look-alike gradients.
+    'ev2-step3': _e('2026_Wrapped_Static_Logo_Melon_Tease_Global_Clean_1x1_', (1180, 1440, 1980, 2040), folder='miscimages',
+                    size=(2160, 2160), widths=(400, 800), exclude=(),
+                    avoid=((600, 500, 1560, 1440), (0, 1380, 1000, 2160))),  # melon mark, lower hand
+    'ev2-tile-a': _e('PR_WrappedParty_OUTRO_', (1200, 1125, 1820, 1435), folder='wrapped_party', size=(3840, 2160),
+                     widths=(400, 620), exclude=((0, 1000), (1470, 2160)),
+                     avoid=((330, 290, 1150, 1880), (1960, 290, 2720, 1880))),  # card text rows, phones 1 and 3
+    'ev2-tile-b': _e('2026_Wrapped_Static_Logo_Ashtray_Tease_Global_Clean_16x9_', (3080, 220, 3740, 1540),
+                     folder='miscimages', size=(3840, 2160), widths=(400, 660), exclude=(),
+                     avoid=((1440, 620, 2400, 1620), (1950, 0, 3060, 560))),  # ashtray mark, hand
+    'ev2-tile-d': _e('PR_WrappedParty_SUPERLATIVES_', (2795, 1010, 3225, 1235), folder='wrapped_party',
+                     size=(3840, 2160), widths=(430,), exclude=((0, 900), (1380, 2160)),
+                     avoid=((3226, 960, 3520, 1260), (1960, 290, 2720, 1880))),  # clock numerals + glyph charm, phone 3
+    'ev2-tile-e': _e('2026_Wrapped_Static_Logo_Melon_Tease_Global_Clean_4x5_', (0, 790, 420, 1210), folder='miscimages',
+                     size=(2160, 2700), widths=(420,), exclude=(),
+                     avoid=((430, 700, 1500, 1200), (600, 870, 1560, 1800))),  # hand and forearm, melon mark
 }
 
 # Per-file budgets in bytes (plan: LCP <= 200 KB at 1600w, everything else <= 120 KB).
