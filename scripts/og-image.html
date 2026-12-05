@@ -1,18 +1,22 @@
 <!doctype html>
-<!-- Source of public/og.png (1200x630). Art: two crops from public/art/ (scripts/art-crops.py), the same
-     logo-free thermal-field bands the home hero uses. Type and rings are original CSS/SVG.
+<!-- Source of public/og.png (1200x630). One framed plate of the cover crop (public/art/ev-cover-1020.webp, from
+     scripts/art-crops.py, no faces or logos) on the void, with League Gothic and Inter Tight set as on the site.
      Render: serve the repo root over http (python3 -m http.server --bind 127.0.0.1 PORT),
-     open /scripts/og-image.html in a 1200x630 viewport and capture it. The font loads from node_modules. -->
+     open /scripts/og-image.html in a 1200x630 viewport and capture it. Fonts load from node_modules. -->
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <title>Toolify OG image</title>
     <style>
       @font-face {
-        font-family: 'Archivo Variable';
+        font-family: 'League Gothic';
+        font-weight: 400;
+        src: url('/node_modules/@fontsource/league-gothic/files/league-gothic-latin-400-normal.woff2') format('woff2');
+      }
+      @font-face {
+        font-family: 'Inter Tight Variable';
         font-weight: 100 900;
-        font-stretch: 62% 125%;
-        src: url('/node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2') format('woff2-variations');
+        src: url('/node_modules/@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2') format('woff2-variations');
       }
       * { box-sizing: border-box; }
       html, body { margin: 0; }
@@ -21,57 +25,42 @@
         inline-size: 1200px;
         block-size: 630px;
         overflow: hidden;
-        background: #121212;
-        color: #fff;
-        font-family: 'Archivo Variable', system-ui, sans-serif;
-        text-align: center;
+        background: #08080b;
+        color: #eeeef2;
+        font-family: 'Inter Tight Variable', system-ui, sans-serif;
       }
-      .field { position: absolute; inset-inline: 0; inline-size: 1200px; object-fit: cover; }
-      .top { inset-block-start: 0; block-size: 190px; object-position: top; mask-image: linear-gradient(to bottom, #000 30%, transparent); }
-      .bottom { inset-block-end: 0; block-size: 220px; object-position: bottom; mask-image: linear-gradient(to top, #000 40%, transparent); }
-      .rings { position: absolute; inset: 0; fill: none; stroke-width: 1.5; }
       .grain {
         position: absolute;
         inset: 0;
-        opacity: 0.07;
+        opacity: 0.04;
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
       }
-      .text { position: absolute; inset-inline: 0; inset-block-start: 168px; display: grid; justify-items: center; gap: 22px; }
-      .tag { margin: 0; padding: 6px 22px; background: #cdf070; color: #121212; border-radius: 999px; font-size: 30px; font-weight: 800; font-stretch: 112%; rotate: -4deg; }
-      .word {
-        position: relative;
-        margin: 0;
-        font-size: 128px;
-        font-weight: 900;
-        font-stretch: 125%;
-        line-height: 0.92;
-        letter-spacing: -0.03em;
-        text-transform: uppercase;
-      }
-      .word::before {
-        content: attr(data-echo);
+      .plate {
+        --spill: #5a91c0;
         position: absolute;
-        inset: 0;
-        z-index: -1;
-        translate: 0.045em 0.06em;
-        color: transparent;
-        -webkit-text-stroke: 0.025em #cdf070;
+        inset-block: 56px;
+        inset-inline-end: 96px;
+        inline-size: 424px;
+        margin: 0;
+        padding: 8px;
+        background: #14151a;
+        box-shadow:
+          0 2rem 4rem -1rem color-mix(in oklab, var(--spill) 42%, transparent),
+          0 3.5rem 8rem -2rem color-mix(in oklab, var(--spill) 20%, transparent);
       }
-      .word { isolation: isolate; }
-      .sub { margin: 0; font-size: 34px; font-weight: 700; font-stretch: 112%; }
+      .plate img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+      .text { position: absolute; inset-inline-start: 96px; inset-block: 0; inline-size: 540px; display: grid; align-content: center; gap: 28px; }
+      .word { margin: 0; font: 400 64px / 1 'League Gothic', sans-serif; letter-spacing: 0.06em; text-transform: uppercase; }
+      .head { margin: 0; font: 400 100px / 0.98 'League Gothic', sans-serif; text-transform: uppercase; }
+      .label { margin: 0; font: 500 26px / 1.2 'Inter Tight Variable', sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: #a9cdf5; }
     </style>
   </head>
   <body>
-    <img class="field top" src="/public/art/bd-hero-1600.webp" alt="" />
-    <img class="field bottom" src="/public/art/bd-hero-1600.webp" alt="" />
-    <svg class="rings" viewBox="-600 -315 1200 630" aria-hidden="true">
-      <g stroke="#a3a3f2" opacity="0.3"><ellipse rx="230" ry="110" /><ellipse rx="470" ry="230" /></g>
-      <g stroke="#4cc4cc" opacity="0.22"><ellipse rx="350" ry="170" /><ellipse rx="580" ry="290" /></g>
-    </svg>
+    <figure class="plate"><img src="/public/art/ev-cover-1020.webp" alt="" /></figure>
     <div class="text">
-      <p class="tag">Audio Twin finder</p>
-      <p class="word" data-echo="Toolify">Toolify</p>
-      <p class="sub">Look for your Audio Twin</p>
+      <p class="word">Toolify</p>
+      <p class="head">Somewhere out there, someone listened like you.</p>
+      <p class="label">Audio Twin finder</p>
     </div>
     <div class="grain"></div>
   </body>
