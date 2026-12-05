@@ -12,6 +12,13 @@ const stepArt = ['reverb', 'beat', 'echo'] as const;
 // ask for the 1600w plate so the slice isn't upscaled.
 const wideBand = '(max-width: 1100px) 1600px, 100vw';
 const stepArtBottom = ['ripple', 'pulse', 'drift'] as const;
+// Clue ticker: the example's own labels, values and statuses, repeated so the track outruns any viewport.
+const tickerA = example.rows.map((r) => r.label);
+const tickerB = example.rows.flatMap((r) => [
+  ...(r.value ? [{ text: r.value, kind: null }] : []),
+  { text: r.status, kind: r.kind },
+]);
+const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
 ---
 
 <Base title={brand.title} description={brand.description} path={routes.home}>
@@ -22,8 +29,8 @@ const stepArtBottom = ['ripple', 'pulse', 'drift'] as const;
   </svg>
 
   <section class="hero">
-    <Field name="dusk" class="hero-field hero-field--top" load="high" sizes={wideBand} />
-    <Field name="swirl" class="hero-field hero-field--bottom" load="eager" sizes={wideBand} />
+    <Field name="dusk" class="hero-field hero-field--top drift" load="high" sizes={wideBand} />
+    <Field name="swirl" class="hero-field hero-field--bottom drift" load="eager" sizes={wideBand} />
 
     <div class="container hero-text">
       <svg class="rings" viewBox="-600 -300 1200 600" preserveAspectRatio="none" aria-hidden="true" focusable="false">
@@ -78,7 +85,29 @@ const stepArtBottom = ['ripple', 'pulse', 'drift'] as const;
     </ol>
   </section>
 
+  <div class="ticker" aria-hidden="true">
+    <Field name="echo" class="ticker-field drift" sizes={wideBand} />
+    <div class="ticker-row">
+      {repeat(tickerA).map((t) => <span class="ticker-pill">{t}</span>)}
+    </div>
+    <div class="ticker-row ticker-row--b">
+      {
+        repeat(tickerB).map(({ text, kind }) => (
+          <span class:list={['ticker-pill', kind && `is-${kind}`]}>
+            {kind && (
+              <svg class="icon">
+                <use href={`#${iconFor[kind]}`} />
+              </svg>
+            )}
+            {text}
+          </span>
+        ))
+      }
+    </div>
+  </div>
+
   <section class="container section example" aria-labelledby="example-heading">
+    <Field name="reverb" class="example-field drift" sizes={wideBand} />
     <div class="example-intro">
       <h2 id="example-heading" class="section-heading tone-coral">{example.heading}</h2>
       <p class="example-caption">{example.caption}</p>
@@ -113,11 +142,11 @@ const stepArtBottom = ['ripple', 'pulse', 'drift'] as const;
   </section>
 
   <section class="trust" aria-labelledby="trust-heading">
-    <div class="container">
-      <h2 id="trust-heading" class="section-heading tone-cyan">{trust.heading}</h2>
-    </div>
     <div class="trust-band">
-      <Field name="tide" class="trust-field" sizes={wideBand} />
+      <Field name="tide" class="trust-field drift" sizes={wideBand} />
+      <div class="container">
+        <h2 id="trust-heading" class="trust-heading tone-cyan">{trust.heading}</h2>
+      </div>
       <ul class="container trust-list">
         {
           trust.items.map((item) => (
@@ -137,6 +166,7 @@ const stepArtBottom = ['ripple', 'pulse', 'drift'] as const;
   </section>
 
   <section id="updates" class="container section updates" aria-labelledby="updates-heading">
+    <Field name="glow" class="updates-field drift" sizes={wideBand} />
     <div class="updates-intro">
       <h2 id="updates-heading" class="section-heading tone-lavender">{updates.heading}</h2>
       <p class="updates-sub">{updates.sub}</p>
@@ -202,6 +232,17 @@ const stepArtBottom = ['ripple', 'pulse', 'drift'] as const;
       position: absolute;
       inset-inline: 0;
       z-index: -1;
+    }
+
+    /* Vignette: pulls the field's edges into the deep ground so the centre glows. */
+    .hero::after {
+      content: '';
+      position: absolute;
+      /* Reaches as far down as the bottom field's bleed, so the vignette has no seam at the hero's edge. */
+      inset: 0 0 calc(-1 * var(--space-3xl) + 0.5rem);
+      z-index: -1;
+      background: radial-gradient(ellipse 75% 60% at 50% 42%, transparent 55%, rgb(0 0 0 / 0.6));
+      pointer-events: none;
     }
 
     .hero :global(.hero-field--top) {
@@ -395,6 +436,10 @@ const stepArtBottom = ['ripple', 'pulse', 'drift'] as const;
       margin-block-start: var(--space-2xl);
     }
 
+    #how {
+      padding-block-end: var(--space-2xl);
+    }
+
     .steps {
       display: grid;
       gap: var(--space-lg);
@@ -418,6 +463,46 @@ const stepArtBottom = ['ripple', 'pulse', 'drift'] as const;
       background: var(--surface);
       border-radius: var(--radius-sheet);
       text-align: center;
+      /* The slide's own art colour spills onto the ground beneath it. */
+      box-shadow:
+        0 48px 90px -48px color-mix(in oklab, var(--spill) 60%, transparent),
+        var(--shadow-lift);
+      transition: box-shadow 300ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .slide:hover {
+      box-shadow:
+        0 56px 110px -44px color-mix(in oklab, var(--spill) 80%, transparent),
+        var(--shadow-lift);
+    }
+
+    /* Hover: the slide stays put; its numeral tips and its art leans in. */
+    .slide-num,
+    .slide :global(.slide-field img) {
+      transition:
+        rotate 400ms cubic-bezier(0.16, 1, 0.3, 1),
+        scale 400ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .slide:hover .slide-num {
+      rotate: -6deg;
+      scale: 1.06;
+    }
+
+    .slide:hover :global(.slide-field img) {
+      scale: 1.08;
+    }
+
+    .slide--1 {
+      --spill: var(--art-lime);
+    }
+
+    .slide--2 {
+      --spill: var(--art-cyan);
+    }
+
+    .slide--3 {
+      --spill: var(--art-coral);
     }
 
     /* Fields bleed in from both edges, as on the recap slides; the middle stays solid for the copy. */
@@ -498,18 +583,97 @@ const stepArtBottom = ['ripple', 'pulse', 'drift'] as const;
 
       /* Stagger the line-up so it reads as three slides, not a card grid. */
       .slide--2 {
-        margin-block-start: var(--space-3xl);
+        margin-block-start: var(--space-2xl);
       }
 
       .slide--3 {
-        margin-block-start: var(--space-xl);
+        margin-block-start: var(--space-lg);
       }
     }
 
     /* ---- Example match: a black receipt with a field header. ---- */
+    /* ---- Clue ticker: the example's clues as black pills riding a field band. ---- */
+    .ticker {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      gap: var(--space-md);
+      padding-block: var(--space-2xl);
+      overflow: clip;
+    }
+
+    .ticker :global(.ticker-field) {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      mask-image: linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent);
+    }
+
+    .ticker-row {
+      display: flex;
+      gap: var(--space-md);
+      inline-size: max-content;
+      mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+    }
+
+    .ticker-row--b {
+      margin-inline-start: -12rem;
+    }
+
+    .ticker-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-lg);
+      background: var(--ink);
+      border-radius: var(--radius-pill);
+      font: 800 clamp(1rem, 0.85rem + 0.6vw, 1.375rem) / 1.3 var(--font-display);
+      font-stretch: 112%;
+      white-space: nowrap;
+      box-shadow: var(--highlight), 0 12px 32px -12px rgb(0 0 0 / 0.8);
+    }
+
+    .ticker-pill.is-agrees {
+      color: var(--art-lime);
+    }
+
+    .ticker-pill.is-differs {
+      color: var(--art-coral);
+    }
+
+    .ticker-pill.is-missing {
+      color: var(--text-2);
+    }
+
+    /* ---- Example match: the receipt slides up over a thermal field that bleeds in from the left edge. ---- */
     .example {
+      position: relative;
+      isolation: isolate;
       display: grid;
       gap: var(--space-2xl);
+    }
+
+    /* Mobile: a full-bleed band behind the lower half of the receipt. */
+    .example :global(.example-field) {
+      position: absolute;
+      inset-inline: calc((100% - 100vw) / 2);
+      inset-block-end: var(--space-xl);
+      z-index: -1;
+      block-size: 45%;
+      mask-image: linear-gradient(to bottom, transparent, #000 35%, #000 75%, transparent);
+    }
+
+    @media (min-width: 1024px) {
+      /* Desktop: runs from the viewport's left edge to the receipt's middle, under the caption's black. */
+      .example :global(.example-field) {
+        inset-inline: calc((100% - 100vw) / 2) calc(var(--gutter) + 260px);
+        inset-block: 52% var(--space-xl);
+        block-size: auto;
+        mask-image:
+          linear-gradient(to bottom, transparent, #000 40%, #000 80%, transparent),
+          linear-gradient(to right, #000 75%, transparent);
+        mask-composite: intersect;
+      }
     }
 
     .example-intro {
@@ -527,8 +691,12 @@ const stepArtBottom = ['ripple', 'pulse', 'drift'] as const;
     @media (min-width: 1024px) {
       .example {
         grid-template-columns: 1fr minmax(0, 520px);
-        align-items: center;
+        align-items: start;
         column-gap: var(--space-3xl);
+      }
+
+      .example-intro {
+        padding-block-start: var(--space-2xl);
       }
     }
 
@@ -537,10 +705,12 @@ const stepArtBottom = ['ripple', 'pulse', 'drift'] as const;
       inline-size: 100%;
       max-inline-size: 520px;
       overflow: hidden;
-      background: var(--ink-deep);
-      border: 1px solid var(--hairline);
+      background: var(--surface);
       border-radius: var(--radius-sheet);
-      box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.8);
+      box-shadow:
+        var(--highlight),
+        0 60px 120px -60px color-mix(in oklab, var(--art-coral) 55%, transparent),
+        var(--shadow-lift);
     }
 
     .receipt-head {
@@ -635,15 +805,23 @@ const stepArtBottom = ['ripple', 'pulse', 'drift'] as const;
     }
 
     /* ---- Privacy: statement rows set on a field band. ---- */
-    .trust {
-      padding-block-start: var(--space-3xl);
-    }
-
     .trust-band {
       position: relative;
       isolation: isolate;
-      margin-block-start: var(--space-2xl);
       padding-block: var(--space-3xl);
+    }
+
+    /* The statement stands on the field in its own black stage strip, like a recap slide's title card. */
+    .trust-heading {
+      display: inline-block;
+      margin-block-end: var(--space-xl);
+      padding: var(--space-md) var(--space-xl);
+      background: var(--ink);
+      border-radius: var(--radius-sheet);
+      font-size: clamp(2rem, 1rem + 4.4vw, 4.5rem);
+      font-weight: 900;
+      line-height: 1;
+      box-shadow: var(--highlight), var(--shadow-lift);
     }
 
     .trust-band :global(.trust-field) {
@@ -670,7 +848,7 @@ const stepArtBottom = ['ripple', 'pulse', 'drift'] as const;
       border-radius: var(--radius-sheet);
       font: 800 clamp(1.0625rem, 0.9rem + 0.7vw, 1.375rem) / 1.3 var(--font-display);
       font-stretch: 112%;
-      box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.7);
+      box-shadow: var(--highlight), 0 16px 40px -14px rgb(0 0 0 / 0.85);
     }
 
     .trust-cta {
@@ -700,8 +878,29 @@ const stepArtBottom = ['ripple', 'pulse', 'drift'] as const;
 
     /* ---- Updates signup: a black panel with a glowing field edge. ---- */
     .updates {
+      position: relative;
+      isolation: isolate;
       display: grid;
       gap: var(--space-2xl);
+    }
+
+    .updates :global(.updates-field) {
+      display: none;
+    }
+
+    @media (min-width: 1024px) {
+      /* The glow field fills the left column under the intro, bleeding off the viewport edge. */
+      .updates :global(.updates-field) {
+        display: block;
+        position: absolute;
+        inset-inline: calc((100% - 100vw) / 2) calc(var(--gutter) + 260px);
+        inset-block: 45% var(--space-xl);
+        z-index: -1;
+        mask-image:
+          linear-gradient(to bottom, transparent, #000 40%, #000 80%, transparent),
+          linear-gradient(to right, #000 70%, transparent);
+        mask-composite: intersect;
+      }
     }
 
     .updates-intro {
@@ -741,21 +940,23 @@ const stepArtBottom = ['ripple', 'pulse', 'drift'] as const;
     }
 
     /* The glow: the same field, blurred out behind the edge. */
+    /* Light spill: the edge's colours thrown wide onto the ground (a gradient, so no runtime blur). */
     .glow-edge::before {
       content: '';
       position: absolute;
-      inset: 12%;
+      inset: -18% -14%;
       z-index: -2;
-      background: var(--art-coral);
-      border-radius: inherit;
-      filter: blur(48px);
-      opacity: 0.35;
+      background:
+        radial-gradient(closest-side at 30% 70%, color-mix(in oklab, var(--art-coral) 38%, transparent), transparent),
+        radial-gradient(closest-side at 75% 30%, color-mix(in oklab, var(--art-lavender) 32%, transparent), transparent);
+      pointer-events: none;
     }
 
     .signup-panel {
       padding: var(--space-lg);
-      background: var(--ink);
+      background: var(--surface);
       border-radius: var(--radius-sheet);
+      box-shadow: var(--highlight), var(--shadow-lift);
     }
 
     @media (min-width: 768px) {
@@ -769,10 +970,183 @@ const stepArtBottom = ['ripple', 'pulse', 'drift'] as const;
       min-block-size: 56px;
     }
 
+    /* ---- Motion. Everything here is opt-in: with reduced motion, or without scroll-driven animation
+       support, nothing is offset or hidden and the page reads as it does at rest. ---- */
+    @media (prefers-reduced-motion: no-preference) {
+      /* Load: the echo slides out from under the letters to its offset; the sticker is slapped on. */
+      .lockup::before {
+        animation: echo-out 900ms cubic-bezier(0.16, 1, 0.3, 1) 200ms both;
+      }
+
+      .sticker {
+        animation: sticker-on 700ms cubic-bezier(0.16, 1, 0.3, 1) 650ms both;
+      }
+
+      /* Scroll-linked, so it moves only while the visitor scrolls (no autoplaying loop to pause). */
+      @supports ((animation-timeline: view()) and (animation-range: entry)) {
+        /* Fields drift inside their own frame as they cross the viewport. */
+        .drift :global(img) {
+          animation: field-drift linear both;
+          animation-timeline: view();
+        }
+
+        .ticker-row {
+          animation: ticker-a linear both;
+          animation-timeline: view();
+        }
+
+        .ticker-row--b {
+          animation-name: ticker-b;
+        }
+
+        /* Statements wipe up out of the ground. */
+        .section-heading,
+        .trust-heading {
+          animation: wipe-up linear both;
+          animation-timeline: view();
+          animation-range: entry 10% entry 90%;
+        }
+
+        /* Slides are dealt in, each a beat behind the last. */
+        .slide {
+          animation: deal-in linear both;
+          animation-timeline: view();
+          animation-range: entry 0% entry 80%;
+        }
+
+        .slide--2 {
+          animation-range: entry 10% entry 95%;
+        }
+
+        .slide--3 {
+          animation-range: entry 25% entry 100%;
+        }
+
+        /* Receipt rows print one under the next. */
+        .receipt-row {
+          animation: print-in linear both;
+          animation-timeline: view();
+          animation-range: entry 30% entry 100%;
+        }
+
+        /* Chips slide in from the side of the band they sit on. */
+        .trust-list li {
+          animation: from-left linear both;
+          animation-timeline: view();
+          animation-range: entry 10% entry 100%;
+        }
+
+        .trust-list li:nth-child(even) {
+          animation-name: from-right;
+        }
+
+        .glow-edge {
+          animation: rise linear both;
+          animation-timeline: view();
+          animation-range: entry 0% entry 100%;
+        }
+      }
+    }
+
+    @keyframes echo-out {
+      from {
+        translate: 0 0;
+        opacity: 0;
+      }
+    }
+
+    /* Slight overshoot: lands a touch small, then settles. */
+    @keyframes sticker-on {
+      from {
+        opacity: 0;
+        scale: 1.8;
+        rotate: -20deg;
+      }
+      55% {
+        opacity: 1;
+        scale: 0.94;
+      }
+    }
+
+    @keyframes field-drift {
+      from {
+        scale: 1.14;
+        translate: -3% -5%;
+      }
+      to {
+        scale: 1.14;
+        translate: 3% 5%;
+      }
+    }
+
+    @keyframes ticker-a {
+      to {
+        translate: -22% 0;
+      }
+    }
+
+    @keyframes ticker-b {
+      from {
+        translate: -22% 0;
+      }
+      to {
+        translate: 0 0;
+      }
+    }
+
+    @keyframes wipe-up {
+      from {
+        clip-path: inset(100% -0.2em -0.2em -0.2em);
+        translate: 0 0.4em;
+      }
+      to {
+        clip-path: inset(-0.2em);
+      }
+    }
+
+    @keyframes deal-in {
+      from {
+        opacity: 0;
+        translate: 0 4rem;
+        rotate: 3deg;
+      }
+    }
+
+    @keyframes print-in {
+      from {
+        opacity: 0;
+        translate: 0 -0.75rem;
+      }
+    }
+
+    @keyframes from-left {
+      from {
+        opacity: 0;
+        translate: -3rem 0;
+      }
+    }
+
+    @keyframes from-right {
+      from {
+        opacity: 0;
+        translate: 3rem 0;
+      }
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        translate: 0 3rem;
+        scale: 0.96;
+      }
+    }
+
     @media (forced-colors: active) {
       .slide,
       .receipt,
       .signup-panel,
+      .trust-heading,
+      .ticker-pill,
       .trust-list li {
         border: 1px solid CanvasText;
       }
