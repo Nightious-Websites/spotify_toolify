@@ -32,11 +32,17 @@ Status: Ready to plan
 
 ## Next Action
 
-1. **Waiting on the owner:** review the redesigned home page (references/ look, 2026-12-04) live in Orca. After approval, carry the look to `/remove`, the legal pages and the 404 page, then branch `gsd/phase-02-free-audio-twin-finder` from the Phase 1 branch and run `/gsd-autonomous --only 2`. Phase 2 is on hold until then.
+1. **Waiting on the owner:** review home page round 2 (darker, depth, motion, blank space filled; 2026-12-04) live in Orca, and decide two things: keep or remove the "Audio Twin finder" sticker (the Impeccable craft floor bans an eyebrow above the h1; the direction contract pins it), and whether the rings' single arrival ripple plus scroll swell is enough "pulse" (an endless loop would need a pause control, which needs new copy). Round 1 is superseded. After approval, carry the look to `/remove`, the legal pages and the 404 page, then branch `gsd/phase-02-free-audio-twin-finder` from the Phase 1 branch and run `/gsd-autonomous --only 2`. Phase 2 is on hold until then.
 2. Phases 2–4 must be **re-researched for Workers** at plan time. The pre-Workers research is archived at `.planning/research/pre-workers/` and serves as input only, not as the current RESEARCH.md.
 3. The blockers below gate deploy or go-live only, not build. Autonomous runs continue past them, and no deploy happens without the owner.
 
 Research and drafts are not approval to implement or deploy.
+
+## Decisions (2026-12-04, user): home page round 2
+
+Owner: "good, almost there". Answers: near-black ground (#060606) plus glow (lifted panels, top highlights, soft shadows, art-coloured light spill); fill blank space with art and layout only, no new copy (site.ts strings may be reused aria-hidden); motion "lively but calm", all off under reduced motion. DESIGN.md's Still Field Rule retired.
+Recorded by Claude (defaults, no owner input needed): drift, ticker and reveals are scroll-linked (`animation-timeline: view()`) and the rings ripple once (<5s), so nothing loops endlessly (WCAG 2.2.2) without a pause control; the ticker shows clue + status only, never values, so nothing reads as a real person's data; slide "tilt" is the numeral (slides aren't links); grain lowered to 0.05 because 0.09 lifted the ground to ~#0d0d0d; `fetchpriority=high` moved to the swirl band (the measured LCP).
+Reviews: critique 24/32 (Good), audit 16/20, motion reviewer ship, finish reviewer fix → all build items fixed; sticker owner-pending. Commits 058a99f..HEAD on `gsd/phase-01-toolify-landing-and-waitlist`; shots in `.impeccable/review/r8/`, motion evidence in `.impeccable/review/motion/`.
 
 ## Decisions (2026-12-04, user): home redesign around `references/`
 
