@@ -2,7 +2,7 @@
 sketch: 001
 name: direction-options
 question: "Which aesthetic and page structure should the whole site use: Dark editorial, Ambient canvas or Bento board?"
-winner: null
+winner: "A + bento section from C"
 tags: [direction, home, revamp, 01.2]
 ---
 
@@ -28,3 +28,11 @@ Shots: `.impeccable/review/sketch-001/<direction>/` at 1440x900 and 390x844.
 
 ## Gates run before the owner saw it
 Anti-stripe (`scripts/layout-stripes.cjs`), contrast on glass, an isolated Impeccable critique per tab (`.impeccable/review/sketch-001/critique-*.md`).
+
+## Owner verdict (2026-12-05)
+Winner: **A · Dark editorial**, with a **bento section** taken from C. The owner's words: "a bento board is simply just a section".
+Changes asked for:
+- The ground becomes a dark neutral **void**, not A's warm brown (#0e0b0b).
+- Make full use of `references/`, with every image from a different source picture. A reused one Beanie photo three times, which "did not look good".
+- Don't keep reusing the same references.
+No comment on the copy deck or the open Plan 07 items; those carry into sketch 002.

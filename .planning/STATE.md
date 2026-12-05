@@ -4,7 +4,7 @@ milestone: v1.0
 current_phase: "01.2"
 current_phase_name: "Site revamp: owner-chosen direction"
 status: executing
-stopped_at: "Phase 01.2 Step 1 owner stop: pick a direction from sketch 001 (served on 10.0.10.212:4323)"
+stopped_at: "Phase 01.2 Step 2: sketch 002 void-editorial variants (distinct-source art set in progress)"
 last_updated: "2026-12-05T15:07:59.929Z"
 state_head: 18efea556470b63e1d9e1f60d9731b1b0afcb3df
 progress:
@@ -38,6 +38,10 @@ Status: Step 1 owner stop. Sketch 001 built, critiqued (A 20, B 20, C 21/32 befo
 4. The blockers below gate deploy or go-live only, not build.
 
 Research and drafts are not approval to implement or deploy.
+
+## Decisions (2026-12-05, user): direction pick (sketch 001)
+
+Winner: **Dark editorial**, plus a **bento section** from the Bento board ("a bento board is simply just a section"). The ground is a dark neutral void, not the warm brown #0e0b0b. Every image must come from a different reference picture, using the full breadth of `references/` (A reused one Beanie photo three times, which "did not look good"). Don't keep reusing the same references. Next: sketch 002 shows variants of palette, type and hero composition on this base, with a new distinct-source art set; the owner picks and approves the copy.
 
 ## Decisions (2026-12-05, user): full revamp (Phase 01.2), 01.1 superseded
 
