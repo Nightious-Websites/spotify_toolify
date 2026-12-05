@@ -156,40 +156,39 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
     </div>
   </section>
 
-  <section class="trust" aria-labelledby="trust-heading">
-    <div class="trust-band">
-      <Field name="field-tide" class="trust-field" sizes={wideBand} />
-      <div class="container">
+  <section class="trust world-trust" aria-labelledby="trust-heading">
+    <Field name="bd-trust" class="backdrop" sizes={wideBand} />
+    <div class="container">
+      <div class="trust-panel glass-2">
         <h2 id="trust-heading" class="trust-heading tone-cyan">{trust.heading}</h2>
-      </div>
-      <ul class="container trust-list">
-        {
-          trust.items.map((item) => (
-            <li>
-              <svg class="icon" aria-hidden="true" focusable="false">
-                <use href="#i-check" />
-              </svg>
-              <span>{item}</span>
-            </li>
-          ))
-        }
-      </ul>
-      <div class="container trust-cta">
-        <a class="btn btn-primary" href={routes.finder}>{hero.cta}</a>
+        <ul class="trust-list">
+          {
+            trust.items.map((item) => (
+              <li>
+                <svg class="icon" aria-hidden="true" focusable="false">
+                  <use href="#i-check" />
+                </svg>
+                <span>{item}</span>
+              </li>
+            ))
+          }
+        </ul>
+        <div class="trust-cta">
+          <a class="btn btn-primary" href={routes.finder}>{hero.cta}</a>
+        </div>
       </div>
     </div>
   </section>
 
-  <section id="updates" class="container section updates" aria-labelledby="updates-heading">
-    <Field name="field-glow" class="updates-field" sizes={wideBand} />
-    <div class="updates-intro">
-      <h2 id="updates-heading" class="section-heading tone-lavender">{updates.heading}</h2>
-      <p class="updates-sub">{updates.sub}</p>
-    </div>
+  <section id="updates" class="section updates world-signup" aria-labelledby="updates-heading">
+    <Field name="bd-signup" class="backdrop" sizes={wideBand} />
+    <div class="container updates-grid">
+      <div class="updates-intro glass-2">
+        <h2 id="updates-heading" class="section-heading tone-lavender">{updates.heading}</h2>
+        <p class="updates-sub">{updates.sub}</p>
+      </div>
 
-    <div class="glow-edge">
-      <Field name="field-glow" class="glow-field" sizes="(min-width: 1024px) 520px, 100vw" />
-      <div id="signup-panel" class="signup-panel">
+      <div id="signup-panel" class="signup-panel glass-3">
         <SignupForm />
       </div>
     </div>
@@ -277,13 +276,6 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
 
     .rings ellipse {
       vector-effect: non-scaling-stroke;
-    }
-
-    /* Phones show a narrow slice of each band; frame it on a contour edge, not the soft middle. */
-    @media (max-width: 767px) {
-      .trust-band :global(.trust-field img) {
-        object-position: 60% 50%;
-      }
     }
 
     @media (min-width: 768px) {
@@ -760,48 +752,30 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
       color: var(--text-2);
     }
 
-    /* ---- Privacy: statement rows set on a field band. ---- */
-    .trust-band {
+    /* ---- Privacy: one glass panel over the sage backdrop; the rows share it, split by hairlines. ---- */
+    .trust {
       position: relative;
       isolation: isolate;
       padding-block: var(--space-3xl);
     }
 
-    /* The statement stands on the field in its own black stage strip, like a recap slide's title card. */
+    .trust-panel {
+      max-inline-size: 48rem;
+      margin-inline: auto;
+    }
+
     .trust-heading {
-      display: inline-block;
-      margin-block-end: var(--space-xl);
-      padding: var(--space-md) var(--space-xl);
-      background: var(--ink);
-      border-radius: var(--radius-sheet);
+      margin-block-end: var(--space-lg);
       font-size: clamp(2rem, 1rem + 4.4vw, 4.5rem);
       font-weight: 900;
       line-height: 1;
-      box-shadow: var(--highlight), var(--shadow-lift);
-    }
-
-    /* Soft top and bottom edges like every other plate, and a light ink veil so the palest art sits in the deep ground. */
-    .trust-band :global(.trust-field) {
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      mask-image: linear-gradient(to bottom, transparent, #000 3rem, #000 calc(100% - 3rem), transparent);
-    }
-
-    .trust-band::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      background: rgb(6 6 6 / 0.22);
-      pointer-events: none;
     }
 
     .trust-list {
       display: grid;
-      gap: var(--space-md);
       margin-block: 0;
       padding-block: 0;
+      padding-inline: 0;
       list-style: none;
     }
 
@@ -809,29 +783,28 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
       display: flex;
       align-items: flex-start;
       gap: var(--space-md);
-      max-inline-size: 40rem;
-      padding: var(--space-md) var(--space-lg);
-      background: var(--ink);
-      border-radius: var(--radius-sheet);
+      padding-block: var(--space-md);
       font: 800 clamp(1.0625rem, 0.9rem + 0.7vw, 1.375rem) / 1.3 var(--font-display);
       font-stretch: 112%;
-      box-shadow: var(--highlight), 0 16px 40px -14px rgb(0 0 0 / 0.85);
+    }
+
+    .trust-list li + li {
+      border-block-start: 1px solid rgb(255 255 255 / 0.16);
     }
 
     .trust-cta {
       display: flex;
       justify-content: center;
-      margin-block-start: var(--space-2xl);
+      margin-block-start: var(--space-xl);
     }
 
     .trust-cta .btn {
       min-block-size: 56px;
       padding-inline: var(--space-xl);
       font-size: 1.125rem;
-      box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.7);
     }
 
-    /* Ink halo so the focus ring reads against the field. */
+    /* Ink halo so the focus ring reads against the glass. */
     .trust-cta .btn:focus-visible {
       box-shadow: 0 0 0 6px var(--ink);
     }
@@ -841,37 +814,22 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
       block-size: 1.3em;
     }
 
-    @media (min-width: 768px) {
-      /* Rows step across the band instead of stacking flush left. */
-      .trust-list li:nth-child(even) {
-        margin-inline-start: auto;
-      }
-    }
-
-    /* ---- Updates signup: a black panel with a glowing field edge. ---- */
+    /* ---- Updates signup: a glass intro card beside a glass-3 form panel, over the lavender backdrop. ---- */
     .updates {
       position: relative;
       isolation: isolate;
+    }
+
+    .updates-grid {
       display: grid;
       gap: var(--space-2xl);
     }
 
-    .updates :global(.updates-field) {
-      display: none;
-    }
-
     @media (min-width: 1024px) {
-      /* The glow field fills the left column under the intro, bleeding off the viewport edge. */
-      .updates :global(.updates-field) {
-        display: block;
-        position: absolute;
-        inset-inline: calc((100% - 100vw) / 2) calc(var(--gutter) + 260px);
-        inset-block: 45% var(--space-xl);
-        z-index: -1;
-        mask-image:
-          linear-gradient(to bottom, transparent, #000 40%, #000 80%, transparent),
-          linear-gradient(to right, #000 70%, transparent);
-        mask-composite: intersect;
+      .updates-grid {
+        grid-template-columns: 1fr minmax(0, 520px);
+        align-items: start;
+        column-gap: var(--space-3xl);
       }
     }
 
@@ -887,54 +845,9 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
       color: var(--text-2);
     }
 
-    @media (min-width: 1024px) {
-      .updates {
-        grid-template-columns: 1fr minmax(0, 520px);
-        align-items: start;
-        column-gap: var(--space-3xl);
-      }
-    }
-
-    .glow-edge {
-      position: relative;
-      isolation: isolate;
+    .signup-panel {
       inline-size: 100%;
       max-inline-size: 520px;
-      padding: 3px;
-      border-radius: calc(var(--radius-sheet) + 3px);
-    }
-
-    .glow-edge :global(.glow-field) {
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      border-radius: inherit;
-    }
-
-    /* The glow: the same field, blurred out behind the edge. */
-    /* Light spill: the edge's colours thrown wide onto the ground (a gradient, so no runtime blur). */
-    .glow-edge::before {
-      content: '';
-      position: absolute;
-      inset: -18% -14%;
-      z-index: -2;
-      background:
-        radial-gradient(closest-side at 30% 70%, color-mix(in oklab, var(--art-coral) 38%, transparent), transparent),
-        radial-gradient(closest-side at 75% 30%, color-mix(in oklab, var(--art-lavender) 32%, transparent), transparent);
-      pointer-events: none;
-    }
-
-    .signup-panel {
-      padding: var(--space-lg);
-      background: var(--surface);
-      border-radius: var(--radius-sheet);
-      box-shadow: var(--highlight), var(--shadow-lift);
-    }
-
-    @media (min-width: 768px) {
-      .signup-panel {
-        padding: var(--space-xl);
-      }
     }
 
     #signup-panel :global(.btn-primary) {
@@ -1018,32 +931,23 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
           animation-range: entry 30% entry 100%;
         }
 
-        /* Chips slide in from the side of the band they sit on. */
+        /* Rows slide in 24px from alternating sides, inside the panel: translate only, so no text crosses onto art. */
         .trust-list li {
-          animation: from-left linear both;
+          animation: row-in linear both;
           animation-timeline: view();
           animation-range: entry 10% entry 100%;
         }
 
-        /* Phones stack every chip flush left, so only the stepped desktop band slides in from the right. */
-        @media (min-width: 768px) {
-          .trust-list li:nth-child(even) {
-            animation-name: from-right;
-          }
+        .trust-list li:nth-child(even) {
+          animation-name: row-in-right;
         }
 
-        /* Its shadow is part of the stage strip, so it rises whole rather than wiping (a clip would cut it). */
+        /* Glass cards rise whole rather than wiping (a clip-path would cut the rim and drop). */
         .example-intro,
-        .trust-heading,
-        .glow-edge {
+        .updates-intro {
           animation: rise linear both;
           animation-timeline: view();
           animation-range: entry 0% entry 40%;
-        }
-
-        /* Never leave the form faded while someone is filling it in. */
-        .glow-edge:focus-within {
-          animation: none;
         }
       }
     }
@@ -1113,17 +1017,15 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
       }
     }
 
-    @keyframes from-left {
+    @keyframes row-in {
       from {
-        opacity: 0;
-        translate: -3rem 0;
+        translate: -24px 0;
       }
     }
 
-    @keyframes from-right {
+    @keyframes row-in-right {
       from {
-        opacity: 0;
-        translate: 3rem 0;
+        translate: 24px 0;
       }
     }
 
@@ -1135,12 +1037,8 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
     }
 
     @media (forced-colors: active) {
-      .slide,
-      .receipt,
-      .signup-panel,
-      .trust-heading,
       .ticker-pill,
-      .trust-list li {
+      .receipt-label {
         border: 1px solid CanvasText;
       }
 

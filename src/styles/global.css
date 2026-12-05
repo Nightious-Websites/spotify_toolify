@@ -366,6 +366,16 @@ picture.field.backdrop {
   --art-pos: 50% 50%;
 }
 
+.world-trust {
+  --spill: #7ca88e;
+  --art-pos: 50% 50%;
+}
+
+.world-signup {
+  --spill: #ab92e5;
+  --art-pos: 50% 50%;
+}
+
 /* Skip link */
 .skip-link:not(:focus) {
   position: absolute;
@@ -454,7 +464,7 @@ input:not([type='checkbox']) {
   margin-block-start: var(--space-sm);
   padding: var(--space-sm) var(--space-md);
   padding-inline: var(--space-lg);
-  background: var(--surface);
+  background: var(--ink);
   color: var(--text);
   border: 2px solid var(--control-border);
   border-radius: var(--radius-pill);
