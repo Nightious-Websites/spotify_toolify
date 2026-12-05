@@ -54,10 +54,22 @@ Plans:
 
 **Requirements:** HOME-01, BRAND-01 (design revamp; no new requirements). **UI hint:** yes.
 **Depends on:** Phase 1
-**Plans:** 0 plans
+**Plans:** 10 plans
 
 Plans:
-- [ ] TBD (run /gsd-plan-phase 01.1 to break down)
+**Wave A (home)**
+- [ ] 01.1-01-PLAN.md — Tracer: hero glass card over bd-hero end to end (copy-freeze baseline first, crop pipeline, manifest, Field, glass core), drift removed; static gate check-glass-css.sh
+- [ ] 01.1-02-PLAN.md — Rendered verification harness: browser lib, glass-contrast, glass-layout, glass-scroll, glass-suite.sh (self-checked)
+- [ ] 01.1-03-PLAN.md — Crop pipeline asserts (--check, --self-check) and seven Wave A backdrops, eye-checked
+- [ ] 01.1-04-PLAN.md — Steps triptych, ticker band and example receipt on glass
+- [ ] 01.1-05-PLAN.md — Trust panel and signup panel on glass; legacy field crops and depth tokens removed
+- [ ] 01.1-06-PLAN.md — Wave A suite and contrast ladder; Impeccable review batch (critique A/B, audit, motion, finish) and fix batch
+- [ ] 01.1-07-PLAN.md — Owner review of the home page in Orca via the LAN relay (blocking; Wave B waits)
+
+**Wave B (rest of site, after approval)**
+- [ ] 01.1-08-PLAN.md — Tracer: /remove glass panel via the Base backdrop slot; 404 panel, legal glow, glass header chips; footer unchanged
+- [ ] 01.1-09-PLAN.md — Wave B suite and tuning; Impeccable review batch and fix batch
+- [ ] 01.1-10-PLAN.md — Final gates and site health, phase-end shot review, DESIGN.md / design.json / surface briefs / STATE.md
 
 ## Phase 2: Free Audio Twin Finder
 
