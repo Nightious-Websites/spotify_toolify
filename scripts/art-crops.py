@@ -107,7 +107,7 @@ CROPS = {
                      widths=(450, 900), exclude=(), avoid=((440, 900, 1660, 2120), (1580, 0, 2160, 980))),  # beanie mark, hand
     'ev-tile-a': _e('V3_Creators_Purple_', (1180, 830, 1680, 1080), widths=(400, 500), exclude=((250, 825),)),  # two-line lockup
     'ev-tile-b': _e('PR_WrappedParty_QUIZ_', (0, 0, 720, 1440), folder='wrapped_party', size=(3840, 2160),
-                    widths=(400, 720), exclude=(), avoid=((720, 280, 3110, 1880), (3560, 40, 3820, 290))),  # phones, logo
+                    widths=(400, 560), exclude=(), avoid=((720, 280, 3110, 1880), (3560, 40, 3820, 290))),  # phones, logo
     'ev-tile-c': _e('2026_Wrapped_Static_Logo_Ashtray_Tease_Global_Clean_1x1_653', (1580, 680, 2160, 1260),
                     folder='miscimages', size=(2160, 2160), widths=(400, 580), exclude=(),
                     avoid=((580, 520, 1570, 1520), (1150, 0, 2160, 610))),  # ashtray mark, sunglasses
