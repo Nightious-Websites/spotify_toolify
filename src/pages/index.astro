@@ -117,7 +117,6 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
   </div>
 
   <section class="container section example" aria-labelledby="example-heading">
-    <Field name="reverb" class="example-field drift" sizes={wideBand} />
     <div class="example-intro">
       <h2 id="example-heading" class="section-heading tone-coral">{example.heading}</h2>
       <p class="example-caption">{example.caption}</p>
@@ -649,32 +648,12 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
       border-color: var(--hairline);
     }
 
-    /* ---- Example match: the receipt slides up over a thermal field that bleeds in from the left edge. ---- */
+    /* ---- Example match: caption beside the receipt. ---- */
     .example {
       position: relative;
       isolation: isolate;
       display: grid;
       gap: var(--space-2xl);
-    }
-
-    /* Mobile: a full-bleed band behind the lower half of the receipt. */
-    .example :global(.example-field) {
-      position: absolute;
-      inset-inline: calc((100% - 100vw) / 2);
-      inset-block-end: var(--space-xl);
-      z-index: -1;
-      block-size: 45%;
-      mask-image: linear-gradient(to bottom, transparent, #000 35%, #000 75%, transparent);
-    }
-
-    @media (min-width: 1024px) {
-      /* Desktop: a full-bleed horizon band the receipt stands on, rising under the caption's black. */
-      .example :global(.example-field) {
-        inset-inline: calc((100% - 100vw) / 2);
-        inset-block: 46% 0;
-        block-size: auto;
-        mask-image: linear-gradient(to bottom, transparent, #000 35%, #000 70%, transparent);
-      }
     }
 
     .example-intro {
