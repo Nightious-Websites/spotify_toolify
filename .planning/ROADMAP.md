@@ -39,6 +39,26 @@ Plans:
 **Wave 4** *(blocked on Wave 3 completion)*
 - [x] 01-06-PLAN.md — Phase smoke over all pages, Impeccable audit and the owner's screenshot review (wave 4)
 
+### Phase 01.1: Glass revamp (INSERTED)
+
+**Goal:**
+- Glassmorphism revamp across the site, "frosted over full art": thermal art from `references/` becomes a large backdrop behind whole sections; panels, the receipt, chips and the form become frosted glass (blur, translucent tint, bright rim) with the art glowing through.
+- Refero-led (styles, screens, flows) and references-diverse: a distinct reference set and palette per section, not one scheme.
+- Home first, owner review live in Orca, then `/remove`, legal, 404, header and footer in the same phase.
+
+**Success:**
+- The owner approves the home page in Orca before the other pages are carried over.
+- Text on glass meets WCAG 2.2 AA measured over the brightest art behind each panel; motion is off under reduced motion.
+- `backdrop-filter` stays within the spec's budget; CLS 0, LCP stays the hero crop, no horizontal scroll at 320–2560.
+- IDs, data hooks, form behaviour and copy unchanged; no platform green, no "Spotify" in any surface name.
+
+**Requirements:** HOME-01, BRAND-01 (design revamp; no new requirements). **UI hint:** yes.
+**Depends on:** Phase 1
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd-plan-phase 01.1 to break down)
+
 ## Phase 2: Free Audio Twin Finder
 
 **Goal:**

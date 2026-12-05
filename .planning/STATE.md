@@ -1,14 +1,14 @@
 ---
 gsd_state_version: "1.0"
 milestone: v1.0
-current_phase: 02
-current_phase_name: Free Audio Twin Finder
-status: awaiting-review
+current_phase: "01.1"
+current_phase_name: Glass revamp
+status: Ready to discuss
 stopped_at: Phase 1 complete, ready to plan Phase 02
-last_updated: "2026-12-04T22:46:21.097Z"
-state_head: cb405c5a9ae2cb7909592f4520b2c419b2809fd9
+last_updated: "2026-12-05T02:27:35.437Z"
+state_head: bd2544b3b18c8e88d0ca0a65530b884dd138ac61
 progress:
-  total_phases: 4
+  total_phases: 5
   completed_phases: 1
   total_plans: 6
   completed_plans: 6
@@ -26,9 +26,9 @@ See `.planning/PROJECT.md` for product decisions, `.planning/REQUIREMENTS.md` fo
 
 ## Current Position
 
-Phase: 02 — Free Audio Twin Finder
+Phase: 01.1 — Glass revamp
 Plan: Not started
-Status: Ready to plan
+Status: Ready to discuss
 
 ## Next Action
 
@@ -37,6 +37,11 @@ Status: Ready to plan
 3. The blockers below gate deploy or go-live only, not build. Autonomous runs continue past them, and no deploy happens without the owner.
 
 Research and drafts are not approval to implement or deploy.
+
+## Decisions (2026-12-04, user): glass revamp (Phase 01.1)
+
+Owner after round 2 review: (1) remove the art band behind the receipt so the privacy band is the only separator (done, bd2544b); (2) run the work through GSD; (3) keep generating new ideas with Impeccable and Refero; (4) glassmorphism revamp, "frosted over full art": thermal art as a large backdrop behind whole sections, panels/receipt/chips/form as frosted glass (blur, translucent tint, bright rim) with the art glowing through. Scope: home first, owner review in Orca, then `/remove`, legal and 404 in the same phase.
+**Refero rule changed:** Refero now drives design across styles, screens and flows (`refero_search_styles` / `refero_get_style` allowed and expected); `references/` stays the aesthetic source for art, imagery, colour and mood, used broadly with varied palettes per section. Reference lock stays on `references/`. CLAUDE.md updated; DESIGN.md's "Refero informs layout anatomy only" is replaced in the 01.1 documentation step.
 
 ## Decisions (2026-12-04, user): home page round 2
 
@@ -101,6 +106,7 @@ Name Toolify / `toolify.services`. Order: landing → finder (launches alone) �
 
 - Phase 1 inserted before the finder: Toolify Landing and Waitlist split out of the finder; phases renumbered (finder 2, partners 3, paid tools 4)
 - Phase 1 edited (2026-12-03): reframed as an Audio Twin "finder coming soon" teaser with a waitlist; other tools teased as "coming" with an optional opt-in. Name and directory unchanged.
+- Phase 01.1 inserted after Phase 1: Glass revamp: frosted over full art, Refero-led, references-diverse; home first then other pages (URGENT)
 
 ## Performance Metrics
 
