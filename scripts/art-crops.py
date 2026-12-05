@@ -14,7 +14,8 @@ Impeccable launcher (AVIF falls back to a .json sidecar) so every shipped raster
     python3 scripts/art-crops.py --self-check        # in-memory controls prove the asserts trip
     python3 scripts/art-crops.py --sheet P --width N [--only a,b]   # contact sheet at width N
 Entries: folder (under references/), prefix, kind ('single' one box | 'stack' TOP then BOTTOM boxes),
-boxes, size (asserted source size), widths, exclude (source row ranges no box may touch).
+boxes, size (asserted source size), widths, exclude (source row ranges no box may touch),
+avoid (source rectangles x0,y0,x1,y1 no box may intersect: logos that row bands can't express).
 """
 import argparse
 import glob
@@ -37,9 +38,16 @@ MANIFEST = os.path.join(ROOT, 'src', 'config', 'art-manifest.json')
 OVERLAP = 120  # rows shared by the two stack bands (see stack())
 
 
-def _e(prefix, box, folder='other', kind='single', size=(1920, 1080), widths=(800, 1600), exclude=(LOCKUP,)):
+def _e(prefix, box, folder='other', kind='single', size=(1920, 1080), widths=(800, 1600), exclude=(LOCKUP,), avoid=()):
     return {'folder': folder, 'prefix': prefix, 'kind': kind, 'boxes': box, 'size': size, 'widths': widths,
-            'exclude': exclude}
+            'exclude': exclude, 'avoid': avoid}
+
+
+# Beanie 16x9 clean master (3840x2160): the beanie IS the platform mark, plus two hands. Boxes must clear all three.
+BEANIE = '2026_Wrapped_Static_Logo_Beanie_Tease_Global_Clean_16x9_'
+BEANIE_AVOID = ((1300, 650, 2420, 1860), (1728, 1426, 2743, 2160), (2450, 0, 3180, 710))
+GRILLZ = '2026_Wrapped_Static_Logo_Grillz_Tease_Global_Clean_16x9_'
+MINS00 = '26W_MinsListened_00_Intro_'
 
 
 # name -> entry. Every entry is a bd-* backdrop (encoded small, it sits behind blur).
@@ -58,6 +66,35 @@ CROPS = {
     # butter 3.5% vs 6.4%). No source region is sage-dominant (all -P/-G plates peak near 18%), so this is the most sage-led cut.
     'bd-trust': _e('1.Reverb-P_', ((192, 0, 1152, 330), (192, 680, 1152, 1080)), kind='stack', widths=(800, 960)),
     'bd-signup': _e('4.Echo-G_', (TOP, BOTTOM), kind='stack', widths=(800, 1200, 1600)),
+    # 01.2 direction sketches (research/01-03). Prune the losing directions' entries after the owner picks.
+    # Dark editorial: framed cover plates.
+    'ed-cover': _e(BEANIE, (0, 0, 1200, 1500), folder='miscimages', size=(3840, 2160), widths=(600, 1200),
+                   exclude=(), avoid=BEANIE_AVOID),
+    'ed-step-toile': _e(BEANIE, (950, 0, 1590, 480), folder='miscimages', size=(3840, 2160), widths=(400, 640),
+                        exclude=(), avoid=BEANIE_AVOID),
+    'ed-step-bloom': _e('2.Beat-P_', (380, 0, 820, 330), widths=(440,)),
+    # Every swirl but MinsListened_00 carries platform green; the duotone is CSS on top of this green-free crop.
+    'ed-step-swirl': _e(MINS00, (1, 145, 576, 470), folder='listener_experience', size=(777, 1680),
+                        widths=(400, 575), exclude=((0, 145), (560, 1680))),
+    'ed-quote': _e(BEANIE, (3190, 640, 3840, 1260), folder='miscimages', size=(3840, 2160), widths=(400, 650),
+                   exclude=(), avoid=BEANIE_AVOID),
+    'ed-close-ink': _e('4.Echo-P_', (0, 0, 900, 330), widths=(450, 900)),
+    # Ambient canvas: one fixed page field plus two small accents.
+    'am-field': _e(MINS00, ((1, 145, 776, 470), (1, 1100, 776, 1470)), folder='listener_experience', kind='stack',
+                   size=(777, 1680), widths=(800, 1200), exclude=((0, 145), (560, 1000), (1475, 1680))),
+    'am-arc': _e('Pink_2026Wrapped_', (760, 40, 1760, 160), widths=(600, 1000)),
+    'am-gems': _e(GRILLZ, (1680, 1500, 2260, 2140), folder='miscimages', size=(3840, 2160), widths=(400, 580),
+                  exclude=((827, 1393),)),
+    # Bento board: art inside tiles only.
+    'bn-hero': _e('4.Echo-P_', ((960, 0, 1920, 330), (960, 680, 1920, 1080)), kind='stack', widths=(480, 960)),
+    'bn-clues': _e(BEANIE, (40, 40, 1240, 1240), folder='miscimages', size=(3840, 2160), widths=(400, 800),
+                   exclude=(), avoid=BEANIE_AVOID),
+    'bn-connect': _e('Blue_2026Wrapped_', ((1200, 0, 1920, 330), (1200, 680, 1920, 1080)), kind='stack',
+                     widths=(360, 720)),
+    'bn-receipt': _e(MINS00, (160, 1170, 776, 1678), folder='listener_experience', size=(777, 1680),
+                     widths=(400, 616), exclude=((0, 150), (480, 1100))),
+    'bn-overlap': _e('Pink_2026Wrapped_', (480, 0, 1440, 330), widths=(480, 960)),
+    'bn-signup': _e('3.Bass-P_', (1100, 680, 1920, 1080), widths=(400, 820)),
 }
 
 # Per-file budgets in bytes (plan: LCP <= 200 KB at 1600w, everything else <= 120 KB).
@@ -92,6 +129,12 @@ def touches(box, band):
 def assert_clear(name, box, exclude):
     for band in exclude:
         assert not touches(box, band), f'{name}: box {box} touches exclude rows {band}'
+
+
+def assert_avoids(name, box, avoid):
+    for r in avoid:
+        assert box[2] <= r[0] or box[0] >= r[2] or box[3] <= r[1] or box[1] >= r[3], \
+            f'{name}: box {box} intersects avoid rect {r}'
 
 
 def assert_opaque(name, im, box):
@@ -139,6 +182,7 @@ def crop(name):
     bs = box_list(e)
     for b in bs:
         assert_clear(name, b, e['exclude'])
+        assert_avoids(name, b, e['avoid'])
     im = Image.open(source(e))
     assert im.size == e['size'], f"{name}: unexpected source size {im.size}"
     for b in bs:
@@ -290,6 +334,8 @@ def selfcheck():
     assert green_share(Image.new('RGB', (64, 64), (120, 120, 120))) == 0, 'grey control flagged'
     assert trips(lambda: assert_clear('ctl', (0, 300, 100, 400), (LOCKUP,))), 'exclude band control did not trip'
     assert not trips(lambda: assert_clear('ctl', (0, 0, 100, 330), (LOCKUP,))), 'clean box tripped the exclude band'
+    assert trips(lambda: assert_avoids('ctl', (0, 0, 100, 100), ((50, 50, 200, 200),))), 'avoid rect control did not trip'
+    assert not trips(lambda: assert_avoids('ctl', (0, 0, 50, 100), ((50, 50, 200, 200),))), 'adjacent box tripped avoid'
     hole = Image.new('RGBA', (64, 64), (0, 0, 0, 255))
     hole.putpixel((10, 10), (0, 0, 0, 0))
     assert trips(lambda: assert_opaque('ctl', hole, (0, 0, 64, 64))), 'transparent pixel control did not trip'
