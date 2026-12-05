@@ -95,6 +95,28 @@ CROPS = {
                      widths=(400, 616), exclude=((0, 150), (480, 1100))),
     'bn-overlap': _e('Pink_2026Wrapped_', (480, 0, 1440, 330), widths=(480, 960)),
     'bn-signup': _e('3.Bass-P_', (1100, 680, 1920, 1080), widths=(400, 820)),
+    # 01.2 Dark editorial art set (research/05): 12 crops, 12 different source files, 9 families.
+    'ev-cover': _e(GRILLZ, (560, 430, 1580, 1705), folder='miscimages', size=(3840, 2160), widths=(600, 1020),
+                   exclude=(), avoid=((1580, 780, 2260, 1440),)),  # avoid = the logo disc and its bezel
+    'ev-step1': _e('2026_Wrapped_Static_Logo_Melon_Tease_Global_Clean_9x16_', (0, 40, 800, 640), folder='miscimages',
+                   size=(2160, 3840), widths=(400, 800), exclude=(), avoid=((250, 1300, 1500, 2400),)),  # melon mark
+    'ev-step2': _e('26W_Audiobooks_02_Books_', (440, 175, 912, 529), folder='listener_experience', size=(913, 1974),
+                   widths=(400, 472), exclude=((0, 135), (680, 1974)), avoid=((70, 430, 440, 1200),)),  # status icons, book covers
+    'ev-step3': _e('Pink_2026Wrapped_', (900, 0, 1340, 330), widths=(440,)),
+    'ev-exhibit': _e('2026-Expressive-Logo-BTS-Clean-4x5_', (0, 0, 900, 900), folder='miscimages', size=(2160, 2700),
+                     widths=(450, 900), exclude=(), avoid=((440, 900, 1660, 2120), (1580, 0, 2160, 980))),  # beanie mark, hand
+    'ev-tile-a': _e('V3_Creators_Purple_', (1180, 830, 1680, 1080), widths=(400, 500), exclude=((250, 825),)),  # two-line lockup
+    'ev-tile-b': _e('PR_WrappedParty_QUIZ_', (0, 0, 720, 1440), folder='wrapped_party', size=(3840, 2160),
+                    widths=(400, 720), exclude=(), avoid=((720, 280, 3110, 1880), (3560, 40, 3820, 290))),  # phones, logo
+    'ev-tile-c': _e('2026_Wrapped_Static_Logo_Ashtray_Tease_Global_Clean_1x1_653', (1580, 680, 2160, 1260),
+                    folder='miscimages', size=(2160, 2160), widths=(400, 580), exclude=(),
+                    avoid=((580, 520, 1570, 1520), (1150, 0, 2160, 610))),  # ashtray mark, sunglasses
+    'ev-tile-d': _e('26W_Genre_04_LatinTrap_', (300, 160, 780, 400), folder='listener_experience', size=(913, 1974),
+                    widths=(480,), exclude=((0, 158), (400, 1974))),  # track pill above, genre list below
+    'ev-tile-e': _e('4.Echo-P_', (1300, 0, 1630, 330), widths=(330,)),
+    'ev-close': _e('2.Beat-P_', ((300, 0, 1620, 330), (300, 680, 1620, 1080)), kind='stack', widths=(800, 1320)),
+    'ev-spare': _e('2026_Wrapped_Static_Logo_Melon_Tease_Global_Clean_16x9_', (100, 0, 1700, 470), folder='miscimages',
+                   size=(3840, 2160), widths=(800, 1600), exclude=(), avoid=((0, 470, 2400, 1100), (1100, 600, 3000, 2160))),  # arm, hand, melon
 }
 
 # Per-file budgets in bytes (plan: LCP <= 200 KB at 1600w, everything else <= 120 KB).
