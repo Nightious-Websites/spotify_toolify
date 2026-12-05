@@ -347,13 +347,15 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
       max-inline-size: 13ch;
       overflow-wrap: anywhere;
       transform: skewX(-9deg);
+      /* The echo is offset by 0.045em; this padding holds that offset inside the box so it adds no scroll overflow. */
+      padding-inline-end: 0.05em;
     }
 
     .lockup::before {
       content: attr(data-echo);
       content: attr(data-echo) / '';
       position: absolute;
-      inset: 0;
+      inset: 0 0.05em 0 0;
       z-index: -1;
       translate: 0.045em 0.06em;
       color: transparent;
@@ -378,10 +380,10 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
       box-shadow: 0 6px 16px -6px rgb(0 0 0 / 0.7);
     }
 
-    /* Phones: the first line is centred and shorter than the box, so stick it over that line's cap height. */
+    /* Phones: the first line is centred and shorter than the box, so stick it just above that line, clear of the letters. */
     @media (max-width: 767px) {
       .sticker {
-        inset-block-start: -1.35rem;
+        inset-block-start: -2.35rem;
         inset-inline-start: 50%;
         translate: -50% 0;
       }

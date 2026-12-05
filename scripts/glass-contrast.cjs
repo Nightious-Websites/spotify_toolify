@@ -277,6 +277,12 @@ async function focusPass(page, decoder, sel, tag) {
     if (f.skip) continue;
     if (f.os === 'none' || f.ow === 0) { rows.push({ ...tag, surface: f.label, role: 'focus ring', colour: '-', worst: '-', ratio: 'no outline', target: String(TARGET.ring), ok: false }); continue; }
     const img = await B.decodePng(decoder, await page.screenshot());
+    // The glass just outside the halo is judged with the text hidden, as in the other passes: a neighbouring glyph
+    // (an inline link inside a sentence) is a text role, measured there, and paints over the halo only past it.
+    const hide = await page.addStyleTag({ content: hideCss(sel) });
+    await page.evaluate(settle);
+    const bg = await B.decodePng(decoder, await page.screenshot());
+    await hide.evaluate((e) => e.remove());
     const ringD = f.oo + f.ow / 2, outD = Math.max(f.oo + f.ow, 6) + 2;
     const cx = f.x + f.w / 2, cy = f.y + f.h / 2;
     const pts = [
@@ -285,7 +291,7 @@ async function focusPass(page, decoder, sel, tag) {
     ].filter(([, y1, x2, y2]) => y1 >= 0 && y1 < f.H && y2 >= 0 && y2 < f.H && x2 >= 0 && x2 < f.W);
     let best = null;
     for (const [rx, ry, ox, oy] of pts) {
-      const r = B.pixelAt(img, rx, ry), o = B.pixelAt(img, ox, oy), c = B.contrast(r, o);
+      const r = B.pixelAt(img, rx, ry), o = B.pixelAt(bg, ox, oy), c = B.contrast(r, o);
       if (!best || c < best.c) best = { c, r, o };
     }
     if (!best) { rows.push({ ...tag, surface: f.label, role: 'focus ring', colour: '-', worst: '-', ratio: 'off screen', target: String(TARGET.ring), ok: true }); continue; }
