@@ -44,11 +44,22 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
             <stop offset="0.5" stop-color="#f2928a"></stop>
             <stop offset="1" stop-color="#a3a3f2"></stop>
           </linearGradient>
+          <!-- Thermal glow: a soft blurred halo under each crisp band, like the reference ripples. -->
+          <filter id="ring-glow" x="-15%" y="-25%" width="130%" height="150%">
+            <feGaussianBlur stdDeviation="9" result="halo"></feGaussianBlur>
+            <feMerge>
+              <feMergeNode in="halo"></feMergeNode>
+              <feMergeNode in="halo"></feMergeNode>
+              <feMergeNode in="SourceGraphic"></feMergeNode>
+            </feMerge>
+          </filter>
         </defs>
-        <ellipse rx="330" ry="160" stroke="url(#ring-a)" stroke-width="14"></ellipse>
-        <ellipse rx="430" ry="210" stroke="url(#ring-b)" stroke-width="10"></ellipse>
-        <ellipse rx="520" ry="255" stroke="url(#ring-a)" stroke-width="8"></ellipse>
-        <ellipse rx="595" ry="292" stroke="url(#ring-b)" stroke-width="6"></ellipse>
+        <g filter="url(#ring-glow)">
+          <ellipse rx="330" ry="160" stroke="url(#ring-a)" stroke-width="14"></ellipse>
+          <ellipse rx="430" ry="210" stroke="url(#ring-b)" stroke-width="10"></ellipse>
+          <ellipse rx="520" ry="255" stroke="url(#ring-a)" stroke-width="8"></ellipse>
+          <ellipse rx="595" ry="292" stroke="url(#ring-b)" stroke-width="6"></ellipse>
+        </g>
       </svg>
       <div class="lockup-wrap">
         <h1 class="display lockup" data-echo={hero.h1}>{hero.h1}</h1>
@@ -558,7 +569,8 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
 
       .slide {
         --field-zone: 9rem;
-        min-block-size: 36rem;
+        /* One shared slide height (above the tallest copy) so the stagger reads as dealt, not ragged. */
+        min-block-size: 38rem;
       }
 
       /* Stagger the line-up so it reads as three slides, not a card grid. */
@@ -656,15 +668,12 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
     }
 
     @media (min-width: 1024px) {
-      /* Desktop: runs from the viewport's left edge to the receipt's middle, under the caption's black. */
+      /* Desktop: a full-bleed horizon band the receipt stands on, rising under the caption's black. */
       .example :global(.example-field) {
-        inset-inline: calc((100% - 100vw) / 2) calc(var(--gutter) + 260px);
-        inset-block: 52% var(--space-xl);
+        inset-inline: calc((100% - 100vw) / 2);
+        inset-block: 46% 0;
         block-size: auto;
-        mask-image:
-          linear-gradient(to bottom, transparent, #000 40%, #000 80%, transparent),
-          linear-gradient(to right, #000 75%, transparent);
-        mask-composite: intersect;
+        mask-image: linear-gradient(to bottom, transparent, #000 35%, #000 70%, transparent);
       }
     }
 
