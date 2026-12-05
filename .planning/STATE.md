@@ -4,9 +4,9 @@ milestone: v1.0
 current_phase: "01.2"
 current_phase_name: "Site revamp: owner-chosen direction"
 status: executing
-stopped_at: Completed 01.2-08-PLAN.md
-last_updated: "2026-12-05T21:33:51.294Z"
-state_head: 5705af0d0081087e00610ca19eebb35712fe71f9
+stopped_at: Awaiting owner Wave A review (Plan 09 Task 3)
+last_updated: "2026-12-05T22:36:02.692Z"
+state_head: 9ceb1d5882a610ee8e75102ca2cd4a0c8b07aa2d
 progress:
   total_phases: 6
   completed_phases: 1
@@ -28,10 +28,11 @@ See `.planning/PROJECT.md` for product decisions, `.planning/REQUIREMENTS.md` fo
 
 Phase: 01.2 (Site revamp: owner-chosen direction) — EXECUTING
 Plan: 9 of 15
-Status: Ready to execute
+Status: Awaiting owner Wave A review (Plan 09 Task 3); Wave B waits for approval
 
 ## Next Action
 
+0. **Plan 09 Task 3 (owner stop, blocking-human):** the Wave A home is fixed, re-checked and served at `http://10.0.10.212:4322/` (shots in `.impeccable/review/v3/a/relay/`). Waiting for the owner's verdict and answers a-d; the page still reads black at desktop (O1). Do not start Wave B or approve on the owner's behalf. Details: `01.2-09-SUMMARY.md`.
 1. **Phase 01.2 Step 1:** build three direction mockups (Dark editorial, Ambient canvas, Bento board) at `.planning/sketches/001-direction-options/`. Each gets fresh Refero references (none from 01.1, and not Partiful, Frame.io or Bento), its own `references/` art set (at least 3 families, new `art-crops.py` entries) and a DRAFT copy deck. Pre-check each with an isolated Impeccable critique plus the anti-stripe and contrast checks, then **stop for the owner**: serve on `10.0.10.212:4323`, share 1440/390 shots and the reference lists.
 2. Then Step 2 (discuss, variant sketches `002-*`, UI-SPEC, copy re-baseline) and Step 3 (plan and execute Waves A and B, each ending at an owner stop). The plan is in the 2026-12-05 decision below.
 3. Phase 2 stays on hold until the owner approves 01.2. Phases 2–4 must be **re-researched for Workers** at plan time; the pre-Workers research at `.planning/research/pre-workers/` is input only.
@@ -120,9 +121,9 @@ Name Toolify / `toolify.services`. Order: landing → finder (launches alone) �
 
 ## Session
 
-**Last session:** 2026-12-05T21:33:51.167Z
-**Stopped at:** Completed 01.2-08-PLAN.md
-**Resume file:** None
+**Last session:** 2026-12-05T22:35:51.817Z
+**Stopped at:** Awaiting owner Wave A review (Plan 09 Task 3)
+**Resume file:** .planning/phases/01.2-site-revamp-owner-chosen-direction/01.2-09-SUMMARY.md
 
 ## Accumulated Context
 
