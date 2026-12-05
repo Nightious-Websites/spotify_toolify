@@ -346,6 +346,26 @@ picture.field.backdrop {
   }
 }
 
+.world-step-1 {
+  --spill: #9d94f3;
+  --art-pos: 50% 50%;
+}
+
+.world-step-2 {
+  --spill: #79c2e2;
+  --art-pos: 50% 50%;
+}
+
+.world-step-3 {
+  --spill: #5f5ebf;
+  --art-pos: 50% 50%;
+}
+
+.world-ticker {
+  --spill: #e97563;
+  --art-pos: 50% 50%;
+}
+
 /* Skip link */
 .skip-link:not(:focus) {
   position: absolute;
