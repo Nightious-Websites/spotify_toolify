@@ -88,7 +88,7 @@ Plans:
 
 **Requirements:** HOME-01, BRAND-01 (design revamp; no new requirements). **UI hint:** yes.
 **Depends on:** Phase 1
-**Plans:** 7/15 plans executed
+**Plans:** 8/15 plans executed
 
 Plans:
 **Wave 1**
@@ -113,7 +113,7 @@ Plans:
 - [x] 01.2-07-PLAN.md — Hardened anti-stripe gate, suite wiring, V3 contrast, full Wave A suite green
 
 **Wave 8** *(blocked on Wave 7 completion)*
-- [ ] 01.2-08-PLAN.md — Two-step copy re-baseline, review evidence, Wave A reviewer batch (orchestrator)
+- [x] 01.2-08-PLAN.md — Two-step copy re-baseline, review evidence, Wave A reviewer batch (orchestrator)
 
 **Wave 9** *(blocked on Wave 8 completion)*
 - [ ] 01.2-09-PLAN.md — Wave A fix batch, reviewer re-check, owner live review (blocking)
