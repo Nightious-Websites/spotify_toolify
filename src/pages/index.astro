@@ -244,12 +244,23 @@ const stepArtBottom = ['ripple', 'pulse', 'drift'] as const;
       vector-effect: non-scaling-stroke;
     }
 
+    /* Phones show a narrow slice of each band; frame it on a contour edge, not the soft middle. */
+    @media (max-width: 767px) {
+      .hero :global(.hero-field--bottom img) {
+        object-position: 18% 50%;
+      }
+
+      .trust-band :global(.trust-field img) {
+        object-position: 60% 50%;
+      }
+    }
+
     @media (min-width: 768px) {
       .rings {
         inline-size: max(68rem, 130%);
         block-size: auto;
         /* Soft-edged hole so the fade doesn't draw a dark ring of its own. */
-        mask-image: radial-gradient(40rem 17rem at 50% 50%, transparent 55%, #000 100%);
+        mask-image: radial-gradient(46rem 22rem at 50% 50%, transparent 62%, #000 100%);
       }
     }
 
