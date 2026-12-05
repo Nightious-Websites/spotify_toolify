@@ -524,7 +524,10 @@ const stepPlates = [
       margin-block-end: var(--space-md);
     }
 
+    /* The page-level .unit (Exhibit A's grid wrapper) also matches the poster unit; reset it so "days" stays on the figure's line. */
     .fig .unit {
+      display: inline;
+      margin-block-start: 0;
       margin-inline-start: 0.15em;
     }
 
@@ -635,7 +638,8 @@ const stepPlates = [
     .chips {
       display: flex;
       flex-wrap: wrap;
-      gap: var(--space-sm);
+      /* 16px: a focused chip's 3px ring at a 2px offset ends 5px out, so a neighbour's border no longer sits at the ring's edge. */
+      gap: var(--space-md);
       margin: var(--space-sm) 0 0;
       padding: 0;
       list-style: none;

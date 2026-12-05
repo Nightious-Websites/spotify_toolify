@@ -2,7 +2,8 @@
 # Glass wave suite: build, run the static gate, serve the built site with `wrangler dev` (public/_headers,
 # so the CSP is applied; astro dev applies neither the CSP nor the build's -webkit- prefixing, RESEARCH Pitfall 7),
 # then run the rendered checks. Local only: Turnstile test keys, no login, no deploy.
-#   bash scripts/glass-suite.sh [--wave A|B] [--checks layout,contrast,scroll] [--routes /,/remove]
+#   bash scripts/glass-suite.sh [--wave A|B] [--checks layout,contrast,scroll,stripes] [--routes /,/remove]
+# --routes applies to layout, contrast and scroll; stripes ignores it (the family minimum differs per route).
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
@@ -10,7 +11,7 @@ TEST_SECRET=1x0000000000000000000000000000000AA
 SERVER_PID=""
 LOG=$(mktemp)
 WAVE=A
-CHECKS=layout,contrast,scroll
+CHECKS=layout,contrast,scroll,stripes
 ROUTES=""
 
 fail() { echo "FAIL: $*" >&2; exit 1; }
@@ -25,7 +26,7 @@ while [ $# -gt 0 ]; do
 done
 case "$WAVE" in A|B) ;; *) fail "--wave must be A or B" ;; esac
 for c in ${CHECKS//,/ }; do
-  case "$c" in layout|contrast|scroll) ;; *) fail "unknown check $c (layout, contrast, scroll)" ;; esac
+  case "$c" in layout|contrast|scroll|stripes) ;; *) fail "unknown check $c (layout, contrast, scroll, stripes)" ;; esac
 done
 
 if [ "$WAVE" = B ]; then
@@ -79,6 +80,11 @@ for c in ${CHECKS//,/ }; do
     layout) node scripts/glass-layout.cjs --base "$BASE" --routes "${ROUTES:-$RENDER_ROUTES}" ;;
     contrast) node scripts/glass-contrast.cjs --base "$BASE" --wave "$WAVE" --routes "${ROUTES:-$RENDER_ROUTES}" ;;
     scroll) node scripts/glass-scroll.cjs --base "$BASE" --routes "${ROUTES:-$SCROLL_ROUTES}" ;;
+    stripes)
+      node scripts/layout-stripes.cjs --base "$BASE" --routes / --families 6
+      if [ "$WAVE" = B ]; then
+        node scripts/layout-stripes.cjs --base "$BASE" --routes /remove,/privacy,/terms,/no-such-page --families 3
+      fi ;;
   esac
 done
 

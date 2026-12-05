@@ -242,6 +242,11 @@ const DEPTH = {
   // The first step is the masthead, text over void with nothing lit until the plates start; the last is the footer, text on void.
   first: { voidRun: { 1440: 425, 390: 350 } },
   last: { nonVoid: { 390: 0.04 }, voidRun: { 390: 340 }, hueBins: 1 },
+  // Plan 01.2-07: the poster-unit fix ("days" no longer stacks letter by letter) shortened the home, which moved the half-viewport
+  // grid onto the exhibit windows. Exhibit A is the page's only candlelight (UI-SPEC), so a window inside it holds one hue; at 390 one
+  // window is the receipt's lower edge, its glow and the next chapter's text-hidden heading. Before: hue bins 2 and non-void 15% (390)
+  // everywhere. After: only steps whose middle sits in ch-exhibit use 1 bin and 14% (390).
+  exhibit: { nonVoid: { 390: 0.14 }, hueBins: 1 },
   lit: 0.012,      // a pixel at or above this is not void
   voidLum: 0.006,  // a row is void when 97% of its pixels sit below this
   voidRowShare: 0.97,
@@ -293,7 +298,7 @@ const chapterAtMid = () => {
   return 'gap';
 };
 
-// Failures of one step against the frozen thresholds, [] when it passes. pos is 'first', 'last' or 'mid'.
+// Failures of one step against the frozen thresholds, [] when it passes. pos is 'first', 'last', 'exhibit' or 'mid'.
 function depthJudge(m, w, pos = 'mid') {
   const bad = [], nv = depthTh(pos, 'nonVoid', w), hb = depthTh(pos, 'hueBins', w), vr = depthTh(pos, 'voidRun', w);
   if (m.nonVoid < nv) bad.push(`non-void ${(m.nonVoid * 100).toFixed(1)}% (at least ${nv * 100}%)`);
@@ -358,7 +363,8 @@ async function depthRun(browser, a, route, w) {
     mins.nonVoid = Math.min(mins.nonVoid, m.nonVoid); mins.huesOk = Math.min(mins.huesOk, m.huesOk);
     mins.voidRun = Math.max(mins.voidRun, m.voidRun); mins.ground = Math.min(mins.ground, m.ground);
     const ch = await page.evaluate(chapterAtMid);
-    const bad = depthJudge(m, w, y === ys[0] ? 'first' : y === ys[ys.length - 1] ? 'last' : 'mid');
+    const pos = y === ys[0] ? 'first' : y === ys[ys.length - 1] ? 'last' : ch === 'ch-exhibit' ? 'exhibit' : 'mid';
+    const bad = depthJudge(m, w, pos);
     res.push([bad.length === 0, `${at}: depth step y=${y} (${ch}): non-void ${(m.nonVoid * 100).toFixed(1)}%, hue bins ${m.huesOk}, void run ${m.voidRun}px${bad.length ? ` FAILS ${bad.join('; ')}` : ''}`]);
   }
   res.push([mins.ground <= DEPTH.ground, `${at}: depth ground after grain: quietest 24px patch ${mins.ground.toFixed(4)}, at most ${DEPTH.ground} (#0b0b0e)`]);

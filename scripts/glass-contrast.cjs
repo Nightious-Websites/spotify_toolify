@@ -8,7 +8,7 @@ const fs = require('fs');
 const path = require('path');
 const B = require('./lib/browser.cjs');
 
-const VIEWPORTS = [{ width: 390, height: 844 }, { width: 1440, height: 900 }];
+const VIEWPORTS = [{ width: 320, height: 844 }, { width: 390, height: 844 }, { width: 1440, height: 900 }];
 const GREEN_MAX = 0.015; // D-07
 const TARGET = { body: 4.5, large: 3, icon: 3, ring: 3 };
 
@@ -18,7 +18,7 @@ const hideCss = (sel) => {
   const all = sel.split(',').map((s) => s.trim());
   // Pseudo-elements too: an echo or outline drawn by ::before is a glyph, not a background.
   const t = [...all, ...all.map((s) => `${s} *`), ...all.map((s) => `${s}::before, ${s}::after, ${s} *::before, ${s} *::after`)].join(', ');
-  return `${t} { color: transparent !important; text-shadow: none !important; -webkit-text-stroke: 0 !important; caret-color: transparent !important; }
+  return `${t} { color: transparent !important; transition: none !important; text-shadow: none !important; -webkit-text-stroke: 0 !important; caret-color: transparent !important; }
 ${all.map((s) => `${s} svg`).join(', ')} { visibility: hidden !important; }`;
 };
 // The art behind a panel: the surface's own glass layers removed. Green share is judged here, because the
@@ -73,6 +73,9 @@ function collect({ sel, forced }) {
       const p = n.parentElement;
       const cs = getComputedStyle(p);
       if (cs.visibility !== 'visible' || cs.display === 'none') return;
+      // Visually hidden text (.sr-only: a 1px clipped box) paints no glyph, so there is no pixel to judge.
+      const pb = p.getBoundingClientRect();
+      if (p.closest('.sr-only') || pb.width < 2 || pb.height < 2) return;
       const rg = document.createRange();
       rg.selectNodeContents(n);
       if (![...rg.getClientRects()].some((q) => q.width >= 2 && q.height >= 2)) return;
@@ -87,7 +90,8 @@ function collect({ sel, forced }) {
       if (q.width < 2 || q.height < 2 || getComputedStyle(svg).visibility !== 'visible') return;
       const d = svg.querySelector('path,circle,rect,line,polyline,polygon') || svg;
       const cs = getComputedStyle(d);
-      const color = (cs.fill !== 'none' && norm(cs.fill)) || (cs.stroke !== 'none' && norm(cs.stroke)) || norm(getComputedStyle(svg).color);
+      // Forced colours repaint currentColor with the forced `color`, while getComputedStyle(fill) keeps the authored value.
+      const color = (forced && norm(getComputedStyle(svg).color)) || (cs.fill !== 'none' && norm(cs.fill)) || (cs.stroke !== 'none' && norm(cs.stroke)) || norm(getComputedStyle(svg).color);
       if (!color || color[3] === 0) return;
       res.items.push({ s: i, ord, kind: 'icon', color, css: '', precise: tilted(svg), bg: forced ? bgOf(svg.parentElement) : null, role: 'icon', large: false, text: 'svg.icon' });
     });
@@ -112,7 +116,10 @@ function geom({ sel, s, wanted }) {
     rg.selectNodeContents(tn[w.ord]);
     return [...rg.getClientRects()].filter((q) => q.width >= 2 && q.height >= 2).map(rect);
   });
-  return { sy: scrollY, W: innerWidth, H: innerHeight, surface: rect(el.getBoundingClientRect()), items };
+  // A sticky or fixed rail paints over whatever scrolls under it; pixels there are the rail's, not the surface's.
+  const rail = [...document.querySelectorAll('.glass-1')].find((e) => /^(sticky|fixed)$/.test(getComputedStyle(e).position));
+  const lid = rail && !rail.contains(el) && !el.contains(rail) ? rail.getBoundingClientRect().bottom : 0;
+  return { sy: scrollY, W: innerWidth, H: innerHeight, lid, surface: rect(el.getBoundingClientRect()), items };
 }
 
 // Show one item's glyphs (inline !important beats the hide sheet) so a visible/hidden pair isolates them.
@@ -131,13 +138,20 @@ function showItem({ sel, s, ord, kind, css, on }) {
 }
 
 const settle = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+// Colour transitions are kept under reduced motion; wait them out so a glyph colour is read at rest, not mid-fade.
+const quiet = async () => {
+  const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  await frame();
+  await Promise.all(document.getAnimations().filter((a) => a instanceof CSSTransition).map((a) => a.finished.catch(() => {})));
+  await frame();
+};
 
 /* ---- node side ---- */
 
 const hex = (c) => `#${c.slice(0, 3).map((v) => v.toString(16).padStart(2, '0')).join('')}${c[3] < 1 ? `@${c[3].toFixed(2)}` : ''}`;
 const over = (c, p) => [0, 1, 2].map((k) => c[3] * c[k] + (1 - c[3]) * p[k]);
-const inter = (r, W, H) => {
-  const x0 = Math.max(0, r.x), y0 = Math.max(0, r.y), x1 = Math.min(W, r.x + r.w), y1 = Math.min(H, r.y + r.h);
+const inter = (r, W, H, lid = 0) => {
+  const x0 = Math.max(0, r.x), y0 = Math.max(lid, r.y), x1 = Math.min(W, r.x + r.w), y1 = Math.min(H, r.y + r.h);
   return Math.max(0, x1 - x0) * Math.max(0, y1 - y0);
 };
 
@@ -169,6 +183,7 @@ async function glyphExtremes(page, decoder, { sel, s, it, rects, g }) {
 async function measure(page, decoder, { sel, forced, green, tag }) {
   const rows = [];
   const add = (r) => rows.push({ ...tag, ...r });
+  await page.evaluate(quiet);
   const meta = await page.evaluate(collect, { sel, forced });
   if (meta.surfaces.length === 0) {
     add({ surface: '(none)', role: 'surfaces present', colour: '-', worst: '-', ratio: '0', target: '>=1', ok: false });
@@ -201,24 +216,26 @@ async function measure(page, decoder, { sel, forced, green, tag }) {
     const H = await page.evaluate(() => innerHeight);
     const g0 = await page.evaluate(geom, { sel, s: sf.i, wanted: [] });
     const topPage = g0.surface.y + g0.sy;
-    const stepPx = Math.max(100, H - 100);
-    const steps = Math.ceil(Math.max(0, sf.h + 48 - H) / stepPx) + 1;
+    const lid0 = g0.lid;
+    const stepPx = Math.max(100, H - 100 - lid0);
+    const steps = Math.ceil(Math.max(0, sf.h + 48 + lid0 - H) / stepPx) + 1;
     for (let k = 0; k < steps; k++) {
-      await page.evaluate(([y]) => window.scrollTo({ top: y, behavior: 'instant' }), [Math.max(0, topPage - 24) + k * stepPx]);
+      await page.evaluate(([y]) => window.scrollTo({ top: y, behavior: 'instant' }), [Math.max(0, topPage - 24 - lid0) + k * stepPx]);
       await page.evaluate(settle);
       const todo = items.map((it, n) => ({ it, n })).filter(({ n }) => !done.has(n));
       const g = await page.evaluate(geom, { sel, s: sf.i, wanted: todo.map(({ it }) => ({ kind: it.kind, ord: it.ord })) });
       const img = await shot();
       for (const [j, { it, n }] of todo.entries()) {
         const rects = g.items[j];
-        const area = rects.reduce((a, r) => a + r.w * r.h, 0), seen = rects.reduce((a, r) => a + inter(r, g.W, g.H), 0);
+        const area = rects.reduce((a, r) => a + r.w * r.h, 0), seen = rects.reduce((a, r) => a + inter(r, g.W, g.H, g.lid), 0);
         if (!rects.length || seen < 0.6 * area) continue; // off screen at this step; a later step may see it
         done.add(n);
         let lo = null, hi = null;
         if (it.precise) ({ lo, hi } = await glyphExtremes(page, decoder, { sel, s: sf.i, it, rects, g }));
         if (!lo) {
           for (const r of rects) {
-            const e = B.extremes(img, r);
+            const cut = Math.max(0, g.lid - r.y); // the part under the rail is the rail's pixels
+            const e = B.extremes(img, { ...r, y: r.y + cut, h: r.h - cut });
             if (!e) continue;
             if (!lo || e.min.l < lo.l) lo = e.min;
             if (!hi || e.max.l > hi.l) hi = e.max;
@@ -262,7 +279,7 @@ async function focusPass(page, decoder, sel, tag) {
   await page.evaluate(() => { window.__seen = new WeakSet(); document.activeElement && document.activeElement.blur(); window.scrollTo(0, 0); });
   for (let n = 0; n < 200; n++) {
     await page.keyboard.press('Tab');
-    await page.evaluate(settle);
+    await page.evaluate(quiet);
     const f = await page.evaluate((s) => {
       const el = document.activeElement;
       if (!el || el === document.body) return { stop: true };
@@ -270,7 +287,8 @@ async function focusPass(page, decoder, sel, tag) {
       window.__seen.add(el);
       const inside = el.closest(s);
       if (!inside) return { skip: true };
-      const q = el.getBoundingClientRect(), cs = getComputedStyle(el);
+      // A link that wraps is outlined per line fragment: judge the first fragment, not the box that spans both.
+      const q = el.getClientRects()[0] || el.getBoundingClientRect(), cs = getComputedStyle(el);
       return { label: `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''} in ${inside.tagName.toLowerCase()}.${[...inside.classList].slice(0, 3).join('.')}`, x: q.left, y: q.top, w: q.width, h: q.height, ow: parseFloat(cs.outlineWidth) || 0, oo: parseFloat(cs.outlineOffset) || 0, os: cs.outlineStyle, W: innerWidth, H: innerHeight };
     }, sel);
     if (f.stop) break;
@@ -283,6 +301,7 @@ async function focusPass(page, decoder, sel, tag) {
     await page.evaluate(settle);
     const bg = await B.decodePng(decoder, await page.screenshot());
     await hide.evaluate((e) => e.remove());
+    await page.evaluate(quiet);
     const ringD = f.oo + f.ow / 2, outD = Math.max(f.oo + f.ow, 6) + 2;
     const cx = f.x + f.w / 2, cy = f.y + f.h / 2;
     const pts = [
@@ -375,7 +394,8 @@ async function selfCheck() {
 
 async function run(a) {
   const routes = a.routes || (a.wave === 'B' ? ['/', '/remove', '/privacy', '/terms', '/no-such-page'] : ['/']);
-  const sel = a.wave === 'B' ? '.glass-1, .glass-2, .glass-3, .panel' : '.glass-1, .glass-2, .glass-3';
+  const V3 = '.glass-1, .glass-2, .glass-3, .tile, .r-quote, .plate-caption, .ch, .site-footer';
+  const sel = a.wave === 'B' ? `${V3}, .panel` : V3;
   const browser = await B.launch();
   const decoder = await (await B.context(browser, {})).newPage();
   const all = [];

@@ -153,7 +153,7 @@ async function run(base, routes, minFamilies) {
       ]);
       scrollTo(0, 0);
     });
-    await page.waitForLoadState('networkidle');
+    // No networkidle wait: the Turnstile widget keeps requests open, so it never settles; every <img> is awaited above.
     for (const [ok, msg] of judge(await page.evaluate(scan, GROUND), minFamilies)) r.check(ok, `${route} ${w}: ${msg}`);
     await ctx.close();
   }
