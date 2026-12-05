@@ -114,8 +114,8 @@ const overflow = () => ({ doc: document.documentElement.scrollWidth, body: docum
 
 /* ---- node side ---- */
 
-async function open(browser, a, route, w, { reduced, csp, fonts }) {
-  const ctx = await B.context(browser, { viewport: { width: w, height: heightFor(w) }, reducedMotion: reduced ? 'reduce' : 'no-preference' });
+async function open(browser, a, route, w, { reduced, csp, fonts, bypass }) {
+  const ctx = await B.context(browser, { viewport: { width: w, height: heightFor(w) }, reducedMotion: reduced ? 'reduce' : 'no-preference', bypassCSP: !!bypass });
   await ctx.addInitScript(initProbes);
   // D-05: withhold every font file for `fonts` ms, then release it, so the swap happens late and is measured.
   if (fonts) await ctx.route('**/*.woff2', async (r) => { await new Promise((x) => setTimeout(x, fonts)); await r.continue().catch(() => {}); });
@@ -125,7 +125,7 @@ async function open(browser, a, route, w, { reduced, csp, fonts }) {
   const resp = await page.goto(a.base + route, { waitUntil: 'load' });
   const status = resp ? resp.status() : 0;
   if (status >= 400 && !(status === 404 && route === '/no-such-page')) throw new Error(`${route} answered ${status}`);
-  await B.rest(page, fonts ? fonts + 1500 : csp ? 5500 : 1500);
+  await B.rest(page, fonts ? fonts + 1500 : csp || bypass ? 5500 : 1500);
   return { ctx, page, consoleCsp };
 }
 
@@ -222,6 +222,159 @@ async function fontSwapRun(browser, a, route, w) {
   return [[swapOk(cls), `${route} ${w}x${heightFor(w)}: font swap: layout shift ${cls} with fonts withheld 3 s (at most ${SWAP_CLS_MAX})`]];
 }
 
+/* ---- depth gate (D-02, UI-SPEC "Depth gate"): the owner's "the entire page is black", measured on rendered pixels ---- */
+
+// Frozen after the first render of the finished home (2026-12-05, Plan 01.2-06). Never loosen one to pass a chapter step:
+// fix the chapter inside D-02 instead (executor rule 4). First-render values, every step measured with all text hidden:
+//   1440x900, 14 steps: non-void 14.4% (y=4500) to 36.3%, void run 63 to 416px (y=0, the masthead), hue bins at 0.3% 2 to 7, ground .0016,
+//                       weakest glow a .0174, b .0153, c .0086.
+//   390x844, 16 steps:  non-void 4.7% (y=6127, the footer) to 64.7%, 16.0% without it; void run 48 to 344px (y=0), 283px without it;
+//                       hue bins at 0.3% 1 (footer only) to 7; ground .0022; weakest glow a .0173, b .0158 (c: no tier-C plate on screen at 390).
+// Calibrated against the UI-SPEC starting values (all flagged for the owner stop): the shots hide every glyph, so each heading
+// and deck block (150 to 420px) counts as void, which the starting values (18/22%, 260/220px) did not allow for; hueShare 1% -> 0.3%
+// (the exhibit step holds one warm light by design); the two bento plates went up one tier (knit B->A, charms C->B).
+const DEPTH = {
+  nonVoid: { 1440: 0.14, 390: 0.15 }, // share of pixels at or above `lit` (UI-SPEC start .18 / .22)
+  hueBins: 2, hueShare: 0.003,        // at least 2 of twelve 30-degree bins each holding 0.3% of the viewport (start 1%)
+  voidRun: { 1440: 385, 390: 290 },   // longest run of void rows, px (start 260 / 220)
+  ground: 0.0042,                     // #0b0b0e: plain-void patch after grain
+  glow: { a: 0.008, b: 0.008, c: 0.005 }, // luminance 24px under a plate, by tier
+  // The first step is the masthead, text over void with nothing lit until the plates start; the last is the footer, text on void.
+  first: { voidRun: { 1440: 425, 390: 350 } },
+  last: { nonVoid: { 390: 0.04 }, voidRun: { 390: 340 }, hueBins: 1 },
+  lit: 0.012,      // a pixel at or above this is not void
+  voidLum: 0.006,  // a row is void when 97% of its pixels sit below this
+  voidRowShare: 0.97,
+  sat: 0.25,       // hue presence counts only lit pixels: the void #08080b is itself HSV saturation .27
+};
+const depthTh = (pos, k, w) => { const pick = (v) => (v !== null && typeof v === 'object' ? v[w] : v); const o = DEPTH[pos] && DEPTH[pos][k] !== undefined ? pick(DEPTH[pos][k]) : undefined; return o !== undefined ? o : pick(DEPTH[k]); };
+// Hides every glyph and icon without changing layout, so the shot holds only grounds, plates, tiles and light (RESEARCH P6).
+const DEPTH_HIDE = '*, ::before, ::after { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; caret-color: transparent !important; } svg.icon { visibility: hidden !important; }';
+const LIN = Float32Array.from({ length: 256 }, (_, i) => B.lin(i));
+const pxLum = (d, p) => 0.2126 * LIN[d[p]] + 0.7152 * LIN[d[p + 1]] + 0.0722 * LIN[d[p + 2]];
+
+// Non-void share, hue bins and longest void run of one viewport screenshot, plus the quietest 24px patch (mean luminance).
+function depthMetrics(img) {
+  const { width: W, height: H, data: d } = img;
+  const L = new Float32Array(W * H), bins = new Array(12).fill(0);
+  let lit = 0;
+  for (let i = 0, p = 0; i < W * H; i++, p += 4) {
+    const l = pxLum(d, p); L[i] = l;
+    if (l < DEPTH.lit) continue;
+    lit++;
+    const r = d[p] / 255, g = d[p + 1] / 255, b = d[p + 2] / 255, mx = Math.max(r, g, b), df = mx - Math.min(r, g, b);
+    if (df / mx <= DEPTH.sat) continue;
+    let h = mx === r ? ((g - b) / df) % 6 : mx === g ? (b - r) / df + 2 : (r - g) / df + 4;
+    h = (h * 60 + 360) % 360;
+    bins[Math.min(11, Math.floor(h / 30))]++;
+  }
+  let run = 0, voidRun = 0;
+  for (let y = 0; y < H; y++) {
+    let n = 0;
+    for (let x = 0; x < W; x++) if (L[y * W + x] < DEPTH.voidLum) n++;
+    if (n >= DEPTH.voidRowShare * W) { run++; voidRun = Math.max(voidRun, run); } else run = 0;
+  }
+  let ground = Infinity;
+  for (let y = 0; y + 24 <= H; y += 12) for (let x = 0; x + 24 <= W; x += 12) {
+    let sum = 0;
+    for (let j = 0; j < 24; j++) for (let i = 0; i < 24; i++) sum += L[(y + j) * W + x + i];
+    ground = Math.min(ground, sum / 576);
+  }
+  return { nonVoid: lit / (W * H), huesOk: bins.filter((n) => n / (W * H) >= DEPTH.hueShare).length, voidRun, ground };
+}
+
+// The chapter under the middle of the viewport: the `ch-*` class of the section, `footer`, or `gap`.
+const chapterAtMid = () => {
+  const mid = innerHeight / 2;
+  for (const e of document.querySelectorAll('section.ch, footer')) {
+    const r = e.getBoundingClientRect();
+    if (r.top <= mid && r.bottom > mid) return [...e.classList].find((c) => /^ch-/.test(c)) || e.tagName.toLowerCase();
+  }
+  return 'gap';
+};
+
+// Failures of one step against the frozen thresholds, [] when it passes. pos is 'first', 'last' or 'mid'.
+function depthJudge(m, w, pos = 'mid') {
+  const bad = [], nv = depthTh(pos, 'nonVoid', w), hb = depthTh(pos, 'hueBins', w), vr = depthTh(pos, 'voidRun', w);
+  if (m.nonVoid < nv) bad.push(`non-void ${(m.nonVoid * 100).toFixed(1)}% (at least ${nv * 100}%)`);
+  if (m.huesOk < hb) bad.push(`${m.huesOk} hue bin(s) at ${DEPTH.hueShare * 100}% (at least ${hb})`);
+  if (m.voidRun > vr) bad.push(`void run ${m.voidRun}px (at most ${vr})`);
+  return bad;
+}
+
+// Median luminance of the 9x9 block centred on (x, y) of a decoded screenshot.
+function medianLum(img, x, y) {
+  const v = [];
+  for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) {
+    const px = Math.min(img.width - 1, Math.max(0, Math.round(x) + i)), py = Math.min(img.height - 1, Math.max(0, Math.round(y) + j));
+    v.push(pxLum(img.data, (py * img.width + px) * 4));
+  }
+  return v.sort((a, b) => a - b)[40];
+}
+
+const plateTier = (cls) => (/\bplate-c\b/.test(cls) ? 'c' : /\bplate-b\b/.test(cls) ? 'b' : 'a');
+// Visible plates in page coordinates, with their centre and bottom edge (display:none plates are skipped).
+// `covered` is true when the sample point lies on a glass surface that overlaps the plate by design: the glass tint, not the spill, is what is on screen there.
+const plateRects = (sel) => {
+  const glass = [...document.querySelectorAll(sel)].map((g) => g.getBoundingClientRect());
+  return [...document.querySelectorAll('.plate')].map((e) => {
+    const r = e.getBoundingClientRect(), cx = r.left + r.width / 2, by = r.bottom + 24;
+    return { cls: String(e.className), cx: cx + scrollX, bottom: r.bottom + scrollY, w: r.width, h: r.height, covered: glass.some((g) => cx >= g.left && cx <= g.right && by >= g.top && by <= g.bottom) };
+  }).filter((p) => p.w > 0 && p.h > 0);
+};
+
+// Glow-present per plate: scroll the point 24px under the plate's bottom edge to mid-viewport, shoot, take the 9x9 median.
+async function glowChecks(page, W, H) {
+  const out = [];
+  const maxY = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+  const rects = await page.evaluate(plateRects, SEL);
+  for (const [i, p] of rects.entries()) {
+    const target = Math.min(maxY, Math.max(0, p.bottom + 24 - H / 2));
+    await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), target);
+    await page.waitForTimeout(400);
+    const sy = await page.evaluate(() => scrollY);
+    const img = await B.decodePng(page, await page.screenshot());
+    const tier = plateTier(p.cls);
+    out.push({ n: i + 1, cls: p.cls.replace(/\s+/g, '.'), tier, covered: p.covered, lum: medianLum(img, p.cx, p.bottom + 24 - sy), y: Math.round(p.bottom) });
+  }
+  return out;
+}
+
+const f4 = (v) => (Number.isFinite(v) ? v.toFixed(4) : 'n/a');
+
+async function depthRun(browser, a, route, w) {
+  const res = [];
+  const H = heightFor(w), at = `${route} ${w}x${H}`;
+  const { ctx, page } = await open(browser, a, route, w, { reduced: false, bypass: true });
+  await page.addStyleTag({ content: DEPTH_HIDE });
+  const total = await page.evaluate(() => document.documentElement.scrollHeight);
+  const maxY = total - H;
+  const ys = []; for (let y = 0; y < maxY; y += H / 2) ys.push(Math.round(y)); ys.push(maxY);
+  const mins = { nonVoid: 1, huesOk: 12, voidRun: 0, ground: Infinity };
+  for (const y of ys) {
+    await page.evaluate((v) => window.scrollTo({ top: v, behavior: 'instant' }), y);
+    await page.waitForTimeout(500);
+    const m = depthMetrics(await B.decodePng(page, await page.screenshot()));
+    mins.nonVoid = Math.min(mins.nonVoid, m.nonVoid); mins.huesOk = Math.min(mins.huesOk, m.huesOk);
+    mins.voidRun = Math.max(mins.voidRun, m.voidRun); mins.ground = Math.min(mins.ground, m.ground);
+    const ch = await page.evaluate(chapterAtMid);
+    const bad = depthJudge(m, w, y === ys[0] ? 'first' : y === ys[ys.length - 1] ? 'last' : 'mid');
+    res.push([bad.length === 0, `${at}: depth step y=${y} (${ch}): non-void ${(m.nonVoid * 100).toFixed(1)}%, hue bins ${m.huesOk}, void run ${m.voidRun}px${bad.length ? ` FAILS ${bad.join('; ')}` : ''}`]);
+  }
+  res.push([mins.ground <= DEPTH.ground, `${at}: depth ground after grain: quietest 24px patch ${mins.ground.toFixed(4)}, at most ${DEPTH.ground} (#0b0b0e)`]);
+  const glow = await glowChecks(page, w, H);
+  const weakest = { a: Infinity, b: Infinity, c: Infinity };
+  for (const g of glow) {
+    if (g.covered) { res.push([true, `${at}: depth glow ${g.n} (${g.cls}, tier ${g.tier}) 24px under y=${g.y}: point lies on an overlapping glass surface (luminance ${g.lum.toFixed(4)}), not judged`]); continue; }
+    weakest[g.tier] = Math.min(weakest[g.tier], g.lum);
+    res.push([g.lum >= DEPTH.glow[g.tier], `${at}: depth glow ${g.n} (${g.cls}, tier ${g.tier}) 24px under y=${g.y}: luminance ${g.lum.toFixed(4)}, at least ${DEPTH.glow[g.tier]}`]);
+  }
+  res.push([glow.length > 0, `${at}: depth glow checked on ${glow.length} plate(s)`]);
+  res.push([true, `${at}: depth measured over ${ys.length} steps: min non-void ${(mins.nonVoid * 100).toFixed(1)}%, min hue bins ${mins.huesOk}, max void run ${mins.voidRun}px, ground ${mins.ground.toFixed(4)}, weakest glow a ${f4(weakest.a)} b ${f4(weakest.b)} c ${f4(weakest.c)}`]);
+  await ctx.close();
+  return res;
+}
+
 /* ---- self-check ---- */
 
 const SELF_HTML = `<!doctype html><meta charset="utf-8"><style>
@@ -249,6 +402,14 @@ const SELF_DENSE = `<!doctype html><meta charset="utf-8"><style>
   #g-rail { backdrop-filter: none; background: #08080b; }
 }
 </style><div id="g-ignore" class="glass-2">ignores the feature</div><div id="g-obey" class="glass-2">obeys</div><div id="g-rail" class="glass-1">rail</div>`;
+
+const PLATE_CSS = `.plate { margin: 0; position: absolute; top: 200px; width: 300px; height: 200px; background: #1e2731; border-radius: 8px; }`;
+const SPILL_A = `box-shadow: 0 1.5rem 3rem -1.5rem rgb(0 0 0 / .9), 0 2rem 4rem -1rem color-mix(in oklab, #5a91c0 55%, transparent), 0 3.5rem 8rem -2rem color-mix(in oklab, #5a91c0 28%, transparent);`;
+const SELF_GLOW = `<!doctype html><meta charset="utf-8"><style>body { margin: 0; background: #08080b; height: 900px; } ${PLATE_CSS}</style>
+<figure class="plate plate-a" style="left: 100px"></figure><figure class="plate plate-a" style="left: 700px; ${SPILL_A}"></figure>`;
+const SELF_VOID = '<!doctype html><meta charset="utf-8"><style>body { margin: 0; background: #08080b; height: 3000px; } .p { position: absolute; left: 700px; top: 400px; width: 60px; height: 60px; background: #c8452c; }</style><div class="p"></div>';
+// Plates and tinted tiles every 200px (120px lit, 80px of void between), two hues.
+const SELF_RICH = `<!doctype html><meta charset="utf-8"><style>body { margin: 0; background: #08080b; height: 3000px; } .r { position: absolute; left: 20%; width: 60%; height: 120px; border-radius: 12px; }</style>${Array.from({ length: 15 }, (_, i) => `<div class="r" style="top: ${i * 200 + 40}px; background: ${i % 2 ? '#5a91c0' : '#c8452c'}"></div>`).join('')}`;
 
 async function selfCheck() {
   const browser = await B.launch();
@@ -293,6 +454,22 @@ async function selfCheck() {
     if (on && d.length === 1 && d[0].includes('glass-2') && /backdrop-filter/.test(d[0])) planted.push(`dense fallback (${name}): only the surface that ignores the feature is reported`);
     else bad.push(`dense fallback (${name}): emulation ${on}, reports ${JSON.stringify(d)}, want exactly the ignoring surface`);
   }
+  // D-02 depth: a flat void with one small plate fails all three step checks; plates and tiles every 200px pass them.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.setContent(SELF_VOID);
+  const mv = depthMetrics(await B.decodePng(page, await page.screenshot()));
+  const bv = depthJudge(mv, 1440);
+  if (bv.length === 3) planted.push(`depth: flat void fails non-void, hue and void run (${(mv.nonVoid * 100).toFixed(2)}%, ${mv.huesOk} bin, ${mv.voidRun}px)`); else bad.push(`depth void fixture: ${bv.length} failures, want 3 (${bv.join('; ')})`);
+  await page.setContent(SELF_RICH);
+  const mr = depthMetrics(await B.decodePng(page, await page.screenshot()));
+  const br = depthJudge(mr, 1440);
+  if (br.length === 0) planted.push(`depth: tiles every 200px pass (${(mr.nonVoid * 100).toFixed(1)}%, ${mr.huesOk} bins, ${mr.voidRun}px)`); else bad.push(`depth rich fixture failed: ${br.join('; ')}`);
+
+  // D-02 glow present: the plate without a box-shadow fails (luminance under .008), the tier-A spill passes.
+  await page.setContent(SELF_GLOW);
+  const gl = await glowChecks(page, 1440, 900);
+  if (gl.length === 2 && gl[0].lum < DEPTH.glow.a && gl[1].lum >= DEPTH.glow.a) planted.push(`depth glow: no shadow ${gl[0].lum.toFixed(4)} fails, tier-A spill ${gl[1].lum.toFixed(4)} passes`); else bad.push(`depth glow fixture: ${JSON.stringify(gl)}`);
+
   // D-05 font swap: a re-wrapped heading (0.05 at 1440 before the fix) fails, a settled page passes.
   if (!swapOk(0.0511) && !swapOk(0.0025) && swapOk(0) && swapOk(0.0004)) planted.push('font swap: 0.0511 and 0.0025 fail, 0 and 0.0004 pass'); else bad.push('font swap judge');
   await browser.close();
@@ -312,7 +489,9 @@ async function run(a) {
   for (const route of routes) {
     const jobs = [...WIDTHS.map((w) => widthRun(browser, a, route, w)), ...DEEP.map((w) => reducedRun(browser, a, route, w)),
       ...(route === '/' ? DEEP.flatMap((w) => [denseRun(browser, a, route, w), fontSwapRun(browser, a, route, w)]) : [])];
+    // Depth runs take screenshots, so they go one at a time after the others and do not compete for the CPU.
     const out = await Promise.allSettled(jobs);
+    if (route === '/') for (const w of DEEP) out.push(...(await Promise.allSettled([depthRun(browser, a, route, w)])));
     for (const o of out) {
       if (o.status === 'rejected') { r.fail(`${route}: ${o.reason && o.reason.message}`); continue; }
       for (const [ok, msg] of o.value) r.check(ok, msg);
