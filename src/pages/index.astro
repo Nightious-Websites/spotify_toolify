@@ -443,12 +443,18 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
     }
 
     #how {
-      padding-block-end: var(--space-3xl);
+      /* How far each art world runs past its card; the section pads by at least as much so no art meets the next band. */
+      --bleed-x: 72px;
+      --bleed-y: 96px;
+      padding-block-end: max(var(--space-3xl), var(--bleed-y));
     }
 
     .steps {
+      /* One stacking context for the three worlds: every art layer sits under every card, so a world that bleeds
+         into its neighbour's gap never paints over that card's glass. isolation is not a backdrop root. */
+      isolation: isolate;
       display: grid;
-      gap: var(--space-xl);
+      gap: var(--space-2xl);
       margin: 0;
       padding: 0;
       list-style: none;
@@ -456,21 +462,25 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
 
     /* The art is a sibling of the glass, bleeding past the cell; main clips whatever passes the viewport. */
     .slide-cell {
-      --bleed: 32px;
       position: relative;
-      isolation: isolate;
     }
 
-    /* Art stays at full strength under and around the card and feathers to nothing across the bleed only, so
-       each world reads as a window with a lit halo, with no hard edge at the art box. */
+    /* One elliptical eased feather (mask on the art layer only, never on a glass ancestor): the art is full strength
+       under the card and dissolves over the whole bleed (wider sideways than up and down) with no straight edge at any
+       viewport, so neighbouring worlds melt together across the gaps and read as one field the cards sit in. */
     .slide-cell :global(.slide-art) {
       position: absolute;
-      inset: calc(-1 * var(--bleed));
+      inset: calc(-1 * var(--bleed-y)) calc(-1 * var(--bleed-x));
       z-index: -1;
-      mask-image:
-        linear-gradient(to right, transparent, #000 var(--bleed), #000 calc(100% - var(--bleed)), transparent),
-        linear-gradient(to bottom, transparent, #000 var(--bleed), #000 calc(100% - var(--bleed)), transparent);
-      mask-composite: intersect;
+      mask-image: radial-gradient(
+        ellipse closest-side at center,
+        #000 60%,
+        rgb(0 0 0 / 0.9) 70%,
+        rgb(0 0 0 / 0.62) 80%,
+        rgb(0 0 0 / 0.32) 90%,
+        rgb(0 0 0 / 0.08) 97%,
+        transparent 100%
+      );
     }
 
     .slide {
@@ -543,12 +553,12 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
 
       .steps {
         grid-template-columns: repeat(3, 1fr);
-        gap: var(--space-2xl);
         align-items: start;
       }
 
-      .slide-cell {
-        --bleed: 48px;
+      #how {
+        --bleed-x: 200px;
+        --bleed-y: 112px;
       }
 
       .slide {
