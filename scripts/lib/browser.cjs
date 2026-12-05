@@ -72,6 +72,13 @@ function context(browser, { viewport, reducedMotion, bypassCSP, forcedColors } =
   return browser.newContext(o);
 }
 
+// Playwright's context cannot emulate prefers-reduced-transparency or prefers-contrast; CDP can. Replaces the page's
+// whole emulated-feature list, so pass [] to reset. features: [{ name, value }].
+async function emulateMedia(page, features) {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setEmulatedMedia', { features });
+}
+
 // Rest wait: the page's entry animations and the hero's one-shot motion are over after about 5 s.
 const rest = (page, ms = 5500) => page.waitForTimeout(ms);
 
@@ -164,6 +171,6 @@ function reporter(name) {
 }
 
 module.exports = {
-  resolvePlaywright, chromiumPath, args, launch, context, rest,
+  resolvePlaywright, chromiumPath, args, launch, context, emulateMedia, rest,
   lin, lum, contrast, decodePng, greenCount, greenShare, extremes, pixelAt, reporter,
 };

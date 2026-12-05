@@ -7,7 +7,7 @@
   src:
     local('Arial Narrow'),
     local('Liberation Sans Narrow');
-  size-adjust: 63.9%;
+  size-adjust: 62.5%;
   ascent-override: 151.5%;
   descent-override: 36.4%;
   line-gap-override: 0%;
@@ -18,7 +18,7 @@
   src:
     local('Times New Roman'),
     local('Liberation Serif');
-  size-adjust: 119.5%;
+  size-adjust: 114.5%;
   ascent-override: 86.7%;
   descent-override: 28%;
   line-gap-override: 0%;
@@ -29,7 +29,7 @@
   src:
     local('Arial'),
     local('Liberation Sans');
-  size-adjust: 97%;
+  size-adjust: 99%;
   ascent-override: 99.9%;
   descent-override: 24.9%;
   line-gap-override: 0%;
@@ -225,7 +225,7 @@ h3 {
 }
 
 .masthead {
-  max-inline-size: 24ch;
+  max-inline-size: 8.5em; /* 24ch of League Gothic. em, not ch: ch re-measures when the face swaps in and re-wraps the h1 (D-05). */
   margin-inline: auto;
   font: 400 var(--fs-display) / 0.88 var(--font-display);
   letter-spacing: 0.005em;
