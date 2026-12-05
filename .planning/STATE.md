@@ -4,14 +4,14 @@ milestone: v1.0
 current_phase: "01.2"
 current_phase_name: "Site revamp: owner-chosen direction"
 status: executing
-stopped_at: Completed 01.2-04-PLAN.md
-last_updated: "2026-12-05T19:55:39.102Z"
-state_head: 5c41552f4aa8206c84063fca0698951adedf7b0b
+stopped_at: Completed 01.2-05-PLAN.md
+last_updated: "2026-12-05T20:02:13.851Z"
+state_head: 1d8ee29f84b84a22a391fa8a0abfbeb2fd242329
 progress:
   total_phases: 6
   completed_phases: 1
   total_plans: 28
-  completed_plans: 17
+  completed_plans: 18
 milestone_name: Toolify launch
 ---
 
@@ -27,7 +27,7 @@ See `.planning/PROJECT.md` for product decisions, `.planning/REQUIREMENTS.md` fo
 ## Current Position
 
 Phase: 01.2 (Site revamp: owner-chosen direction) â€” EXECUTING
-Plan: 5 of 15
+Plan: 6 of 15
 Status: Ready to execute
 
 ## Next Action
@@ -120,8 +120,8 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 
 ## Session
 
-**Last session:** 2026-12-05T19:55:38.987Z
-**Stopped at:** Completed 01.2-04-PLAN.md
+**Last session:** 2026-12-05T20:02:13.678Z
+**Stopped at:** Completed 01.2-05-PLAN.md
 **Resume file:** None
 
 ## Accumulated Context
@@ -153,6 +153,7 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 | Phase 01.2 P02 | 5 min | 3 tasks | 2 files |
 | Phase 01.2 P03 | 8 min | 3 tasks | 4 files |
 | Phase 01.2 P04 | 12 min | 3 tasks | 4 files |
+| Phase 01.2 P05 | 5 min | 3 tasks | 8 files |
 
 ## Decisions
 
@@ -185,3 +186,5 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 - [Phase 01.2]: 01.2-04: global .unit scoped to .fig .unit so Exhibit A's .unit layout wrapper is not typeset as a figure unit
 - [Phase 01.2]: 01.2-04: receipt rows stagger by per-row animation-range offset (view timeline), not animation-delay; phone caption sits above the exhibit picture because the receipt covers the plate's lower third
 - [Phase 01.2]: 01.2-04: smoke.sh flaked once (CSS-rule assertion, line 65) right after the glass-suite, not reproducible standalone; run smoke alone, not chained after rendered suites
+- [Phase 01.2]: Footer grid keeps DOM order; from 60rem notes left, links right, contact and copyright span below
+- [Phase 01.2]: art-crops.py orphans() check fails --check on any file in public/art without a CROPS entry; 17 crops remain, Wave B spares go at phase close
