@@ -12,31 +12,42 @@ const links = [
 ---
 
 <footer class="site-footer">
-  <div class="container stack">
-    <div class="stack footer-notes">
-      <p class="caption">{copy.footer.nonAffiliation}</p>
-      <p class="caption">{copy.footer.trademarks}</p>
+  <div class="wrap footer-grid">
+    <div class="footer-notes">
+      <p>{copy.footer.nonAffiliation}</p>
+      <p>{copy.footer.trademarks}</p>
     </div>
     <ul class="footer-links">
       {links.map((l) => <li><a class="tap" href={l.href}>{l.text}</a></li>)}
     </ul>
-    <p class="caption">
+    <p class="footer-contact">
       {contactLead}<a class="contact" href={`mailto:${legal.contactEmail}`}>{legal.contactEmail}</a>
     </p>
-    <p class="caption">{copy.footer.copyright(year)}</p>
+    <p class="footer-copy">{copy.footer.copyright(year)}</p>
   </div>
 </footer>
 
 <style>
+  /* The void shows through; --ink-deep equals the ground, so only the hairline marks the footer. */
   .site-footer {
-    position: relative;
-    padding-block: var(--space-xl);
-    background: var(--ink-deep);
+    padding-block: 3rem;
     border-block-start: 1px solid var(--hairline);
+    font: 400 0.875rem / 1.6 var(--font-ui);
+    color: var(--text-2);
+  }
+
+  .footer-grid {
+    display: grid;
+    gap: var(--space-lg);
   }
 
   .footer-notes {
-    gap: var(--space-xs);
+    display: grid;
+    gap: var(--space-sm);
+  }
+
+  p {
+    margin: 0;
   }
 
   .footer-links {
@@ -48,7 +59,29 @@ const links = [
     list-style: none;
   }
 
+  a {
+    color: var(--heading);
+    text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
+  }
+
+  a:hover {
+    text-decoration-color: currentColor;
+  }
+
   .contact {
     overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 60rem) {
+    .footer-grid {
+      grid-template-columns: 1fr auto;
+      column-gap: var(--space-3xl);
+      align-items: start;
+    }
+
+    .footer-contact,
+    .footer-copy {
+      grid-column: 1 / -1;
+    }
   }
 </style>

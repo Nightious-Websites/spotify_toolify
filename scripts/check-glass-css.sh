@@ -53,8 +53,8 @@ done
 # 8
 grep -Eq '\[data-form-body\]\[hidden\]\{display:none' <<<"$css" || fail 8 "[data-form-body][hidden] display:none rule missing"
 # 10 every V3 vocabulary class is defined in the built CSS. The pattern accepts scoped selectors such as .receipt[data-astro-cid-x]
-# (Astro scopes page rules, so a literal ".receipt{" match would miss them). `rail` is left out until Plan 05 adds the rail.
-VOCAB="ch ch-hero ch-how ch-fine ch-exhibit ch-next wrap opener strip plate plate-a plate-b plate-c steps step run tile tile-fact tile-tint unit receipt close-unit signup-panel label textlink chip pip sprite"
+# (Astro scopes page rules, so a literal ".receipt{" match would miss them).
+VOCAB="rail ch ch-hero ch-how ch-fine ch-exhibit ch-next wrap opener strip plate plate-a plate-b plate-c steps step run tile tile-fact tile-tint unit receipt close-unit signup-panel label textlink chip pip sprite"
 for c in $VOCAB; do
   grep -Eq "\.$c([^a-zA-Z0-9_-]|\$)" <<<"$css" || fail 10 "class .$c is in the V3 vocabulary but not defined in the built CSS"
   grep -Eq "class=\"[^\"]*\b$c\b" "$home" || echo "note: .$c not used on home" >&2
