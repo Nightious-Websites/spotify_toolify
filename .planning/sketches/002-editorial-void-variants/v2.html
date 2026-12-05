@@ -51,7 +51,7 @@ a { color: inherit; text-underline-offset: .25em; text-decoration-thickness: 1px
 .bar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-block-size: 3.75rem; }
 .brand { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem 1rem; }
 .wordmark { font: 700 1.5rem/1 var(--display); letter-spacing: .01em; text-decoration: none; }
-.draft-tag { margin: 0; font: 400 .625rem/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--label); }
+.draft-tag { margin: 0; font: 400 .6875rem/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--label); }
 .bar .updates { font: 500 .9375rem/1 var(--sans); text-decoration: underline; text-decoration-color: rgb(255 255 255 / .35); padding-block: .75rem; white-space: nowrap; }
 .bar .updates:hover { text-decoration-color: var(--coral); }
 
@@ -113,29 +113,35 @@ h1 .cont { color: var(--grey); }
 
 /* Bento: strict 12 columns, mixed widths, captions outside the tiles */
 .bento { margin-top: clamp(2.5rem, 5vw, 4rem); display: grid; gap: var(--gap); grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-areas: "meter meter" "sixty e" "eighteen eighteen" "b zero" "a a" "d d"; }
+  grid-template-areas: "meter meter" "a a" "b eighteen" "b zero" "e d"; }
 .bento > * { min-width: 0; }
-.t-meter { grid-area: meter; } .t-sixty { grid-area: sixty; } .t-e { grid-area: e; } .t-18 { grid-area: eighteen; }
+.t-meter { grid-area: meter; } .t-e { grid-area: e; } .t-18 { grid-area: eighteen; }
 .t-b { grid-area: b; } .t-a { grid-area: a; } .t-d { grid-area: d; } .t-zero { grid-area: zero; }
 .tile { border-radius: 20px; background: var(--tile); padding: clamp(1rem, 2vw, 1.5rem); }
 .dots { background-color: var(--tile); background-image: radial-gradient(circle, rgb(255 255 255 / .1) 1px, transparent 1px); background-size: 12px 12px; }
 .t-e img { aspect-ratio: 1; object-fit: cover; }
-.t-a img, .t-d img { aspect-ratio: 2 / 1; object-fit: cover; }
-.t-b { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
-.t-b picture { height: 100%; }
-.t-b img { height: 100%; min-height: 16rem; object-fit: cover; object-position: 50% 20%; }
+.t-a img { aspect-ratio: 2 / 1; object-fit: cover; }
+.t-d img { aspect-ratio: 1; object-fit: cover; }
+.t-e, .t-a, .t-d { display: grid; }
+.t-e picture, .t-a picture, .t-d picture { height: 100%; }
+.t-e img, .t-a img, .t-d img { height: 100%; }
 
 .stat { display: flex; flex-direction: column; justify-content: space-between; gap: 1.25rem; min-height: 11rem; }
 .stat .fig { margin: 0; font: 700 clamp(3.5rem, 2.5rem + 3vw, 4.5rem)/.85 var(--display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.stat .fig small { font: 500 .4em/1 var(--display); letter-spacing: .02em; text-transform: uppercase; color: var(--body); margin-left: .25rem; }
+.stat .fig small { font: 500 clamp(1.375rem, 1rem + 1.2vw, 1.875rem)/1 var(--display); letter-spacing: .02em; text-transform: uppercase; color: var(--body); margin-left: .25rem; }
 .stat .line { margin: 0; font: 400 1rem/1.35 var(--sans); color: var(--body); }
 .stat .line b { font-weight: 500; color: var(--white); }
-.t-zero { position: relative; display: grid; padding: 0; overflow: hidden; background: #000; }
-.t-zero > * { grid-area: 1 / 1; }
-.t-zero picture { height: 100%; }
-.t-zero img { width: 100%; height: 100%; min-height: 16rem; object-fit: cover; }
-.t-zero .in { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; padding: clamp(1rem, 2vw, 1.5rem); }
-.t-zero .fig { font-size: clamp(5rem, 3rem + 6vw, 9rem); }
+/* Stat over a photo: a scrim at top and bottom keeps the figure and line readable on any pixel */
+.over { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); padding: 0; overflow: hidden; background: #000; }
+.over > * { grid-area: 1 / 1; }
+.over picture { position: absolute; inset: 0; }  /* the photo never sets the row height */
+.over img { width: 100%; height: 100%; object-fit: cover; }
+.over .in { min-height: 16rem; }
+.over .in { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; padding: clamp(1rem, 2vw, 1.5rem);
+  background: linear-gradient(rgb(0 0 0 / .84), rgb(0 0 0 / .6) 30%, transparent 48%, transparent 58%, rgb(0 0 0 / .84)); }
+.over .line, .over .fig small { color: #fff; }
+.over .fig { font-size: clamp(5rem, 3rem + 6vw, 9rem); }
+.t-b img { object-position: 50% 45%; }
 
 .t-meter { display: flex; flex-direction: column; gap: 0; }
 .meter-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1rem; }
@@ -164,12 +170,13 @@ h1 .cont { color: var(--grey); }
 @media (min-width: 64rem) {
   .bento { grid-template-columns: repeat(12, minmax(0, 1fr)); row-gap: calc(var(--gap) + .25rem);
     grid-template-areas:
-      "meter meter meter meter meter meter e e e sixty sixty sixty"
-      "eighteen eighteen eighteen eighteen eighteen eighteen eighteen eighteen eighteen eighteen eighteen eighteen"
-      "b b b a a a a a zero zero zero zero"
+      "meter meter meter meter meter meter meter a a a a a"
+      "b b b e e e e e eighteen eighteen eighteen eighteen"
       "b b b d d d d d zero zero zero zero"; }
-  .t-18 { flex-direction: row; align-items: center; min-height: 0; gap: 2rem; }
-  .t-18 .line { font-size: 1.125rem; }
+  /* the disco ball fills the meter's height; the knit and the chain keep a 2:1 band so neither scales past 1.3x */
+  .t-a { position: relative; }
+  .t-a picture { position: absolute; inset: 0; }
+  .t-e img, .t-d img { aspect-ratio: 2 / 1; height: auto; }
 }
 
 /* Exhibit A: mirrored, plate right and the smoked-glass receipt laid over its left edge */
@@ -204,7 +211,24 @@ h1 .cont { color: var(--grey); }
 }
 
 /* Closing signup */
-.next { padding-bottom: clamp(6rem, 10vw, 9rem); }
+.next { padding-bottom: clamp(5rem, 9vw, 8rem); }
+
+/* Footer: the frozen legal lines, non-affiliation first */
+.foot { border-top: 1px solid var(--line); padding-block: 2.5rem 3rem; font-size: .875rem; color: var(--body); }
+.foot .wrap { display: grid; gap: 1rem; }
+.foot p { margin: 0; max-width: 60ch; }
+.foot ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; }
+.foot a { display: inline-block; padding-block: .5rem; color: var(--white); text-decoration-color: rgb(255 255 255 / .35); }
+.foot a:hover { text-decoration-color: var(--coral); }
+.foot-contact { font: 400 .75rem/1.5 var(--mono); letter-spacing: .02em; }
+@media (min-width: 60rem) { .foot .wrap { grid-template-columns: 1fr auto; align-items: center; column-gap: 3rem; } .foot nav { grid-row: span 2; } }
+
+/* Opaque glass for people who ask for less transparency or more contrast */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .bar, .stub, .receipt, .signup { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .bar { background: var(--ground); }
+  .stub, .receipt, .signup { background: #1a1b1f; }
+}
 .next .grid { row-gap: 2.5rem; align-items: center; }
 .next-copy { grid-column: 1 / -1; }
 .next-copy h2 { margin: 0; font: 700 clamp(2.5rem, 1.6rem + 3vw, 4rem)/.95 var(--display); text-wrap: balance; }
@@ -261,7 +285,7 @@ h1 .cont { color: var(--grey); }
         <h1 id="h1">Somewhere out there, <span class="cont">someone listened like you.</span></h1>
         <p class="lede"><b>Wrapped gave you an Audio Twin and no way to reach them.</b> Post the clues, read the evidence, and meet only if you both say yes.</p>
         <div class="actions">
-          <a class="btn" href="#updates">Find your Audio Twin</a>
+          <a class="btn" href="/finder">Find your Audio Twin</a>
           <a class="textlink" href="#how">Read how it works</a>
         </div>
         <p class="note mono">Free. 18+ only. No Spotify login needed.</p>
@@ -313,10 +337,10 @@ h1 .cont { color: var(--grey); }
           </div>
         </li>
         <li class="step">
-          <figure class="plate" data-art-family="plate-pink">
+          <figure class="plate" data-art-family="melon">
             <picture>
-              <source type="image/avif" srcset="art/ev-step3-440.avif 440w" sizes="(min-width: 48rem) 30vw, 88vw">
-              <img src="art/ev-step3-440.webp" width="440" height="330" alt="" loading="lazy">
+              <source type="image/avif" srcset="art/ev2-step3-400.avif 400w, art/ev2-step3-800.avif 800w" sizes="(min-width: 48rem) 30vw, 88vw">
+              <img src="art/ev2-step3-400.webp" srcset="art/ev2-step3-400.webp 400w, art/ev2-step3-800.webp 800w" sizes="(min-width: 48rem) 30vw, 88vw" width="800" height="600" alt="" loading="lazy">
             </picture>
           </figure>
           <span class="num" aria-hidden="true">III</span>
@@ -356,41 +380,44 @@ h1 .cont { color: var(--grey); }
           </ul>
         </div>
 
-        <figure class="plate t-e" data-art-family="plate-echo">
+        <figure class="plate t-e" data-art-family="melon">
           <picture>
-            <source type="image/avif" srcset="art/ev-tile-e-330.avif 330w" sizes="(min-width: 64rem) 22vw, 44vw">
-            <img src="art/ev-tile-e-330.webp" width="330" height="330" alt="" loading="lazy">
+            <source type="image/avif" srcset="art/ev2-tile-e-420.avif 420w" sizes="(min-width: 64rem) 36vw, 44vw">
+            <img src="art/ev2-tile-e-420.webp" srcset="art/ev2-tile-e-420.webp 420w" sizes="(min-width: 64rem) 36vw, 44vw" width="420" height="420" alt="" loading="lazy">
           </picture>
-          <figcaption class="cap"><b>Echo.</b> A violet rim.</figcaption>
         </figure>
 
-        <div class="tile dots stat t-sixty">
-          <p class="fig">60<small>days</small></p>
-          <p class="line"><b>Posts expire</b> on their own.</p>
+        <div class="tile stat over t-b" data-art-family="ashtray">
+          <picture>
+            <source type="image/avif" srcset="art/ev2-tile-b-400.avif 400w, art/ev2-tile-b-660.avif 660w" sizes="(min-width: 64rem) 22vw, 44vw">
+            <img src="art/ev2-tile-b-400.webp" srcset="art/ev2-tile-b-400.webp 400w, art/ev2-tile-b-660.webp 660w" sizes="(min-width: 64rem) 22vw, 44vw" width="660" height="1320" alt="" loading="lazy">
+          </picture>
+          <div class="in">
+            <p class="fig">60<small>days</small></p>
+            <p class="line"><b>Posts expire</b> on their own.</p>
+          </div>
         </div>
+
+        <figure class="plate t-a" data-art-family="party">
+          <picture>
+            <source type="image/avif" srcset="art/ev2-tile-a-400.avif 400w, art/ev2-tile-a-620.avif 620w" sizes="(min-width: 64rem) 36vw, 88vw">
+            <img src="art/ev2-tile-a-400.webp" srcset="art/ev2-tile-a-400.webp 400w, art/ev2-tile-a-620.webp 620w" sizes="(min-width: 64rem) 36vw, 88vw" width="620" height="310" alt="" loading="lazy">
+          </picture>
+        </figure>
 
         <div class="tile dots stat t-18">
           <p class="fig">18+</p>
           <p class="line"><b>Adults only,</b> with block and report on every match.</p>
         </div>
 
-        <figure class="plate t-b" data-art-family="party">
+        <figure class="plate t-d" data-art-family="party">
           <picture>
-            <source type="image/avif" srcset="art/ev-tile-b-400.avif 400w, art/ev-tile-b-560.avif 560w" sizes="(min-width: 64rem) 22vw, 44vw">
-            <img src="art/ev-tile-b-400.webp" srcset="art/ev-tile-b-400.webp 400w, art/ev-tile-b-560.webp 560w" sizes="(min-width: 64rem) 22vw, 44vw" width="560" height="1120" alt="" loading="lazy">
+            <source type="image/avif" srcset="art/ev2-tile-d-430.avif 430w" sizes="(min-width: 64rem) 36vw, 44vw">
+            <img src="art/ev2-tile-d-430.webp" srcset="art/ev2-tile-d-430.webp 430w" sizes="(min-width: 64rem) 36vw, 44vw" width="430" height="225" alt="" loading="lazy">
           </picture>
-          <figcaption class="cap"><b>Party.</b> Indigo glow.</figcaption>
         </figure>
 
-        <figure class="plate t-a" data-art-family="plate-v3">
-          <picture>
-            <source type="image/avif" srcset="art/ev-tile-a-400.avif 400w, art/ev-tile-a-500.avif 500w" sizes="(min-width: 64rem) 36vw, 88vw">
-            <img src="art/ev-tile-a-400.webp" srcset="art/ev-tile-a-400.webp 400w, art/ev-tile-a-500.webp 500w" sizes="(min-width: 64rem) 36vw, 88vw" width="500" height="250" alt="" loading="lazy">
-          </picture>
-          <figcaption class="cap"><b>Amber.</b> A warm core in a mint ring.</figcaption>
-        </figure>
-
-        <div class="tile stat t-zero" data-art-family="ashtray">
+        <div class="tile stat over t-zero" data-art-family="ashtray">
           <picture>
             <source type="image/avif" srcset="art/ev-tile-c-400.avif 400w, art/ev-tile-c-580.avif 580w" sizes="(min-width: 64rem) 30vw, 44vw">
             <img src="art/ev-tile-c-400.webp" srcset="art/ev-tile-c-400.webp 400w, art/ev-tile-c-580.webp 580w" sizes="(min-width: 64rem) 30vw, 44vw" width="580" height="580" alt="" loading="lazy">
@@ -400,14 +427,6 @@ h1 .cont { color: var(--grey); }
             <p class="line"><b>You type the clues</b> yourself.</p>
           </div>
         </div>
-
-        <figure class="plate t-d" data-art-family="swirl">
-          <picture>
-            <source type="image/avif" srcset="art/ev-tile-d-480.avif 480w" sizes="(min-width: 64rem) 36vw, 88vw">
-            <img src="art/ev-tile-d-480.webp" width="480" height="240" alt="" loading="lazy">
-          </picture>
-          <figcaption class="cap"><b>Streak.</b> Violet light on black.</figcaption>
-        </figure>
       </div>
     </div>
   </section>
@@ -463,7 +482,7 @@ h1 .cont { color: var(--grey); }
   <section class="chapter next" id="updates" aria-labelledby="up-h">
     <div class="wrap grid">
       <div class="next-copy">
-        <h2 id="up-h">Hear the moment the finder opens</h2>
+        <h2 id="up-h">More tools, in the next issue</h2>
         <p class="lede">The finder is the first Toolify tool. Tools for your own listening data come next. Leave your email to hear when one launches.</p>
       </div>
       <div class="close-unit">
@@ -490,6 +509,20 @@ h1 .cont { color: var(--grey); }
     </div>
   </section>
 </main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p class="foot-legal">Not affiliated with or endorsed by Spotify AB. All product names are trademarks of their respective owners.</p>
+    <nav aria-label="Legal and email">
+      <ul>
+        <li><a href="/privacy">Privacy notice</a></li>
+        <li><a href="/terms">Terms of use</a></li>
+        <li><a href="/remove">Remove my email</a></li>
+      </ul>
+    </nav>
+    <p class="foot-contact">Contact: <a href="mailto:privacy@toolify.services">privacy@toolify.services</a></p>
+  </div>
+</footer>
 
 <script>
   // Tapping a clue pins its segment on the bar (hover and focus already light it in CSS); one pinned at a time.

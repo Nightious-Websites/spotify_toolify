@@ -114,7 +114,7 @@ h1 { margin: 0; font: 600 clamp(2.75rem, 1rem + 5vw, 5.5rem)/.88 var(--cond); te
 .steps { list-style: none; margin: clamp(2.5rem, 5vw, 4rem) 0 0; padding: 0; display: grid; gap: 3.5rem; }
 .step:nth-child(1) { --acc: #f07a64; }   /* apple red */
 .step:nth-child(2) { --acc: #a9c4ee; }   /* swirl cyan */
-.step:nth-child(3) { --acc: #f2959a; }   /* Pink-plate coral */
+.step:nth-child(3) { --acc: #e6d35a; }   /* melon-net yellow */
 .step .plate img { aspect-ratio: 4 / 3; object-fit: cover; }
 .step .plate picture { box-shadow: 0 2rem 4rem -2.5rem color-mix(in oklab, var(--acc) 55%, transparent); }
 .step { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); column-gap: 1.25rem; align-content: start; }
@@ -132,15 +132,15 @@ h1 { margin: 0; font: 600 clamp(2.75rem, 1rem + 5vw, 5.5rem)/.88 var(--cond); te
 
 /* The fine print: the bento spread. Hairline rules, not cards; captions outside the plates. */
 .spread { margin-top: clamp(2.5rem, 5vw, 4rem); display: grid; gap: 1.25rem; grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-areas: "meter meter" "sixty sixty" "b eighteen" "b zero" "quote quote" "a a" "d e"; }
+  grid-template-areas: "meter meter" "a a" "sixty sixty" "b eighteen" "b zero" "quote quote" "d e"; }
 .spread > * { min-width: 0; }
 .s-meter { grid-area: meter; } .s-sixty { grid-area: sixty; } .s-18 { grid-area: eighteen; } .s-zero { grid-area: zero; }
 .s-quote { grid-area: quote; } .s-a { grid-area: a; } .s-b { grid-area: b; } .s-d { grid-area: d; } .s-e { grid-area: e; }
 .s-b { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
 .s-b picture { height: 100%; }
-.s-b img { height: 100%; min-height: 18rem; object-fit: cover; object-position: 50% 30%; }
+.s-b img { height: 100%; min-height: 18rem; object-fit: cover; object-position: 50% 40%; }
 .s-a img, .s-d img, .s-e img { height: clamp(10rem, 16vw, 16.5rem); object-fit: cover; }
-.s-a { --acc: #ffc866; } .s-b, .s-d { --acc: #9d97f5; } .s-e { --acc: #c4ead8; }
+.s-a, .s-d { --acc: #a9a4ff; } .s-b { --acc: #d4d4d8; } .s-e { --acc: #e58bd0; }
 .s-a picture, .s-b picture, .s-d picture, .s-e picture { box-shadow: 0 2rem 4rem -2.5rem color-mix(in oklab, var(--acc) 50%, transparent); }
 
 .meter { display: flex; flex-direction: column; border: .5px solid var(--rule); border-top: 1px solid rgb(242 242 240 / .55); padding: clamp(1.25rem, 3vw, 2rem); background: linear-gradient(in oklab, var(--raised), var(--void) 70%); }
@@ -173,7 +173,7 @@ h1 { margin: 0; font: 600 clamp(2.75rem, 1rem + 5vw, 5.5rem)/.88 var(--cond); te
 
 .fact { border-top: 1px solid rgb(242 242 240 / .55); padding-top: 1.25rem; display: flex; flex-direction: column; gap: .875rem; }
 .fact .fig { margin: 0; font: 600 clamp(3.5rem, 2.5rem + 3.5vw, 5.5rem)/.82 var(--cond); letter-spacing: -.01em; font-variant-numeric: tabular-nums; color: var(--acc); }
-.fact .fig small { font-size: .38em; letter-spacing: .06em; text-transform: uppercase; margin-left: .2em; color: var(--paper); }
+.fact .fig small { font-size: clamp(1.375rem, 1rem + 1.2vw, 2rem); letter-spacing: .06em; text-transform: uppercase; margin-left: .2em; color: var(--paper); }
 .fact .cap { margin: 0; font: 400 clamp(1.0625rem, 1rem + .3vw, 1.25rem)/1.3 var(--serif); max-width: 16ch; }
 .s-18 { --acc: #ffc866; } .s-zero { --acc: #c4ead8; }
 /* 60 days: the numeral set on the wet-black plate */
@@ -195,7 +195,7 @@ h1 { margin: 0; font: 600 clamp(2.75rem, 1rem + 5vw, 5.5rem)/.88 var(--cond); te
       "meter meter meter meter meter meter meter b b sixty sixty sixty"
       "quote quote quote quote quote quote quote b b eighteen eighteen eighteen"
       "quote quote quote quote quote quote quote b b zero zero zero"
-      "a a a a d d d d d e e e"; }
+      "a a a a e e e e e d d d"; }
   .s-quote { padding-block: 2rem; }
 }
 
@@ -245,7 +245,23 @@ h1 { margin: 0; font: 600 clamp(2.75rem, 1rem + 5vw, 5.5rem)/.88 var(--cond); te
 }
 
 /* The next issue: back-page plate with the glass signup */
-.next { padding-bottom: clamp(6rem, 10vw, 9rem); }
+.next { padding-bottom: clamp(5rem, 9vw, 8rem); }
+
+/* Footer: the frozen legal lines, non-affiliation first */
+.foot { border-top: .5px solid var(--rule); padding-block: 2.5rem 3rem; font-size: .875rem; color: var(--silver); }
+.foot .wrap { display: grid; gap: 1rem; }
+.foot p { margin: 0; max-width: 60ch; }
+.foot ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; }
+.foot a { display: inline-block; padding-block: .5rem; color: var(--paper); text-decoration-color: rgb(242 242 240 / .4); }
+.foot a:hover { text-decoration-color: currentColor; }
+@media (min-width: 60rem) { .foot .wrap { grid-template-columns: 1fr auto; align-items: center; column-gap: 3rem; } .foot nav { grid-row: span 2; } }
+
+/* Opaque glass for people who ask for less transparency or more contrast */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .masthead, .receipt, .signup { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .masthead { background: var(--void); }
+  .receipt, .signup { background: #111215; }
+}
 .next-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
 .next .lede { color: var(--silver); margin-top: 1.25rem; }
 .close-unit { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
@@ -305,7 +321,7 @@ h1 { margin: 0; font: 600 clamp(2.75rem, 1rem + 5vw, 5.5rem)/.88 var(--cond); te
           <h1 id="h1">Somewhere out there, someone listened like you.</h1>
           <p class="lede">Wrapped gave you an Audio Twin and no way to reach them. Post the clues, read the evidence, and meet only if you both say yes.</p>
           <div class="actions">
-            <a class="btn" href="#updates">Find your Audio Twin</a>
+            <a class="btn" href="/finder">Find your Audio Twin</a>
             <a class="textlink" href="#how">Read how it works</a>
           </div>
           <p class="note">Free. 18+ only. No Spotify login needed.</p>
@@ -327,7 +343,7 @@ h1 { margin: 0; font: 600 clamp(2.75rem, 1rem + 5vw, 5.5rem)/.88 var(--cond); te
           <li><a href="#how"><span class="pg">p. 2</span><span class="t">Three steps, no guesswork</span></a></li>
           <li><a href="#fine"><span class="pg">p. 3</span><span class="t">The fine print, in large print</span></a></li>
           <li><a href="#exhibit"><span class="pg">p. 4</span><span class="t">Exhibit A: a match, annotated</span></a></li>
-          <li><a href="#updates"><span class="pg">p. 5</span><span class="t">Hear the moment the finder opens</span></a></li>
+          <li><a href="#updates"><span class="pg">p. 5</span><span class="t">More tools, in the next issue</span></a></li>
         </ol>
       </nav>
     </div>
@@ -362,12 +378,12 @@ h1 { margin: 0; font: 600 clamp(2.75rem, 1rem + 5vw, 5.5rem)/.88 var(--cond); te
           <p>Each match lists what agrees, what differs and what's missing. We never claim to know who anyone is.</p>
         </li>
         <li class="step">
-          <figure class="plate" data-art-family="plate-pink">
+          <figure class="plate" data-art-family="melon">
             <picture>
-              <source type="image/avif" srcset="art/ev-step3-440.avif 440w" sizes="(min-width: 48rem) 30vw, 52vw">
-              <img src="art/ev-step3-440.webp" width="440" height="330" alt="" loading="lazy">
+              <source type="image/avif" srcset="art/ev2-step3-400.avif 400w, art/ev2-step3-800.avif 800w" sizes="(min-width: 48rem) 30vw, 52vw">
+              <img src="art/ev2-step3-400.webp" srcset="art/ev2-step3-400.webp 400w, art/ev2-step3-800.webp 800w" sizes="(min-width: 48rem) 30vw, 52vw" width="800" height="600" alt="" loading="lazy">
             </picture>
-            <figcaption class="credit"><span><span class="dot" aria-hidden="true"></span>Plate IV. Pink arcs, detail</span></figcaption>
+            <figcaption class="credit"><span><span class="dot" aria-hidden="true"></span>Plate IV. Melon nets, detail</span></figcaption>
           </figure>
           <span class="num" aria-hidden="true">III</span>
           <h3><span class="sr">Step 3: </span>Say yes, or don't.</h3>
@@ -423,39 +439,39 @@ h1 { margin: 0; font: 600 clamp(2.75rem, 1rem + 5vw, 5.5rem)/.88 var(--cond); te
           <p class="cap">You type the clues yourself</p>
         </div>
 
-        <figure class="s-b plate" data-art-family="party">
+        <figure class="s-b plate" data-art-family="ashtray">
           <picture>
-            <source type="image/avif" srcset="art/ev-tile-b-400.avif 400w, art/ev-tile-b-560.avif 560w" sizes="(min-width: 64rem) 14vw, 44vw">
-            <img src="art/ev-tile-b-400.webp" srcset="art/ev-tile-b-400.webp 400w, art/ev-tile-b-560.webp 560w" sizes="(min-width: 64rem) 14vw, 44vw" width="560" height="1120" alt="" loading="lazy">
+            <source type="image/avif" srcset="art/ev2-tile-b-400.avif 400w, art/ev2-tile-b-660.avif 660w" sizes="(min-width: 64rem) 14vw, 44vw">
+            <img src="art/ev2-tile-b-400.webp" srcset="art/ev2-tile-b-400.webp 400w, art/ev2-tile-b-660.webp 660w" sizes="(min-width: 64rem) 14vw, 44vw" width="660" height="1320" alt="" loading="lazy">
           </picture>
-          <figcaption class="credit"><span><span class="dot" aria-hidden="true"></span>Plate V. Indigo</span></figcaption>
+          <figcaption class="credit"><span><span class="dot" aria-hidden="true"></span>Plate V. Glass of ice</span></figcaption>
         </figure>
 
         <figure class="s-quote">
-          <blockquote><p style="margin:0">“We never claim to know who anyone is.”</p></blockquote>
-          <figcaption>From step II, Read the evidence</figcaption>
+          <blockquote><p style="margin:0">“Block and report on every match.”</p></blockquote>
+          <figcaption>The fine print, item 3 of 4</figcaption>
         </figure>
 
-        <figure class="s-a plate" data-art-family="plate-v3">
+        <figure class="s-a plate" data-art-family="party">
           <picture>
-            <source type="image/avif" srcset="art/ev-tile-a-400.avif 400w, art/ev-tile-a-500.avif 500w" sizes="(min-width: 64rem) 30vw, 88vw">
-            <img src="art/ev-tile-a-400.webp" srcset="art/ev-tile-a-400.webp 400w, art/ev-tile-a-500.webp 500w" sizes="(min-width: 64rem) 30vw, 88vw" width="500" height="250" alt="" loading="lazy">
+            <source type="image/avif" srcset="art/ev2-tile-a-400.avif 400w, art/ev2-tile-a-620.avif 620w" sizes="(min-width: 64rem) 30vw, 88vw">
+            <img src="art/ev2-tile-a-400.webp" srcset="art/ev2-tile-a-400.webp 400w, art/ev2-tile-a-620.webp 620w" sizes="(min-width: 64rem) 30vw, 88vw" width="620" height="310" alt="" loading="lazy">
           </picture>
-          <figcaption class="credit"><span><span class="dot" aria-hidden="true"></span>Plate VI. Amber in a ring</span></figcaption>
+          <figcaption class="credit"><span><span class="dot" aria-hidden="true"></span>Plate VI. Disco ball</span></figcaption>
         </figure>
-        <figure class="s-d plate" data-art-family="swirl">
+        <figure class="s-d plate" data-art-family="party">
           <picture>
-            <source type="image/avif" srcset="art/ev-tile-d-480.avif 480w" sizes="(min-width: 64rem) 36vw, 44vw">
-            <img src="art/ev-tile-d-480.webp" width="480" height="240" alt="" loading="lazy">
+            <source type="image/avif" srcset="art/ev2-tile-d-430.avif 430w" sizes="(min-width: 64rem) 22vw, 44vw">
+            <img src="art/ev2-tile-d-430.webp" srcset="art/ev2-tile-d-430.webp 430w" sizes="(min-width: 64rem) 22vw, 44vw" width="430" height="225" alt="" loading="lazy">
           </picture>
-          <figcaption class="credit"><span><span class="dot" aria-hidden="true"></span>Plate VII. Violet streak</span></figcaption>
+          <figcaption class="credit"><span><span class="dot" aria-hidden="true"></span>Plate VII. Charm chain</span></figcaption>
         </figure>
-        <figure class="s-e plate" data-art-family="plate-echo">
+        <figure class="s-e plate" data-art-family="melon">
           <picture>
-            <source type="image/avif" srcset="art/ev-tile-e-330.avif 330w" sizes="(min-width: 64rem) 22vw, 44vw">
-            <img src="art/ev-tile-e-330.webp" width="330" height="330" alt="" loading="lazy">
+            <source type="image/avif" srcset="art/ev2-tile-e-420.avif 420w" sizes="(min-width: 64rem) 36vw, 44vw">
+            <img src="art/ev2-tile-e-420.webp" srcset="art/ev2-tile-e-420.webp 420w" sizes="(min-width: 64rem) 36vw, 44vw" width="420" height="420" alt="" loading="lazy">
           </picture>
-          <figcaption class="credit"><span><span class="dot" aria-hidden="true"></span>Plate VIII. Echo rim</span></figcaption>
+          <figcaption class="credit"><span><span class="dot" aria-hidden="true"></span>Plate VIII. Tie-dye knit</span></figcaption>
         </figure>
       </div>
     </div>
@@ -510,7 +526,7 @@ h1 { margin: 0; font: 600 clamp(2.75rem, 1rem + 5vw, 5.5rem)/.88 var(--cond); te
   <section class="chapter next" id="updates" aria-labelledby="up-h">
     <div class="wrap next-grid">
       <div class="next-copy">
-        <h2 class="chapter-lead" id="up-h">Hear the moment the finder opens</h2>
+        <h2 class="chapter-lead" id="up-h">More tools, in the next issue</h2>
         <p class="lede">The finder is the first Toolify tool. Tools for your own listening data come next. Leave your email to hear when one launches.</p>
       </div>
       <div class="close-unit">
@@ -539,6 +555,20 @@ h1 { margin: 0; font: 600 clamp(2.75rem, 1rem + 5vw, 5.5rem)/.88 var(--cond); te
     </div>
   </section>
 </main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p class="foot-legal">Not affiliated with or endorsed by Spotify AB. All product names are trademarks of their respective owners.</p>
+    <nav aria-label="Legal and email">
+      <ul>
+        <li><a href="/privacy">Privacy notice</a></li>
+        <li><a href="/terms">Terms of use</a></li>
+        <li><a href="/remove">Remove my email</a></li>
+      </ul>
+    </nav>
+    <p class="foot-contact">Contact: <a href="mailto:privacy@toolify.services">privacy@toolify.services</a></p>
+  </div>
+</footer>
 
 <script>
   // Tapping a clue pins its highlight on the bar (hover and focus already do it in CSS); one pinned at a time.

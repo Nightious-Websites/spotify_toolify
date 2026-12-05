@@ -4,7 +4,7 @@ milestone: v1.0
 current_phase: "01.2"
 current_phase_name: "Site revamp: owner-chosen direction"
 status: executing
-stopped_at: "Phase 01.2 Step 2: sketch 002 void-editorial variants (distinct-source art set in progress)"
+stopped_at: "Phase 01.2 Step 2 owner stop: pick a variant from sketch 002 and approve copy deck A"
 last_updated: "2026-12-05T15:07:59.929Z"
 state_head: 18efea556470b63e1d9e1f60d9731b1b0afcb3df
 progress:
@@ -110,7 +110,7 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 ## Session
 
 **Last session:** 2026-12-05T05:49:51.389Z
-**Stopped at:** Phase 01.2 Step 1 owner stop (sketch 001 direction pick)
+**Stopped at:** Phase 01.2 Step 2 owner stop (sketch 002 variant pick, copy approval)
 **Resume file:** .planning/STATE.md (Next Action)
 
 ## Accumulated Context

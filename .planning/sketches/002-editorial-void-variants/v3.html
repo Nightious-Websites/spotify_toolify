@@ -54,7 +54,7 @@ a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px
 .rail { position: sticky; top: 0; z-index: 20; background: rgb(8 8 11 / .9); border-bottom: 1px solid var(--division); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 .rail .wrap { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "mark up" "draft draft"; align-items: center; gap: 0 1rem; padding-block: .5rem; }
 .wordmark { grid-area: mark; font: 400 1.75rem/1 var(--display); letter-spacing: .06em; text-transform: uppercase; text-decoration: none; justify-self: start; }
-.draft-tag { grid-area: draft; margin: .1rem 0 0; font-size: .625rem; }
+.draft-tag { grid-area: draft; margin: .1rem 0 0; font-size: .6875rem; }
 .rail .updates { grid-area: up; font: 500 .9375rem/1 var(--ui); text-decoration: underline; text-decoration-color: rgb(238 238 242 / .35); padding-block: .75rem; }
 .rail .updates:hover { text-decoration-color: currentColor; }
 @media (min-width: 48rem) {
@@ -65,9 +65,10 @@ a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px
 }
 
 /* Buttons */
-.btn { display: inline-flex; align-items: center; justify-content: center; min-block-size: 3rem; padding: .75rem 1.5rem; background: var(--acc); color: var(--on-acc); border: 0; border-radius: 999px; font: 600 1rem/1.2 var(--ui); text-decoration: none; cursor: pointer; transition: background-color .2s var(--ease-out); }
-.btn:hover { background: color-mix(in oklab, var(--acc), #fff 25%); }
-.btn:active { background: color-mix(in oklab, var(--acc), #000 12%); }
+/* One action colour on every chapter; the chapter accents stay on numerals, rules, figures and focus rings */
+.btn { display: inline-flex; align-items: center; justify-content: center; min-block-size: 3rem; padding: .75rem 1.5rem; background: #a9cdf5; color: #0a0d12; border: 0; border-radius: 999px; font: 600 1rem/1.2 var(--ui); text-decoration: none; cursor: pointer; transition: background-color .2s var(--ease-out); }
+.btn:hover { background: #c6defa; }
+.btn:active { background: #93bdec; }
 .textlink { font: 500 1rem/1.2 var(--ui); text-decoration: underline; text-decoration-color: rgb(238 238 242 / .35); padding-block: .75rem; }
 .textlink:hover { text-decoration-color: currentColor; }
 
@@ -123,13 +124,16 @@ h1 { margin: 0 auto; max-width: 20ch; font: 400 clamp(3.5rem, 1rem + 8.4vw, 8.5r
 .tile { border-radius: 12px; background: var(--case); border: 1px solid var(--division); padding: clamp(1rem, 2vw, 1.25rem); }
 .fact { display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem; min-height: 12rem; }
 .fact .fig { margin: 0; font: 400 clamp(4.5rem, 3rem + 4vw, 7rem)/.8 var(--display); font-variant-numeric: tabular-nums; }
-.fact .fig small { font-size: .36em; letter-spacing: .06em; margin-left: .15em; }
+.fact .fig small { font-size: clamp(1.5rem, 1rem + 1.4vw, 2.25rem); letter-spacing: .06em; margin-left: .15em; }
 .fact .line { margin: 0; font: 400 1.0625rem/1.35 var(--serif); }
 .r-sixty { background: var(--acc); border-color: transparent; color: var(--on-acc); }
 .r-18 .line { color: var(--body); }
+.r-18 .line + .line { padding-top: 1rem; border-top: 1px solid var(--division); }
+.r-18 { justify-content: flex-start; }
+.r-18 .fig { margin-bottom: auto; padding-bottom: 1.5rem; }
 .r-a .case img { aspect-ratio: 2 / 1; object-fit: cover; }
 .r-d .case img { aspect-ratio: 1; object-fit: cover; }
-.r-zero { position: relative; display: grid; padding: 0; overflow: hidden; background: #000; }
+.r-zero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); padding: 0; overflow: hidden; background: #000; }
 .r-zero > * { grid-area: 1 / 1; }
 .r-zero picture { height: 100%; }
 .r-zero img { width: 100%; height: 100%; object-fit: cover; }
@@ -178,7 +182,7 @@ h1 { margin: 0 auto; max-width: 20ch; font: 400 clamp(3.5rem, 1rem + 8.4vw, 8.5r
 .unit .case img { aspect-ratio: 1; object-fit: cover; }
 .receipt { grid-area: 1 / 1; align-self: start; position: relative; z-index: 2; margin: 70% .75rem 0; padding: 1.25rem 1.25rem 1rem;
   border-radius: 20px; border: 1px solid rgb(255 255 255 / .14);
-  background: linear-gradient(rgb(255 255 255 / .09), rgb(255 255 255 / .03)), rgb(10 11 14 / .76);
+  background: linear-gradient(rgb(255 255 255 / .07), rgb(255 255 255 / .02)), rgb(10 11 14 / .9);
   -webkit-backdrop-filter: blur(40px) saturate(1.1); backdrop-filter: blur(40px) saturate(1.1);
   box-shadow: 0 2rem 4rem -2rem rgb(0 0 0 / .85); }
 .receipt-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-bottom: .875rem; border-bottom: 1px dashed rgb(255 255 255 / .22); }
@@ -204,7 +208,23 @@ h1 { margin: 0 auto; max-width: 20ch; font: 400 clamp(3.5rem, 1rem + 8.4vw, 8.5r
 }
 
 /* Closing signup: Slash email pill on glass */
-.next { padding-bottom: clamp(6rem, 10vw, 9rem); text-align: center; }
+.next { padding-bottom: clamp(5rem, 9vw, 8rem); text-align: center; }
+
+/* Footer: the frozen legal lines, non-affiliation first */
+.foot { border-top: 1px solid var(--division); padding-block: 2.5rem 3rem; font: 400 .875rem/1.6 var(--ui); color: var(--body); }
+.foot .wrap { display: grid; gap: 1rem; }
+.foot p { margin: 0; max-width: 60ch; }
+.foot ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; }
+.foot a { display: inline-block; padding-block: .5rem; color: var(--head); text-decoration-color: rgb(238 238 242 / .35); }
+.foot a:hover { text-decoration-color: currentColor; }
+@media (min-width: 60rem) { .foot .wrap { grid-template-columns: 1fr auto; align-items: center; column-gap: 3rem; } .foot nav { grid-row: span 2; } }
+
+/* Opaque glass for people who ask for less transparency or more contrast */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .rail, .receipt, .signup { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .rail { background: var(--ground); }
+  .receipt, .signup { background: #15161b; }
+}
 .next h2 { margin: 0 auto; max-width: 16ch; font: 400 clamp(3rem, 1.8rem + 4.5vw, 6rem)/.9 var(--display); text-transform: uppercase; text-wrap: balance; }
 .next .deck { margin-top: 1.25rem; }
 .close-unit { margin: clamp(2.5rem, 5vw, 4rem) auto 0; max-width: 64rem; display: grid; grid-template-columns: minmax(0, 1fr); text-align: left; }
@@ -258,18 +278,18 @@ h1 { margin: 0 auto; max-width: 20ch; font: 400 clamp(3.5rem, 1rem + 8.4vw, 8.5r
       <h1 id="h1">Somewhere out there, someone listened like you.</h1>
       <p class="deck">Wrapped gave you an Audio Twin and no way to reach them. Post the clues, read the evidence, and meet only if you both say yes.</p>
       <div class="actions">
-        <a class="btn" href="#updates">Find your Audio Twin</a>
+        <a class="btn" href="/finder">Find your Audio Twin</a>
         <a class="textlink" href="#how">Read how it works</a>
       </div>
       <p class="note label">Free. 18+ only. No Spotify login needed.</p>
 
       <div class="strip">
-        <figure class="case side left" data-art-family="party">
+        <figure class="case side left" data-art-family="ashtray">
           <picture>
-            <source type="image/avif" srcset="art/ev-tile-b-400.avif 400w, art/ev-tile-b-560.avif 560w" sizes="(min-width: 60rem) 20rem, 24vw">
-            <img src="art/ev-tile-b-400.webp" srcset="art/ev-tile-b-400.webp 400w, art/ev-tile-b-560.webp 560w" sizes="(min-width: 60rem) 20rem, 24vw" width="560" height="1120" alt="">
+            <source type="image/avif" srcset="art/ev2-tile-b-400.avif 400w, art/ev2-tile-b-660.avif 660w" sizes="(min-width: 60rem) 20rem, 24vw">
+            <img src="art/ev2-tile-b-400.webp" srcset="art/ev2-tile-b-400.webp 400w, art/ev2-tile-b-660.webp 660w" sizes="(min-width: 60rem) 20rem, 24vw" width="660" height="1320" alt="">
           </picture>
-          <figcaption class="cap label"><span>Indigo glow</span></figcaption>
+          <figcaption class="cap label"><span>Glass of ice</span></figcaption>
         </figure>
         <figure class="case centre" data-art-family="grillz">
           <picture>
@@ -278,12 +298,12 @@ h1 { margin: 0 auto; max-width: 20ch; font: 400 clamp(3.5rem, 1rem + 8.4vw, 8.5r
           </picture>
           <figcaption class="cap label"><span>Cover. Ice setting</span><span>No. 01</span></figcaption>
         </figure>
-        <figure class="case side right" data-art-family="plate-echo">
+        <figure class="case side right" data-art-family="party">
           <picture>
-            <source type="image/avif" srcset="art/ev-tile-e-330.avif 330w" sizes="(min-width: 60rem) 20rem, 24vw">
-            <img src="art/ev-tile-e-330.webp" width="330" height="330" alt="">
-          </picture>
-          <figcaption class="cap label"><span>Echo rim</span></figcaption>
+              <source type="image/avif" srcset="art/ev2-tile-a-400.avif 400w, art/ev2-tile-a-620.avif 620w" sizes="(min-width: 60rem) 20rem, 24vw">
+              <img src="art/ev2-tile-a-400.webp" srcset="art/ev2-tile-a-400.webp 400w, art/ev2-tile-a-620.webp 620w" sizes="(min-width: 60rem) 20rem, 24vw" width="620" height="310" alt="">
+            </picture>
+          <figcaption class="cap label"><span>Disco ball</span></figcaption>
         </figure>
       </div>
     </div>
@@ -319,10 +339,10 @@ h1 { margin: 0 auto; max-width: 20ch; font: 400 clamp(3.5rem, 1rem + 8.4vw, 8.5r
         </li>
         <li class="step">
           <span class="num" aria-hidden="true">III</span>
-          <figure class="case" data-art-family="plate-pink">
+          <figure class="case" data-art-family="melon">
             <picture>
-              <source type="image/avif" srcset="art/ev-step3-440.avif 440w" sizes="(min-width: 48rem) 30vw, 88vw">
-              <img src="art/ev-step3-440.webp" width="440" height="330" alt="" loading="lazy">
+              <source type="image/avif" srcset="art/ev2-step3-400.avif 400w, art/ev2-step3-800.avif 800w" sizes="(min-width: 48rem) 30vw, 88vw">
+              <img src="art/ev2-step3-400.webp" srcset="art/ev2-step3-400.webp 400w, art/ev2-step3-800.webp 800w" sizes="(min-width: 48rem) 30vw, 88vw" width="800" height="600" alt="" loading="lazy">
             </picture>
           </figure>
           <h3><span class="sr">Step 3: </span>Say yes, or don't.</h3>
@@ -366,7 +386,8 @@ h1 { margin: 0 auto; max-width: 20ch; font: 400 clamp(3.5rem, 1rem + 8.4vw, 8.5r
 
         <div class="tile fact r-18">
           <p class="fig">18+</p>
-          <p class="line">Adults only</p>
+          <p class="line">Adults only, with block and report on every match.</p>
+          <p class="line">Contact details stay hidden until a request is accepted.</p>
         </div>
 
         <figure class="r-quote">
@@ -374,14 +395,14 @@ h1 { margin: 0 auto; max-width: 20ch; font: 400 clamp(3.5rem, 1rem + 8.4vw, 8.5r
           <figcaption class="label">From step II, Read the evidence</figcaption>
         </figure>
 
-        <figure class="r-a" data-art-family="plate-v3">
+        <figure class="r-a" data-art-family="melon">
           <div class="case">
             <picture>
-              <source type="image/avif" srcset="art/ev-tile-a-400.avif 400w, art/ev-tile-a-500.avif 500w" sizes="(min-width: 64rem) 34vw, 88vw">
-              <img src="art/ev-tile-a-400.webp" srcset="art/ev-tile-a-400.webp 400w, art/ev-tile-a-500.webp 500w" sizes="(min-width: 64rem) 34vw, 88vw" width="500" height="250" alt="" loading="lazy">
-            </picture>
+            <source type="image/avif" srcset="art/ev2-tile-e-420.avif 420w" sizes="(min-width: 64rem) 34vw, 88vw">
+            <img src="art/ev2-tile-e-420.webp" srcset="art/ev2-tile-e-420.webp 420w" sizes="(min-width: 64rem) 34vw, 88vw" width="420" height="420" alt="" loading="lazy">
+          </picture>
           </div>
-          <figcaption class="cap label"><span>Amber in a mint ring</span></figcaption>
+          <figcaption class="cap label"><span>Tie-dye knit</span></figcaption>
         </figure>
 
         <div class="tile fact r-zero" data-art-family="ashtray">
@@ -395,14 +416,14 @@ h1 { margin: 0 auto; max-width: 20ch; font: 400 clamp(3.5rem, 1rem + 8.4vw, 8.5r
           </div>
         </div>
 
-        <figure class="r-d" data-art-family="swirl">
+        <figure class="r-d" data-art-family="party">
           <div class="case">
             <picture>
-              <source type="image/avif" srcset="art/ev-tile-d-480.avif 480w" sizes="(min-width: 64rem) 34vw, 44vw">
-              <img src="art/ev-tile-d-480.webp" width="480" height="240" alt="" loading="lazy">
+              <source type="image/avif" srcset="art/ev2-tile-d-430.avif 430w" sizes="(min-width: 64rem) 34vw, 44vw">
+              <img src="art/ev2-tile-d-430.webp" srcset="art/ev2-tile-d-430.webp 430w" sizes="(min-width: 64rem) 34vw, 44vw" width="430" height="225" alt="" loading="lazy">
             </picture>
           </div>
-          <figcaption class="cap label"><span>Violet streak</span></figcaption>
+          <figcaption class="cap label"><span>Charm chain</span></figcaption>
         </figure>
       </div>
     </div>
@@ -458,7 +479,7 @@ h1 { margin: 0 auto; max-width: 20ch; font: 400 clamp(3.5rem, 1rem + 8.4vw, 8.5r
 
   <section class="chapter next" id="updates" aria-labelledby="up-h">
     <div class="wrap">
-      <h2 id="up-h">Hear the moment the finder opens</h2>
+      <h2 id="up-h">More tools, in the next issue</h2>
       <p class="deck">The finder is the first Toolify tool. Tools for your own listening data come next. Leave your email to hear when one launches.</p>
       <div class="close-unit">
         <figure class="case" data-art-family="plate-beat">
@@ -484,6 +505,20 @@ h1 { margin: 0 auto; max-width: 20ch; font: 400 clamp(3.5rem, 1rem + 8.4vw, 8.5r
     </div>
   </section>
 </main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p class="foot-legal">Not affiliated with or endorsed by Spotify AB. All product names are trademarks of their respective owners.</p>
+    <nav aria-label="Legal and email">
+      <ul>
+        <li><a href="/privacy">Privacy notice</a></li>
+        <li><a href="/terms">Terms of use</a></li>
+        <li><a href="/remove">Remove my email</a></li>
+      </ul>
+    </nav>
+    <p class="foot-contact">Contact: <a href="mailto:privacy@toolify.services">privacy@toolify.services</a></p>
+  </div>
+</footer>
 
 <script>
   // Tapping a clue pins its pip in the count (hover and focus already light it in CSS); one pinned at a time.
