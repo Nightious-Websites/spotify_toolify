@@ -4,9 +4,9 @@ milestone: v1.0
 current_phase: "01.1"
 current_phase_name: Glass revamp
 status: Ready to discuss
-stopped_at: Phase 01.1 context gathered (assumptions mode)
-last_updated: "2026-12-05T02:32:28.782Z"
-state_head: 94a9a56451979511687ba58e3d37d43a8a1a4e74
+stopped_at: Phase 01.1 UI-SPEC approved
+last_updated: "2026-12-05T02:59:20.059Z"
+state_head: 8f1accee2e5034ad45d2ed78f7e5ee86a2ff0c9b
 progress:
   total_phases: 5
   completed_phases: 1
@@ -96,9 +96,9 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 
 ## Session
 
-**Last session:** 2026-12-05T02:32:28.659Z
-**Stopped at:** Phase 01.1 context gathered (assumptions mode)
-**Resume file:** .planning/phases/01.1-glass-revamp/01.1-CONTEXT.md
+**Last session:** 2026-12-05T02:59:19.963Z
+**Stopped at:** Phase 01.1 UI-SPEC approved
+**Resume file:** .planning/phases/01.1-glass-revamp/01.1-UI-SPEC.md
 
 ## Accumulated Context
 
