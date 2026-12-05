@@ -8,6 +8,7 @@
 #   9 form.ts, legal-text.ts, _headers equal PHASE_BASE (site.ts is free to change; test/copy-frozen.test.ts pins its frozen keys)
 #   10 every world-* class on the home page is defined
 #   11 no executable inline <script>, no on*= handler, no javascript: URL on the five pages (CSP script-src 'self')
+#   12 no brightness() inside any backdrop-filter in the built CSS (glass is an ink tint, never a dimmed backdrop)
 # Env: DIST (default dist/client), PHASE_BASE (default 76b54d2, this phase's base).
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
@@ -74,6 +75,8 @@ if bad:
     sys.exit(1)
 PY
 done
+# 12
+if grep -Eq 'backdrop-filter:[^;{}]*brightness' <<<"$css"; then fail 12 "brightness() inside backdrop-filter"; fi
 
 if [ "$fails" -ne 0 ]; then
   echo "FAIL: $fails rule hit(s)" >&2

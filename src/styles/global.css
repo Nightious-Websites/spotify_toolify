@@ -103,17 +103,16 @@
 
   --gutter: var(--space-md);
 
-  /* Glass: smoked tint over art. The backdrop-filter values live as literals in the glass rules below
-     (var() inside backdrop-filter breaks the build's -webkit- copy):
-     L1 blur 12px brightness .62, L2 24px / .5, L3 32px / .5, saturate 1.35 (cap: olive drifts green above ~1.4),
-     phones (max-width 40rem) 10 / 16 / 20px. */
-  --glass-tint-1: rgb(6 6 6 / 0.32);
-  --glass-tint-2: rgb(6 6 6 / 0.58);
-  --glass-tint-3: rgb(6 6 6 / 0.66);
-  --glass-dense: rgb(14 14 16 / 0.94);
+  /* Glass: a near-opaque ink tint with the plate light showing through, never a dimmed backdrop. The backdrop-filter
+     values live as literals in the glass rules below (var() inside backdrop-filter breaks the build's -webkit- copy):
+     L1 blur 10px, L2 24px (16px on phones), L3 32px (20px on phones), saturate 1.1 on L2 and L3 only. */
+  --glass-tint-1: rgb(8 8 11 / .92);
+  --glass-tint-2: rgb(10 11 14 / .84);
+  --glass-tint-3: rgb(10 11 14 / .90);
+  --glass-dense: #15161b;
   --glass-rim: rgb(255 255 255 / 0.14);
-  --glass-sheen: linear-gradient(180deg in oklab, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0) 42%);
-  --spill: #3a3a3a; /* required default; each .world-* class sets its own */
+  --glass-sheen: linear-gradient(135deg in oklab, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.02));
+  --spill: #3a3a3a; /* required default; each plate or glass surface sets its own */
 }
 
 @media (min-width: 768px) {
@@ -396,58 +395,50 @@ a:hover {
   font: 500 1rem / 1.2 var(--font-ui);
 }
 
-/* Glass. --glass-edge and --glass-drop are declared here, not on :root, so each section's --spill reaches
+/* Glass. --glass-edge and --glass-drop are declared on levels 2 and 3, not on :root, so each surface's --spill reaches
    the rim and the drop glow. Only the unprefixed backdrop-filter is written, with literal numbers: the build
    generates the -webkit- copy, and a var() inside either value would break it. */
-:is(.glass-1, .glass-2, .glass-3) {
+:is(.glass-2, .glass-3) {
   --glass-edge:
-    inset 0 1px 0 rgb(255 255 255 / 0.28), inset 1px 0 0 rgb(255 255 255 / 0.1),
-    inset 0 -1px 0 color-mix(in oklab, var(--spill) 45%, transparent);
+    inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 0 color-mix(in oklab, var(--spill) 45%, transparent);
   --glass-drop:
-    0 28px 64px -28px rgb(0 0 0 / 0.75), 0 48px 96px -56px color-mix(in oklab, var(--spill) 55%, transparent);
+    0 2rem 4rem -2rem rgb(0 0 0 / 0.85), 0 3rem 6rem -3rem color-mix(in oklab, var(--spill) 40%, transparent);
   border: 1px solid var(--glass-rim);
+  border-radius: var(--radius-sheet);
   box-shadow: var(--glass-edge), var(--glass-drop);
+  padding: var(--space-lg);
 }
 
+/* Level 1 is the sticky rail: no sheen (a gradient would make a full-width band), no radius, no shadow. */
 .glass-1 {
-  background: var(--glass-sheen), var(--glass-tint-1);
-  backdrop-filter: blur(12px) saturate(1.35) brightness(0.62);
+  background: var(--glass-tint-1);
+  border-block-end: 1px solid var(--hairline);
+  backdrop-filter: blur(10px);
 }
 
 .glass-2 {
   background: var(--glass-sheen), var(--glass-tint-2);
-  backdrop-filter: blur(24px) saturate(1.35) brightness(0.5);
+  backdrop-filter: blur(24px) saturate(1.1);
 }
 
 .glass-3 {
   background: var(--glass-sheen), var(--glass-tint-3);
-  backdrop-filter: blur(32px) saturate(1.35) brightness(0.5);
-}
-
-.glass-2,
-.glass-3 {
-  border-radius: var(--radius-sheet);
-  padding: var(--space-lg);
+  backdrop-filter: blur(32px) saturate(1.1);
 }
 
 @media (min-width: 768px) {
-  .glass-2,
-  .glass-3 {
+  :is(.glass-2, .glass-3) {
     padding: var(--space-xl);
   }
 }
 
 @media (max-width: 40rem) {
-  .glass-1 {
-    backdrop-filter: blur(10px) saturate(1.35) brightness(0.62);
-  }
-
   .glass-2 {
-    backdrop-filter: blur(16px) saturate(1.35) brightness(0.5);
+    backdrop-filter: blur(16px) saturate(1.1);
   }
 
   .glass-3 {
-    backdrop-filter: blur(20px) saturate(1.35) brightness(0.5);
+    backdrop-filter: blur(20px) saturate(1.1);
   }
 }
 
@@ -458,8 +449,13 @@ a:hover {
 }
 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  :is(.glass-1, .glass-2, .glass-3) {
+  :is(.glass-2, .glass-3) {
     background: var(--glass-dense);
+    backdrop-filter: none;
+  }
+
+  .glass-1 {
+    background: var(--ink);
     backdrop-filter: none;
   }
 }
@@ -476,13 +472,6 @@ picture.field.backdrop {
 /* Ink halo under the global focus ring, so focus reads on any glass or art. */
 :is(.glass-1, .glass-2, .glass-3) :focus-visible {
   box-shadow: 0 0 0 6px var(--ink);
-}
-
-/* A hovered, focused lime button keeps the halo and its glow (the hover shadow would otherwise replace it). */
-:is(.glass-1, .glass-2, .glass-3) .btn-primary:hover:focus-visible {
-  box-shadow:
-    0 0 0 6px var(--ink),
-    0 12px 32px -10px color-mix(in oklab, var(--accent) 55%, transparent);
 }
 
 /* Per-section worlds set --spill and --art-pos only (no inline styles under the CSP). */
