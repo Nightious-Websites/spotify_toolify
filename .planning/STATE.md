@@ -4,14 +4,14 @@ milestone: v1.0
 current_phase: "01.1"
 current_phase_name: Glass revamp
 status: executing
-stopped_at: Completed 01.1-03-PLAN.md
-last_updated: "2026-12-05T04:31:38.551Z"
-state_head: e03cdca5180435a1f0509d8450f123e7762aa99f
+stopped_at: Completed 01.1-04-PLAN.md
+last_updated: "2026-12-05T04:41:00.974Z"
+state_head: c36c7bcae4474ea74ca846160a051a38805b4c0c
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 16
-  completed_plans: 9
+  completed_plans: 10
 milestone_name: Toolify launch
 ---
 
@@ -27,7 +27,7 @@ See `.planning/PROJECT.md` for product decisions, `.planning/REQUIREMENTS.md` fo
 ## Current Position
 
 Phase: 01.1 (Glass revamp) â€” EXECUTING
-Plan: 4 of 10
+Plan: 5 of 10
 Status: Ready to execute
 
 ## Next Action
@@ -96,8 +96,8 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 
 ## Session
 
-**Last session:** 2026-12-05T04:31:35.448Z
-**Stopped at:** Completed 01.1-03-PLAN.md
+**Last session:** 2026-12-05T04:41:00.844Z
+**Stopped at:** Completed 01.1-04-PLAN.md
 **Resume file:** None
 
 ## Accumulated Context
@@ -121,6 +121,7 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 | Phase 01.1 P01 | 9 min | 2 tasks | 16 files |
 | Phase 01.1 P02 | 10 min | 3 tasks | 5 files |
 | Phase 01.1 P03 | 12 min | 2 tasks | 70 files |
+| Phase 01.1 P04 | 20 min | 2 tasks | 2 files |
 
 ## Decisions
 
@@ -138,3 +139,4 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 - [Phase 01.1]: Glass forced-colors art assertion targets picture.field (div.field is the form-row class); tilted text is measured on isolated glyph pixels
 - [Phase 01.1]: art-crops.py sidecar provenance check covers bd-* only; legacy field-* sidecars carry raw names and Plan 05 deletes them
 - [Phase 01.1]: art-crops.py check fails if a HOME backdrop has no CROPS entry; home largest-AVIF sum gated at 350 KB (191 KB at Plan 03)
+- [Phase 01.1]: Step art mask is closest-side 80% (not the UI-SPEC's literal 55% farthest-corner), which left hard 65% edges; #how bottom padding 64px for the bleed; forced-colors status colours follow CanvasText
