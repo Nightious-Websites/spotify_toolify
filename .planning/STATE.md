@@ -4,14 +4,14 @@ milestone: v1.0
 current_phase: "01.2"
 current_phase_name: "Site revamp: owner-chosen direction"
 status: executing
-stopped_at: Completed 01.2-06-PLAN.md
-last_updated: "2026-12-05T20:31:24.062Z"
-state_head: 6d624787e3540e6537e2c58d9a4c42535b71b964
+stopped_at: Completed 01.2-07-PLAN.md
+last_updated: "2026-12-05T21:07:10.308Z"
+state_head: 72fd8a0f3984aa055262f26af957dd05aa899218
 progress:
   total_phases: 6
   completed_phases: 1
   total_plans: 28
-  completed_plans: 19
+  completed_plans: 20
 milestone_name: Toolify launch
 ---
 
@@ -27,7 +27,7 @@ See `.planning/PROJECT.md` for product decisions, `.planning/REQUIREMENTS.md` fo
 ## Current Position
 
 Phase: 01.2 (Site revamp: owner-chosen direction) â€” EXECUTING
-Plan: 7 of 15
+Plan: 8 of 15
 Status: Ready to execute
 
 ## Next Action
@@ -120,8 +120,8 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 
 ## Session
 
-**Last session:** 2026-12-05T20:31:23.944Z
-**Stopped at:** Completed 01.2-06-PLAN.md
+**Last session:** 2026-12-05T21:07:10.199Z
+**Stopped at:** Completed 01.2-07-PLAN.md
 **Resume file:** None
 
 ## Accumulated Context
@@ -155,6 +155,7 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 | Phase 01.2 P04 | 12 min | 3 tasks | 4 files |
 | Phase 01.2 P05 | 5 min | 3 tasks | 8 files |
 | Phase 01.2 P06 | 30min | 2 tasks | 4 files |
+| Phase 01.2 P07 | 55 min | 2 tasks | 5 files |
 
 ## Decisions
 
@@ -191,3 +192,4 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 - [Phase 01.2]: art-crops.py orphans() check fails --check on any file in public/art without a CROPS entry; 17 crops remain, Wave B spares go at phase close
 - [Phase 01.2]: Font-swap gate ceiling 0.001 (measured 0.0004 / 0.0002), not exactly 0: whole-pixel hinted advances make exact 0 unreachable with font-display swap; owner may choose optional
 - [Phase 01.2]: Depth gate thresholds frozen from first render: non-void 14%/15%, hue 2 bins at 0.3%, void run 385/290, first step 425/350, last step 390 non-void 4%; ch measures on swapped faces replaced by em
+- [Phase 01.2]: Plan 07: contrast gate reads colours at rest, clears the sticky rail, skips .sr-only text and uses forced colour for icons; depth gate gets an Exhibit A override (hue bins 1, 390 non-void 14%) after the poster-unit fix shortened the home
