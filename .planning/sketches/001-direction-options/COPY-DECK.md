@@ -28,7 +28,7 @@ Current copy (baseline) is in `src/config/site.ts`.
 | example.caption | We show a clue's value only when it agrees with yours. | *(kept; set as a margin note)* |
 | trust.heading | Built to be private | **The fine print, in large print** |
 | trust.items | 4 items | *(facts kept; set as annotations. Big numeral "60" beside "Posts expire after 60 days.")* |
-| updates.heading | More tools are coming | **Hear the moment the finder opens** *(changed after critique: the hero CTA leads here, so the heading promises the finder)* |
+| updates.heading | More tools are coming | **More tools, in the next issue** *(the hero CTA goes to `/finder`, live at the joint launch, so the signup stays about future tools; sketch 002 critiques)* |
 | updates.sub | The finder is the first Toolify tool… | The finder is the first Toolify tool. Tools for your own listening data come next. Leave your email to hear when one launches. |
 
 ## B. Ambient canvas: calm, airy, second person
