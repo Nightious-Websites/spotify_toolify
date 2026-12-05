@@ -137,6 +137,16 @@ html {
   /* Respect the OS text scale: rem sizes only. */
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  color-scheme: dark;
+  scrollbar-color: #2e3038 #08080b;
+  /* The 60px rail plus 20px: an anchor or a focused field never sits under it (WCAG 2.4.11). */
+  scroll-padding-top: 5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 body {
@@ -183,14 +193,14 @@ input {
   white-space: nowrap;
 }
 
-/* Static grain over the whole page, never animated. Kept light: it lifts the near-black ground (0.09 read as ~#0d0d0d). */
+/* Static grain over the whole page, never animated. Kept light: it lifts the near-black ground (a plain-void patch stays at most #0b0b0e). */
 body::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  opacity: 0.05;
+  opacity: 0.04;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
@@ -233,8 +243,7 @@ p {
 }
 
 .caption {
-  font-size: var(--fs-caption);
-  line-height: 1.5;
+  font: 400 var(--fs-caption) / 1.5 var(--font-ui);
   color: var(--text-2);
 }
 
@@ -249,7 +258,7 @@ a {
   color: var(--link);
   text-decoration: underline;
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
+  text-underline-offset: 0.22em;
   transition: color 150ms;
 }
 
@@ -309,6 +318,38 @@ a:hover {
 
 .ch {
   padding-block-start: var(--chapter);
+}
+
+/* Chapter accents: opener rule, numerals, figures and the focus ring only. A chapter accent never fills a button (the ice
+   action colour is the one call to action), and the signup panel resets to ice so consent is never coloured by a chapter. */
+.ch-hero {
+  --acc: #a9cdf5;
+  --on-acc: #0a0d12;
+}
+
+.ch-how {
+  --acc: #c3b4ff;
+  --on-acc: #130e2a;
+}
+
+.ch-fine {
+  --acc: #dfe46a;
+  --on-acc: #14150a;
+}
+
+.ch-exhibit {
+  --acc: #7fdde4;
+  --on-acc: #061517;
+}
+
+.ch-next {
+  --acc: #ff9a85;
+  --on-acc: #1d0a06;
+}
+
+#signup-panel {
+  --acc: var(--accent);
+  --on-acc: var(--on-accent);
 }
 
 /* Plate: a framed photo with its own light. --spill is the plate colour, set by a class (no inline style under the CSP);
@@ -527,7 +568,7 @@ picture.field.backdrop {
   --art-pos: 50% 50%;
 }
 
-/* Skip link */
+/* Skip link: first in the DOM; on focus a light chip above the sticky rail (z-index 20). */
 .skip-link:not(:focus) {
   position: absolute;
   inline-size: 1px;
@@ -539,24 +580,26 @@ picture.field.backdrop {
 
 .skip-link {
   position: absolute;
-  inset-block-start: var(--space-sm);
-  inset-inline-start: var(--space-sm);
-  z-index: 2;
+  inset-block-start: 1rem;
+  inset-inline-start: 1rem;
+  z-index: 30;
   display: inline-flex;
-  padding: var(--space-sm) var(--space-md);
-  min-block-size: var(--space-2xl);
   align-items: center;
-  background: var(--surface);
-  border: 1px solid var(--control-border);
+  min-block-size: 3rem;
+  padding: var(--space-sm) var(--space-lg);
+  background: var(--heading);
+  color: var(--ink);
   border-radius: var(--radius-pill);
+  font: 600 1rem / 1.2 var(--font-ui);
+  text-decoration: none;
 }
 
-/* Buttons: lime primary pill, outlined danger pill */
+/* Buttons: ice primary pill (colour change only, no lift or glow), outlined danger pill */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-block-size: var(--space-2xl);
+  min-block-size: 3rem;
   padding: var(--space-sm) var(--space-lg);
   border: 2px solid transparent;
   border-radius: var(--radius-pill);
@@ -564,16 +607,7 @@ picture.field.backdrop {
   text-align: center;
   text-decoration: none;
   cursor: pointer;
-  transition:
-    background-color 150ms,
-    color 150ms,
-    border-color 150ms,
-    box-shadow 200ms,
-    translate 200ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.btn-primary:hover {
-  translate: 0 -2px;
+  transition: background-color 0.2s;
 }
 
 .btn-primary {
@@ -583,7 +617,6 @@ picture.field.backdrop {
 
 .btn-primary:hover {
   background: var(--accent-hover);
-  box-shadow: 0 12px 32px -10px color-mix(in oklab, var(--accent) 55%, transparent);
 }
 
 .btn-primary:active {
@@ -602,23 +635,20 @@ picture.field.backdrop {
 
 /* Form controls shared by the signup and removal forms */
 label {
-  font-size: var(--fs-caption);
-  font-weight: 700;
-  line-height: 1.4;
+  font: 600 1rem / 1.4 var(--font-ui);
 }
 
 input:not([type='checkbox']) {
   display: block;
   inline-size: 100%;
-  min-block-size: var(--space-2xl);
+  min-block-size: 3rem;
   margin-block-start: var(--space-sm);
-  padding: var(--space-sm) var(--space-md);
-  padding-inline: var(--space-lg);
-  background: var(--ink);
-  color: var(--text);
+  padding: var(--space-sm) var(--space-lg);
+  background: rgb(8 8 11 / 0.85);
+  color: var(--heading);
   border: 2px solid var(--control-border);
   border-radius: var(--radius-pill);
-  font: 400 var(--fs-body) / 1.5 var(--font-text);
+  font: 400 1rem / 1.5 var(--font-ui);
 }
 
 input::placeholder {
@@ -633,9 +663,9 @@ label:has(input[type='checkbox']) {
   display: flex;
   align-items: center;
   gap: var(--space-md);
-  min-block-size: var(--space-2xl);
-  font-size: var(--fs-body);
-  font-weight: 400;
+  min-block-size: 3rem;
+  padding-block-start: var(--space-md);
+  border-block-start: 1px solid var(--hairline);
   line-height: 1.5;
 }
 
@@ -644,6 +674,7 @@ input[type='checkbox'] {
   inline-size: 20px;
   block-size: 20px;
   margin: 0;
+  accent-color: var(--accent);
 }
 
 [data-form-body] {
@@ -669,8 +700,7 @@ input[type='checkbox'] {
 [data-error-for],
 [role='alert'] {
   color: var(--danger);
-  font-size: var(--fs-caption);
-  line-height: 1.5;
+  font: 400 var(--fs-caption) / 1.5 var(--font-ui);
 }
 
 [data-error-for]:empty {
@@ -678,8 +708,9 @@ input[type='checkbox'] {
 }
 
 [role='alert']:not(:empty) {
-  padding-inline-start: var(--space-md);
-  border-inline-start: 4px solid var(--danger);
+  padding: 12px var(--space-md);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-inner);
 }
 
 /* Error icon from a mask so it follows the text colour; the message itself is the real signal. */
@@ -707,14 +738,14 @@ input[type='checkbox'] {
   }
 }
 
-/* Motion off for everyone who asks. */
+/* Motion off for everyone who asks: animations and smooth scrolling stop, spatial transitions drop, colour feedback stays. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation: none !important;
-    transition: none !important;
     scroll-behavior: auto !important;
+    transition-property: color, background-color, border-color, outline-color, box-shadow, text-decoration-color !important;
   }
 }
 
@@ -728,9 +759,12 @@ input[type='checkbox'] {
     outline-color: Highlight;
   }
 
-  .panel,
-  .skip-link {
+  .panel {
     border-color: CanvasText;
+  }
+
+  .skip-link {
+    border: 1px solid CanvasText;
   }
 
   :is(.glass-1, .glass-2, .glass-3) {
