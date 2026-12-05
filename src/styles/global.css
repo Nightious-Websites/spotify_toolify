@@ -125,14 +125,14 @@ input {
   white-space: nowrap;
 }
 
-/* Static grain over the whole page, never animated; a touch heavier on the deep ground, still under the art's own grain. */
+/* Static grain over the whole page, never animated. Kept light: it lifts the near-black ground (0.09 read as ~#0d0d0d). */
 body::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  opacity: 0.09;
+  opacity: 0.05;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
