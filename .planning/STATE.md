@@ -4,14 +4,14 @@ milestone: v1.0
 current_phase: "01.2"
 current_phase_name: "Site revamp: owner-chosen direction"
 status: executing
-stopped_at: Completed 01.2-01-PLAN.md
-last_updated: "2026-12-05T19:28:46.713Z"
-state_head: ceb322cc4d7eb4cdd52c05e55541f71bb1c4425e
+stopped_at: Completed 01.2-02-PLAN.md
+last_updated: "2026-12-05T19:34:59.118Z"
+state_head: 714e48c5bb2f8f65da0d43f48c79f2be53b70bbe
 progress:
   total_phases: 6
   completed_phases: 1
   total_plans: 28
-  completed_plans: 14
+  completed_plans: 15
 milestone_name: Toolify launch
 ---
 
@@ -27,7 +27,7 @@ See `.planning/PROJECT.md` for product decisions, `.planning/REQUIREMENTS.md` fo
 ## Current Position
 
 Phase: 01.2 (Site revamp: owner-chosen direction) â€” EXECUTING
-Plan: 2 of 15
+Plan: 3 of 15
 Status: Ready to execute
 
 ## Next Action
@@ -120,8 +120,8 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 
 ## Session
 
-**Last session:** 2026-12-05T19:28:46.591Z
-**Stopped at:** Completed 01.2-01-PLAN.md
+**Last session:** 2026-12-05T19:34:59.010Z
+**Stopped at:** Completed 01.2-02-PLAN.md
 **Resume file:** None
 
 ## Accumulated Context
@@ -150,6 +150,7 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 | Phase 01.1 P05 | 25 min | 2 tasks | 5 files |
 | Phase 01.1 P06 | 45min | 3 tasks | 5 files |
 | Phase 01.2 P01 | 8 min | 2 tasks | 11 files |
+| Phase 01.2 P02 | 5 min | 3 tasks | 2 files |
 
 ## Decisions
 
@@ -175,3 +176,5 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 - [Phase 01.2]: 01.2-01: Inter Tight is preloaded as well (three preloads): unpreloaded it swapped in after first paint and the layout gate (CLS exactly 0) failed at every width
 - [Phase 01.2]: 01.2-01: layout gate LCP accepts the ev-cover img or the masthead h1; at 1440x900 the h1 box (~181k px2) beats the visible cover (~100k px2), so the UI-SPEC claim is wrong
 - [Phase 01.2]: 01.2-01: font-synthesis-weight none on body so League Gothic is never faux-bolded while 01.1 sections remain
+- [Phase 01.2]: 01.2-02: no --focus token; the focus ring reads --acc directly so it follows the chapter accent (a root var(--acc) would stay ice)
+- [Phase 01.2]: 01.2-02: check-glass-css rule 12 rejects brightness() in any backdrop-filter; glass is a near-opaque ink tint, never a dimmed backdrop
