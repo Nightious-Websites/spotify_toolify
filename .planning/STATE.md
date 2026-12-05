@@ -4,9 +4,9 @@ milestone: v1.0
 current_phase: "01.2"
 current_phase_name: "Site revamp: owner-chosen direction"
 status: executing
-stopped_at: "Phase 01.2 Step 2: discuss and UI-SPEC from sketch 002 V3"
-last_updated: "2026-12-05T15:07:59.929Z"
-state_head: 18efea556470b63e1d9e1f60d9731b1b0afcb3df
+stopped_at: Phase 01.2 context gathered (assumptions mode)
+last_updated: "2026-12-05T17:45:51.509Z"
+state_head: 7f43a245b3e32315e9818628939eddad50598683
 progress:
   total_phases: 6
   completed_phases: 1
@@ -120,9 +120,9 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 
 ## Session
 
-**Last session:** 2026-12-05T05:49:51.389Z
-**Stopped at:** Phase 01.2 Step 2, discuss and UI-SPEC from sketch 002 V3
-**Resume file:** .planning/STATE.md (Next Action)
+**Last session:** 2026-12-05T17:45:51.272Z
+**Stopped at:** Phase 01.2 context gathered (assumptions mode)
+**Resume file:** .planning/phases/01.2-site-revamp-owner-chosen-direction/01.2-CONTEXT.md
 
 ## Accumulated Context
 
