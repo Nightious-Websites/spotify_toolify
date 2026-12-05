@@ -54,7 +54,7 @@ Plans:
 
 **Requirements:** HOME-01, BRAND-01 (design revamp; no new requirements). **UI hint:** yes.
 **Depends on:** Phase 1
-**Plans:** 4/10 plans executed
+**Plans:** 5/10 plans executed
 
 Plans:
 **Wave A (home)**
@@ -62,7 +62,7 @@ Plans:
 - [x] 01.1-02-PLAN.md — Rendered verification harness: browser lib, glass-contrast, glass-layout, glass-scroll, glass-suite.sh (self-checked)
 - [x] 01.1-03-PLAN.md — Crop pipeline asserts (--check, --self-check) and seven Wave A backdrops, eye-checked
 - [x] 01.1-04-PLAN.md — Steps triptych, ticker band and example receipt on glass
-- [ ] 01.1-05-PLAN.md — Trust panel and signup panel on glass; legacy field crops and depth tokens removed
+- [x] 01.1-05-PLAN.md — Trust panel and signup panel on glass; legacy field crops and depth tokens removed
 - [ ] 01.1-06-PLAN.md — Wave A suite and contrast ladder; Impeccable review batch (critique A/B, audit, motion, finish) and fix batch
 - [ ] 01.1-07-PLAN.md — Owner review of the home page in Orca via the LAN relay (blocking; Wave B waits)
 
