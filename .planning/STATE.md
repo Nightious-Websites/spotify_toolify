@@ -5,12 +5,12 @@ current_phase: "01.2"
 current_phase_name: "Site revamp: owner-chosen direction"
 status: executing
 stopped_at: Phase 01.2 UI-SPEC approved
-last_updated: "2026-12-05T18:04:57.451Z"
-state_head: c1e78b620c5d5c6c873c88aa26c1494cf52b555b
+last_updated: "2026-12-05T19:15:52.355Z"
+state_head: 76b54d2ff097a272e92dbe5181f3cae65d420925
 progress:
   total_phases: 6
   completed_phases: 1
-  total_plans: 13
+  total_plans: 28
   completed_plans: 13
 milestone_name: Toolify launch
 ---
@@ -26,7 +26,7 @@ See `.planning/PROJECT.md` for product decisions, `.planning/REQUIREMENTS.md` fo
 
 ## Current Position
 
-Phase: 01.2 (Site revamp: owner-chosen direction) — SKETCHING
+Phase: 01.2 (Site revamp: owner-chosen direction) — READY TO EXECUTE
 Plan: none yet (direction mockups come first)
 Status: Step 1 owner stop. Sketch 001 built, critiqued (A 20, B 20, C 21/32 before fixes), fixed, gates green
 

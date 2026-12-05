@@ -88,10 +88,53 @@ Plans:
 
 **Requirements:** HOME-01, BRAND-01 (design revamp; no new requirements). **UI hint:** yes.
 **Depends on:** Phase 1
-**Plans:** 0 plans
+**Plans:** 15 plans
 
 Plans:
-- [ ] TBD (run /gsd-plan-phase 01.2 to break down)
+**Wave 1**
+- [ ] 01.2-01-PLAN.md — Tracer: V3 masthead and three plates in self-hosted V3 type; gate rails (frozen set, inline-script rule, copy-freeze routes)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 01.2-02-PLAN.md — V3 glass levels and rule 12, controls and alert, chapter accents, depth vocabulary
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 01.2-03-PLAN.md — Steps chapter, fine-print bento, chip script bundled and never inlined
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 01.2-04-PLAN.md — Glass receipt exhibit, signup on glass, 01.1 cleanup, rules 10 and 7
+
+**Wave 5** *(blocked on Wave 4 completion)*
+- [ ] 01.2-05-PLAN.md — Glass rail and V3 footer, og-image source on League Gothic, Wave A art prune
+
+**Wave 6** *(blocked on Wave 5 completion)*
+- [ ] 01.2-06-PLAN.md — Layout gates: blur cap, fold, dense run, font-swap CLS, frozen depth gate
+
+**Wave 7** *(blocked on Wave 6 completion)*
+- [ ] 01.2-07-PLAN.md — Hardened anti-stripe gate, suite wiring, V3 contrast, full Wave A suite green
+
+**Wave 8** *(blocked on Wave 7 completion)*
+- [ ] 01.2-08-PLAN.md — Two-step copy re-baseline, review evidence, Wave A reviewer batch (orchestrator)
+
+**Wave 9** *(blocked on Wave 8 completion)*
+- [ ] 01.2-09-PLAN.md — Wave A fix batch, reviewer re-check, owner live review (blocking)
+
+**Wave 10** *(blocked on Wave 9 completion)*
+- [ ] 01.2-10-PLAN.md — Owner decision on the thin photo pool (blocking), Wave B art research and ev3 crops
+
+**Wave 11** *(blocked on Wave 10 completion)*
+- [ ] 01.2-11-PLAN.md — Plate-page frame and V3 panels; /privacy and /terms with three plates each
+
+**Wave 12** *(blocked on Wave 11 completion)*
+- [ ] 01.2-12-PLAN.md — /remove and 404 on glass over their plates; full Wave B suite green
+
+**Wave 13** *(blocked on Wave 12 completion)*
+- [ ] 01.2-13-PLAN.md — Whole-site gates, Wave B evidence, Wave B reviewer batch (orchestrator)
+
+**Wave 14** *(blocked on Wave 13 completion)*
+- [ ] 01.2-14-PLAN.md — Wave B fix batch, re-check, owner review of every route with phase-end shots (blocking)
+
+**Wave 15** *(blocked on Wave 14 completion)*
+- [ ] 01.2-15-PLAN.md — Final prune, og.png re-render, surface briefs, DESIGN.md via documenter, final gates
 
 ## Phase 2: Free Audio Twin Finder
 
