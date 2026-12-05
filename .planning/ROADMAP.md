@@ -41,6 +41,8 @@ Plans:
 
 ### Phase 01.1: Glass revamp (INSERTED)
 
+**Status:** Wave A delivered, then superseded by 01.2 (owner rejected the per-section art bands at Plan 07, 2026-12-05; see 01.1-07-SUMMARY.md).
+
 **Goal:**
 - Glassmorphism revamp across the site, "frosted over full art": thermal art from `references/` becomes a large backdrop behind whole sections; panels, the receipt, chips and the form become frosted glass (blur, translucent tint, bright rim) with the art glowing through.
 - Refero-led (styles, screens, flows) and references-diverse: a distinct reference set and palette per section, not one scheme.
@@ -54,7 +56,7 @@ Plans:
 
 **Requirements:** HOME-01, BRAND-01 (design revamp; no new requirements). **UI hint:** yes.
 **Depends on:** Phase 1
-**Plans:** 6/10 plans executed
+**Plans:** 6/10 plans executed; 07 not approved (direction change); 08–10 superseded
 
 Plans:
 **Wave A (home)**
@@ -64,12 +66,32 @@ Plans:
 - [x] 01.1-04-PLAN.md — Steps triptych, ticker band and example receipt on glass
 - [x] 01.1-05-PLAN.md — Trust panel and signup panel on glass; legacy field crops and depth tokens removed
 - [x] 01.1-06-PLAN.md — Wave A suite and contrast ladder; Impeccable review batch (critique A/B, audit, motion, finish) and fix batch
-- [ ] 01.1-07-PLAN.md — Owner review of the home page in Orca via the LAN relay (blocking; Wave B waits)
+- [x] 01.1-07-PLAN.md — (not approved: direction change → 01.2) Owner review of the home page in Orca via the LAN relay (blocking; Wave B waits)
 
 **Wave B (rest of site, after approval)**
-- [ ] 01.1-08-PLAN.md — Tracer: /remove glass panel via the Base backdrop slot; 404 panel, legal glow, glass header chips; footer unchanged
-- [ ] 01.1-09-PLAN.md — Wave B suite and tuning; Impeccable review batch and fix batch
-- [ ] 01.1-10-PLAN.md — Final gates and site health, phase-end shot review, DESIGN.md / design.json / surface briefs / STATE.md
+- [~] 01.1-08-PLAN.md — (superseded by 01.2) Tracer: /remove glass panel via the Base backdrop slot; 404 panel, legal glow, glass header chips; footer unchanged
+- [~] 01.1-09-PLAN.md — (superseded by 01.2) Wave B suite and tuning; Impeccable review batch and fix batch
+- [~] 01.1-10-PLAN.md — (superseded by 01.2) Final gates and site health, phase-end shot review, DESIGN.md / design.json / surface briefs / STATE.md
+
+### Phase 01.2: Site revamp: owner-chosen direction (INSERTED)
+
+**Goal:**
+- Full site revamp in a direction the owner picks from live mockups (Dark editorial, Ambient canvas, Bento board), refined through a variant round, then applied consistently to home, `/remove`, legal, 404, header and footer.
+- Refero-led with fresh references per direction (none reused from 01.1); a distinct `references/` art set per direction, at least 3 art families per page.
+- Owner-approved new copy (legal, consent and form wording stay frozen).
+
+**Success:**
+- The owner approves the direction sketches, the variant sketches, the Wave A live review and the phase-end shots.
+- Anti-stripe: at most one page-level art field; no section paints its own full-bleed background image.
+- WCAG 2.2 AA on rendered pixels; motion off under reduced motion; CLS 0; LCP is the intended hero asset; no horizontal scroll at 320–2560.
+- IDs, data hooks and form behaviour unchanged; no platform green, no "Spotify" in any surface name.
+
+**Requirements:** HOME-01, BRAND-01 (design revamp; no new requirements). **UI hint:** yes.
+**Depends on:** Phase 1
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd-plan-phase 01.2 to break down)
 
 ## Phase 2: Free Audio Twin Finder
 

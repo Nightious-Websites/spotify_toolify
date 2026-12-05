@@ -1,17 +1,17 @@
 ---
 gsd_state_version: "1.0"
 milestone: v1.0
-current_phase: "01.1"
-current_phase_name: Glass revamp
+current_phase: "01.2"
+current_phase_name: "Site revamp: owner-chosen direction"
 status: executing
-stopped_at: Completed 01.1-06-PLAN.md
-last_updated: "2026-12-05T05:35:20.887Z"
-state_head: 1fde9556856ae8f279a8d5801c9e327ea308d91f
+stopped_at: "Phase 01.2 Step 1: building the three direction mockups (001-direction-options)"
+last_updated: "2026-12-05T15:07:59.929Z"
+state_head: 18efea556470b63e1d9e1f60d9731b1b0afcb3df
 progress:
-  total_phases: 5
+  total_phases: 6
   completed_phases: 1
-  total_plans: 16
-  completed_plans: 12
+  total_plans: 13
+  completed_plans: 13
 milestone_name: Toolify launch
 ---
 
@@ -22,21 +22,30 @@ milestone_name: Toolify launch
 See `.planning/PROJECT.md` for product decisions, `.planning/REQUIREMENTS.md` for requirements, and `.planning/research/2026-12-03-PLAN-REVIEW.md` for the plan review: ranked findings, the user's decisions and the BLOCK ledger.
 
 **Core value:** Help people find and safely connect with their Audio Twin through explainable community matching, then offer privacy-first tools for their own Spotify data.
-**Current focus:** Phase 01.1 — Glass revamp
+**Current focus:** Phase 01.2 — Site revamp: owner-chosen direction
 
 ## Current Position
 
-Phase: 01.1 (Glass revamp) — EXECUTING
-Plan: 7 of 10
-Status: Ready to execute
+Phase: 01.2 (Site revamp: owner-chosen direction) — SKETCHING
+Plan: none yet (direction mockups come first)
+Status: Step 1, three direction mockups
 
 ## Next Action
 
-1. **Waiting on the owner:** review home page round 2 (darker, depth, motion, blank space filled; 2026-12-04) live in Orca, and decide two things: keep or remove the "Audio Twin finder" sticker (the Impeccable craft floor bans an eyebrow above the h1; the direction contract pins it), and whether the rings' single arrival ripple plus scroll swell is enough "pulse" (an endless loop would need a pause control, which needs new copy). Round 1 is superseded. After approval, carry the look to `/remove`, the legal pages and the 404 page, then branch `gsd/phase-02-free-audio-twin-finder` from the Phase 1 branch and run `/gsd-autonomous --only 2`. Phase 2 is on hold until then.
-2. Phases 2–4 must be **re-researched for Workers** at plan time. The pre-Workers research is archived at `.planning/research/pre-workers/` and serves as input only, not as the current RESEARCH.md.
-3. The blockers below gate deploy or go-live only, not build. Autonomous runs continue past them, and no deploy happens without the owner.
+1. **Phase 01.2 Step 1:** build three direction mockups (Dark editorial, Ambient canvas, Bento board) at `.planning/sketches/001-direction-options/`. Each gets fresh Refero references (none from 01.1, and not Partiful, Frame.io or Bento), its own `references/` art set (at least 3 families, new `art-crops.py` entries) and a DRAFT copy deck. Pre-check each with an isolated Impeccable critique plus the anti-stripe and contrast checks, then **stop for the owner**: serve on `10.0.10.212:4323`, share 1440/390 shots and the reference lists.
+2. Then Step 2 (discuss, variant sketches `002-*`, UI-SPEC, copy re-baseline) and Step 3 (plan and execute Waves A and B, each ending at an owner stop). The plan is in the 2026-12-05 decision below.
+3. Phase 2 stays on hold until the owner approves 01.2. Phases 2–4 must be **re-researched for Workers** at plan time; the pre-Workers research at `.planning/research/pre-workers/` is input only.
+4. The blockers below gate deploy or go-live only, not build.
 
 Research and drafts are not approval to implement or deploy.
+
+## Decisions (2026-12-05, user): full revamp (Phase 01.2), 01.1 superseded
+
+At the Plan 07 review the owner rejected the 01.1 glass home. The per-section full-bleed art bands read as "striped layers" with no variation, and the backgrounds look unappealing. The frosted glass cards were liked. Verbatim feedback is in `phases/01.1-glass-revamp/01.1-07-SUMMARY.md`. Plans 08–10 are superseded.
+Owner answers: compare live mockups of **Dark editorial, Ambient canvas, Bento board**; use varied references (both `references/` art and Refero picks; "you keep using the same ones"); Claude drafts new copy, which the owner approves at the mockup stage, while legal, consent and form wording stay frozen.
+Process: direction sketches (owner pick) → variant sketches (owner pick and copy approval) → UI-SPEC → Wave A (tokens and home, owner live review) → Wave B (`/remove`, legal, 404, header, footer). The orchestrator spawns the Impeccable reviewers, because executors have no Agent tool.
+New gate (anti-stripe): at most one page-level art field; no section paints its own full-bleed background image; at least 3 art families per page.
+Kept from 01.1: copy-freeze, check-brand, smoke, the art-crops pipeline, `Field.astro` and the manifest, the rendered harness (`scripts/lib/browser.cjs`, glass-contrast/layout/scroll/suite), and the `.glass-*` tokens if the chosen direction uses glass.
 
 ## Decisions (2026-12-04, user): glass revamp (Phase 01.1)
 
@@ -96,9 +105,9 @@ Name Toolify / `toolify.services`. Order: landing → finder (launches alone) �
 
 ## Session
 
-**Last session:** 2026-12-05T05:35:20.781Z
-**Stopped at:** Completed 01.1-06-PLAN.md
-**Resume file:** None
+**Last session:** 2026-12-05T05:49:51.389Z
+**Stopped at:** Phase 01.2 Step 1, direction mockups
+**Resume file:** .planning/STATE.md (Next Action)
 
 ## Accumulated Context
 
@@ -107,6 +116,7 @@ Name Toolify / `toolify.services`. Order: landing → finder (launches alone) �
 - Phase 1 inserted before the finder: Toolify Landing and Waitlist split out of the finder; phases renumbered (finder 2, partners 3, paid tools 4)
 - Phase 1 edited (2026-12-03): reframed as an Audio Twin "finder coming soon" teaser with a waitlist; other tools teased as "coming" with an optional opt-in. Name and directory unchanged.
 - Phase 01.1 inserted after Phase 1: Glass revamp: frosted over full art, Refero-led, references-diverse; home first then other pages (URGENT)
+- Phase 01.2 inserted after Phase 01.1: Site revamp: owner-chosen direction (01.1 superseded at Plan 07) (URGENT)
 
 ## Performance Metrics
 
