@@ -47,6 +47,8 @@
   --hairline: #1c1d22;
   --hairline-strong: #2e3038;
   --accent: #a9cdf5;
+  --violet: #6a79c6;
+  --receipt-label: #c9cbd3;
   --accent-hover: #c6defa;
   --accent-active: #93bdec;
   --danger: #ff8f80;
@@ -225,6 +227,7 @@ h3 {
 }
 
 .masthead {
+  overflow-wrap: anywhere;
   max-inline-size: 8.5em; /* 24ch of League Gothic. em, not ch: ch re-measures when the face swaps in and re-wraps the h1 (D-05). */
   margin-inline: auto;
   font: 400 var(--fs-display) / 0.88 var(--font-display);
@@ -320,7 +323,7 @@ a:hover {
 /* Chapter accents: opener rule, numerals, figures and the focus ring only. A chapter accent never fills a button (the ice
    action colour is the one call to action), and the signup panel resets to ice so consent is never coloured by a chapter. */
 .ch-hero {
-  --acc: #a9cdf5;
+  --acc: var(--accent);
   --on-acc: #0a0d12;
 }
 
@@ -360,26 +363,27 @@ a:hover {
   margin: 0;
   padding: var(--space-sm);
   border-radius: var(--radius-frame);
-  background: linear-gradient(201deg, color-mix(in oklab, var(--spill) 18%, var(--surface)) 14%, var(--surface-lo));
+  background: linear-gradient(201deg, color-mix(in oklab, var(--spill) 30%, var(--surface)) 14%, var(--surface-lo));
   box-shadow:
     0 1.5rem 3rem -1.5rem rgb(0 0 0 / 0.9),
     0 2rem 4rem -1rem color-mix(in oklab, var(--spill) var(--spill-1), transparent),
-    0 3.5rem 8rem -2rem color-mix(in oklab, var(--spill) var(--spill-2), transparent);
+    0 3.5rem 8rem -2rem color-mix(in oklab, var(--spill) var(--spill-2), transparent),
+    inset 0 1px 0 rgb(255 255 255 / 0.2);
 }
 
 .plate-a {
-  --spill-1: 55%;
-  --spill-2: 28%;
+  --spill-1: 68%;
+  --spill-2: 38%;
 }
 
 .plate-b {
-  --spill-1: 42%;
-  --spill-2: 20%;
+  --spill-1: 52%;
+  --spill-2: 28%;
 }
 
 .plate-c {
-  --spill-1: 26%;
-  --spill-2: 0%;
+  --spill-1: 34%;
+  --spill-2: 10%;
 }
 
 .plate::after {
@@ -395,7 +399,8 @@ a:hover {
 
 .plate picture.field {
   border-radius: var(--radius-inner);
-  background: #000;
+  /* Before the photo loads: the plate colour, dimmed, not a black hole under coloured light. */
+  background: color-mix(in oklab, var(--spill) 18%, var(--surface-lo));
 }
 
 .ar-4x5 {
@@ -446,6 +451,8 @@ a:hover {
   font: 400 var(--fs-heading) / 0.9 var(--font-display);
   letter-spacing: 0.005em;
   text-wrap: balance;
+  /* At a doubled text size a long word breaks instead of widening the grid item past the screen (WCAG 1.4.4). */
+  overflow-wrap: anywhere;
 }
 
 @media (min-width: 60rem) {
@@ -539,13 +546,17 @@ a:hover {
 
 .pip::before {
   content: '';
-  block-size: 52px;
-  border-radius: 8px;
+  block-size: 30px;
+  border-radius: var(--radius-inner);
+  /* The ring fades in place (colour only); it never grows outward. */
+  box-shadow:
+    0 0 0 2px transparent,
+    0 0 0 4px transparent;
   transition: box-shadow 0.25s;
 }
 
 .pip[data-kind='agrees']::before {
-  background: var(--heading);
+  background: var(--text-2);
 }
 
 .pip[data-kind='differs']::before {
@@ -804,6 +815,14 @@ input[type='checkbox'] {
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='7.5'/%3E%3Cpath d='M10 6v5M10 13.5v.01'/%3E%3C/svg%3E") center / 20px no-repeat;
 }
 
+/* The reserved bot-check slot (65px, keeps CLS at 0) gets its own surface so an empty slot reads as a check still loading, not a hole. */
+[data-turnstile] {
+  background: var(--glass-dense);
+  /* An inset ring, not a border: the slot's box (and the widget's 65px) must not change, CLS stays 0. */
+  box-shadow: inset 0 0 0 1px var(--hairline-strong);
+  border-radius: var(--radius-card);
+}
+
 /* With scripting off the bot check cannot run, so the form gives way to the noscript message. */
 @media (scripting: none) {
   [data-form-body] {
@@ -811,14 +830,13 @@ input[type='checkbox'] {
   }
 }
 
-/* Motion off for everyone who asks: animations and smooth scrolling stop, spatial transitions drop, colour feedback stays. */
+/* Motion off for everyone who asks: animations and smooth scrolling stop. The page has no spatial transition, so colour feedback is untouched. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation: none !important;
     scroll-behavior: auto !important;
-    transition-property: color, background-color, border-color, outline-color, box-shadow, text-decoration-color !important;
   }
 }
 

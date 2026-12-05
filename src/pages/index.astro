@@ -37,7 +37,7 @@ const stepPlates = [
       <p class="note label">{hero.note}</p>
 
       <div class="strip">
-        <figure class="plate plate-c spill-frost plate-left">
+        <div class="plate plate-c spill-frost plate-left">
           <Field
             name="ev2-tile-b"
             family="ashtray"
@@ -46,7 +46,7 @@ const stepPlates = [
             class="ar-3x4"
             sizes="(min-width: 60rem) 20rem, 24vw"
           />
-        </figure>
+        </div>
         <!-- The cover is the LCP image and the only fetchpriority=high one on the page. -->
         <figure class="plate plate-a spill-ice plate-centre">
           <Field
@@ -59,7 +59,7 @@ const stepPlates = [
           />
           <figcaption class="plate-caption">{hero.caption}</figcaption>
         </figure>
-        <figure class="plate plate-b spill-violet plate-right">
+        <div class="plate plate-b spill-violet plate-right">
           <Field
             name="ev2-tile-a"
             family="party"
@@ -68,7 +68,7 @@ const stepPlates = [
             class="ar-1x1"
             sizes="(min-width: 60rem) 20rem, 24vw"
           />
-        </figure>
+        </div>
       </div>
     </div>
   </section>
@@ -85,15 +85,15 @@ const stepPlates = [
               <span class="num" aria-hidden="true">
                 {numerals[i]}
               </span>
-              <figure class={`plate ${stepPlates[i].tier} ${stepPlates[i].spill}`}>
+              <div class={`plate ${stepPlates[i].tier} ${stepPlates[i].spill}`}>
                 <Field
                   name={stepPlates[i].name}
                   family={stepPlates[i].family}
                   grain={stepPlates[i].grain}
                   class="ar-4x3"
-                  sizes="(min-width: 48rem) 30vw, (min-width: 30rem) 26rem, 88vw"
+                  sizes="(min-width: 88rem) 23rem, (min-width: 48rem) 30vw, (min-width: 30rem) 26rem, 88vw"
                 />
-              </figure>
+              </div>
               <h3>
                 <span class="sr-only">
                   {how.stepPrefix} {i + 1}:{' '}
@@ -132,25 +132,23 @@ const stepPlates = [
             {
               example.rows.map((row, i) => (
                 <li>
-                  <button class="chip" type="button" data-i={i + 1} aria-pressed="false">
+                  <button class="chip" type="button" data-i={i + 1} data-note={row.kind === 'differs' ? example.caption : undefined} aria-pressed="false">
                     <svg class="icon" aria-hidden="true" focusable="false">
                       <use href={`#s-${row.kind}`} />
                     </svg>
-                    {row.label}
-                    <span class="sr-only">
-                      , {trust.meter.statusPrefix}: {row.status}
-                    </span>
+                    {row.label}<span class="sr-only">, {trust.meter.statusPrefix}: {row.status}</span>
                   </button>
                 </li>
               ))
             }
           </ul>
+          <output class="sr-only" data-meter-say></output>
         </div>
 
         <div class="tile tile-fact r-sixty">
           <p class="fig">
             {trust.sixty.fig}
-            <span class="unit">{trust.sixty.unit}</span>
+            <span class="unit">{' '}{trust.sixty.unit}</span>
           </p>
           <p class="line">{trust.sixty.line}</p>
         </div>
@@ -170,24 +168,24 @@ const stepPlates = [
           <figcaption class="label">{trust.pullSource}</figcaption>
         </figure>
 
-        <figure class="plate plate-a spill-knit r-a">
-          <Field name="ev2-tile-e" family="melon" grain={false} class="ar-2x1" sizes="(min-width: 64rem) 34vw, 88vw" />
-        </figure>
+        <div class="plate plate-a spill-knit r-a">
+          <Field name="ev2-tile-e" family="melon" grain={false} class="ar-2x1" sizes="(min-width: 88rem) 30rem, (min-width: 64rem) 34vw, 88vw" />
+        </div>
 
         <div class="tile tile-fact r-zero">
-          <Field name="ev-tile-c" family="ashtray" grain={false} sizes="(min-width: 64rem) 17vw, 44vw" />
+          <Field name="ev-tile-c" family="ashtray" grain={false} sizes="(min-width: 88rem) 15rem, (min-width: 64rem) 17vw, 44vw" />
           <div class="in">
             <p class="fig">
               {trust.zero.fig}
-              <span class="unit">{trust.zero.unit}</span>
+              <span class="unit">{' '}{trust.zero.unit}</span>
             </p>
             <p class="line">{trust.zero.line}</p>
           </div>
         </div>
 
-        <figure class="plate plate-b spill-charms r-d">
-          <Field name="ev2-tile-d" family="party" grain={false} class="ar-1x1" sizes="(min-width: 64rem) 34vw, 44vw" />
-        </figure>
+        <div class="plate plate-b spill-charms r-d">
+          <Field name="ev2-tile-d" family="party" grain={false} class="ar-1x1" sizes="(min-width: 88rem) 30rem, (min-width: 64rem) 34vw, 44vw" />
+        </div>
       </div>
     </div>
   </section>
@@ -198,7 +196,7 @@ const stepPlates = [
         <h2 id="exhibit-heading">{example.heading}</h2>
       </div>
 
-      <div class="unit">
+      <div class="unit exhibit-case spill-candle">
         <figure class="plate plate-a spill-candle exhibit-plate">
           <Field
             name="ev-exhibit"
@@ -206,12 +204,12 @@ const stepPlates = [
             grain={false}
             class="ar-1x1"
             load="lazy"
-            sizes="(min-width: 52rem) 44vw, 88vw"
+            sizes="(min-width: 88rem) 34rem, (min-width: 52rem) 44vw, 88vw"
           />
           <figcaption class="plate-caption">{example.plateCaption}</figcaption>
         </figure>
 
-        <article class="receipt glass-3" aria-label={example.aria}>
+        <article class="receipt glass-3 spill-candle" aria-label={example.aria}>
           <div class="receipt-head">
             <p class="label">{example.label}</p>
             <span class="mark" aria-hidden="true">A</span>
@@ -249,11 +247,11 @@ const stepPlates = [
       <p class="deck">{updates.sub}</p>
 
       <div class="close-unit">
-        <figure class="plate plate-b spill-close">
+        <div class="plate plate-b spill-close">
           <Field name="ev-close" family="plate-beat" load="lazy" sizes="(min-width: 60rem) 64rem, 88vw" />
-        </figure>
+        </div>
 
-        <div id="signup-panel" class="signup-panel glass-2">
+        <div id="signup-panel" class="signup-panel glass-2 spill-close">
           <SignupForm />
         </div>
       </div>
@@ -275,7 +273,7 @@ const stepPlates = [
     }
 
     .spill-violet {
-      --spill: #6a79c6;
+      --spill: var(--violet);
     }
 
     .ch-hero {
@@ -411,6 +409,18 @@ const stepPlates = [
       }
     }
 
+    /* Contained case panels (D-02: inside .wrap, never a band): the lit surface the steps and Exhibit A sit on from tablet up. */
+    @media (min-width: 48rem) {
+      .steps {
+        --spill: var(--acc);
+        padding: clamp(1.5rem, 3vw, 2.5rem);
+        background: linear-gradient(201deg, color-mix(in oklab, var(--spill) 14%, var(--surface-3)), var(--surface-2) 70%);
+        border: 1px solid var(--hairline-strong);
+        border-radius: var(--radius-sheet);
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
+      }
+    }
+
     .step {
       min-width: 0;
     }
@@ -460,6 +470,18 @@ const stepPlates = [
       min-width: 0;
     }
 
+    /* The column is a size container: at large text sizes the bento drops to one column instead of clipping (WCAG 1.4.4). */
+    .ch-fine .wrap {
+      container-type: inline-size;
+    }
+
+    @container (max-width: 17rem) {
+      .run {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: 'meter' 'sixty' 'eighteen' 'quote' 'a' 'zero' 'd';
+      }
+    }
+
     .r-meter {
       grid-area: meter;
     }
@@ -505,7 +527,7 @@ const stepPlates = [
     /* Tile fills sit on .tile.<name> (two classes) so they beat the shared .tile-tint and .tile-fact regardless of
        stylesheet order. Text on tints and the photo uses --heading and --text-2 only, never --meta. */
     .tile.r-meter {
-      --tint: color-mix(in oklab, #a9cdf5 12%, #0e0f13);
+      --tint: color-mix(in oklab, var(--accent) 12%, #0e0f13);
       display: flex;
       flex-direction: column;
     }
@@ -517,7 +539,7 @@ const stepPlates = [
     }
 
     .tile.r-18 {
-      --tint: color-mix(in oklab, #6a79c6 20%, #0e0f13);
+      --tint: color-mix(in oklab, var(--violet) 20%, #0e0f13);
     }
 
     .tile-fact .fig {
@@ -528,11 +550,17 @@ const stepPlates = [
     .fig .unit {
       display: inline;
       margin-block-start: 0;
-      margin-inline-start: 0.15em;
+      margin-inline-start: 0;
     }
 
     .tile-fact .line {
       font: 400 1.0625rem / 1.35 var(--font-text);
+      hyphens: auto;
+    }
+
+    .r-sixty .line {
+      padding-block-start: var(--space-md);
+      border-block-start: 1px solid color-mix(in oklab, var(--on-acc) 30%, transparent);
     }
 
     .r-18 .lines {
@@ -584,11 +612,21 @@ const stepPlates = [
     }
 
     .r-quote blockquote {
+      quotes: '\201C' '\201D';
       max-inline-size: 7.8em; /* 22ch of League Gothic; em so the font swap cannot re-wrap (D-05) */
       margin: 0 auto;
-      font: 400 clamp(2.5rem, 1.4rem + 4vw, 5rem) / 0.92 var(--font-display);
+      font: 400 clamp(2.25rem, 1.3rem + 3.2vw, 4rem) / 0.92 var(--font-display);
       text-transform: uppercase;
       text-wrap: balance;
+    }
+
+    /* Curly quotes from CSS: the string is unchanged, the mark is drawn. */
+    .r-quote blockquote p::before {
+      content: open-quote;
+    }
+
+    .r-quote blockquote p::after {
+      content: close-quote;
     }
 
     .r-quote figcaption {
@@ -633,6 +671,9 @@ const stepPlates = [
     .hint {
       margin-block-start: auto;
       padding-block-start: 1.75rem;
+      font: italic 400 1rem / 1.4 var(--font-text);
+      letter-spacing: 0;
+      text-transform: none;
     }
 
     .chips {
@@ -643,6 +684,18 @@ const stepPlates = [
       margin: var(--space-sm) 0 0;
       padding: 0;
       list-style: none;
+    }
+
+    @media (max-width: 29.99rem) {
+      .chips {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .chip {
+        inline-size: 100%;
+        padding-inline: var(--space-sm) var(--space-md);
+      }
     }
 
     /* The status symbols are filled shapes; the shared .icon stroke rules belong to the receipt tick icons. */
@@ -699,32 +752,42 @@ const stepPlates = [
       margin-block-start: clamp(3rem, 6vw, 4rem);
     }
 
+    @media (min-width: 52rem) {
+      .exhibit-case {
+        padding: clamp(1.5rem, 3vw, 2.5rem);
+        background: linear-gradient(201deg, color-mix(in oklab, var(--spill) 14%, var(--surface-3)), var(--surface-2) 70%);
+        border: 1px solid var(--hairline-strong);
+        border-radius: var(--radius-sheet);
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
+      }
+    }
+
     /* Plate and receipt are siblings in one grid area, so the glass backdrop is the plate; neither contains the other. */
     .exhibit-plate {
       grid-area: 1 / 1;
     }
 
     .unit .receipt {
-      --spill: #c98a5c;
       grid-area: 1 / 1;
       align-self: start;
       position: relative;
       z-index: 2;
       /* 70% of the plate width: the sketch's phone offset, in percent so it tracks the plate. */
-      margin: 70% 12px 0;
+      margin: 70% 12px 2.75rem;
       padding: 24px 24px 16px;
       container-type: inline-size;
     }
 
-    /* Phones: the receipt covers the plate's lower third, so the caption moves above the picture and stays readable. */
+    /* The receipt covers the plate's lower part, so the caption sits at the foot of the plate, below the photo and the card
+       (the receipt's bottom margin reserves its row). */
     .exhibit-plate {
       display: flex;
       flex-direction: column;
     }
 
     .exhibit-plate .plate-caption {
-      order: -1;
-      margin: 0 0 12px;
+      margin: auto 0 0;
+      padding-block-start: 12px;
     }
 
     .receipt-head {
@@ -737,7 +800,7 @@ const stepPlates = [
     }
 
     .receipt-head .label {
-      color: #c9cbd3;
+      color: var(--receipt-label);
     }
 
     .mark {
@@ -773,7 +836,7 @@ const stepPlates = [
       font: 500 0.75rem / 1.3 var(--font-ui);
       letter-spacing: 0.1em;
       text-transform: uppercase;
-      color: #c9cbd3;
+      color: var(--receipt-label);
     }
 
     .val {
@@ -806,6 +869,7 @@ const stepPlates = [
     .redact {
       block-size: 0.95em;
       vertical-align: -0.05em;
+      /* Declared exception to the radius scale: a drawn redaction bar, not a surface. */
       border-radius: 2px;
       background: repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.45) 0 1.5px, transparent 0 6px);
     }
@@ -840,15 +904,10 @@ const stepPlates = [
         grid-area: 1 / 2 / 2 / 8;
       }
 
-      .exhibit-plate .plate-caption {
-        order: 0;
-        margin: 12px 0 0;
-      }
-
       /* 9rem: the V3 composition offset the owner saw, declared in the UI-SPEC. */
       .unit .receipt {
         grid-area: 1 / 6 / 2 / 12;
-        margin: 9rem 0 0;
+        margin: 9rem 0 2.75rem;
         padding: 24px 32px;
       }
     }
@@ -893,7 +952,6 @@ const stepPlates = [
 
     /* The panel is a sibling of the plate, never inside it, so the blur has a backdrop to work on. */
     .signup-panel {
-      --spill: #8d9bc5;
       grid-area: 2 / 1;
       justify-self: center;
       position: relative;
@@ -927,23 +985,30 @@ const stepPlates = [
           }
         }
 
+        /* The rows share the receipt's own view timeline (each row on its own finished inside the last 5px of the viewport). The ranges run on
+           into cover so the last row, which sits low in the receipt, is still printing when it scrolls into view. Linear: an ease-out
+           curve on a scroll timeline is spent by 30% progress, so the print was over before it could be seen. */
+        .receipt {
+          view-timeline: --receipt block;
+        }
+
         .receipt .row {
-          animation: print-row cubic-bezier(0.16, 1, 0.3, 1) both;
-          animation-timeline: view();
-          animation-range: entry 10% entry 70%;
+          animation: print-row linear both;
+          animation-timeline: --receipt;
+          animation-range: entry 10% cover 30%;
         }
 
         /* A 60ms stagger has no meaning on a scroll timeline, so each row starts a little later in the entry range. */
         .receipt .row:nth-child(2) {
-          animation-range: entry 14% entry 74%;
+          animation-range: entry 14% cover 34%;
         }
 
         .receipt .row:nth-child(3) {
-          animation-range: entry 18% entry 78%;
+          animation-range: entry 18% cover 38%;
         }
 
         .receipt .row:nth-child(4) {
-          animation-range: entry 22% entry 82%;
+          animation-range: entry 22% cover 42%;
         }
       }
     }
@@ -961,6 +1026,13 @@ const stepPlates = [
         box-shadow: none;
         outline: 2px solid Highlight;
         outline-offset: 2px;
+      }
+
+      /* These out-specify the global .plate hide, so hide them here too (the receipt then needs no offset). */
+      .exhibit-plate,
+      .plate-left,
+      .plate-right {
+        display: none;
       }
 
       /* The plates are hidden under forced colours, so the receipt no longer needs its offset over one. */
