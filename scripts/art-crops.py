@@ -57,6 +57,17 @@ CROPS = {
     'field-pulse': _e('2.Beat-P_', TOP),  # step 2 bottom edge
     'field-drift': _e('4.Echo-P_', BOTTOM),  # step 3 bottom edge
     'bd-hero': _e('3.Bass-P_', (TOP, BOTTOM), kind='stack'),  # hero backdrop (all -P)
+    # Wave A home backdrops (UI-SPEC table). Listener PNG boxes are inset 1px where the phone corners are rounded.
+    'bd-step1': _e('26W_Audiobooks_01_Intro_', (0, 170, 912, 740), folder='listener_experience',
+                   size=(913, 1974), widths=(800, 1200), exclude=((0, 170),)),
+    'bd-step2': _e('26W_MinsListened_04_Stupendous_', (1, 1200, 776, 1679), folder='listener_experience',
+                   size=(777, 1680), widths=(800, 1200), exclude=((0, 1200),)),
+    'bd-step3': _e('Blue_2026Wrapped_', ((0, 0, 1920, 330), (0, 690, 1920, 1080)), kind='stack',
+                   widths=(800, 1200, 1600)),
+    'bd-ticker': _e('Pink_2026Wrapped_', (0, 680, 1920, 1080), widths=(800, 1200, 1600)),
+    'bd-receipt': _e('2.Beat-G_', (TOP, BOTTOM), kind='stack', widths=(800, 1200, 1600)),
+    'bd-trust': _e('1.Reverb-P_', (TOP, BOTTOM), kind='stack', widths=(800, 1200, 1600)),
+    'bd-signup': _e('4.Echo-G_', (TOP, BOTTOM), kind='stack', widths=(800, 1200, 1600)),
 }
 
 # Per-file budgets in bytes (plan: LCP <= 200 KB at 1600w, everything else <= 120 KB).
@@ -227,7 +238,7 @@ def home_sum():
 
 
 def check():
-    fails = []
+    fails = [f'{n}: home backdrop has no CROPS entry' for n in HOME if n not in CROPS]
     for name, e in CROPS.items():
         try:
             crop(name)
