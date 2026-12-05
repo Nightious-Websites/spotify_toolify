@@ -89,13 +89,25 @@ export const copy = {
     caption: "We show a clue's value only when it agrees with yours.",
   },
   trust: {
-    heading: 'Built to be private',
-    items: [
-      'Contact details stay hidden until a request is accepted.',
-      'Posts expire after 60 days.',
-      'Adults only, with block and report on every match.',
-      'No Spotify account or API. You type in the clues yourself.',
-    ],
+    heading: 'The fine print, in large print',
+    // Fact tiles: true product facts only (60-day expiry, 18+, zero logins).
+    sixty: { fig: '60', unit: 'days', line: 'Posts expire on their own' },
+    adultsFig: '18+',
+    adults: 'Adults only, with block and report on every match.',
+    contact: 'Contact details stay hidden until a request is accepted.',
+    zero: { fig: '0', unit: 'logins', line: 'You type the clues yourself' },
+    // The meter label is the frozen example.label; its chips and pips are the frozen example.rows.
+    meter: {
+      count: '4 clues',
+      score: '2 of 4',
+      scoreUnit: 'clues agree',
+      hint: 'Pick a clue to find it in the count.',
+      chipsLabel: 'Example clues and their status',
+      statusPrefix: 'status',
+      pips: ['Agrees', 'Agrees', 'Differs', 'Not shared'],
+    },
+    pull: 'Only the clues that agree show their value.',
+    pullSource: 'From the match card, Exhibit A',
   },
   updates: {
     heading: 'More tools are coming',

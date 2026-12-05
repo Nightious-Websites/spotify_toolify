@@ -16,11 +16,6 @@ const stepPlates = [
 // Bands taller than the plate's ratio crop to a narrow slice under object-fit: cover; on narrow screens
 // ask for the 1600w plate so the slice isn't upscaled.
 const wideBand = '(max-width: 1100px) 1600px, 100vw';
-// Clue ticker: each example clue with its status (never its value, so nothing reads as a real person's data),
-// repeated so the track outruns any viewport. Row B runs the clues in reverse.
-const tickerA = example.rows;
-const tickerB = [...example.rows].reverse();
-const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
 ---
 
 <Base title={brand.title} description={brand.description} path={routes.home}>
@@ -28,6 +23,14 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
     <symbol id="i-check" viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9"></path></symbol>
     <symbol id="i-differs" viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"></path></symbol>
     <symbol id="i-missing" viewBox="0 0 20 20"><path d="M5 10h10"></path></symbol>
+    <symbol id="s-agrees" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="currentColor"></circle></symbol>
+    <symbol id="s-differs" viewBox="0 0 14 14">
+      <circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.2"></circle>
+      <path d="M7 1.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"></path>
+    </symbol>
+    <symbol id="s-missing" viewBox="0 0 14 14">
+      <circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 2"></circle>
+    </symbol>
   </svg>
 
   <section class="ch ch-hero" aria-labelledby="hero-h1">
@@ -112,28 +115,89 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
     </div>
   </section>
 
-  <div class="ticker world-ticker" aria-hidden="true">
-    <Field name="bd-ticker" family="bd-ticker" class="backdrop" sizes={wideBand} />
-    <div class="ticker-band glass-1">
-      {
-        [tickerA, tickerB].map((row, r) => (
-          <div class:list={['ticker-row', r === 1 && 'ticker-row--b']}>
-            {repeat(row).map(({ label, status, kind }) => (
-              <span class={`ticker-pill is-${kind}`}>
-                {label}
-                <span class="ticker-status">
-                  <svg class="icon">
-                    <use href={`#${iconFor[kind]}`} />
-                  </svg>
-                  {status}
-                </span>
-              </span>
-            ))}
+  <section id="fine" class="ch ch-fine" aria-labelledby="fine-heading">
+    <div class="wrap">
+      <div class="opener">
+        <h2 id="fine-heading">{trust.heading}</h2>
+      </div>
+
+      <div class="run">
+        <div class="tile tile-tint r-meter" role="group" aria-labelledby="m-score" data-clue-meter>
+          <div class="meter-top">
+            <p class="label">{example.label}</p>
+            <p class="label">{trust.meter.count}</p>
           </div>
-        ))
-      }
+          <p class="score" id="m-score">
+            <b>{trust.meter.score}</b>
+            <span>{trust.meter.scoreUnit}</span>
+          </p>
+          <ol class="pips" aria-hidden="true">
+            {example.rows.map((row, i) => <li class="pip" data-kind={row.kind}>{trust.meter.pips[i]}</li>)}
+          </ol>
+          <p class="label hint">{trust.meter.hint}</p>
+          <ul class="chips" aria-label={trust.meter.chipsLabel}>
+            {
+              example.rows.map((row, i) => (
+                <li>
+                  <button class="chip" type="button" data-i={i + 1} aria-pressed="false">
+                    <svg class="icon" aria-hidden="true" focusable="false">
+                      <use href={`#s-${row.kind}`} />
+                    </svg>
+                    {row.label}
+                    <span class="sr-only">
+                      , {trust.meter.statusPrefix}: {row.status}
+                    </span>
+                  </button>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div class="tile tile-fact r-sixty">
+          <p class="fig">
+            {trust.sixty.fig}
+            <span class="unit">{trust.sixty.unit}</span>
+          </p>
+          <p class="line">{trust.sixty.line}</p>
+        </div>
+
+        <div class="tile tile-fact tile-tint r-18">
+          <p class="fig">{trust.adultsFig}</p>
+          <div class="lines">
+            <p class="line">{trust.adults}</p>
+            <p class="line">{trust.contact}</p>
+          </div>
+        </div>
+
+        <figure class="r-quote">
+          <blockquote>
+            <p>{trust.pull}</p>
+          </blockquote>
+          <figcaption class="label">{trust.pullSource}</figcaption>
+        </figure>
+
+        <figure class="plate plate-b spill-knit r-a">
+          <Field name="ev2-tile-e" family="melon" grain={false} class="ar-2x1" sizes="(min-width: 64rem) 34vw, 88vw" />
+        </figure>
+
+        <div class="tile tile-fact r-zero">
+          <Field name="ev-tile-c" family="ashtray" grain={false} sizes="(min-width: 64rem) 17vw, 44vw" />
+          <div class="in">
+            <p class="fig">
+              {trust.zero.fig}
+              <span class="unit">{trust.zero.unit}</span>
+            </p>
+            <p class="line">{trust.zero.line}</p>
+          </div>
+        </div>
+
+        <figure class="plate plate-c spill-charms r-d">
+          <Field name="ev2-tile-d" family="party" grain={false} class="ar-1x1" sizes="(min-width: 64rem) 34vw, 44vw" />
+        </figure>
+      </div>
     </div>
-  </div>
+  </section>
 
   <section class="section example world-receipt" aria-labelledby="example-heading">
     <Field name="bd-receipt" family="bd-receipt" class="backdrop" sizes={wideBand} />
@@ -167,30 +231,6 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
             ))
           }
         </dl>
-      </div>
-    </div>
-  </section>
-
-  <section class="trust world-trust" aria-labelledby="trust-heading">
-    <Field name="bd-trust" family="bd-trust" class="backdrop" sizes={wideBand} />
-    <div class="container">
-      <div class="trust-panel glass-2">
-        <h2 id="trust-heading" class="trust-heading tone-cyan">{trust.heading}</h2>
-        <ul class="trust-list">
-          {
-            trust.items.map((item) => (
-              <li>
-                <svg class="icon" aria-hidden="true" focusable="false">
-                  <use href="#i-check" />
-                </svg>
-                <span>{item}</span>
-              </li>
-            ))
-          }
-        </ul>
-        <div class="trust-cta">
-          <a class="btn btn-primary" href={routes.finder}>{hero.cta}</a>
-        </div>
       </div>
     </div>
   </section>
@@ -233,10 +273,6 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
     /* Statements take an art colour, as on the recap slides (all >= 7:1 on the ink ground). */
     .tone-coral {
       color: var(--art-coral);
-    }
-
-    .tone-cyan {
-      color: var(--art-cyan);
     }
 
     .tone-lavender {
@@ -412,74 +448,254 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
     }
 
     /* ---- Example match: a black receipt with a field header. ---- */
-    /* ---- Clue ticker: the example's clues as black pills riding a field band. ---- */
-    .ticker {
-      position: relative;
-      isolation: isolate;
-      padding-block: var(--space-2xl);
-      overflow: clip;
+    /* ---- Fine print: a five-column magazine run (UI-SPEC chapter 3). ---- */
+    .spill-knit {
+      --spill: #ba6a6f;
     }
 
-    /* The art overhangs the band by 48px above and below and fades to ink inside that overhang. */
-    .ticker :global(picture.field.backdrop) {
-      mask-image: linear-gradient(to bottom, transparent, #000 48px, #000 calc(100% - 48px), transparent);
+    .spill-charms {
+      --spill: #8a8fd0;
     }
 
-    .ticker-band {
+    .run {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-areas:
+        'meter meter'
+        'sixty eighteen'
+        'quote quote'
+        'a a'
+        'zero d';
+      gap: clamp(0.75rem, 1.8vw, 1.5rem);
+      margin-block-start: clamp(2.5rem, 5vw, 4rem);
+    }
+
+    .run > * {
+      min-width: 0;
+    }
+
+    .r-meter {
+      grid-area: meter;
+    }
+
+    .r-sixty {
+      grid-area: sixty;
+    }
+
+    .r-18 {
+      grid-area: eighteen;
+    }
+
+    .r-quote {
+      grid-area: quote;
+    }
+
+    .r-a {
+      grid-area: a;
+    }
+
+    .r-zero {
+      grid-area: zero;
+    }
+
+    .r-d {
+      grid-area: d;
+    }
+
+    @media (min-width: 64rem) {
+      .run {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        grid-template-areas:
+          'meter meter meter sixty eighteen'
+          'quote quote quote quote quote'
+          'a a zero d d';
+      }
+
+      .r-d :global(.ar-1x1) {
+        aspect-ratio: 2 / 1;
+      }
+    }
+
+    /* Tile fills sit on .tile.<name> (two classes) so they beat the shared .tile-tint and .tile-fact regardless of
+       stylesheet order. Text on tints and the photo uses --heading and --text-2 only, never --meta. */
+    .tile.r-meter {
+      --tint: color-mix(in oklab, #a9cdf5 12%, #0e0f13);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tile.r-sixty {
+      background: var(--acc);
+      border-color: transparent;
+      color: var(--on-acc);
+    }
+
+    .tile.r-18 {
+      --tint: color-mix(in oklab, #6a79c6 20%, #0e0f13);
+    }
+
+    .tile-fact .fig {
+      margin-block-end: var(--space-md);
+    }
+
+    .fig .unit {
+      margin-inline-start: 0.15em;
+    }
+
+    .tile-fact .line {
+      font: 400 1.0625rem / 1.35 var(--font-text);
+    }
+
+    .r-18 .lines {
       display: grid;
       gap: var(--space-md);
-      padding-block: var(--space-md);
-      border-radius: 0;
-      border-inline: 0;
-      overflow: clip;
     }
 
-    .ticker-row {
-      display: flex;
-      gap: var(--space-md);
-      inline-size: max-content;
-      mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
-    }
-
-    .ticker-row--b {
-      margin-inline-start: -12rem;
-    }
-
-    /* Printed, not pressable: flat ink strips (never glass) with a hairline, no lift, unlike the header chips. */
-    .ticker-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--space-md);
-      padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-lg);
-      background: rgb(6 6 6 / 0.72);
-      border: 1px solid rgb(255 255 255 / 0.1);
-      border-radius: var(--radius-pill);
-      font: 800 clamp(0.9375rem, 0.8rem + 0.5vw, 1.25rem) / 1.3 var(--font-display);
-      font-stretch: 112%;
-      white-space: nowrap;
-    }
-
-    .ticker-status {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--space-xs);
-      padding: var(--space-xs) var(--space-md) var(--space-xs) var(--space-sm);
-      border: 1px solid currentColor;
-      border-radius: var(--radius-pill);
-      font: 700 var(--fs-caption) / 1.4 var(--font-text);
-    }
-
-    .is-agrees .ticker-status {
-      color: var(--art-lime);
-    }
-
-    .is-differs .ticker-status {
-      color: var(--art-coral);
-    }
-
-    .is-missing .ticker-status {
+    .r-18 .line {
       color: var(--text-2);
-      border-color: var(--hairline);
+    }
+
+    .r-18 .line + .line {
+      padding-block-start: var(--space-md);
+      border-block-start: 1px solid var(--hairline-strong);
+    }
+
+    /* The photo tile: the picture fills the tile behind the text layer; the tile clips it to its radius. */
+    .tile.r-zero {
+      position: relative;
+      display: grid;
+      padding: 0;
+      overflow: clip;
+      background: #000;
+    }
+
+    .r-zero :global(picture.field) {
+      position: absolute;
+      inset: 0;
+    }
+
+    .r-zero .in {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding: clamp(1rem, 2vw, 1.5rem);
+    }
+
+    .r-zero .line {
+      color: var(--heading);
+    }
+
+    .r-quote {
+      margin: 0;
+      padding-block: clamp(1.5rem, 4vw, 3rem);
+      border-block: 1px solid var(--hairline);
+      text-align: center;
+    }
+
+    .r-quote blockquote {
+      max-inline-size: 22ch;
+      margin: 0 auto;
+      font: 400 clamp(2.5rem, 1.4rem + 4vw, 5rem) / 0.92 var(--font-display);
+      text-transform: uppercase;
+      text-wrap: balance;
+    }
+
+    .r-quote figcaption {
+      margin-block-start: var(--space-md);
+    }
+
+    /* Meter: label row, score, four pips, hint, four chips. */
+    .meter-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.25rem var(--space-md);
+    }
+
+    .score {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.25rem 0.75rem;
+      margin-block-start: 1.25rem;
+    }
+
+    .score b {
+      font: 400 clamp(4.5rem, 3rem + 4vw, 7rem) / 0.8 var(--font-display);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .score span {
+      font: italic 400 clamp(1.5rem, 1.2rem + 1vw, 2rem) / 1.1 var(--font-text);
+      color: var(--text-2);
+    }
+
+    .pips {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin: var(--space-lg) 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .hint {
+      margin-block-start: auto;
+      padding-block-start: 1.75rem;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin: var(--space-sm) 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    /* The status symbols are filled shapes; the shared .icon stroke rules belong to the receipt tick icons. */
+    .chip .icon {
+      inline-size: 14px;
+      block-size: 14px;
+      fill: currentColor;
+      stroke: none;
+    }
+
+    /* A chip lights its pip with a 2px ring in the chapter accent: focus and pinned always, hover only where a pointer can hover. */
+    .r-meter:has(.chip[data-i='1']:is(:focus-visible, [aria-pressed='true'])) .pip:nth-child(1)::before,
+    .r-meter:has(.chip[data-i='2']:is(:focus-visible, [aria-pressed='true'])) .pip:nth-child(2)::before,
+    .r-meter:has(.chip[data-i='3']:is(:focus-visible, [aria-pressed='true'])) .pip:nth-child(3)::before,
+    .r-meter:has(.chip[data-i='4']:is(:focus-visible, [aria-pressed='true'])) .pip:nth-child(4)::before {
+      box-shadow:
+        0 0 0 2px #0e0f12,
+        0 0 0 4px var(--acc);
+    }
+
+    .r-meter:has(.chip[data-i='1']:is(:focus-visible, [aria-pressed='true'])) .pip:nth-child(1),
+    .r-meter:has(.chip[data-i='2']:is(:focus-visible, [aria-pressed='true'])) .pip:nth-child(2),
+    .r-meter:has(.chip[data-i='3']:is(:focus-visible, [aria-pressed='true'])) .pip:nth-child(3),
+    .r-meter:has(.chip[data-i='4']:is(:focus-visible, [aria-pressed='true'])) .pip:nth-child(4) {
+      color: var(--heading);
+    }
+
+    @media (hover: hover) {
+      .r-meter:has(.chip[data-i='1']:hover) .pip:nth-child(1)::before,
+      .r-meter:has(.chip[data-i='2']:hover) .pip:nth-child(2)::before,
+      .r-meter:has(.chip[data-i='3']:hover) .pip:nth-child(3)::before,
+      .r-meter:has(.chip[data-i='4']:hover) .pip:nth-child(4)::before {
+        box-shadow:
+          0 0 0 2px #0e0f12,
+          0 0 0 4px var(--acc);
+      }
+
+      .r-meter:has(.chip[data-i='1']:hover) .pip:nth-child(1),
+      .r-meter:has(.chip[data-i='2']:hover) .pip:nth-child(2),
+      .r-meter:has(.chip[data-i='3']:hover) .pip:nth-child(3),
+      .r-meter:has(.chip[data-i='4']:hover) .pip:nth-child(4) {
+        color: var(--heading);
+      }
     }
 
     /* ---- Example match: a glass intro card beside a glass receipt, over the coral backdrop. ---- */
@@ -613,68 +829,6 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
       color: var(--text-2);
     }
 
-    /* ---- Privacy: one glass panel over the sage backdrop; the rows share it, split by hairlines. ---- */
-    .trust {
-      position: relative;
-      isolation: isolate;
-      padding-block: var(--space-3xl);
-    }
-
-    .trust-panel {
-      max-inline-size: 48rem;
-      margin-inline: auto;
-    }
-
-    .trust-heading {
-      margin-block-end: var(--space-lg);
-      font-size: clamp(2rem, 1rem + 4.4vw, 4.5rem);
-      font-weight: 900;
-      line-height: 1;
-    }
-
-    .trust-list {
-      display: grid;
-      margin-block: 0;
-      padding-block: 0;
-      padding-inline: 0;
-      list-style: none;
-    }
-
-    .trust-list li {
-      display: flex;
-      align-items: flex-start;
-      gap: var(--space-md);
-      padding-block: var(--space-md);
-      font: 800 clamp(1.0625rem, 0.9rem + 0.7vw, 1.375rem) / 1.3 var(--font-display);
-      font-stretch: 112%;
-    }
-
-    .trust-list li + li {
-      border-block-start: 1px solid rgb(255 255 255 / 0.16);
-    }
-
-    .trust-cta {
-      display: flex;
-      justify-content: center;
-      margin-block-start: var(--space-xl);
-    }
-
-    .trust-cta .btn {
-      min-block-size: 56px;
-      padding-inline: var(--space-xl);
-      font-size: 1.125rem;
-    }
-
-    /* Ink halo so the focus ring reads against the glass. */
-    .trust-cta .btn:focus-visible {
-      box-shadow: 0 0 0 6px var(--ink);
-    }
-
-    .trust-list .icon {
-      color: var(--art-lime);
-      block-size: 1.3em;
-    }
-
     /* ---- Updates signup: a glass intro card beside a glass-3 form panel, over the lavender backdrop. ---- */
     .updates {
       position: relative;
@@ -720,31 +874,11 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
     @media (prefers-reduced-motion: no-preference) {
       /* Everything below is scroll-linked: it moves only while the visitor scrolls. */
       @supports ((animation-timeline: view()) and (animation-range: entry)) {
-        .ticker-row {
-          animation: ticker-a linear both;
-          animation-timeline: view();
-        }
-
-        .ticker-row--b {
-          animation-name: ticker-b;
-        }
-
         /* Receipt rows print one under the next. */
         .receipt-row {
           animation: print-in linear both;
           animation-timeline: view();
           animation-range: entry 30% entry 100%;
-        }
-
-        /* Rows slide in 24px from alternating sides, inside the panel: translate only, so no text crosses onto art. */
-        .trust-list li {
-          animation: row-in linear both;
-          animation-timeline: view();
-          animation-range: entry 10% entry 100%;
-        }
-
-        .trust-list li:nth-child(even) {
-          animation-name: row-in-right;
         }
 
         /* Glass cards rise whole rather than wiping (a clip-path would cut the rim and drop). */
@@ -757,37 +891,10 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
       }
     }
 
-    @keyframes ticker-a {
-      to {
-        translate: -22% 0;
-      }
-    }
-
-    @keyframes ticker-b {
-      from {
-        translate: -22% 0;
-      }
-      to {
-        translate: 0 0;
-      }
-    }
-
     @keyframes print-in {
       from {
         opacity: 0;
         translate: 0 -0.75rem;
-      }
-    }
-
-    @keyframes row-in {
-      from {
-        translate: -24px 0;
-      }
-    }
-
-    @keyframes row-in-right {
-      from {
-        translate: 24px 0;
       }
     }
 
@@ -799,15 +906,26 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
     }
 
     @media (forced-colors: active) {
-      .ticker-pill,
+      /* The ring is a box-shadow, which forced colours drop; use a system outline instead. */
+      .r-meter:has(.chip[data-i='1']:is(:focus-visible, [aria-pressed='true'])) .pip:nth-child(1)::before,
+      .r-meter:has(.chip[data-i='2']:is(:focus-visible, [aria-pressed='true'])) .pip:nth-child(2)::before,
+      .r-meter:has(.chip[data-i='3']:is(:focus-visible, [aria-pressed='true'])) .pip:nth-child(3)::before,
+      .r-meter:has(.chip[data-i='4']:is(:focus-visible, [aria-pressed='true'])) .pip:nth-child(4)::before,
+      .r-meter:has(.chip[data-i='1']:hover) .pip:nth-child(1)::before,
+      .r-meter:has(.chip[data-i='2']:hover) .pip:nth-child(2)::before,
+      .r-meter:has(.chip[data-i='3']:hover) .pip:nth-child(3)::before,
+      .r-meter:has(.chip[data-i='4']:hover) .pip:nth-child(4)::before {
+        box-shadow: none;
+        outline: 2px solid Highlight;
+        outline-offset: 2px;
+      }
+
       .receipt-label {
         border: 1px solid CanvasText;
       }
 
       /* Status colours are an art-world choice; forced colours read them in the system text colour. */
-      .receipt-row .status,
-      .ticker-pill .ticker-status,
-      .trust-list .icon {
+      .receipt-row .status {
         color: CanvasText;
       }
     }
