@@ -11,4 +11,4 @@ Per direction in `001-direction-options/REFERENCES.md`. All new: none reused fro
 | # | Name | Design Question | Winner | Tags |
 |---|------|----------------|--------|------|
 | 001 | direction-options | Which aesthetic and page structure should the whole site use: Dark editorial, Ambient canvas or Bento board? | A + bento section (owner, 2026-12-05) | direction, home, revamp |
-| 002 | editorial-void-variants | Which palette, type pairing and hero composition for the void editorial with a bento section and a fully varied art set? | pending | editorial, void, bento, art |
+| 002 | editorial-void-variants | Which palette, type pairing and hero composition for the void editorial with a bento section and a fully varied art set? | V3 Masthead (owner, 2026-12-05) | editorial, void, bento, art |

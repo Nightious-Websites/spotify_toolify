@@ -4,7 +4,7 @@ milestone: v1.0
 current_phase: "01.2"
 current_phase_name: "Site revamp: owner-chosen direction"
 status: executing
-stopped_at: "Phase 01.2 Step 2 owner stop: pick a variant from sketch 002 and approve copy deck A"
+stopped_at: "Phase 01.2 Step 2: discuss and UI-SPEC from sketch 002 V3"
 last_updated: "2026-12-05T15:07:59.929Z"
 state_head: 18efea556470b63e1d9e1f60d9731b1b0afcb3df
 progress:
@@ -38,6 +38,17 @@ Status: Step 1 owner stop. Sketch 001 built, critiqued (A 20, B 20, C 21/32 befo
 4. The blockers below gate deploy or go-live only, not build.
 
 Research and drafts are not approval to implement or deploy.
+
+## Decisions (2026-12-05, user): variant pick (sketch 002)
+
+Winner: **V3 · Masthead** (League Gothic, Source Serif 4, Inter Tight; ground #08080b; centred masthead over a strip of three framed images; magazine bento with a citron "60 days" tile; one action colour). Owner: "still missing some robustness because the entire page is black… you'll be able to fix it as time goes on". So the UI-SPEC must add a depth and tonal system (light spill from plates, contained panels, tonal lifts, more colour tiles) with no full-bleed section bands.
+Recorded by Claude (defaults; the owner saw these twice without objection and can change them at the Wave A review):
+- Copy deck A is the approved baseline (`sketches/001-direction-options/COPY-DECK.md`).
+- The "Audio Twin finder" sticker stays dropped.
+- The hero CTA goes to `/finder`.
+- The consent wording and the required checkbox stay frozen until the owner rules (open item).
+- The trust ticks follow the UI-SPEC.
+- Losing-direction crops (ed-/am-/bn-, unused ev-) get pruned in Wave A.
 
 ## Decisions (2026-12-05, user): direction pick (sketch 001)
 
@@ -110,7 +121,7 @@ Name Toolify / `toolify.services`. Order: landing → finder (launches alone) �
 ## Session
 
 **Last session:** 2026-12-05T05:49:51.389Z
-**Stopped at:** Phase 01.2 Step 2 owner stop (sketch 002 variant pick, copy approval)
+**Stopped at:** Phase 01.2 Step 2, discuss and UI-SPEC from sketch 002 V3
 **Resume file:** .planning/STATE.md (Next Action)
 
 ## Accumulated Context

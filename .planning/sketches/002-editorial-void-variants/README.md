@@ -2,7 +2,7 @@
 sketch: 002
 name: editorial-void-variants
 question: "Which palette, type pairing and hero composition for the void editorial with a bento section and a fully varied art set?"
-winner: null
+winner: "V3"
 tags: [editorial, void, bento, art, 01.2]
 ---
 
@@ -24,3 +24,8 @@ LAN: http://10.0.10.212:4323/002-editorial-void-variants/ (Orca terminal "sketch
 
 ## Gates
 Anti-stripe OK (7 families) on all three; rendered-pixel contrast AA at 320/390/1440/2560 (lowest 4.77:1 V1, 5.44:1 V2, 5.61:1 V3); reduced motion and reduced transparency handled. Isolated critiques before fixes: V1 19, V2 20, V3 19 of 32 (`.impeccable/review/sketch-002/critique-v*.md`); fix batch applied.
+
+## Owner verdict (2026-12-05)
+Winner: **V3 · Masthead**. The owner's words: "we're slowly getting there. I believe that it's still missing some robustness because the entire page is black, but I believe you'll be able to fix it as time goes on."
+So the build must add depth and tonal variety beyond flat black, without bringing back full-bleed section bands (the anti-stripe gate still holds).
+No comment on the copy or the open items. Defaults are recorded in STATE.md.
