@@ -4,14 +4,14 @@ milestone: v1.0
 current_phase: "01.1"
 current_phase_name: Glass revamp
 status: executing
-stopped_at: Completed 01.1-02-PLAN.md
-last_updated: "2026-12-05T04:27:20.733Z"
-state_head: 6797d9b898c53b2fec9b60355a4b627de5d9e045
+stopped_at: Completed 01.1-03-PLAN.md
+last_updated: "2026-12-05T04:31:38.551Z"
+state_head: e03cdca5180435a1f0509d8450f123e7762aa99f
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 16
-  completed_plans: 8
+  completed_plans: 9
 milestone_name: Toolify launch
 ---
 
@@ -27,7 +27,7 @@ See `.planning/PROJECT.md` for product decisions, `.planning/REQUIREMENTS.md` fo
 ## Current Position
 
 Phase: 01.1 (Glass revamp) â€” EXECUTING
-Plan: 3 of 10
+Plan: 4 of 10
 Status: Ready to execute
 
 ## Next Action
@@ -96,8 +96,8 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 
 ## Session
 
-**Last session:** 2026-12-05T04:27:20.586Z
-**Stopped at:** Completed 01.1-02-PLAN.md
+**Last session:** 2026-12-05T04:31:35.448Z
+**Stopped at:** Completed 01.1-03-PLAN.md
 **Resume file:** None
 
 ## Accumulated Context
@@ -120,6 +120,7 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 | Phase 01 P06 | n/a | 3 tasks | 3 files |
 | Phase 01.1 P01 | 9 min | 2 tasks | 16 files |
 | Phase 01.1 P02 | 10 min | 3 tasks | 5 files |
+| Phase 01.1 P03 | 12 min | 2 tasks | 70 files |
 
 ## Decisions
 
@@ -135,3 +136,5 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 - [Phase 01.1]: bd-hero stack uses 120px ramp plus seam blur (RESEARCH Pattern 1) over the UI-SPEC 60px crossfade; output 1600x508
 - [Phase 01.1]: Green share is judged on the art behind each panel (glass layers stripped), because L2 glass cannot render any pixel above V 0.35
 - [Phase 01.1]: Glass forced-colors art assertion targets picture.field (div.field is the form-row class); tilted text is measured on isolated glyph pixels
+- [Phase 01.1]: art-crops.py sidecar provenance check covers bd-* only; legacy field-* sidecars carry raw names and Plan 05 deletes them
+- [Phase 01.1]: art-crops.py check fails if a HOME backdrop has no CROPS entry; home largest-AVIF sum gated at 350 KB (191 KB at Plan 03)
