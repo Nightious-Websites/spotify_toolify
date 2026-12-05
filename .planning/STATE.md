@@ -4,14 +4,14 @@ milestone: v1.0
 current_phase: "01.2"
 current_phase_name: "Site revamp: owner-chosen direction"
 status: executing
-stopped_at: Phase 01.2 UI-SPEC approved
-last_updated: "2026-12-05T19:15:52.355Z"
-state_head: 76b54d2ff097a272e92dbe5181f3cae65d420925
+stopped_at: Completed 01.2-01-PLAN.md
+last_updated: "2026-12-05T19:28:46.713Z"
+state_head: ceb322cc4d7eb4cdd52c05e55541f71bb1c4425e
 progress:
   total_phases: 6
   completed_phases: 1
   total_plans: 28
-  completed_plans: 13
+  completed_plans: 14
 milestone_name: Toolify launch
 ---
 
@@ -26,9 +26,9 @@ See `.planning/PROJECT.md` for product decisions, `.planning/REQUIREMENTS.md` fo
 
 ## Current Position
 
-Phase: 01.2 (Site revamp: owner-chosen direction) â€” READY TO EXECUTE
-Plan: none yet (direction mockups come first)
-Status: Step 1 owner stop. Sketch 001 built, critiqued (A 20, B 20, C 21/32 before fixes), fixed, gates green
+Phase: 01.2 (Site revamp: owner-chosen direction) â€” EXECUTING
+Plan: 2 of 15
+Status: Ready to execute
 
 ## Next Action
 
@@ -120,9 +120,9 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 
 ## Session
 
-**Last session:** 2026-12-05T18:04:57.324Z
-**Stopped at:** Phase 01.2 UI-SPEC approved
-**Resume file:** .planning/phases/01.2-site-revamp-owner-chosen-direction/01.2-UI-SPEC.md
+**Last session:** 2026-12-05T19:28:46.591Z
+**Stopped at:** Completed 01.2-01-PLAN.md
+**Resume file:** None
 
 ## Accumulated Context
 
@@ -149,6 +149,7 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 | Phase 01.1 P04 | 20 min | 2 tasks | 2 files |
 | Phase 01.1 P05 | 25 min | 2 tasks | 5 files |
 | Phase 01.1 P06 | 45min | 3 tasks | 5 files |
+| Phase 01.2 P01 | 8 min | 2 tasks | 11 files |
 
 ## Decisions
 
@@ -171,3 +172,6 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 - [Phase 01.1]: Plan 05: trust rows slide in with new 24px translate-only row-in keyframes (no opacity); old from-left/from-right deleted
 - [Phase 01.1]: Plan 05: scripts/og-image.html repointed to bd-hero-1600 (field-dusk/swirl deleted); public/og.png not re-rendered
 - [Phase 01.1]: Plan 06: step art mask is a bleed-only linear feather (not radial closest-side 80%); step cards 20rem phone / 30rem desktop; Turnstile slot left empty by design (interaction-only); blur budget 6/6 desktop, 4/4 phone accepted for Wave A
+- [Phase 01.2]: 01.2-01: Inter Tight is preloaded as well (three preloads): unpreloaded it swapped in after first paint and the layout gate (CLS exactly 0) failed at every width
+- [Phase 01.2]: 01.2-01: layout gate LCP accepts the ev-cover img or the masthead h1; at 1440x900 the h1 box (~181k px2) beats the visible cover (~100k px2), so the UI-SPEC claim is wrong
+- [Phase 01.2]: 01.2-01: font-synthesis-weight none on body so League Gothic is never faux-bolded while 01.1 sections remain

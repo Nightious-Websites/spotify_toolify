@@ -88,11 +88,11 @@ Plans:
 
 **Requirements:** HOME-01, BRAND-01 (design revamp; no new requirements). **UI hint:** yes.
 **Depends on:** Phase 1
-**Plans:** 15 plans
+**Plans:** 1/15 plans executed
 
 Plans:
 **Wave 1**
-- [ ] 01.2-01-PLAN.md — Tracer: V3 masthead and three plates in self-hosted V3 type; gate rails (frozen set, inline-script rule, copy-freeze routes)
+- [x] 01.2-01-PLAN.md — Tracer: V3 masthead and three plates in self-hosted V3 type; gate rails (frozen set, inline-script rule, copy-freeze routes)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 01.2-02-PLAN.md — V3 glass levels and rule 12, controls and alert, chapter accents, depth vocabulary
