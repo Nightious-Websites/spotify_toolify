@@ -238,7 +238,7 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
       position: relative;
       isolation: isolate;
       overflow-x: clip;
-      padding-block: clamp(8.5rem, 5rem + 12vw, 14rem) var(--hero-foot);
+      padding-block: clamp(8.5rem, 4rem + 8vw, 12rem) var(--hero-foot);
       text-align: center;
     }
 
@@ -252,6 +252,13 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
       background: radial-gradient(ellipse 75% 60% at 50% 42%, transparent 55%, rgb(0 0 0 / 0.6));
       mask-image: linear-gradient(to top, transparent, #000 1.5rem);
       pointer-events: none;
+    }
+
+    /* Phones: the plate fills the whole viewport, so the edge pull is lighter and the colour reads. */
+    @media (max-width: 40rem) {
+      .hero::after {
+        background: radial-gradient(ellipse 75% 60% at 50% 42%, transparent 55%, rgb(0 0 0 / 0.35));
+      }
     }
 
     /* Concentric ripple rings around the type: one ripple on arrival, then they swell as the hero scrolls away.
@@ -338,6 +345,8 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
     /* Outline-and-echo lockup: white letters, a lime outline copy offset behind them. */
     .lockup-wrap {
       position: relative;
+      /* Room for the sticker's overhang, so it never lands on the progress ticks above. */
+      margin-block-start: 2rem;
     }
 
     /* Leans forward like the reference lockups; the echo is inside the same box, so it leans too. */
@@ -447,15 +456,21 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
 
     /* The art is a sibling of the glass, bleeding past the cell; main clips whatever passes the viewport. */
     .slide-cell {
+      --bleed: 32px;
       position: relative;
       isolation: isolate;
     }
 
+    /* Art stays at full strength under and around the card and feathers to nothing across the bleed only, so
+       each world reads as a window with a lit halo, with no hard edge at the art box. */
     .slide-cell :global(.slide-art) {
       position: absolute;
-      inset: -32px;
+      inset: calc(-1 * var(--bleed));
       z-index: -1;
-      mask-image: radial-gradient(ellipse closest-side at center, #000 80%, transparent 100%);
+      mask-image:
+        linear-gradient(to right, transparent, #000 var(--bleed), #000 calc(100% - var(--bleed)), transparent),
+        linear-gradient(to bottom, transparent, #000 var(--bleed), #000 calc(100% - var(--bleed)), transparent);
+      mask-composite: intersect;
     }
 
     .slide {
@@ -464,7 +479,7 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
       align-items: center;
       justify-content: center;
       gap: var(--space-md);
-      min-block-size: 32rem;
+      min-block-size: 20rem;
       text-align: center;
     }
 
@@ -473,11 +488,6 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
       transition:
         rotate 400ms cubic-bezier(0.16, 1, 0.3, 1),
         scale 400ms cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    .slide:hover .slide-num {
-      rotate: -6deg;
-      scale: 1.06;
     }
 
     .slide-num {
@@ -523,7 +533,7 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
     }
 
     .slide-copy p {
-      color: var(--text-2);
+      color: var(--text);
     }
 
     @media (min-width: 768px) {
@@ -537,13 +547,13 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
         align-items: start;
       }
 
-      .slide-cell :global(.slide-art) {
-        inset: -48px;
+      .slide-cell {
+        --bleed: 48px;
       }
 
       .slide {
-        /* One shared card height (above the tallest copy) so the stagger reads as dealt, not ragged. */
-        min-block-size: 39rem;
+        /* One shared card height (above the tallest copy, 29rem at 768px) so the stagger reads as dealt, not ragged. */
+        min-block-size: 30rem;
       }
 
       /* Stagger the line-up so it reads as three cards, not a grid. */
@@ -647,7 +657,6 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
     .example-caption {
       max-inline-size: 32ch;
       font-size: 1.125rem;
-      color: var(--text-2);
     }
 
     @media (min-width: 1024px) {
@@ -655,6 +664,11 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
         grid-template-columns: 1fr minmax(0, 520px);
         align-items: start;
         column-gap: var(--space-3xl);
+      }
+
+      /* The intro sits at the receipt's middle, so the proof section is not the signup layout twice. */
+      .example-intro {
+        align-self: center;
       }
     }
 
@@ -844,7 +858,6 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
     .updates-sub {
       max-inline-size: 40ch;
       font-size: 1.125rem;
-      color: var(--text-2);
     }
 
     .signup-panel {
@@ -860,6 +873,14 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
     /* ---- Motion. Everything here is opt-in: with reduced motion, or without scroll-driven animation
        support, nothing is offset or hidden and the page reads as it does at rest. ---- */
     @media (prefers-reduced-motion: no-preference) {
+      /* Hover: the card stays put; only its numeral tips (a child), and only where a pointer can hover. */
+      @media (hover: hover) {
+        .slide:hover .slide-num {
+          rotate: -6deg;
+          scale: 1.06;
+        }
+      }
+
       /* Load: the echo slides out from under the letters to its offset; the sticker is slapped on. */
       .lockup::before {
         animation: echo-out 900ms cubic-bezier(0.16, 1, 0.3, 1) 200ms both;
@@ -904,8 +925,8 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
           animation-name: ticker-b;
         }
 
-        /* Statements wipe up out of the ground. */
-        .section-heading {
+        /* The statement on the ink ground wipes up; headings inside a rising glass card arrive with the card. */
+        #how .section-heading {
           animation: wipe-up linear both;
           animation-timeline: view();
           animation-range: entry 10% entry 90%;

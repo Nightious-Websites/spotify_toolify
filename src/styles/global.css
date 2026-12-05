@@ -330,6 +330,13 @@ picture.field.backdrop {
   box-shadow: 0 0 0 6px var(--ink);
 }
 
+/* A hovered, focused lime button keeps the halo and its glow (the hover shadow would otherwise replace it). */
+:is(.glass-1, .glass-2, .glass-3) .btn-primary:hover:focus-visible {
+  box-shadow:
+    0 0 0 6px var(--ink),
+    0 12px 32px -10px color-mix(in oklab, var(--accent) 55%, transparent);
+}
+
 /* Per-section worlds set --spill and --art-pos only (no inline styles under the CSP). */
 .world-hero {
   --spill: #423c7e;
@@ -338,7 +345,7 @@ picture.field.backdrop {
 
 @media (max-width: 40rem) {
   .world-hero {
-    --art-pos: 30% 50%; /* start value, tuned by eye */
+    --art-pos: 62% 50%; /* butter and mint bands beside the card; 30% read as a dim violet slice (Plan 06) */
   }
 }
 
@@ -362,9 +369,14 @@ picture.field.backdrop {
   --art-pos: 50% 50%;
 }
 
+.world-receipt {
+  --spill: #da7558;
+  --art-pos: 50% 50%;
+}
+
 .world-trust {
   --spill: #7ca88e;
-  --art-pos: 50% 50%;
+  --art-pos: 15% 50%; /* the mint and sea-ice end of the plate, so trust does not repeat the hero's butter */
 }
 
 .world-signup {

@@ -5,7 +5,7 @@
 #   3 -webkit- copies >= unprefixed                           4 @supports-not, reduced-transparency, prefers-contrast blocks
 #   5 no inline style attribute on the five pages (CSP)       6 no compositing hint / drift keyframes / drift class in src/
 #   7 D-10 IDs and data hooks on the home page               8 [data-form-body][hidden] rule intact
-#   9 form.ts, site.ts, legal-text.ts, _headers equal PHASE_BASE
+#   9 form.ts, site.ts, legal-text.ts, _headers equal PHASE_BASE   10 every world-* class on the home page is defined
 # Env: DIST (default dist/client), PHASE_BASE (default 99e403a).
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
@@ -48,6 +48,10 @@ for h in data-form data-form-body data-success data-alert data-error-for data-tu
 done
 # 8
 grep -Eq '\[data-form-body\]\[hidden\]\{display:none' <<<"$css" || fail 8 "[data-form-body][hidden] display:none rule missing"
+# 10 every world-* class the home page uses is defined (a plan summary once claimed .world-receipt without it)
+for w in $(grep -oE 'world-[a-z0-9-]*[a-z0-9]' "$home" | sort -u); do
+  grep -Fq ".$w{" <<<"$css" || grep -Fq ".$w," <<<"$css" || fail 10 "class $w is used on the home page but not defined in the built CSS"
+done
 # 9
 git diff --quiet "$PHASE_BASE" -- src/scripts/form.ts src/config/site.ts src/config/legal-text.ts public/_headers \
   || fail 9 "frozen file differs from $PHASE_BASE"
