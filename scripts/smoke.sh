@@ -62,7 +62,7 @@ rm -rf .wrangler/state
 npx wrangler d1 migrations apply DB --local >/dev/null
 npx astro build >/dev/null
 # HI-01 regression: an author display on the form body must not defeat `hidden` (success state).
-cat dist/client/_astro/*.css | grep -Eq '\[data-form-body\]\[hidden\]\{display:none' || fail "built CSS lacks the [data-form-body][hidden] display:none rule"
+grep -Eq '\[data-form-body\]\[hidden\]\{display:none' dist/client/_astro/*.css || fail "built CSS lacks the [data-form-body][hidden] display:none rule"
 # LO-05: the deployed config must send /api/* to the Worker before the asset router can answer 404.html.
 grep -q '"run_worker_first":\["/api/\*"\]' dist/server/wrangler.json || fail "built wrangler config lacks run_worker_first for /api/*"
 BRAND=$(bash scripts/check-brand.sh) || fail "check-brand.sh: $BRAND"
