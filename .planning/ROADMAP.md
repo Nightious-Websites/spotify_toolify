@@ -88,7 +88,7 @@ Plans:
 
 **Requirements:** HOME-01, BRAND-01 (design revamp; no new requirements). **UI hint:** yes.
 **Depends on:** Phase 1
-**Plans:** 5/15 plans executed
+**Plans:** 6/15 plans executed
 
 Plans:
 **Wave 1**
@@ -107,7 +107,7 @@ Plans:
 - [x] 01.2-05-PLAN.md — Glass rail and V3 footer, og-image source on League Gothic, Wave A art prune
 
 **Wave 6** *(blocked on Wave 5 completion)*
-- [ ] 01.2-06-PLAN.md — Layout gates: blur cap, fold, dense run, font-swap CLS, frozen depth gate
+- [x] 01.2-06-PLAN.md — Layout gates: blur cap, fold, dense run, font-swap CLS, frozen depth gate
 
 **Wave 7** *(blocked on Wave 6 completion)*
 - [ ] 01.2-07-PLAN.md — Hardened anti-stripe gate, suite wiring, V3 contrast, full Wave A suite green
