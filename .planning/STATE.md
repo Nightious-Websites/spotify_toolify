@@ -4,14 +4,14 @@ milestone: v1.0
 current_phase: "01.2"
 current_phase_name: "Site revamp: owner-chosen direction"
 status: executing
-stopped_at: Completed 01.2-02-PLAN.md
-last_updated: "2026-12-05T19:34:59.118Z"
-state_head: 714e48c5bb2f8f65da0d43f48c79f2be53b70bbe
+stopped_at: Completed 01.2-03-PLAN.md
+last_updated: "2026-12-05T19:46:06.467Z"
+state_head: aa053bcb37521e8f5701ddb61b68d149773314a8
 progress:
   total_phases: 6
   completed_phases: 1
   total_plans: 28
-  completed_plans: 15
+  completed_plans: 16
 milestone_name: Toolify launch
 ---
 
@@ -27,7 +27,7 @@ See `.planning/PROJECT.md` for product decisions, `.planning/REQUIREMENTS.md` fo
 ## Current Position
 
 Phase: 01.2 (Site revamp: owner-chosen direction) â€” EXECUTING
-Plan: 3 of 15
+Plan: 4 of 15
 Status: Ready to execute
 
 ## Next Action
@@ -120,8 +120,8 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 
 ## Session
 
-**Last session:** 2026-12-05T19:34:59.010Z
-**Stopped at:** Completed 01.2-02-PLAN.md
+**Last session:** 2026-12-05T19:46:06.366Z
+**Stopped at:** Completed 01.2-03-PLAN.md
 **Resume file:** None
 
 ## Accumulated Context
@@ -151,6 +151,7 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 | Phase 01.1 P06 | 45min | 3 tasks | 5 files |
 | Phase 01.2 P01 | 8 min | 2 tasks | 11 files |
 | Phase 01.2 P02 | 5 min | 3 tasks | 2 files |
+| Phase 01.2 P03 | 8 min | 3 tasks | 4 files |
 
 ## Decisions
 
@@ -178,3 +179,5 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 - [Phase 01.2]: 01.2-01: font-synthesis-weight none on body so League Gothic is never faux-bolded while 01.1 sections remain
 - [Phase 01.2]: 01.2-02: no --focus token; the focus ring reads --acc directly so it follows the chapter accent (a root var(--acc) would stay ice)
 - [Phase 01.2]: 01.2-02: check-glass-css rule 12 rejects brightness() in any backdrop-filter; glass is a near-opaque ink tint, never a dimmed backdrop
+- [Phase 01.2]: 01.2-03: 18+ tile line separator uses --hairline-strong because --hairline is invisible on the violet tint
+- [Phase 01.2]: 01.2-03: chip script ships bundled via vite.build.assetsInlineLimit 0; tile fills use two-class selectors so they beat .tile-tint/.tile-fact regardless of stylesheet order

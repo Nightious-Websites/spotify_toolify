@@ -88,7 +88,7 @@ Plans:
 
 **Requirements:** HOME-01, BRAND-01 (design revamp; no new requirements). **UI hint:** yes.
 **Depends on:** Phase 1
-**Plans:** 2/15 plans executed
+**Plans:** 3/15 plans executed
 
 Plans:
 **Wave 1**
@@ -98,7 +98,7 @@ Plans:
 - [x] 01.2-02-PLAN.md — V3 glass levels and rule 12, controls and alert, chapter accents, depth vocabulary
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 01.2-03-PLAN.md — Steps chapter, fine-print bento, chip script bundled and never inlined
+- [x] 01.2-03-PLAN.md — Steps chapter, fine-print bento, chip script bundled and never inlined
 
 **Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 01.2-04-PLAN.md — Glass receipt exhibit, signup on glass, 01.1 cleanup, rules 10 and 7
