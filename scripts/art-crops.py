@@ -14,8 +14,7 @@ Impeccable launcher (AVIF falls back to a .json sidecar) so every shipped raster
     python3 scripts/art-crops.py --self-check        # in-memory controls prove the asserts trip
     python3 scripts/art-crops.py --sheet P --width N [--only a,b]   # contact sheet at width N
 Entries: folder (under references/), prefix, kind ('single' one box | 'stack' TOP then BOTTOM boxes),
-boxes, size (asserted source size), widths, exclude (source row ranges no box may touch). bd-* entries encode small (behind blur); field-* stay as-is
-until Plan 05 deletes them.
+boxes, size (asserted source size), widths, exclude (source row ranges no box may touch).
 """
 import argparse
 import glob
@@ -43,19 +42,8 @@ def _e(prefix, box, folder='other', kind='single', size=(1920, 1080), widths=(80
             'exclude': exclude}
 
 
-# name -> entry. The field-* entries stay only so the manifest covers every name the page still uses.
+# name -> entry. Every entry is a bd-* backdrop (encoded small, it sits behind blur).
 CROPS = {
-    'field-dusk': _e('3.Bass-P_', TOP),  # hero top edge
-    'field-swirl': _e('3.Bass-G_', BOTTOM),  # hero bottom edge
-    'field-reverb': _e('1.Reverb-G_', BOTTOM),  # step 1
-    'field-beat': _e('2.Beat-P_', BOTTOM),  # step 2
-    'field-echo': _e('4.Echo-P_', TOP),  # step 3
-    'field-blob': _e('2.Beat-G_', TOP),  # receipt header
-    'field-tide': _e('1.Reverb-P_', BOTTOM),  # privacy band
-    'field-glow': _e('4.Echo-G_', BOTTOM),  # signup panel edge
-    'field-ripple': _e('1.Reverb-G_', TOP),  # step 1 bottom edge
-    'field-pulse': _e('2.Beat-P_', TOP),  # step 2 bottom edge
-    'field-drift': _e('4.Echo-P_', BOTTOM),  # step 3 bottom edge
     'bd-hero': _e('3.Bass-P_', (TOP, BOTTOM), kind='stack'),  # hero backdrop (all -P)
     # Wave A home backdrops (UI-SPEC table). Listener PNG boxes are inset 1px where the phone corners are rounded.
     'bd-step1': _e('26W_Audiobooks_01_Intro_', (0, 170, 912, 740), folder='listener_experience',
@@ -155,10 +143,9 @@ def crop(name):
         assert_opaque(name, im, b)
     im = im.convert('RGB')  # drops EXIF/ICC metadata
     out = stack(im.crop(bs[0]), im.crop(bs[1])) if e['kind'] == 'stack' else im.crop(bs[0])
-    if name.startswith('bd-'):
-        g = green_share(out)
-        print(f'{name}\tgreen share {g:.4%}\tolive share {green_share(out, 43, 88):.4%}')
-        assert g <= GREEN_MAX, f'{name}: green share {g:.2%} over {GREEN_MAX:.1%}'
+    g = green_share(out)
+    print(f'{name}\tgreen share {g:.4%}\tolive share {green_share(out, 43, 88):.4%}')
+    assert g <= GREEN_MAX, f'{name}: green share {g:.2%} over {GREEN_MAX:.1%}'
     return out
 
 
@@ -196,8 +183,7 @@ def write_manifest():
 
 def export(name, im):
     e = CROPS[name]
-    small = name.startswith('bd-')
-    crf, pix, q = ('28', 'yuv420p', 60) if small else ('18', 'yuv444p', 72)
+    crf, pix, q = '28', 'yuv420p', 60
     sid = source_id(source(e))
     origin = (f"Crop of third-party campaign texture {sid} (references/{e['folder']}), box {e['boxes']}, "
               'cut by scripts/art-crops.py. '
@@ -258,7 +244,7 @@ def check():
                     fails.append(f'{rel}: {os.path.getsize(f)} B over {cap}')
                 if not os.path.exists(f + '.json'):
                     fails.append(f'{rel}.json: sidecar missing')
-                elif name.startswith('bd-'):  # shortcut: legacy field-* sidecars carry raw names, Plan 05 deletes them
+                else:
                     text = open(f + '.json').read()
                     if sid not in text or prefix in text:
                         fails.append(f'{rel}.json: provenance is not the sanitised id {sid}')

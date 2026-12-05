@@ -54,10 +54,6 @@
 
   --gutter: var(--space-md);
 
-  /* Depth: lifted panels catch a thin top light and throw a long soft shadow onto the near-black ground. */
-  --highlight: inset 0 1px 0 rgb(255 255 255 / 0.06);
-  --shadow-lift: 0 32px 80px -28px rgb(0 0 0 / 0.95), 0 10px 24px -12px rgb(0 0 0 / 0.8);
-
   /* Glass: smoked tint over art. The backdrop-filter values live as literals in the glass rules below
      (var() inside backdrop-filter breaks the build's -webkit- copy):
      L1 blur 12px brightness .62, L2 24px / .5, L3 32px / .5, saturate 1.35 (cap: olive drifts green above ~1.4),
