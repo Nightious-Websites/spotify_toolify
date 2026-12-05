@@ -82,6 +82,12 @@ async function run(base, routes, minFamilies) {
     const ctx = await B.context(browser, { viewport: { width: w, height: w <= 390 ? 844 : 900 } });
     const page = await ctx.newPage();
     await page.goto(base + route, { waitUntil: 'load' });
+    // Step through the page so loading="lazy" art resolves before the scan, then return to the top.
+    await page.evaluate(async () => {
+      for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight / 2) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); }
+      scrollTo(0, 0);
+    });
+    await page.waitForLoadState('networkidle');
     for (const [ok, msg] of judge(await page.evaluate(scan), minFamilies)) r.check(ok, `${route} ${w}: ${msg}`);
     await ctx.close();
   }
