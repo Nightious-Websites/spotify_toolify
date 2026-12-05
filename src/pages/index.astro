@@ -25,52 +25,49 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
     <symbol id="i-missing" viewBox="0 0 20 20"><path d="M5 10h10"></path></symbol>
   </svg>
 
-  <section class="hero world-hero">
-    <!-- The backdrop is the LCP image and the only eager one on the page. -->
-    <Field name="bd-hero" class="backdrop" load="high" sizes={wideBand} />
+  <section class="ch ch-hero" aria-labelledby="hero-h1">
+    <div class="wrap">
+      <h1 class="masthead" id="hero-h1">{hero.h1}</h1>
+      <p class="deck">{hero.sub}</p>
+      <div class="actions">
+        <a class="btn btn-primary hero-cta" href={routes.finder}>{hero.cta}</a>
+        <a class="textlink" href="#how">{hero.cta2}</a>
+      </div>
+      <p class="note label">{hero.note}</p>
 
-    <div class="container hero-text">
-      <svg class="rings" viewBox="-600 -300 1200 600" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-        <defs>
-          <linearGradient id="ring-a" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#a3a3f2"></stop>
-            <stop offset="0.5" stop-color="#4cc4cc"></stop>
-            <stop offset="1" stop-color="#f2928a"></stop>
-          </linearGradient>
-          <linearGradient id="ring-b" x1="1" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#f8c068"></stop>
-            <stop offset="0.5" stop-color="#f2928a"></stop>
-            <stop offset="1" stop-color="#a3a3f2"></stop>
-          </linearGradient>
-          <!-- Thermal glow: a soft blurred halo under each crisp band, like the reference ripples. -->
-          <filter id="ring-glow" x="-15%" y="-25%" width="130%" height="150%">
-            <feGaussianBlur stdDeviation="9" result="halo"></feGaussianBlur>
-            <feMerge>
-              <feMergeNode in="halo"></feMergeNode>
-              <feMergeNode in="halo"></feMergeNode>
-              <feMergeNode in="SourceGraphic"></feMergeNode>
-            </feMerge>
-          </filter>
-        </defs>
-        <g filter="url(#ring-glow)">
-          <ellipse rx="330" ry="160" stroke="url(#ring-a)" stroke-width="14"></ellipse>
-          <ellipse rx="430" ry="210" stroke="url(#ring-b)" stroke-width="10"></ellipse>
-          <ellipse rx="520" ry="255" stroke="url(#ring-a)" stroke-width="8"></ellipse>
-          <ellipse rx="595" ry="292" stroke="url(#ring-b)" stroke-width="6"></ellipse>
-        </g>
-      </svg>
-      <div class="hero-card glass-2">
-        <div class="hero-progress" aria-hidden="true"><span></span><span></span><span></span></div>
-        <div class="lockup-wrap">
-          <h1 class="display lockup" data-echo={hero.h1}>{hero.h1}</h1>
-          <p class="sticker">{hero.eyebrow}</p>
-        </div>
-        <p class="hero-sub">{hero.sub}</p>
-        <div class="hero-actions">
-          <a class="btn btn-primary hero-cta" href={routes.finder}>{hero.cta}</a>
-          <a class="tap hero-link" href="#how">{hero.cta2}</a>
-        </div>
-        <p class="caption hero-note">{hero.note}</p>
+      <div class="strip">
+        <figure class="plate plate-c spill-frost plate-left">
+          <Field
+            name="ev2-tile-b"
+            family="ashtray"
+            load="eager"
+            grain={false}
+            class="ar-3x4"
+            sizes="(min-width: 60rem) 20rem, 24vw"
+          />
+        </figure>
+        <!-- The cover is the LCP image and the only fetchpriority=high one on the page. -->
+        <figure class="plate plate-a spill-ice plate-centre">
+          <Field
+            name="ev-cover"
+            family="grillz"
+            load="high"
+            grain={false}
+            class="ar-4x5"
+            sizes="(min-width: 60rem) 26rem, (min-width: 30rem) 58vw, min(88vw, 22rem)"
+          />
+          <figcaption class="plate-caption">{hero.caption}</figcaption>
+        </figure>
+        <figure class="plate plate-b spill-violet plate-right">
+          <Field
+            name="ev2-tile-a"
+            family="party"
+            load="eager"
+            grain={false}
+            class="ar-1x1"
+            sizes="(min-width: 60rem) 20rem, 24vw"
+          />
+        </figure>
       </div>
     </div>
   </section>
@@ -81,7 +78,7 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
       {
         how.steps.map((step, i) => (
           <li class={`slide-cell world-step-${i + 1}`}>
-            <Field name={stepArt[i]} class="slide-art" sizes="(max-width: 1100px) 1200px, 100vw" />
+            <Field name={stepArt[i]} family={stepArt[i]} class="slide-art" sizes="(max-width: 1100px) 1200px, 100vw" />
             <div class={`slide slide--${i + 1} glass-2`}>
               <span class="slide-num" aria-hidden="true">
                 {i + 1}
@@ -98,7 +95,7 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
   </section>
 
   <div class="ticker world-ticker" aria-hidden="true">
-    <Field name="bd-ticker" class="backdrop" sizes={wideBand} />
+    <Field name="bd-ticker" family="bd-ticker" class="backdrop" sizes={wideBand} />
     <div class="ticker-band glass-1">
       {
         [tickerA, tickerB].map((row, r) => (
@@ -121,7 +118,7 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
   </div>
 
   <section class="section example world-receipt" aria-labelledby="example-heading">
-    <Field name="bd-receipt" class="backdrop" sizes={wideBand} />
+    <Field name="bd-receipt" family="bd-receipt" class="backdrop" sizes={wideBand} />
     <div class="container example-grid">
       <div class="example-intro glass-2">
         <h2 id="example-heading" class="section-heading tone-coral">{example.heading}</h2>
@@ -157,7 +154,7 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
   </section>
 
   <section class="trust world-trust" aria-labelledby="trust-heading">
-    <Field name="bd-trust" class="backdrop" sizes={wideBand} />
+    <Field name="bd-trust" family="bd-trust" class="backdrop" sizes={wideBand} />
     <div class="container">
       <div class="trust-panel glass-2">
         <h2 id="trust-heading" class="trust-heading tone-cyan">{trust.heading}</h2>
@@ -181,7 +178,7 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
   </section>
 
   <section id="updates" class="section updates world-signup" aria-labelledby="updates-heading">
-    <Field name="bd-signup" class="backdrop" sizes={wideBand} />
+    <Field name="bd-signup" family="bd-signup" class="backdrop" sizes={wideBand} />
     <div class="container updates-grid">
       <div class="updates-intro glass-2">
         <h2 id="updates-heading" class="section-heading tone-lavender">{updates.heading}</h2>
@@ -232,207 +229,116 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
       color: var(--art-lavender);
     }
 
-    /* ---- Hero: a recap story slide. Full-bleed backdrop art with one frosted story card on top. ---- */
-    .hero {
-      --hero-foot: clamp(10rem, 5rem + 16vw, 18rem);
-      position: relative;
-      isolation: isolate;
-      overflow-x: clip;
-      padding-block: clamp(8.5rem, 4rem + 8vw, 12rem) var(--hero-foot);
+    /* ---- Hero: V3 masthead over a strip of three framed plates (UI-SPEC chapter 1). ---- */
+    .spill-ice {
+      --spill: #5a91c0;
+    }
+
+    .spill-frost {
+      --spill: #9aa6b8;
+    }
+
+    .spill-violet {
+      --spill: #6a79c6;
+    }
+
+    .ch-hero {
+      padding-top: clamp(2rem, 6vw, 4rem);
       text-align: center;
     }
 
-    /* Vignette: pulls the field's edges into the deep ground so the centre glows. */
-    .hero::after {
-      content: '';
-      position: absolute;
-      /* Reaches past the hero's bottom edge, so the vignette has no seam there. */
-      inset: 0 0 calc(-1 * var(--space-3xl) + 0.5rem);
-      z-index: -1;
-      background: radial-gradient(ellipse 75% 60% at 50% 42%, transparent 55%, rgb(0 0 0 / 0.6));
-      mask-image: linear-gradient(to top, transparent, #000 1.5rem);
-      pointer-events: none;
+    .deck {
+      max-inline-size: 40ch;
+      margin: var(--space-lg) auto 0;
+      font: 400 clamp(1.125rem, 1rem + 0.45vw, 1.375rem) / 1.5 var(--font-text);
+      color: var(--text-2);
+      text-wrap: balance;
     }
 
-    /* Phones: the plate fills the whole viewport, so the edge pull is lighter and the colour reads. */
-    @media (max-width: 40rem) {
-      .hero::after {
-        background: radial-gradient(ellipse 75% 60% at 50% 42%, transparent 55%, rgb(0 0 0 / 0.35));
-      }
-    }
-
-    /* Concentric ripple rings around the type: one ripple on arrival, then they swell as the hero scrolls away.
-       Thick graded bands that read through the frosted card above them. */
-    .hero-text {
-      position: relative;
-      isolation: isolate;
-    }
-
-    .rings {
-      position: absolute;
-      inset-inline-start: 50%;
-      inset-block-start: 50%;
-      z-index: -1;
-      translate: -50% -50%;
-      fill: none;
-      overflow: visible;
-      opacity: 0.5;
-      inline-size: 150%;
-      block-size: 135%;
-    }
-
-    .rings ellipse {
-      vector-effect: non-scaling-stroke;
-    }
-
-    @media (min-width: 768px) {
-      .rings {
-        inline-size: max(68rem, 130%);
-        block-size: auto;
-      }
-    }
-
-    .rings ellipse {
-      transform-origin: center;
-      transform-box: fill-box;
-    }
-
-    /* Rest state is scale 1; the arrival ripple ends there. */
-    @keyframes ripple {
-      0% {
-        scale: 0.94;
-      }
-      50% {
-        scale: 1.04;
-      }
-    }
-
-    /* The glass card holds all hero copy; no overflow clipping (the sticker overhangs). */
-    .hero-card {
+    .actions {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: var(--space-lg);
-      max-inline-size: 44rem;
+      gap: 12px;
+      margin-block-start: var(--space-xl);
+    }
+
+    .note {
+      margin: var(--space-md) 0 0;
+    }
+
+    /* Phones: only the cover. The side plates clipped to slivers at this width, so they appear from 30rem. */
+    .strip {
+      margin-block-start: clamp(3rem, 6vw, 4rem);
+    }
+
+    .plate-left,
+    .plate-right {
+      display: none;
+    }
+
+    .plate-centre {
+      inline-size: min(100%, 22rem);
       margin-inline: auto;
     }
 
-    /* Phones: narrower side padding than the glass default. */
-    @media (max-width: 767px) {
-      .hero-text .hero-card {
-        padding: var(--space-lg) var(--space-md);
+    .plate-left {
+      --art-pos: 50% 25%;
+    }
+
+    @media (min-width: 30rem) {
+      .actions {
+        flex-direction: row;
+        justify-content: center;
+        gap: var(--space-lg);
+      }
+
+      /* The strip bleeds to the viewport edges and clips: the side plates peek and the page never scrolls sideways. */
+      .strip {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        align-items: end;
+        gap: clamp(0.75rem, 2vw, 2rem);
+        margin-inline: calc(var(--pad) * -1);
+        overflow-x: clip;
+      }
+
+      .plate-left,
+      .plate-right {
+        display: block;
+        inline-size: clamp(9rem, 24vw, 20rem);
+      }
+
+      .plate-left {
+        justify-self: end;
+        margin-block-end: var(--space-2xl);
+        margin-inline-end: -2rem;
+      }
+
+      .plate-right {
+        justify-self: start;
+        margin-block-end: 6rem;
+        margin-inline-start: -2rem;
+      }
+
+      .plate-centre {
+        inline-size: clamp(14rem, 58vw, 26rem);
+        margin-inline: 0;
       }
     }
 
-    /* Static story-progress ticks across the card's top (decorative). */
-    .hero-progress {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
-      inline-size: 100%;
-    }
-
-    .hero-progress span {
-      block-size: 4px;
-      border-radius: 999px;
-      background: rgb(255 255 255 / 0.28);
-    }
-
-    .hero-progress span:first-child {
-      background: rgb(255 255 255 / 0.9);
-    }
-
-    /* Outline-and-echo lockup: white letters, a lime outline copy offset behind them. */
-    .lockup-wrap {
-      position: relative;
-      /* Room for the sticker's overhang, so it never lands on the progress ticks above. */
-      margin-block-start: 2rem;
-    }
-
-    /* Leans forward like the reference lockups; the echo is inside the same box, so it leans too. */
-    .lockup {
-      position: relative;
-      isolation: isolate;
-      max-inline-size: 13ch;
-      overflow-wrap: anywhere;
-      transform: skewX(-9deg);
-      /* The echo is offset by 0.045em; this padding holds that offset inside the box so it adds no scroll overflow. */
-      padding-inline-end: 0.05em;
-    }
-
-    .lockup::before {
-      content: attr(data-echo);
-      content: attr(data-echo) / '';
-      position: absolute;
-      inset: 0 0.05em 0 0;
-      z-index: -1;
-      translate: 0.045em 0.06em;
-      color: transparent;
-      -webkit-text-stroke: 0.025em var(--art-lime);
-      pointer-events: none;
-    }
-
-    /* Sticker slapped on the lockup's top-left corner, like the chips on a recap slide. */
-    .sticker {
-      position: absolute;
-      inset-block-start: -1.9rem;
-      inset-inline-start: -0.25rem;
-      z-index: 1;
-      padding: var(--space-xs) var(--space-md);
-      background: var(--accent);
-      color: var(--on-accent);
-      border-radius: var(--radius-pill);
-      font: 800 var(--fs-caption) / 1.4 var(--font-display);
-      font-stretch: 112%;
-      rotate: -7deg;
-      white-space: nowrap;
-      box-shadow: 0 6px 16px -6px rgb(0 0 0 / 0.7);
-    }
-
-    /* Phones: the first line is centred and shorter than the box, so stick it just above that line, clear of the letters. */
-    @media (max-width: 767px) {
-      .sticker {
-        inset-block-start: -2.35rem;
-        inset-inline-start: 50%;
-        translate: -50% 0;
+    @media (min-width: 60rem) {
+      .strip {
+        margin-inline: 0;
+        overflow-x: visible;
       }
-    }
 
-    .hero-sub {
-      max-inline-size: 36ch;
-      font-size: 1.125rem;
-    }
+      .plate-left {
+        margin-inline-end: 0;
+      }
 
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      column-gap: var(--space-lg);
-      row-gap: var(--space-sm);
-      inline-size: 100%;
-    }
-
-    .hero-cta {
-      flex: 1 1 100%;
-      max-inline-size: 360px;
-      min-block-size: 56px;
-      font-size: 1.125rem;
-    }
-
-    .hero-link {
-      color: var(--text);
-      font-weight: 700;
-    }
-
-    .hero-note {
-      color: var(--text-2);
-    }
-
-    @media (min-width: 768px) {
-      .hero-cta {
-        flex: none;
-        padding-inline: var(--space-xl);
+      .plate-right {
+        margin-inline-start: 0;
       }
     }
 
@@ -891,41 +797,8 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
         }
       }
 
-      /* Load: the echo slides out from under the letters to its offset; the sticker is slapped on. */
-      .lockup::before {
-        animation: echo-out 900ms cubic-bezier(0.16, 1, 0.3, 1) 200ms both;
-      }
-
-      .sticker {
-        animation: sticker-on 700ms cubic-bezier(0.16, 1, 0.3, 1) 650ms both;
-      }
-
-      /* One staggered ripple, done in under 5s (WCAG 2.2.2: no endless loop, so no pause control needed). */
-      .rings ellipse {
-        animation: ripple 3.6s cubic-bezier(0.37, 0, 0.63, 1) both;
-      }
-
-      .rings ellipse:nth-of-type(2) {
-        animation-delay: 0.25s;
-      }
-
-      .rings ellipse:nth-of-type(3) {
-        animation-delay: 0.5s;
-      }
-
-      .rings ellipse:nth-of-type(4) {
-        animation-delay: 0.75s;
-      }
-
       /* Everything below is scroll-linked: it moves only while the visitor scrolls. */
       @supports ((animation-timeline: view()) and (animation-range: entry)) {
-        /* After arrival, the rings swell outward as the hero leaves. */
-        .rings {
-          animation: rings-out linear both;
-          animation-timeline: view();
-          animation-range: exit 0% exit 100%;
-        }
-
         .ticker-row {
           animation: ticker-a linear both;
           animation-timeline: view();
@@ -982,32 +855,6 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
           animation-timeline: view();
           animation-range: entry 0% entry 40%;
         }
-      }
-    }
-
-    @keyframes echo-out {
-      from {
-        translate: 0 0;
-        opacity: 0;
-      }
-    }
-
-    /* Slight overshoot: lands a touch small, then settles. */
-    @keyframes sticker-on {
-      from {
-        opacity: 0;
-        scale: 1.8;
-        rotate: -20deg;
-      }
-      55% {
-        opacity: 1;
-        scale: 0.94;
-      }
-    }
-
-    @keyframes rings-out {
-      to {
-        scale: 1.18;
       }
     }
 
@@ -1080,11 +927,6 @@ const repeat = <T,>(a: readonly T[]) => [...a, ...a, ...a, ...a];
       .ticker-pill .ticker-status,
       .trust-list .icon {
         color: CanvasText;
-      }
-
-      .lockup::before,
-      .rings {
-        display: none;
       }
     }
   </style>

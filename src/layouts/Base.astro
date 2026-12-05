@@ -1,9 +1,11 @@
 ---
 import '../styles/global.css';
-import '@fontsource-variable/archivo/wdth.css';
-import '@fontsource-variable/figtree/wght.css';
-import archivoUrl from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
-import figtreeUrl from '@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2?url';
+import '@fontsource/league-gothic/latin-400.css';
+import '@fontsource-variable/source-serif-4/wght.css';
+import '@fontsource-variable/source-serif-4/wght-italic.css';
+import '@fontsource-variable/inter-tight/wght.css';
+import leagueUrl from '@fontsource/league-gothic/files/league-gothic-latin-400-normal.woff2?url';
+import serifUrl from '@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2?url';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import { brand, copy } from '../config/site';
@@ -37,8 +39,8 @@ const ogImage = brand.url + brand.ogImage;
     <meta property="og:url" content={pageUrl} />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preload" href={archivoUrl} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={figtreeUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={leagueUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={serifUrl} as="font" type="font/woff2" crossorigin />
   </head>
   <body>
     <a class="skip-link" href="#main">{copy.nav.skip}</a>

@@ -4,17 +4,21 @@
 import manifest from '../config/art-manifest.json';
 interface Props {
   name: keyof typeof manifest;
+  /** Art family (data-art-family): the anti-stripe gate counts distinct families per page. */
+  family: string;
+  /** false on framed photo plates: the plate carries its own rim, so the crop skips the grain overlay. */
+  grain?: boolean;
   class?: string;
   sizes?: string;
   /** high: the LCP image (eager + fetchpriority high). eager: above the fold, normal priority. */
   load?: 'high' | 'eager' | 'lazy';
 }
-const { name, class: cls, sizes = '100vw', load = 'lazy' } = Astro.props;
+const { name, family, grain = true, class: cls, sizes = '100vw', load = 'lazy' } = Astro.props;
 const m = manifest[name];
 const set = (ext: string) => m.widths.map((w) => `/art/${name}-${w}.${ext} ${w}w`).join(', ');
 ---
 
-<picture class:list={['field', cls]}>
+<picture class:list={['field', { 'no-grain': !grain }, cls]} data-art-family={family}>
   <source type="image/avif" srcset={set('avif')} sizes={sizes} />
   <img
     src={`/art/${name}-${Math.max(...m.widths)}.webp`}
@@ -46,6 +50,10 @@ const set = (ext: string) => m.widths.map((w) => `/art/${name}-${w}.${ext} ${w}w
     opacity: 0.35;
     mix-blend-mode: overlay;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .no-grain::after {
+    content: none;
   }
 
   img {

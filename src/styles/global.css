@@ -1,26 +1,67 @@
-/* Toolify design tokens and global rules. Colour, type and art come from references/ (DESIGN.md).
-   Near-black stage, thermal-field art, white extended display type, lime pill action. Dark theme only. */
+/* Toolify design tokens and global rules (phase 01.2, V3 Masthead). Cool void ground, League Gothic display,
+   Source Serif 4 body, Inter Tight UI, one ice action colour. Colour enters through plates, never the ground. Dark theme only. */
+
+/* Metric-adjusted swap bridges (UI-SPEC "Fonts: packages, files, fallbacks"): the real faces are self-hosted by Fontsource. */
+@font-face {
+  font-family: 'League Gothic Fallback';
+  src:
+    local('Arial Narrow'),
+    local('Liberation Sans Narrow');
+  size-adjust: 63.9%;
+  ascent-override: 151.5%;
+  descent-override: 36.4%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Source Serif 4 Fallback';
+  src:
+    local('Times New Roman'),
+    local('Liberation Serif');
+  size-adjust: 119.5%;
+  ascent-override: 86.7%;
+  descent-override: 28%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Inter Tight Fallback';
+  src:
+    local('Arial'),
+    local('Liberation Sans');
+  size-adjust: 97%;
+  ascent-override: 99.9%;
+  descent-override: 24.9%;
+  line-gap-override: 0%;
+}
 
 :root {
   color-scheme: dark;
 
-  --ink: #060606;
-  --ink-deep: #030303;
-  --surface: #141416;
-  --hairline: #2e2e2e;
-  --accent: #cdf070;
-  --accent-hover: #dcf596;
-  --accent-active: #b6d85c;
+  --ink: #08080b;
+  --ink-deep: #08080b;
+  --surface: #121317;
+  --surface-lo: #0b0c0e;
+  --surface-2: #1a1c22;
+  --surface-3: #23262e;
+  --hairline: #1c1d22;
+  --hairline-strong: #2e3038;
+  --accent: #a9cdf5;
+  --accent-hover: #c6defa;
+  --accent-active: #93bdec;
   --danger: #ff8f80;
-  --text: #ffffff;
-  --text-2: #b3b3b3;
-  --heading: #ffffff;
-  --link: #b4b4f5;
-  --on-accent: #121212;
-  --control-border: #8c8c8c;
-  --focus: #4cc4cc;
+  --text: #eeeef2;
+  --text-2: #acafb9;
+  --meta: #8a8d99;
+  --heading: #eeeef2;
+  --link: #a9cdf5;
+  --on-accent: #0a0d12;
+  --control-border: #80838f;
+  /* Chapter accent: a chapter class re-sets these two; the default is the ice action colour. */
+  --acc: #a9cdf5;
+  --on-acc: #0a0d12;
 
-  /* Sampled from the recap story slides: numerals and art only, never body text. */
+  /* Sampled from the recap story slides: numerals and art only, never body text. 01.1 sections only; Plans 03-04 delete them. */
   --art-lime: #cdf070;
   --art-cyan: #4cc4cc;
   --art-coral: #f2928a;
@@ -36,21 +77,29 @@
   --space-3xl: 64px;
 
   --radius-pill: 999px;
-  --radius-card: 24px;
+  --radius-card: 12px;
+  --radius-sheet: 20px;
+  --radius-frame: 10px;
+  --radius-inner: 4px;
 
-  --radius-sheet: 28px;
-
+  /* Masthead, Opener, Body (17px), Caption (14px). */
   --fs-caption: 0.875rem;
-  --fs-body: 1rem;
-  --fs-heading: clamp(1.75rem, 1.2rem + 2.4vw, 3rem);
-  --fs-display: clamp(2.25rem, 0.6rem + 9.4vw, 6rem);
+  --fs-body: 1.0625rem;
+  --fs-heading: clamp(3rem, 1.8rem + 4.5vw, 6rem);
+  --fs-display: clamp(3.5rem, 1rem + 8.4vw, 7rem);
 
-  --font-display: 'Archivo Variable', system-ui, sans-serif;
-  --font-text: 'Figtree Variable', system-ui, sans-serif;
+  --font-display: 'League Gothic', 'League Gothic Fallback', sans-serif;
+  --font-text: 'Source Serif 4 Variable', 'Source Serif 4 Fallback', Georgia, serif;
+  --font-ui: 'Inter Tight Variable', 'Inter Tight Fallback', system-ui, sans-serif;
 
   --container: 1120px;
   --measure: 65ch;
-  --panel: 480px;
+  --panel: 36rem;
+
+  /* Home page frame: side padding, chapter rhythm, content column. */
+  --pad: clamp(1.25rem, 6vw, 5rem);
+  --chapter: clamp(5.5rem, 11vw, 10rem);
+  --max: 88rem;
 
   --gutter: var(--space-md);
 
@@ -104,6 +153,8 @@ body {
   font-weight: 400;
   line-height: 1.5;
   font-size-adjust: from-font;
+  /* League Gothic has one weight: never fake a bold. */
+  font-synthesis-weight: none;
   accent-color: var(--accent);
   overflow-wrap: break-word;
 }
@@ -144,36 +195,37 @@ body::before {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* Type */
+/* Type. Bare headings are a modest neutral base (legal pages carry many h2s); the Masthead and Opener sizes live on .masthead / .opener h2. */
 h1,
 h2,
 h3 {
   margin: 0;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-stretch: 125%;
   color: var(--heading);
-}
-
-h1,
-h2 {
-  font-size: var(--fs-heading);
-  line-height: 1.05;
-  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
-h3 {
-  font-size: 1.125rem;
-  line-height: 1.25;
+h1 {
+  font: 400 var(--fs-heading) / 0.9 var(--font-display);
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
 }
 
-.display {
-  font-size: var(--fs-display);
-  font-weight: 900;
-  line-height: 0.92;
-  letter-spacing: -0.03em;
+h2 {
+  font: 400 clamp(1.5rem, 1rem + 1.4vw, 2.25rem) / 1 var(--font-display);
   text-transform: uppercase;
+}
+
+h3 {
+  font: 600 1.375rem / 1.25 var(--font-text);
+}
+
+.masthead {
+  max-inline-size: 24ch;
+  margin-inline: auto;
+  font: 400 var(--fs-display) / 0.88 var(--font-display);
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  text-wrap: balance;
 }
 
 p {
@@ -188,9 +240,10 @@ p {
 }
 
 .label {
-  font-size: var(--fs-caption);
-  font-weight: 700;
-  line-height: 1.4;
+  font: 500 0.75rem / 1.4 var(--font-ui);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--meta);
 }
 
 a {
@@ -213,7 +266,7 @@ a:hover {
 }
 
 :focus-visible {
-  outline: 3px solid var(--focus);
+  outline: 3px solid var(--acc);
   outline-offset: 2px;
 }
 
@@ -246,6 +299,101 @@ a:hover {
   .panel {
     padding: var(--space-xl);
   }
+}
+
+/* Home frame: .wrap is the content column, .ch a chapter (padding-top only; neighbours differ by composition, never by a band). */
+.wrap {
+  inline-size: min(100%, var(--max));
+  margin-inline: auto;
+  padding-inline: var(--pad);
+}
+
+.ch {
+  padding-block-start: var(--chapter);
+}
+
+/* Plate: a framed photo with its own light. --spill is the plate colour, set by a class (no inline style under the CSP);
+   the default is required, because an undefined var() invalidates the whole box-shadow. Spill lands below and beside the
+   frame; the rim catches light on the top edge only. Lives here, not in a page <style>, because Field's <img> has its own scope. */
+.plate {
+  --spill: #3a3a3a;
+  --spill-1: 42%;
+  --spill-2: 20%;
+  position: relative;
+  margin: 0;
+  padding: var(--space-sm);
+  border-radius: var(--radius-frame);
+  background: linear-gradient(201deg, color-mix(in oklab, var(--spill) 18%, var(--surface)) 14%, var(--surface-lo));
+  box-shadow:
+    0 1.5rem 3rem -1.5rem rgb(0 0 0 / 0.9),
+    0 2rem 4rem -1rem color-mix(in oklab, var(--spill) var(--spill-1), transparent),
+    0 3.5rem 8rem -2rem color-mix(in oklab, var(--spill) var(--spill-2), transparent);
+}
+
+.plate-a {
+  --spill-1: 55%;
+  --spill-2: 28%;
+}
+
+.plate-b {
+  --spill-1: 42%;
+  --spill-2: 20%;
+}
+
+.plate-c {
+  --spill-1: 26%;
+  --spill-2: 0%;
+}
+
+.plate::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid rgb(255 255 255 / 0.6);
+  mix-blend-mode: overlay;
+  mask-image: linear-gradient(#fff, transparent 70%);
+  pointer-events: none;
+}
+
+.plate picture.field {
+  border-radius: var(--radius-inner);
+  background: #000;
+}
+
+.ar-4x5 {
+  aspect-ratio: 4 / 5;
+}
+
+.ar-3x4 {
+  aspect-ratio: 3 / 4;
+}
+
+.ar-1x1 {
+  aspect-ratio: 1;
+}
+
+.ar-4x3 {
+  aspect-ratio: 4 / 3;
+}
+
+.ar-2x1 {
+  aspect-ratio: 2 / 1;
+}
+
+.plate-caption {
+  margin: 12px 0 0;
+  font: 400 var(--fs-caption) / 1.5 var(--font-ui);
+  color: var(--text-2);
+  text-align: start;
+}
+
+/* Quiet second action next to a button: underlined, 48px target. */
+.textlink {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--space-2xl);
+  font: 500 1rem / 1.2 var(--font-ui);
 }
 
 /* Glass. --glass-edge and --glass-drop are declared here, not on :root, so each section's --spill reaches
@@ -423,8 +571,7 @@ picture.field.backdrop {
   padding: var(--space-sm) var(--space-lg);
   border: 2px solid transparent;
   border-radius: var(--radius-pill);
-  font: 800 var(--fs-body) / 1.2 var(--font-display);
-  font-stretch: 112%;
+  font: 600 1rem / 1.2 var(--font-ui);
   text-align: center;
   text-decoration: none;
   cursor: pointer;
