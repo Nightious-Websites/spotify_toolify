@@ -37,6 +37,9 @@ CROPS = {
     'field-blob': ('2.Beat-G_', TOP),  # receipt header
     'field-tide': ('1.Reverb-P_', BOTTOM),  # privacy band
     'field-glow': ('4.Echo-G_', BOTTOM),  # signup panel edge
+    'field-ripple': ('1.Reverb-G_', TOP),  # step 1 bottom edge
+    'field-pulse': ('2.Beat-P_', TOP),  # step 2 bottom edge
+    'field-drift': ('4.Echo-P_', BOTTOM),  # step 3 bottom edge
 }
 
 # Per-file budgets in bytes (plan: LCP <= 200 KB at 1600w, everything else <= 120 KB).

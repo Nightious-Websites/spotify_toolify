@@ -2,7 +2,7 @@
 // One thermal-field crop from public/art/ (built by scripts/art-crops.py). Decorative: empty alt.
 // AVIF first, WebP fallback, two widths; the parent sizes it and object-fit covers.
 interface Props {
-  name: 'dusk' | 'swirl' | 'reverb' | 'beat' | 'echo' | 'blob' | 'tide' | 'glow';
+  name: 'dusk' | 'swirl' | 'reverb' | 'beat' | 'echo' | 'blob' | 'tide' | 'glow' | 'ripple' | 'pulse' | 'drift';
   class?: string;
   sizes?: string;
   /** high: the LCP image (eager + fetchpriority high). eager: above the fold, normal priority. */
@@ -10,7 +10,7 @@ interface Props {
 }
 const { name, class: cls, sizes = '100vw', load = 'lazy' } = Astro.props;
 // Top-band crops are 1920x330, bottom-band crops 1920x400.
-const height = ['dusk', 'echo', 'blob'].includes(name) ? 275 : 333;
+const height = ['dusk', 'echo', 'blob', 'ripple', 'pulse'].includes(name) ? 275 : 333;
 const set = (ext: string) => `/art/field-${name}-800.${ext} 800w, /art/field-${name}-1600.${ext} 1600w`;
 ---
 
