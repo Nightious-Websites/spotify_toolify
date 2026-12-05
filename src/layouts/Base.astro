@@ -6,6 +6,7 @@ import '@fontsource-variable/source-serif-4/wght-italic.css';
 import '@fontsource-variable/inter-tight/wght.css';
 import leagueUrl from '@fontsource/league-gothic/files/league-gothic-latin-400-normal.woff2?url';
 import serifUrl from '@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2?url';
+import interUrl from '@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2?url';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import { brand, copy } from '../config/site';
@@ -41,6 +42,8 @@ const ogImage = brand.url + brand.ogImage;
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preload" href={leagueUrl} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={serifUrl} as="font" type="font/woff2" crossorigin />
+    {/* Inter Tight sets the button, link and label text above the fold; unpreloaded it swapped in after first paint (layout gate: CLS must be 0). */}
+    <link rel="preload" href={interUrl} as="font" type="font/woff2" crossorigin />
   </head>
   <body>
     <a class="skip-link" href="#main">{copy.nav.skip}</a>
