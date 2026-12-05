@@ -3,15 +3,15 @@ gsd_state_version: "1.0"
 milestone: v1.0
 current_phase: "01.1"
 current_phase_name: Glass revamp
-status: Ready to discuss
-stopped_at: Phase 01.1 UI-SPEC approved
-last_updated: "2026-12-05T04:04:04.691Z"
-state_head: 6bf6b9d10521f102beb471fe6403339519505908
+status: executing
+stopped_at: Completed 01.1-01-PLAN.md
+last_updated: "2026-12-05T04:14:50.819Z"
+state_head: 49eab9e9144cb5e4d3c444db58b8004887aed7d4
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 16
-  completed_plans: 6
+  completed_plans: 7
 milestone_name: Toolify launch
 ---
 
@@ -22,13 +22,13 @@ milestone_name: Toolify launch
 See `.planning/PROJECT.md` for product decisions, `.planning/REQUIREMENTS.md` for requirements, and `.planning/research/2026-12-03-PLAN-REVIEW.md` for the plan review: ranked findings, the user's decisions and the BLOCK ledger.
 
 **Core value:** Help people find and safely connect with their Audio Twin through explainable community matching, then offer privacy-first tools for their own Spotify data.
-**Current focus:** Phase 01 — Toolify Landing and Waitlist
+**Current focus:** Phase 01.1 — Glass revamp
 
 ## Current Position
 
-Phase: 01.1 (Glass revamp) — READY TO EXECUTE
-Plan: Not started
-Status: Ready to discuss
+Phase: 01.1 (Glass revamp) — EXECUTING
+Plan: 2 of 10
+Status: Ready to execute
 
 ## Next Action
 
@@ -96,9 +96,9 @@ Name Toolify / `toolify.services`. Order: landing → finder (launches alone) �
 
 ## Session
 
-**Last session:** 2026-12-05T02:59:19.963Z
-**Stopped at:** Phase 01.1 UI-SPEC approved
-**Resume file:** .planning/phases/01.1-glass-revamp/01.1-UI-SPEC.md
+**Last session:** 2026-12-05T04:14:50.713Z
+**Stopped at:** Completed 01.1-01-PLAN.md
+**Resume file:** None
 
 ## Accumulated Context
 
@@ -118,6 +118,7 @@ Name Toolify / `toolify.services`. Order: landing → finder (launches alone) �
 | Phase 1 P04 | 15 min | 2 tasks | 9 files |
 | Phase 01 P05 | 6 min | 2 tasks | 8 files |
 | Phase 01 P06 | n/a | 3 tasks | 3 files |
+| Phase 01.1 P01 | 9 min | 2 tasks | 16 files |
 
 ## Decisions
 
@@ -129,3 +130,5 @@ Name Toolify / `toolify.services`. Order: landing → finder (launches alone) �
 - [Phase 1]: 01-04: static CSP style-src 'self' and no assetsInlineLimit change needed; Turnstile callbacks show messages without taking focus
 - [Phase 01]: 01-05: legal-text.ts holds no trademark (interpolates brand.nonAffiliation); privacy notice names rate-limit use of visitor IP; cookie claim scoped to Toolify itself (Turnstile storage left to counsel); brand guard Rules A/B/C proven by mutation probes
 - [Phase 01]: Smoke footer checks scoped to the footer element; DraftNote is an inline callout (no nested cards); home example caption sits beside the card
+- [Phase 01.1]: Hero backdrop selector is picture.field.backdrop: element type lifts specificity over Field's scoped position: relative
+- [Phase 01.1]: bd-hero stack uses 120px ramp plus seam blur (RESEARCH Pattern 1) over the UI-SPEC 60px crossfade; output 1600x508
