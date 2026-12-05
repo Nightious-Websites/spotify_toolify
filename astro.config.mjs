@@ -8,4 +8,6 @@ export default defineConfig({
   session: false,
   // CSS ships as files so a later CSP can keep style-src 'self'.
   build: { inlineStylesheets: 'never' },
+  // A page script under 4096 bytes would otherwise be emitted inline and break script-src 'self'.
+  vite: { build: { assetsInlineLimit: 0 } },
 });
