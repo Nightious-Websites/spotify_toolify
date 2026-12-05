@@ -33,7 +33,8 @@ const set = (ext: string) => `/art/field-${name}-800.${ext} 800w, /art/field-${n
   .field {
     position: relative;
     display: block;
-    overflow: hidden;
+    /* clip, not hidden: a scroll container would capture the drifting image's view() timeline. */
+    overflow: clip;
     pointer-events: none;
   }
 

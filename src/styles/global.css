@@ -6,7 +6,7 @@
 
   --ink: #060606;
   --ink-deep: #030303;
-  --surface: #0f0f10;
+  --surface: #141416;
   --hairline: #2e2e2e;
   --accent: #cdf070;
   --accent-hover: #dcf596;
@@ -364,6 +364,11 @@ input[type='checkbox'] {
   display: flex;
   flex-direction: column;
   gap: var(--space-lg);
+}
+
+/* The alert region stays in the tree (so inserts are announced) but takes no gap while empty. */
+[data-form-body] > [data-alert]:empty {
+  margin-block-start: calc(-1 * var(--space-lg));
 }
 
 /* An author display beats the UA [hidden] rule; form.ts hides the body on success. */
