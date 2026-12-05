@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Glass revamp gate (phase 01.1): checks the BUILT output and the frozen invariants. Read-only: no writes.
+# Needs a prior `npx astro build`. Rules (each prints `FAIL: <rule> <detail>`; every failure is collected):
+#   1 unprefixed backdrop-filter:blur( literal in built CSS   2 no var( inside any backdrop-filter value
+#   3 -webkit- copies >= unprefixed                           4 @supports-not, reduced-transparency, prefers-contrast blocks
+#   5 no inline style attribute on the five pages (CSP)       6 no compositing hint / drift keyframes / drift class in src/
+#   7 D-10 IDs and data hooks on the home page               8 [data-form-body][hidden] rule intact
+#   9 form.ts, site.ts, legal-text.ts, _headers equal PHASE_BASE
+# Env: DIST (default dist/client), PHASE_BASE (default 99e403a).
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+DIST=${DIST:-dist/client}
+PHASE_BASE=${PHASE_BASE:-99e403a}
+fails=0
+fail() { echo "FAIL: $1 $2"; fails=$((fails + 1)); }
+
+css=$(cat "$DIST"/_astro/*.css)
+
+# 1
+grep -Eq '(^|[;{])backdrop-filter:blur\(' <<<"$css" || fail 1 "no unprefixed backdrop-filter:blur( declaration in built CSS"
+# 2
+if hits=$(grep -oE '(-webkit-)?backdrop-filter:[^;{}]*var\(' <<<"$css"); then fail 2 "var() inside backdrop-filter: $(head -n1 <<<"$hits")"; fi
+# 3
+plain=$(grep -oE '(^|[;{])backdrop-filter:blur' <<<"$css" | wc -l)
+webkit=$(grep -oE -- '-webkit-backdrop-filter:blur' <<<"$css" | wc -l)
+[ "$webkit" -ge "$plain" ] || fail 3 "-webkit- copies ($webkit) fewer than unprefixed ($plain)"
+# 4
+grep -Eq '@supports not[^{]*backdrop-filter' <<<"$css" || fail 4 "@supports not block for backdrop-filter missing"
+grep -q 'prefers-reduced-transparency' <<<"$css" || fail 4 "prefers-reduced-transparency block missing"
+grep -Eq 'prefers-contrast: ?more' <<<"$css" || fail 4 "prefers-contrast:more block missing"
+# 5
+for p in index.html remove/index.html privacy/index.html terms/index.html 404.html; do
+  [ -f "$DIST/$p" ] || { fail 5 "missing built page $DIST/$p"; continue; }
+  if grep -q 'style="' "$DIST/$p"; then fail 5 "inline style attribute in $p (CSP style-src 'self')"; fi
+done
+# 6 (the drift crop NAME used by Field calls must not match: only keyframes, selector, animation use and class token do)
+if hits=$(grep -rnE 'will-change|@keyframes field-drift|animation(-name)?:[^;]*field-drift|\.drift\b|class="[^"]*\bdrift\b|[" ]drift"' src); then
+  fail 6 "forbidden pattern in src: $(head -n1 <<<"$hits")"
+fi
+# 7
+home="$DIST/index.html"
+for id in email consent email-helper consent-note email-error consent-error signup-panel how updates; do
+  grep -Eq "[ <]id=\"?$id[\" >]" "$home" || fail 7 "id=$id missing from index.html"
+done
+for h in data-form data-form-body data-success data-alert data-error-for data-turnstile; do
+  grep -Eq "[ ]$h([ =>]|$)" "$home" || fail 7 "$h missing from index.html"
+done
+# 8
+grep -Eq '\[data-form-body\]\[hidden\]\{display:none' <<<"$css" || fail 8 "[data-form-body][hidden] display:none rule missing"
+# 9
+git diff --quiet "$PHASE_BASE" -- src/scripts/form.ts src/config/site.ts src/config/legal-text.ts public/_headers \
+  || fail 9 "frozen file differs from $PHASE_BASE"
+
+if [ "$fails" -ne 0 ]; then
+  echo "FAIL: $fails rule hit(s)" >&2
+  exit 1
+fi
+echo "GLASS CSS OK"
