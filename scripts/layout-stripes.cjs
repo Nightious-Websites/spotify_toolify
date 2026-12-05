@@ -85,6 +85,12 @@ async function run(base, routes, minFamilies) {
     // Step through the page so loading="lazy" art resolves before the scan, then return to the top.
     await page.evaluate(async () => {
       for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight / 2) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); }
+      scrollTo(0, document.documentElement.scrollHeight);
+      // shortcut: 5 s cap per page; raise it if slow art ever reports as missing families.
+      await Promise.race([
+        Promise.all([...document.images].map((i) => (i.complete ? 0 : new Promise((r) => { i.addEventListener('load', r); i.addEventListener('error', r); })))),
+        new Promise((r) => setTimeout(r, 5000)),
+      ]);
       scrollTo(0, 0);
     });
     await page.waitForLoadState('networkidle');

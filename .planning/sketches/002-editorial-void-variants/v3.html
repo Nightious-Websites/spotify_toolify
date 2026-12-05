@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toolify · V3 Masthead (draft)</title>
+<meta name="color-scheme" content="dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=League+Gothic&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<link rel="preload" as="image" type="image/avif" imagesrcset="art/ev-cover-600.avif 600w, art/ev-cover-1020.avif 1020w" imagesizes="(min-width: 60rem) 26rem, 60vw" fetchpriority="high">
+<style>
+/* Sketch 002 V3 "Masthead" (research/06 Recipe C). Cool void, a centred nameplate over a strip of framed
+   plates, one accent per chapter (hero ice, steps lilac, fine print citron, exhibit cyan, signup coral). */
+:root {
+  --ground: #08080b;
+  --case: linear-gradient(201deg, #121317 14%, #0b0c0e);
+  --division: #1c1d22;
+  --head: #eeeef2;
+  --body: #acafb9;
+  --meta: #8a8d99;
+  --acc: #a9cdf5;
+  --on-acc: #0a0d12;
+  --display: "League Gothic", "Arial Narrow", sans-serif;
+  --serif: "Source Serif 4", Georgia, serif;
+  --ui: "Inter Tight", system-ui, sans-serif;
+  --pad: clamp(1.25rem, 6vw, 5rem);  /* keeps any single image under 90% of the viewport */
+  --max: 88rem;
+  --chapter: clamp(5.5rem, 11vw, 10rem);
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scrollbar-color: #2e3038 var(--ground); scroll-padding-top: 5rem; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+body { margin: 0; background: var(--ground); color: var(--head); font: 400 1.0625rem/1.6 var(--serif); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+::selection { background: var(--acc); color: var(--on-acc); }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px; }
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; border-radius: 3px; }
+.wrap { width: min(100%, var(--max)); margin-inline: auto; padding-inline: var(--pad); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: 1rem; top: -4rem; z-index: 50; background: var(--head); color: var(--ground); padding: .6rem 1rem; border-radius: 6px; font-family: var(--ui); }
+.skip:focus { top: 1rem; }
+.label { font: 500 .75rem/1.4 var(--ui); letter-spacing: .12em; text-transform: uppercase; color: var(--meta); }
+
+/* Chapter accents */
+.hero    { --acc: #a9cdf5; --on-acc: #0a0d12; }   /* ice, from the cover */
+.how     { --acc: #c3b4ff; --on-acc: #130e2a; }   /* lilac */
+.fine    { --acc: #dfe46a; --on-acc: #14150a; }   /* citron, the single insert tile */
+.exhibit { --acc: #7fdde4; --on-acc: #061517; }   /* cyan */
+.next    { --acc: #ff9a85; --on-acc: #1d0a06; }   /* coral */
+
+/* Header: nameplate rail */
+.rail { position: sticky; top: 0; z-index: 20; background: rgb(8 8 11 / .9); border-bottom: 1px solid var(--division); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.rail .wrap { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "mark up" "draft draft"; align-items: center; gap: 0 1rem; padding-block: .5rem; }
+.wordmark { grid-area: mark; font: 400 1.75rem/1 var(--display); letter-spacing: .06em; text-transform: uppercase; text-decoration: none; justify-self: start; }
+.draft-tag { grid-area: draft; margin: .1rem 0 0; font-size: .625rem; }
+.rail .updates { grid-area: up; font: 500 .9375rem/1 var(--ui); text-decoration: underline; text-decoration-color: rgb(238 238 242 / .35); padding-block: .75rem; }
+.rail .updates:hover { text-decoration-color: currentColor; }
+@media (min-width: 48rem) {
+  .rail .wrap { grid-template-columns: 1fr auto 1fr; grid-template-areas: "draft mark up"; min-block-size: 3.75rem; padding-block: 0; }
+  .wordmark { justify-self: center; }
+  .draft-tag { margin: 0; }
+  .rail .updates { justify-self: end; }
+}
+
+/* Buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; min-block-size: 3rem; padding: .75rem 1.5rem; background: var(--acc); color: var(--on-acc); border: 0; border-radius: 999px; font: 600 1rem/1.2 var(--ui); text-decoration: none; cursor: pointer; transition: background-color .2s var(--ease-out); }
+.btn:hover { background: color-mix(in oklab, var(--acc), #fff 25%); }
+.btn:active { background: color-mix(in oklab, var(--acc), #000 12%); }
+.textlink { font: 500 1rem/1.2 var(--ui); text-decoration: underline; text-decoration-color: rgb(238 238 242 / .35); padding-block: .75rem; }
+.textlink:hover { text-decoration-color: currentColor; }
+
+/* Display case: Slash's case gradient, a 10px radius and a rim that catches light at the top only */
+.case { position: relative; margin: 0; padding: .5rem; border-radius: 10px; background: var(--case); box-shadow: 0 1.5rem 3rem -1.5rem rgb(0 0 0 / .9); }
+.case::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 1px solid rgb(255 255 255 / .6); mix-blend-mode: overlay; -webkit-mask-image: linear-gradient(#fff, transparent 70%); mask-image: linear-gradient(#fff, transparent 70%); pointer-events: none; }
+.case picture { display: block; border-radius: 4px; overflow: hidden; background: #000; }
+.case img { width: 100%; }
+.cap { margin: .75rem 0 0; display: flex; gap: .5rem 1rem; justify-content: space-between; flex-wrap: wrap; }
+
+/* Hero: centred masthead over a strip of framed plates */
+.hero { padding-top: clamp(2.5rem, 6vw, 4.5rem); text-align: center; }
+h1 { margin: 0 auto; max-width: 20ch; font: 400 clamp(3.5rem, 1rem + 8.4vw, 8.5rem)/.86 var(--display); text-transform: uppercase; letter-spacing: .005em; text-wrap: balance; }
+.deck { margin: 1.75rem auto 0; max-width: 40ch; font: 400 clamp(1.125rem, 1rem + .45vw, 1.375rem)/1.5 var(--serif); color: var(--body); text-wrap: balance; }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .5rem 1.75rem; margin-top: 2rem; }
+.note { margin: 1.25rem 0 0; }
+.strip { margin-top: clamp(3rem, 6vw, 4.5rem); overflow-x: clip; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: clamp(.75rem, 2vw, 1.75rem); }
+.strip .side { width: clamp(9rem, 24vw, 20rem); }
+.strip .side img { aspect-ratio: 3 / 4; object-fit: cover; }
+.strip .left { justify-self: end; margin-bottom: 3rem; }
+.strip .right { justify-self: start; margin-bottom: 6rem; }
+.strip .centre { width: clamp(14rem, 58vw, 26rem); }
+.strip .centre img { aspect-ratio: 4 / 5; object-fit: cover; }
+.strip .cap { text-align: left; }
+/* side plates run off the viewport edges on narrow screens (the strip clips, the page never scrolls sideways) */
+@media (max-width: 59.99rem) { .strip { margin-inline: calc(var(--pad) * -1); } .strip .left { margin-right: -2rem; } .strip .right { margin-left: -2rem; } .strip .side .cap { display: none; } }
+.strip .left img { object-position: 50% 25%; }
+
+/* Chapters */
+.chapter { padding-top: var(--chapter); }
+.opener { border-top: 1px solid color-mix(in oklab, var(--acc) 55%, var(--division)); padding-top: 1.5rem; display: grid; gap: 1rem; }
+.opener h2 { margin: 0; font: 400 clamp(3rem, 1.8rem + 4.5vw, 6rem)/.9 var(--display); text-transform: uppercase; letter-spacing: .005em; text-wrap: balance; }
+.opener p { margin: 0; color: var(--body); max-width: 42ch; font-size: 1.125rem; }
+@media (min-width: 60rem) { .opener { grid-template-columns: 1fr 1fr; align-items: end; column-gap: 2rem; } }
+
+/* Steps */
+.steps { list-style: none; margin: clamp(2.5rem, 5vw, 4rem) 0 0; padding: 0; display: grid; gap: 3.5rem 1.75rem; }
+.step { display: grid; align-content: start; }
+.step .num { font: 400 clamp(4rem, 3rem + 3vw, 5.5rem)/.8 var(--display); color: var(--acc); margin-bottom: 1rem; }
+.step .case img { aspect-ratio: 4 / 3; object-fit: cover; }
+.step h3 { margin: 1.5rem 0 0; font: 600 1.375rem/1.25 var(--serif); }
+.step p { margin: .5rem 0 0; color: var(--body); max-width: 34ch; text-wrap: pretty; }
+@media (min-width: 30rem) and (max-width: 47.99rem) { .step { width: min(100%, 26rem); } }
+@media (min-width: 48rem) { .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* The fine print: a 5-column magazine run with one citron insert and a pull-quote breaking it */
+.run { margin-top: clamp(2.5rem, 5vw, 4rem); display: grid; gap: clamp(.75rem, 1.8vw, 1.5rem); grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-areas: "meter meter" "sixty eighteen" "quote quote" "a a" "zero d"; }
+.run > * { min-width: 0; }
+.r-meter { grid-area: meter; } .r-sixty { grid-area: sixty; } .r-18 { grid-area: eighteen; } .r-quote { grid-area: quote; }
+.r-a { grid-area: a; } .r-zero { grid-area: zero; } .r-d { grid-area: d; }
+.r-a, .r-d { margin: 0; }
+.tile { border-radius: 12px; background: var(--case); border: 1px solid var(--division); padding: clamp(1rem, 2vw, 1.25rem); }
+.fact { display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem; min-height: 12rem; }
+.fact .fig { margin: 0; font: 400 clamp(4.5rem, 3rem + 4vw, 7rem)/.8 var(--display); font-variant-numeric: tabular-nums; }
+.fact .fig small { font-size: .36em; letter-spacing: .06em; margin-left: .15em; }
+.fact .line { margin: 0; font: 400 1.0625rem/1.35 var(--serif); }
+.r-sixty { background: var(--acc); border-color: transparent; color: var(--on-acc); }
+.r-18 .line { color: var(--body); }
+.r-a .case img { aspect-ratio: 2 / 1; object-fit: cover; }
+.r-d .case img { aspect-ratio: 1; object-fit: cover; }
+.r-zero { position: relative; display: grid; padding: 0; overflow: hidden; background: #000; }
+.r-zero > * { grid-area: 1 / 1; }
+.r-zero picture { height: 100%; }
+.r-zero img { width: 100%; height: 100%; object-fit: cover; }
+.r-zero .in { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; padding: clamp(1rem, 2vw, 1.25rem); }
+.r-zero .line { color: var(--head); }
+.r-quote { margin: 0; padding-block: clamp(1.5rem, 4vw, 3rem); border-block: 1px solid var(--division); text-align: center; }
+.r-quote blockquote { margin: 0 auto; max-width: 22ch; font: 400 clamp(2.5rem, 1.4rem + 4vw, 5rem)/.92 var(--display); text-transform: uppercase; text-wrap: balance; }
+.r-quote blockquote p { margin: 0; }
+.r-quote figcaption { margin-top: 1rem; }
+
+.r-meter { display: flex; flex-direction: column; }
+.meter-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; }
+.meter-top p { margin: 0; }
+.score { margin: 1.25rem 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; }
+.score b { font: 400 clamp(4.5rem, 3rem + 4vw, 7rem)/.8 var(--display); font-variant-numeric: tabular-nums; }
+.score span { font: italic 400 clamp(1.5rem, 1.2rem + 1vw, 2rem)/1.1 var(--serif); color: var(--body); }
+.pips { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }
+.pip { display: grid; gap: .5rem; font: 500 .75rem/1.3 var(--ui); letter-spacing: .06em; text-transform: uppercase; color: var(--body); }
+.pip::before { content: ""; height: 3.25rem; border-radius: 8px; transition: box-shadow .25s var(--ease-out); }
+.pip[data-kind="agrees"]::before { background: var(--head); }
+.pip[data-kind="differs"]::before { background: linear-gradient(90deg, var(--head) 50%, transparent 0); border: 1px solid var(--head); }
+.pip[data-kind="missing"]::before { border: 1px dashed #6f7280; }
+.chips-cap { margin: auto 0 0; padding-top: 1.75rem; font-size: .9375rem; color: var(--body); }
+.chips { list-style: none; margin: .75rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+.chip { display: inline-flex; align-items: center; gap: .5rem; min-block-size: 2.75rem; padding: .5rem 1rem .5rem .75rem; border-radius: 999px; background: rgb(8 8 11 / .6); color: var(--head); border: 1px solid #343640; font: 500 .9375rem/1.1 var(--ui); cursor: pointer; transition: border-color .2s, background-color .2s; }
+.chip svg { flex: none; }
+.chip:hover, .chip[aria-pressed="true"] { border-color: var(--head); background: #16171c; }
+.r-meter:has(.chip[data-i="1"]:is(:hover, :focus-visible, [aria-pressed="true"])) .pip:nth-child(1)::before,
+.r-meter:has(.chip[data-i="2"]:is(:hover, :focus-visible, [aria-pressed="true"])) .pip:nth-child(2)::before,
+.r-meter:has(.chip[data-i="3"]:is(:hover, :focus-visible, [aria-pressed="true"])) .pip:nth-child(3)::before,
+.r-meter:has(.chip[data-i="4"]:is(:hover, :focus-visible, [aria-pressed="true"])) .pip:nth-child(4)::before { box-shadow: 0 0 0 2px #0e0f12, 0 0 0 4px var(--acc); }
+.r-meter:has(.chip[data-i="1"]:is(:hover, :focus-visible, [aria-pressed="true"])) .pip:nth-child(1),
+.r-meter:has(.chip[data-i="2"]:is(:hover, :focus-visible, [aria-pressed="true"])) .pip:nth-child(2),
+.r-meter:has(.chip[data-i="3"]:is(:hover, :focus-visible, [aria-pressed="true"])) .pip:nth-child(3),
+.r-meter:has(.chip[data-i="4"]:is(:hover, :focus-visible, [aria-pressed="true"])) .pip:nth-child(4) { color: var(--head); }
+
+@media (min-width: 64rem) {
+  .run { grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-areas: "meter meter meter sixty eighteen" "quote quote quote quote quote" "a a zero d d"; }
+  .r-d .case img { aspect-ratio: 2 / 1; }
+}
+
+/* Exhibit A: centred plate, the receipt laid across its lower right */
+.unit { margin-top: clamp(3rem, 6vw, 4.5rem); display: grid; grid-template-columns: minmax(0, 1fr); }
+.unit .case { grid-area: 1 / 1; }
+.unit .case img { aspect-ratio: 1; object-fit: cover; }
+.receipt { grid-area: 1 / 1; align-self: start; position: relative; z-index: 2; margin: 70% .75rem 0; padding: 1.25rem 1.25rem 1rem;
+  border-radius: 20px; border: 1px solid rgb(255 255 255 / .14);
+  background: linear-gradient(rgb(255 255 255 / .09), rgb(255 255 255 / .03)), rgb(10 11 14 / .76);
+  -webkit-backdrop-filter: blur(40px) saturate(1.1); backdrop-filter: blur(40px) saturate(1.1);
+  box-shadow: 0 2rem 4rem -2rem rgb(0 0 0 / .85); }
+.receipt-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-bottom: .875rem; border-bottom: 1px dashed rgb(255 255 255 / .22); }
+.receipt-head p { margin: 0; color: #c9cbd3; }
+.receipt-head .mark { font: 400 1.75rem/.8 var(--display); color: var(--acc); }
+.receipt dl { margin: 0; }
+.row { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: .25rem 1rem; padding-block: .9rem; border-bottom: 1px solid rgb(255 255 255 / .1); }
+.row:last-child { border-bottom: 0; padding-bottom: .25rem; }
+.row dt { grid-column: 1 / -1; font: 500 .75rem/1.3 var(--ui); letter-spacing: .1em; text-transform: uppercase; color: #c9cbd3; }
+.row dd { margin: 0; }
+.row .val { font: 400 clamp(1.375rem, 1.1rem + .9vw, 1.75rem)/1.15 var(--serif); }
+.row .status { display: inline-flex; align-items: center; gap: .45rem; font: 500 .875rem/1.3 var(--ui); white-space: nowrap; }
+@media (max-width: 23.75rem) { .row { grid-template-columns: minmax(0, 1fr); } }
+.redacted { display: inline-block; width: 6.5rem; height: .95em; vertical-align: -.05em; border-radius: 2px; background: repeating-linear-gradient(-45deg, rgb(255 255 255 / .45) 0 1.5px, transparent 0 6px); }
+.absent { display: inline-block; width: 6.5rem; border-bottom: 1px dashed rgb(255 255 255 / .4); height: .9em; }
+.margin-note { grid-column: 1 / -1; margin: .5rem 0 0; font: italic 400 1rem/1.45 var(--serif); color: var(--acc); text-wrap: pretty; }
+.unit > .cap { grid-area: 2 / 1; margin-top: 1.5rem; }
+@media (min-width: 52rem) {
+  .unit { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 1.5rem; }
+  .unit .case { grid-area: 1 / 2 / 2 / 8; }
+  .receipt { grid-area: 1 / 6 / 2 / 12; margin: 9rem 0 0; padding: 1.5rem 1.75rem 1.25rem; }
+  .unit > .cap { grid-area: 2 / 2 / 3 / 8; margin-top: .75rem; }
+}
+
+/* Closing signup: Slash email pill on glass */
+.next { padding-bottom: clamp(6rem, 10vw, 9rem); text-align: center; }
+.next h2 { margin: 0 auto; max-width: 16ch; font: 400 clamp(3rem, 1.8rem + 4.5vw, 6rem)/.9 var(--display); text-transform: uppercase; text-wrap: balance; }
+.next .deck { margin-top: 1.25rem; }
+.close-unit { margin: clamp(2.5rem, 5vw, 4rem) auto 0; max-width: 64rem; display: grid; grid-template-columns: minmax(0, 1fr); text-align: left; }
+.close-unit .case { grid-area: 1 / 1; }
+.close-unit .case img { height: 14rem; object-fit: cover; object-position: 35% 50%; }
+.signup { grid-area: 2 / 1; position: relative; z-index: 2; margin: -4rem .75rem 0; padding: 1.5rem; border-radius: 20px; border: 1px solid rgb(255 255 255 / .12);
+  background: linear-gradient(135deg, rgb(255 255 255 / .08), rgb(255 255 255 / .02)), rgb(10 11 14 / .8);
+  -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px); box-shadow: 0 2rem 4rem -2rem rgb(0 0 0 / .85); }
+.signup > label { display: block; font: 600 .9375rem/1.3 var(--ui); }
+.pill { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .625rem; }
+.signup input[type="email"] { flex: 1 1 13rem; min-width: 0; min-block-size: 3rem; padding: .75rem 1.125rem; background: rgb(8 8 11 / .85); color: var(--head); caret-color: var(--acc);
+  border: 1px solid #464853; border-radius: 999px; font: 400 1rem/1.2 var(--ui); }
+.signup input::placeholder { color: #9a9daa; }
+.signup input[type="email"]:hover { border-color: #6f7280; }
+.helper { margin: .75rem 0 0; font: 400 .8125rem/1.5 var(--ui); color: #c9cbd3; max-width: 48ch; }
+.consent { display: grid; grid-template-columns: auto 1fr; gap: .75rem; align-items: start; margin-top: 1.125rem; padding-top: 1rem; border-top: 1px solid rgb(255 255 255 / .1); }
+.consent input { width: 1.25rem; height: 1.25rem; margin: .1rem 0 0; accent-color: var(--acc); }
+.consent label { font: 500 .9375rem/1.4 var(--ui); }
+.consent-note { grid-column: 2; margin: 0; font: 400 .8125rem/1.5 var(--ui); color: #c9cbd3; }
+@media (min-width: 48rem) {
+  .pill { flex-wrap: nowrap; padding: .375rem; border-radius: 999px; border: 1px solid rgb(255 255 255 / .14); background: rgb(8 8 11 / .7); }
+  .pill input[type="email"] { border: 0; background: transparent; min-block-size: 3rem; }
+  .pill input[type="email"]:focus-visible { outline-offset: 0; }
+}
+@media (min-width: 60rem) {
+  .close-unit .case img { height: auto; aspect-ratio: 1320 / 610; }
+  .signup { grid-area: 2 / 1; justify-self: center; width: min(100%, 36rem); margin-top: -12rem; padding: 1.75rem 2rem; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="s-agrees" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="currentColor"/></symbol>
+  <symbol id="s-differs" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M7 1.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></symbol>
+  <symbol id="s-missing" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 2"/></symbol>
+</svg>
+
+<header class="rail">
+  <div class="wrap">
+    <p class="draft-tag label">DRAFT · V3 Masthead</p>
+    <a class="wordmark" href="#main">Toolify</a>
+    <a class="updates" href="#updates">Get updates</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" aria-labelledby="h1">
+    <div class="wrap">
+      <h1 id="h1">Somewhere out there, someone listened like you.</h1>
+      <p class="deck">Wrapped gave you an Audio Twin and no way to reach them. Post the clues, read the evidence, and meet only if you both say yes.</p>
+      <div class="actions">
+        <a class="btn" href="#updates">Find your Audio Twin</a>
+        <a class="textlink" href="#how">Read how it works</a>
+      </div>
+      <p class="note label">Free. 18+ only. No Spotify login needed.</p>
+
+      <div class="strip">
+        <figure class="case side left" data-art-family="party">
+          <picture>
+            <source type="image/avif" srcset="art/ev-tile-b-400.avif 400w, art/ev-tile-b-560.avif 560w" sizes="(min-width: 60rem) 20rem, 24vw">
+            <img src="art/ev-tile-b-400.webp" srcset="art/ev-tile-b-400.webp 400w, art/ev-tile-b-560.webp 560w" sizes="(min-width: 60rem) 20rem, 24vw" width="560" height="1120" alt="">
+          </picture>
+          <figcaption class="cap label"><span>Indigo glow</span></figcaption>
+        </figure>
+        <figure class="case centre" data-art-family="grillz">
+          <picture>
+            <source type="image/avif" srcset="art/ev-cover-600.avif 600w, art/ev-cover-1020.avif 1020w" sizes="(min-width: 60rem) 26rem, 60vw">
+            <img src="art/ev-cover-600.webp" srcset="art/ev-cover-600.webp 600w, art/ev-cover-1020.webp 1020w" sizes="(min-width: 60rem) 26rem, 60vw" width="1020" height="1275" alt="" fetchpriority="high">
+          </picture>
+          <figcaption class="cap label"><span>Cover. Ice setting</span><span>No. 01</span></figcaption>
+        </figure>
+        <figure class="case side right" data-art-family="plate-echo">
+          <picture>
+            <source type="image/avif" srcset="art/ev-tile-e-330.avif 330w" sizes="(min-width: 60rem) 20rem, 24vw">
+            <img src="art/ev-tile-e-330.webp" width="330" height="330" alt="">
+          </picture>
+          <figcaption class="cap label"><span>Echo rim</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter how" id="how" aria-labelledby="how-h">
+    <div class="wrap">
+      <div class="opener">
+        <h2 id="how-h">Three steps, no guesswork</h2>
+      </div>
+      <ol class="steps">
+        <li class="step">
+          <span class="num" aria-hidden="true">I</span>
+          <figure class="case" data-art-family="melon">
+            <picture>
+              <source type="image/avif" srcset="art/ev-step1-400.avif 400w, art/ev-step1-800.avif 800w" sizes="(min-width: 48rem) 30vw, 88vw">
+              <img src="art/ev-step1-400.webp" srcset="art/ev-step1-400.webp 400w, art/ev-step1-800.webp 800w" sizes="(min-width: 48rem) 30vw, 88vw" width="800" height="600" alt="" loading="lazy">
+            </picture>
+          </figure>
+          <h3><span class="sr">Step 1: </span>Post your clues.</h3>
+          <p>The city, age and star sign Wrapped showed about your twin, plus a few about you.</p>
+        </li>
+        <li class="step">
+          <span class="num" aria-hidden="true">II</span>
+          <figure class="case" data-art-family="swirl">
+            <picture>
+              <source type="image/avif" srcset="art/ev-step2-400.avif 400w, art/ev-step2-472.avif 472w" sizes="(min-width: 48rem) 30vw, 88vw">
+              <img src="art/ev-step2-400.webp" srcset="art/ev-step2-400.webp 400w, art/ev-step2-472.webp 472w" sizes="(min-width: 48rem) 30vw, 88vw" width="472" height="354" alt="" loading="lazy">
+            </picture>
+          </figure>
+          <h3><span class="sr">Step 2: </span>Read the evidence.</h3>
+          <p>Each match lists what agrees, what differs and what's missing. We never claim to know who anyone is.</p>
+        </li>
+        <li class="step">
+          <span class="num" aria-hidden="true">III</span>
+          <figure class="case" data-art-family="plate-pink">
+            <picture>
+              <source type="image/avif" srcset="art/ev-step3-440.avif 440w" sizes="(min-width: 48rem) 30vw, 88vw">
+              <img src="art/ev-step3-440.webp" width="440" height="330" alt="" loading="lazy">
+            </picture>
+          </figure>
+          <h3><span class="sr">Step 3: </span>Say yes, or don't.</h3>
+          <p>Send a request with an optional note. Contact details stay hidden until they accept.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="chapter fine" id="fine" aria-labelledby="fine-h">
+    <div class="wrap">
+      <div class="opener">
+        <h2 id="fine-h">The fine print, in large print</h2>
+      </div>
+      <div class="run">
+        <div class="tile r-meter" role="group" aria-labelledby="m-score">
+          <div class="meter-top">
+            <p class="label">Example only. Not a real person.</p>
+            <p class="label">4 clues</p>
+          </div>
+          <p class="score" id="m-score"><b>2 of 4</b><span>clues agree</span></p>
+          <ol class="pips">
+            <li class="pip" data-kind="agrees">Agrees</li>
+            <li class="pip" data-kind="agrees">Agrees</li>
+            <li class="pip" data-kind="differs">Differs</li>
+            <li class="pip" data-kind="missing">Not shared</li>
+          </ol>
+          <p class="chips-cap">Pick a clue to find it in the count.</p>
+          <ul class="chips" aria-label="Example clues and their status">
+            <li><button class="chip" type="button" data-i="1" aria-pressed="false"><svg width="14" height="14" aria-hidden="true"><use href="#s-agrees"/></svg>Close to you<span class="sr">, status: Agrees</span></button></li>
+            <li><button class="chip" type="button" data-i="2" aria-pressed="false"><svg width="14" height="14" aria-hidden="true"><use href="#s-agrees"/></svg>Age as shown<span class="sr">, status: Agrees</span></button></li>
+            <li><button class="chip" type="button" data-i="3" aria-pressed="false"><svg width="14" height="14" aria-hidden="true"><use href="#s-differs"/></svg>Star sign<span class="sr">, status: Differs</span></button></li>
+            <li><button class="chip" type="button" data-i="4" aria-pressed="false"><svg width="14" height="14" aria-hidden="true"><use href="#s-missing"/></svg>Usually listens<span class="sr">, status: Not shared</span></button></li>
+          </ul>
+        </div>
+
+        <div class="tile fact r-sixty">
+          <p class="fig">60<small>days</small></p>
+          <p class="line">Posts expire on their own</p>
+        </div>
+
+        <div class="tile fact r-18">
+          <p class="fig">18+</p>
+          <p class="line">Adults only</p>
+        </div>
+
+        <figure class="r-quote">
+          <blockquote><p>“We never claim to know who anyone is.”</p></blockquote>
+          <figcaption class="label">From step II, Read the evidence</figcaption>
+        </figure>
+
+        <figure class="r-a" data-art-family="plate-v3">
+          <div class="case">
+            <picture>
+              <source type="image/avif" srcset="art/ev-tile-a-400.avif 400w, art/ev-tile-a-500.avif 500w" sizes="(min-width: 64rem) 34vw, 88vw">
+              <img src="art/ev-tile-a-400.webp" srcset="art/ev-tile-a-400.webp 400w, art/ev-tile-a-500.webp 500w" sizes="(min-width: 64rem) 34vw, 88vw" width="500" height="250" alt="" loading="lazy">
+            </picture>
+          </div>
+          <figcaption class="cap label"><span>Amber in a mint ring</span></figcaption>
+        </figure>
+
+        <div class="tile fact r-zero" data-art-family="ashtray">
+          <picture>
+            <source type="image/avif" srcset="art/ev-tile-c-400.avif 400w, art/ev-tile-c-580.avif 580w" sizes="(min-width: 64rem) 17vw, 44vw">
+            <img src="art/ev-tile-c-400.webp" srcset="art/ev-tile-c-400.webp 400w, art/ev-tile-c-580.webp 580w" sizes="(min-width: 64rem) 17vw, 44vw" width="580" height="580" alt="" loading="lazy">
+          </picture>
+          <div class="in">
+            <p class="fig">0<small>logins</small></p>
+            <p class="line">You type the clues yourself</p>
+          </div>
+        </div>
+
+        <figure class="r-d" data-art-family="swirl">
+          <div class="case">
+            <picture>
+              <source type="image/avif" srcset="art/ev-tile-d-480.avif 480w" sizes="(min-width: 64rem) 34vw, 44vw">
+              <img src="art/ev-tile-d-480.webp" width="480" height="240" alt="" loading="lazy">
+            </picture>
+          </div>
+          <figcaption class="cap label"><span>Violet streak</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter exhibit" id="exhibit" aria-labelledby="ex-h">
+    <div class="wrap">
+      <div class="opener">
+        <h2 id="ex-h">Exhibit A: a match, annotated</h2>
+      </div>
+      <div class="unit">
+        <figure class="case" data-art-family="candle">
+          <picture>
+            <source type="image/avif" srcset="art/ev-exhibit-450.avif 450w, art/ev-exhibit-900.avif 900w" sizes="(min-width: 52rem) 44vw, 88vw">
+            <img src="art/ev-exhibit-450.webp" srcset="art/ev-exhibit-450.webp 450w, art/ev-exhibit-900.webp 900w" sizes="(min-width: 52rem) 44vw, 88vw" width="900" height="900" alt="" loading="lazy">
+          </picture>
+        </figure>
+
+        <article class="receipt" aria-label="Example match">
+          <div class="receipt-head">
+            <p class="label">Example only. Not a real person.</p>
+            <span class="mark" aria-hidden="true">A</span>
+          </div>
+          <dl>
+            <div class="row">
+              <dt>Close to you</dt>
+              <dd class="val">Lisbon, Portugal</dd>
+              <dd class="status"><svg width="14" height="14" aria-hidden="true"><use href="#s-agrees"/></svg><span class="sr">Status:</span> Agrees</dd>
+            </div>
+            <div class="row">
+              <dt>Age as shown</dt>
+              <dd class="val">29</dd>
+              <dd class="status"><svg width="14" height="14" aria-hidden="true"><use href="#s-agrees"/></svg><span class="sr">Status:</span> Agrees</dd>
+            </div>
+            <div class="row">
+              <dt>Star sign</dt>
+              <dd class="val"><span class="redacted" aria-hidden="true"></span></dd>
+              <dd class="status"><svg width="14" height="14" aria-hidden="true"><use href="#s-differs"/></svg><span class="sr">Status:</span> Differs (value hidden)</dd>
+              <dd class="margin-note">We show a clue's value only when it agrees with yours.</dd>
+            </div>
+            <div class="row">
+              <dt>Usually listens</dt>
+              <dd class="val"><span class="absent" aria-hidden="true"></span></dd>
+              <dd class="status"><svg width="14" height="14" aria-hidden="true" style="color:#c9cbd3"><use href="#s-missing"/></svg><span class="sr">Status:</span> Not shared</dd>
+            </div>
+          </dl>
+        </article>
+
+        <p class="cap label"><span>Candle on toile, detail</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter next" id="updates" aria-labelledby="up-h">
+    <div class="wrap">
+      <h2 id="up-h">Hear the moment the finder opens</h2>
+      <p class="deck">The finder is the first Toolify tool. Tools for your own listening data come next. Leave your email to hear when one launches.</p>
+      <div class="close-unit">
+        <figure class="case" data-art-family="plate-beat">
+          <picture>
+            <source type="image/avif" srcset="art/ev-close-800.avif 800w, art/ev-close-1320.avif 1320w" sizes="(min-width: 60rem) 64rem, 88vw">
+            <img src="art/ev-close-800.webp" srcset="art/ev-close-800.webp 800w, art/ev-close-1320.webp 1320w" sizes="(min-width: 60rem) 64rem, 88vw" width="1320" height="610" alt="" loading="lazy">
+          </picture>
+        </figure>
+        <form class="signup" action="#" onsubmit="return false">
+          <label for="email">Email address</label>
+          <div class="pill">
+            <input id="email" name="email" type="email" autocomplete="email" placeholder="name@example.com" aria-describedby="email-help">
+            <button class="btn" type="submit">Join the list</button>
+          </div>
+          <p class="helper" id="email-help">Only used to tell you about new Toolify tools. We haven't sent anything yet, and we don't send a confirmation email.</p>
+          <div class="consent">
+            <input id="consent" name="consent" type="checkbox" aria-describedby="consent-note">
+            <label for="consent">Email me when Toolify launches new tools.</label>
+            <p class="consent-note" id="consent-note">Optional. Read how we use your email in the <a href="/privacy">privacy notice</a>. You can <a href="/remove">remove your address</a> any time.</p>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  // Tapping a clue pins its pip in the count (hover and focus already light it in CSS); one pinned at a time.
+  document.querySelector('.chips').addEventListener('click', (e) => {
+    const chip = e.target.closest('.chip'); if (!chip) return;
+    const on = chip.getAttribute('aria-pressed') !== 'true';
+    for (const c of document.querySelectorAll('.chip')) c.setAttribute('aria-pressed', 'false');
+    chip.setAttribute('aria-pressed', String(on));
+  });
+</script>
+</body>
+</html>
