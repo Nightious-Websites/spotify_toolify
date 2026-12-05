@@ -8,7 +8,7 @@ Output names stay neutral (no brand word) so scripts/check-brand.sh stays green.
 shortcut: sources are 1920 wide, so widths stop at 1600 (no 2400 upscale); add 2400 if larger masters arrive.
 Needs Pillow (WebP) and ffmpeg with libaom-av1 (AVIF). Each output gets its origin embedded with the
 Impeccable launcher (AVIF falls back to a .json sidecar) so every shipped raster carries provenance.
-    python3 scripts/art-crops.py --only bd-hero      # encode just these entries (asserts run first)
+    python3 scripts/art-crops.py --only ev-cover     # encode just these entries (asserts run first)
     python3 scripts/art-crops.py --manifest          # write src/config/art-manifest.json only
     python3 scripts/art-crops.py --check             # no encoding: re-assert sources, outputs, budgets, provenance, manifest
     python3 scripts/art-crops.py --self-check        # in-memory controls prove the asserts trip
@@ -43,59 +43,11 @@ def _e(prefix, box, folder='other', kind='single', size=(1920, 1080), widths=(80
             'exclude': exclude, 'avoid': avoid}
 
 
-# Beanie 16x9 clean master (3840x2160): the beanie IS the platform mark, plus two hands. Boxes must clear all three.
-BEANIE = '2026_Wrapped_Static_Logo_Beanie_Tease_Global_Clean_16x9_'
-BEANIE_AVOID = ((1300, 650, 2420, 1860), (1728, 1426, 2743, 2160), (2450, 0, 3180, 710))
 GRILLZ = '2026_Wrapped_Static_Logo_Grillz_Tease_Global_Clean_16x9_'
-MINS00 = '26W_MinsListened_00_Intro_'
 
 
-# name -> entry. Every entry is a bd-* backdrop (encoded small, it sits behind blur).
+# name -> entry. The 01.2 Dark editorial set (12 crops, 12 source files, 9 families) plus five Wave B spares.
 CROPS = {
-    'bd-hero': _e('3.Bass-P_', (TOP, BOTTOM), kind='stack'),  # hero backdrop (all -P)
-    # Wave A home backdrops (UI-SPEC table). Listener PNG boxes are inset 1px where the phone corners are rounded.
-    'bd-step1': _e('26W_Audiobooks_01_Intro_', (0, 170, 912, 740), folder='listener_experience',
-                   size=(913, 1974), widths=(800, 1200), exclude=((0, 170),)),
-    'bd-step2': _e('26W_MinsListened_04_Stupendous_', (1, 1200, 776, 1679), folder='listener_experience',
-                   size=(777, 1680), widths=(800, 1200), exclude=((0, 1200),)),
-    'bd-step3': _e('Blue_2026Wrapped_', ((0, 0, 1920, 330), (0, 690, 1920, 1080)), kind='stack',
-                   widths=(800, 1200, 1600)),
-    'bd-ticker': _e('Pink_2026Wrapped_', (0, 680, 1920, 1080), widths=(800, 1200, 1600)),
-    'bd-receipt': _e('2.Beat-G_', (TOP, BOTTOM), kind='stack', widths=(800, 1200, 1600)),
-    # Narrow 960-wide stack at x 192-1152: the sage-richest slice of the plate (18% sage vs 12% full width,
-    # butter 3.5% vs 6.4%). No source region is sage-dominant (all -P/-G plates peak near 18%), so this is the most sage-led cut.
-    'bd-trust': _e('1.Reverb-P_', ((192, 0, 1152, 330), (192, 680, 1152, 1080)), kind='stack', widths=(800, 960)),
-    'bd-signup': _e('4.Echo-G_', (TOP, BOTTOM), kind='stack', widths=(800, 1200, 1600)),
-    # 01.2 direction sketches (research/01-03). Prune the losing directions' entries after the owner picks.
-    # Dark editorial: framed cover plates.
-    'ed-cover': _e(BEANIE, (0, 0, 1200, 1500), folder='miscimages', size=(3840, 2160), widths=(600, 1200),
-                   exclude=(), avoid=BEANIE_AVOID),
-    'ed-step-toile': _e(BEANIE, (950, 0, 1590, 480), folder='miscimages', size=(3840, 2160), widths=(400, 640),
-                        exclude=(), avoid=BEANIE_AVOID),
-    'ed-step-bloom': _e('2.Beat-P_', (380, 0, 820, 330), widths=(440,)),
-    # Every swirl but MinsListened_00 carries platform green; the duotone is CSS on top of this green-free crop.
-    'ed-step-swirl': _e(MINS00, (1, 145, 576, 470), folder='listener_experience', size=(777, 1680),
-                        widths=(400, 575), exclude=((0, 145), (560, 1680))),
-    'ed-quote': _e(BEANIE, (3190, 640, 3840, 1260), folder='miscimages', size=(3840, 2160), widths=(400, 650),
-                   exclude=(), avoid=BEANIE_AVOID),
-    'ed-close-ink': _e('4.Echo-P_', (0, 0, 900, 330), widths=(450, 900)),
-    # Ambient canvas: one fixed page field plus two small accents.
-    'am-field': _e(MINS00, ((1, 145, 776, 470), (1, 1100, 776, 1470)), folder='listener_experience', kind='stack',
-                   size=(777, 1680), widths=(800, 1200), exclude=((0, 145), (560, 1000), (1475, 1680))),
-    'am-arc': _e('Pink_2026Wrapped_', (760, 40, 1760, 160), widths=(600, 1000)),
-    'am-gems': _e(GRILLZ, (1680, 1500, 2260, 2140), folder='miscimages', size=(3840, 2160), widths=(400, 580),
-                  exclude=((827, 1393),)),
-    # Bento board: art inside tiles only.
-    'bn-hero': _e('4.Echo-P_', ((960, 0, 1920, 330), (960, 680, 1920, 1080)), kind='stack', widths=(480, 960)),
-    'bn-clues': _e(BEANIE, (40, 40, 1240, 1240), folder='miscimages', size=(3840, 2160), widths=(400, 800),
-                   exclude=(), avoid=BEANIE_AVOID),
-    'bn-connect': _e('Blue_2026Wrapped_', ((1200, 0, 1920, 330), (1200, 680, 1920, 1080)), kind='stack',
-                     widths=(360, 720)),
-    'bn-receipt': _e(MINS00, (160, 1170, 776, 1678), folder='listener_experience', size=(777, 1680),
-                     widths=(400, 616), exclude=((0, 150), (480, 1100))),
-    'bn-overlap': _e('Pink_2026Wrapped_', (480, 0, 1440, 330), widths=(480, 960)),
-    'bn-signup': _e('3.Bass-P_', (1100, 680, 1920, 1080), widths=(400, 820)),
-    # 01.2 Dark editorial art set (research/05): 12 crops, 12 different source files, 9 families.
     'ev-cover': _e(GRILLZ, (560, 430, 1580, 1705), folder='miscimages', size=(3840, 2160), widths=(600, 1020),
                    exclude=(), avoid=((1580, 780, 2260, 1440),)),  # avoid = the logo disc and its bezel
     'ev-step1': _e('2026_Wrapped_Static_Logo_Melon_Tease_Global_Clean_9x16_', (0, 40, 800, 640), folder='miscimages',
@@ -137,9 +89,10 @@ CROPS = {
 
 # Per-file budgets in bytes (plan: LCP <= 200 KB at 1600w, everything else <= 120 KB).
 # PRODUCT.md bans the platform's green: the -R source variants carry it, so only -G / -P sources are used.
-LCP = 'bd-hero'
-HOME = ('bd-hero', 'bd-step1', 'bd-step2', 'bd-step3', 'bd-ticker', 'bd-receipt', 'bd-trust', 'bd-signup')
-BUDGET_HOME = 350_000  # sum of the largest-width AVIFs of the home backdrops (UI-SPEC gates Wave A)
+LCP = 'ev-cover'
+HOME = ('ev-cover', 'ev2-tile-b', 'ev2-tile-a', 'ev-step1', 'ev-step2', 'ev2-step3', 'ev2-tile-e', 'ev-tile-c', 'ev2-tile-d',
+        'ev-exhibit', 'ev-close')
+BUDGET_HOME = 350_000  # sum of the largest-width AVIFs of the 11 home crops (UI-SPEC gates Wave A)
 BUDGET_LCP = 200_000
 BUDGET = 120_000
 GREEN_MAX = 0.015
@@ -307,6 +260,13 @@ def home_sum():
     return sum(os.path.getsize(p) for p in paths if os.path.exists(p)), len(paths)
 
 
+def orphans(out=OUT):
+    """Files in `out` that no CROPS entry and width expects (a pruned crop must not linger and ship)."""
+    want = {f'{n}-{w}.{ext}{suf}' for n, e in CROPS.items() for w in e['widths']
+            for ext in ('avif', 'webp') for suf in ('', '.json')}
+    return sorted(set(os.listdir(out)) - want)
+
+
 def check():
     fails = [f'{n}: home backdrop has no CROPS entry' for n in HOME if n not in CROPS]
     for name, e in CROPS.items():
@@ -332,6 +292,7 @@ def check():
                     text = open(f + '.json').read()
                     if sid not in text or prefix in text:
                         fails.append(f'{rel}.json: provenance is not the sanitised id {sid}')
+    fails += [f'public/art/{f}: orphan (no CROPS entry or width)' for f in orphans()]
     total, _ = home_sum()
     if total > BUDGET_HOME:
         fails.append(f'home largest-AVIF sum {total} B over {BUDGET_HOME}')
@@ -378,6 +339,12 @@ def selfcheck():
     hole.putpixel((10, 10), (0, 0, 0, 0))
     assert trips(lambda: assert_opaque('ctl', hole, (0, 0, 64, 64))), 'transparent pixel control did not trip'
     assert not trips(lambda: assert_opaque('ctl', hole, (20, 20, 64, 64))), 'opaque box tripped the opacity assert'
+    with tempfile.TemporaryDirectory() as tmp:
+        first = next(iter(CROPS))
+        w = CROPS[first]['widths'][0]
+        for f in (f'{first}-{w}.avif', 'zz-stray-1.avif'):
+            open(os.path.join(tmp, f), 'wb').close()
+        assert orphans(out=tmp) == ['zz-stray-1.avif'], 'orphan control did not report exactly the stray file'
 
 
 def main():
