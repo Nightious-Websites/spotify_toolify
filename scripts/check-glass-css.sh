@@ -4,9 +4,10 @@
 #   1 unprefixed backdrop-filter:blur( literal in built CSS   2 no var( inside any backdrop-filter value
 #   3 -webkit- copies >= unprefixed                           4 @supports-not, reduced-transparency, prefers-contrast blocks
 #   5 no inline style attribute on the five pages (CSP)       6 no compositing hint / drift keyframes / drift class in src/
-#   7 D-10 IDs and data hooks on the home page               8 [data-form-body][hidden] rule intact
+#   7 D-10 IDs (incl. fine, exhibit, m-score) and data hooks (incl. data-clue-meter, data-art-family) on the home page
+#   8 [data-form-body][hidden] rule intact
 #   9 form.ts, legal-text.ts, _headers equal PHASE_BASE (site.ts is free to change; test/copy-frozen.test.ts pins its frozen keys)
-#   10 every world-* class on the home page is defined
+#   10 every V3 vocabulary class (UI-SPEC "Class vocabulary") is defined in the built CSS; scoped selectors count
 #   11 no executable inline <script>, no on*= handler, no javascript: URL on the five pages (CSP script-src 'self')
 #   12 no brightness() inside any backdrop-filter in the built CSS (glass is an ink tint, never a dimmed backdrop)
 # Env: DIST (default dist/client), PHASE_BASE (default 76b54d2, this phase's base).
@@ -43,17 +44,20 @@ if hits=$(grep -rnE 'will-change|@keyframes field-drift|animation(-name)?:[^;]*f
 fi
 # 7
 home="$DIST/index.html"
-for id in email consent email-helper consent-note email-error consent-error signup-panel how updates; do
+for id in email consent email-helper consent-note email-error consent-error signup-panel how fine exhibit m-score updates; do
   grep -Eq "[ <]id=\"?$id[\" >]" "$home" || fail 7 "id=$id missing from index.html"
 done
-for h in data-form data-form-body data-success data-alert data-error-for data-turnstile; do
+for h in data-form data-form-body data-success data-alert data-error-for data-turnstile data-clue-meter data-art-family; do
   grep -Eq "[ ]$h([ =>]|$)" "$home" || fail 7 "$h missing from index.html"
 done
 # 8
 grep -Eq '\[data-form-body\]\[hidden\]\{display:none' <<<"$css" || fail 8 "[data-form-body][hidden] display:none rule missing"
-# 10 every world-* class the home page uses is defined (a plan summary once claimed .world-receipt without it)
-for w in $(grep -oE 'world-[a-z0-9-]*[a-z0-9]' "$home" | sort -u); do
-  grep -Fq ".$w{" <<<"$css" || grep -Fq ".$w," <<<"$css" || fail 10 "class $w is used on the home page but not defined in the built CSS"
+# 10 every V3 vocabulary class is defined in the built CSS. The pattern accepts scoped selectors such as .receipt[data-astro-cid-x]
+# (Astro scopes page rules, so a literal ".receipt{" match would miss them). `rail` is left out until Plan 05 adds the rail.
+VOCAB="ch ch-hero ch-how ch-fine ch-exhibit ch-next wrap opener strip plate plate-a plate-b plate-c steps step run tile tile-fact tile-tint unit receipt close-unit signup-panel label textlink chip pip sprite"
+for c in $VOCAB; do
+  grep -Eq "\.$c([^a-zA-Z0-9_-]|\$)" <<<"$css" || fail 10 "class .$c is in the V3 vocabulary but not defined in the built CSS"
+  grep -Eq "class=\"[^\"]*\b$c\b" "$home" || echo "note: .$c not used on home" >&2
 done
 # 9
 git diff --quiet "$PHASE_BASE" -- src/scripts/form.ts src/config/legal-text.ts public/_headers \
