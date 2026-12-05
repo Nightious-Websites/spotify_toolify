@@ -54,12 +54,12 @@ Plans:
 
 **Requirements:** HOME-01, BRAND-01 (design revamp; no new requirements). **UI hint:** yes.
 **Depends on:** Phase 1
-**Plans:** 1/10 plans executed
+**Plans:** 2/10 plans executed
 
 Plans:
 **Wave A (home)**
 - [x] 01.1-01-PLAN.md — Tracer: hero glass card over bd-hero end to end (copy-freeze baseline first, crop pipeline, manifest, Field, glass core), drift removed; static gate check-glass-css.sh
-- [ ] 01.1-02-PLAN.md — Rendered verification harness: browser lib, glass-contrast, glass-layout, glass-scroll, glass-suite.sh (self-checked)
+- [x] 01.1-02-PLAN.md — Rendered verification harness: browser lib, glass-contrast, glass-layout, glass-scroll, glass-suite.sh (self-checked)
 - [ ] 01.1-03-PLAN.md — Crop pipeline asserts (--check, --self-check) and seven Wave A backdrops, eye-checked
 - [ ] 01.1-04-PLAN.md — Steps triptych, ticker band and example receipt on glass
 - [ ] 01.1-05-PLAN.md — Trust panel and signup panel on glass; legacy field crops and depth tokens removed

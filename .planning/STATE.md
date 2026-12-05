@@ -4,14 +4,14 @@ milestone: v1.0
 current_phase: "01.1"
 current_phase_name: Glass revamp
 status: executing
-stopped_at: Completed 01.1-01-PLAN.md
-last_updated: "2026-12-05T04:14:50.819Z"
-state_head: 49eab9e9144cb5e4d3c444db58b8004887aed7d4
+stopped_at: Completed 01.1-02-PLAN.md
+last_updated: "2026-12-05T04:27:20.733Z"
+state_head: 6797d9b898c53b2fec9b60355a4b627de5d9e045
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 16
-  completed_plans: 7
+  completed_plans: 8
 milestone_name: Toolify launch
 ---
 
@@ -27,7 +27,7 @@ See `.planning/PROJECT.md` for product decisions, `.planning/REQUIREMENTS.md` fo
 ## Current Position
 
 Phase: 01.1 (Glass revamp) â€” EXECUTING
-Plan: 2 of 10
+Plan: 3 of 10
 Status: Ready to execute
 
 ## Next Action
@@ -96,8 +96,8 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 
 ## Session
 
-**Last session:** 2026-12-05T04:14:50.713Z
-**Stopped at:** Completed 01.1-01-PLAN.md
+**Last session:** 2026-12-05T04:27:20.586Z
+**Stopped at:** Completed 01.1-02-PLAN.md
 **Resume file:** None
 
 ## Accumulated Context
@@ -119,6 +119,7 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 | Phase 01 P05 | 6 min | 2 tasks | 8 files |
 | Phase 01 P06 | n/a | 3 tasks | 3 files |
 | Phase 01.1 P01 | 9 min | 2 tasks | 16 files |
+| Phase 01.1 P02 | 10 min | 3 tasks | 5 files |
 
 ## Decisions
 
@@ -132,3 +133,5 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 - [Phase 01]: Smoke footer checks scoped to the footer element; DraftNote is an inline callout (no nested cards); home example caption sits beside the card
 - [Phase 01.1]: Hero backdrop selector is picture.field.backdrop: element type lifts specificity over Field's scoped position: relative
 - [Phase 01.1]: bd-hero stack uses 120px ramp plus seam blur (RESEARCH Pattern 1) over the UI-SPEC 60px crossfade; output 1600x508
+- [Phase 01.1]: Green share is judged on the art behind each panel (glass layers stripped), because L2 glass cannot render any pixel above V 0.35
+- [Phase 01.1]: Glass forced-colors art assertion targets picture.field (div.field is the form-row class); tilted text is measured on isolated glyph pixels
