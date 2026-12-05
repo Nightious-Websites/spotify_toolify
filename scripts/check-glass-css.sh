@@ -1,17 +1,19 @@
 #!/usr/bin/env bash
-# Glass revamp gate (phase 01.1): checks the BUILT output and the frozen invariants. Read-only: no writes.
+# Glass revamp gate (phases 01.1 and 01.2): checks the BUILT output and the frozen invariants. Read-only: no writes.
 # Needs a prior `npx astro build`. Rules (each prints `FAIL: <rule> <detail>`; every failure is collected):
 #   1 unprefixed backdrop-filter:blur( literal in built CSS   2 no var( inside any backdrop-filter value
 #   3 -webkit- copies >= unprefixed                           4 @supports-not, reduced-transparency, prefers-contrast blocks
 #   5 no inline style attribute on the five pages (CSP)       6 no compositing hint / drift keyframes / drift class in src/
 #   7 D-10 IDs and data hooks on the home page               8 [data-form-body][hidden] rule intact
-#   9 form.ts, site.ts, legal-text.ts, _headers equal PHASE_BASE   10 every world-* class on the home page is defined
-# Env: DIST (default dist/client), PHASE_BASE (default 99e403a).
+#   9 form.ts, legal-text.ts, _headers equal PHASE_BASE (site.ts is free to change; test/copy-frozen.test.ts pins its frozen keys)
+#   10 every world-* class on the home page is defined
+#   11 no executable inline <script>, no on*= handler, no javascript: URL on the five pages (CSP script-src 'self')
+# Env: DIST (default dist/client), PHASE_BASE (default 76b54d2, this phase's base).
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 DIST=${DIST:-dist/client}
-PHASE_BASE=${PHASE_BASE:-99e403a}
+PHASE_BASE=${PHASE_BASE:-76b54d2}
 fails=0
 fail() { echo "FAIL: $1 $2"; fails=$((fails + 1)); }
 
@@ -53,8 +55,25 @@ for w in $(grep -oE 'world-[a-z0-9-]*[a-z0-9]' "$home" | sort -u); do
   grep -Fq ".$w{" <<<"$css" || grep -Fq ".$w," <<<"$css" || fail 10 "class $w is used on the home page but not defined in the built CSS"
 done
 # 9
-git diff --quiet "$PHASE_BASE" -- src/scripts/form.ts src/config/site.ts src/config/legal-text.ts public/_headers \
+git diff --quiet "$PHASE_BASE" -- src/scripts/form.ts src/config/legal-text.ts public/_headers \
   || fail 9 "frozen file differs from $PHASE_BASE"
+# 11 (data blocks such as type=application/json are never executed, so they pass)
+for p in index.html remove/index.html privacy/index.html terms/index.html 404.html; do
+  [ -f "$DIST/$p" ] || continue
+  python3 -I - "$DIST/$p" <<'PY' || fail 11 "inline script or handler in $p"
+import re, sys
+h = open(sys.argv[1], encoding='utf-8').read()
+bad = []
+for attrs, body in re.findall(r'<script\b([^>]*)>(.*?)</script>', h, re.S | re.I):
+    if re.search(r'\bsrc=', attrs): continue
+    if re.search(r'type=["\']?application/(ld\+)?json', attrs): continue
+    bad.append(attrs.strip() or body[:40])
+bad += re.findall(r'\son[a-z]+=["\']', h) + re.findall(r'href=["\']javascript:', h, re.I)
+if bad:
+    print(bad[:3], file=sys.stderr)
+    sys.exit(1)
+PY
+done
 
 if [ "$fails" -ne 0 ]; then
   echo "FAIL: $fails rule hit(s)" >&2

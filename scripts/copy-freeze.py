@@ -8,6 +8,9 @@ the attributes alt, aria-label, placeholder, title, data-echo and data-label-loa
 Only --write writes (the baseline JSON); --check is read-only.
     python3 -I scripts/copy-freeze.py --write     # record from an untouched build
     python3 -I scripts/copy-freeze.py --check     # compare, exit 1 on any difference
+    python3 -I scripts/copy-freeze.py --check --routes /remove,/privacy,/terms,/404   # compare only these routes
+--routes takes a comma list of PAGES keys (default: all five). --write refuses to run with a filter (exit 2):
+a partial baseline would silently drop the other routes. --baseline names the JSON (default: the 01.1 baseline).
 The four-digit year inside the footer copyright run is normalised so a build after 1 January passes.
 """
 import argparse
@@ -93,9 +96,11 @@ def extract(path):
     return [f'@title={p.title}', f'@description={p.desc}'] + p.items
 
 
-def collect(dist):
+def collect(dist, routes=None):
     out = {}
     for route, rel in PAGES.items():
+        if routes is not None and route not in routes:
+            continue
         path = os.path.join(dist, rel)
         if not os.path.isfile(path):
             sys.exit(f'missing built page {path} (run npx astro build first)')
@@ -111,8 +116,19 @@ def main():
     ap.add_argument('--dist', default=os.path.join(ROOT, 'dist', 'client'))
     ap.add_argument('--baseline', default=os.path.join(
         ROOT, '.planning', 'phases', '01.1-glass-revamp', '01.1-copy-baseline.json'))
+    ap.add_argument('--routes', help='comma list of routes to compare (default: all); not allowed with --write')
     args = ap.parse_args()
-    cur = collect(args.dist)
+    routes = None
+    if args.routes:
+        routes = [r.strip() for r in args.routes.split(',') if r.strip()]
+        unknown = [r for r in routes if r not in PAGES]
+        if unknown:
+            print(f'unknown route(s): {", ".join(unknown)} (known: {", ".join(PAGES)})', file=sys.stderr)
+            sys.exit(2)
+        if args.write:
+            print('--write cannot be combined with --routes: a partial baseline would drop the other routes', file=sys.stderr)
+            sys.exit(2)
+    cur = collect(args.dist, routes)
     if args.write:
         with open(args.baseline, 'w', encoding='utf-8') as f:
             json.dump(cur, f, indent=2, sort_keys=True, ensure_ascii=False)
@@ -122,6 +138,8 @@ def main():
     with open(args.baseline, encoding='utf-8') as f:
         base = json.load(f)
     bad = 0
+    if routes is not None:
+        base = {r: v for r, v in base.items() if r in routes}
     for route in sorted(set(base) | set(cur)):
         exp, act = base.get(route), cur.get(route)
         if exp == act:

@@ -116,7 +116,7 @@ async function widthRun(browser, a, route, w) {
   }
   if (route === '/' && deep) {
     const l = await page.evaluate(() => window.__lcp);
-    t(!!l && (l.tag === 'H1' || (l.tag === 'IMG' && /bd-hero/.test(l.url))), `LCP element is the bd-hero img or the h1 (got ${l ? `${l.tag}${l.url ? ` ${l.url.split('/').pop()}` : ''}` : 'none'})`);
+    t(!!l && (l.tag === 'H1' || (l.tag === 'IMG' && /ev-cover/.test(l.url))), `LCP element is the ev-cover img or the masthead h1 (got ${l ? `${l.tag}${l.url ? ` ${l.url.split('/').pop()}` : ''}` : 'none'})`);
   }
 
   if (deep) {
