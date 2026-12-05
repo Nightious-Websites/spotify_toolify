@@ -53,11 +53,10 @@
   "bd-trust": {
     "widths": [
       800,
-      1200,
-      1600
+      960
     ],
-    "width": 1600,
-    "height": 508
+    "width": 960,
+    "height": 610
   },
   "bd-signup": {
     "widths": [

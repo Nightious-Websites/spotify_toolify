@@ -54,7 +54,9 @@ CROPS = {
                    widths=(800, 1200, 1600)),
     'bd-ticker': _e('Pink_2026Wrapped_', (0, 680, 1920, 1080), widths=(800, 1200, 1600)),
     'bd-receipt': _e('2.Beat-G_', (TOP, BOTTOM), kind='stack', widths=(800, 1200, 1600)),
-    'bd-trust': _e('1.Reverb-P_', (TOP, BOTTOM), kind='stack', widths=(800, 1200, 1600)),
+    # Narrow 960-wide stack at x 192-1152: the sage-richest slice of the plate (18% sage vs 12% full width,
+    # butter 3.5% vs 6.4%). No source region is sage-dominant (all -P/-G plates peak near 18%), so this is the most sage-led cut.
+    'bd-trust': _e('1.Reverb-P_', ((192, 0, 1152, 330), (192, 680, 1152, 1080)), kind='stack', widths=(800, 960)),
     'bd-signup': _e('4.Echo-G_', (TOP, BOTTOM), kind='stack', widths=(800, 1200, 1600)),
 }
 

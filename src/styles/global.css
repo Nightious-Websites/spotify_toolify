@@ -376,7 +376,13 @@ picture.field.backdrop {
 
 .world-trust {
   --spill: #7ca88e;
-  --art-pos: 15% 50%; /* the mint and sea-ice end of the plate, so trust does not repeat the hero's butter */
+  --art-pos: 50% 50%; /* the bd-trust crop is already the mint and sage slice of the plate */
+}
+
+@media (max-width: 40rem) {
+  .world-trust {
+    --art-pos: 90% 50%; /* the sage-led end of the narrow crop (31% sage, 1% butter at a phone's width); the middle is violet */
+  }
 }
 
 .world-signup {
