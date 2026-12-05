@@ -58,19 +58,21 @@ export const copy = {
     caption: 'Cover. Ice setting / No. 01',
   },
   how: {
-    heading: 'How it works',
+    heading: 'Three steps, no guesswork',
+    // Read aloud before each step title ("Step 1: ..."); the numerals are decorative.
+    stepPrefix: 'Step',
     steps: [
       {
-        title: 'Post your clues',
-        body: 'Add the city, age, star sign and other details Wrapped showed about your twin, plus a few about you.',
+        title: 'Post your clues.',
+        body: 'The city, age and star sign Wrapped showed about your twin, plus a few about you.',
       },
       {
-        title: 'Compare the evidence',
-        body: "Every match shows which clues agree, which differ and which are missing. We never claim to confirm anyone's identity.",
+        title: 'Read the evidence.',
+        body: "Each match lists what agrees, what differs and what's missing. We never claim to know who anyone is.",
       },
       {
-        title: 'Connect if you both agree',
-        body: 'Send a request with an optional note. Contact details are shared only after the other person accepts.',
+        title: "Say yes, or don't.",
+        body: 'Send a request with an optional note. Contact details stay hidden until they accept.',
       },
     ],
   },
