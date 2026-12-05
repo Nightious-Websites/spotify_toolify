@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-04T23:50:52Z",
+  "generatedAt": "2026-12-05T00:06:39Z",
   "title": "Design System: Toolify",
   "extensions": {
     "colorMeta": {
@@ -233,7 +233,7 @@
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "Uppercase hero lockup h1 only, max 13ch, with a lime outline echo."
+        "purpose": "Uppercase hero lockup h1 only, max 13ch, leaning skewX(-9deg), with a lime outline echo."
       },
       "numeral": {
         "displayName": "Numeral",
@@ -297,13 +297,18 @@
         "name": "grain",
         "value": "SVG fractalNoise (baseFrequency 0.8, 2 octaves) at opacity 0.07 over body",
         "purpose": "Static grain over the whole page; off in forced colors."
+      },
+      {
+        "name": "field-grain",
+        "value": "SVG fractalNoise (baseFrequency 0.9, 2 octaves) at opacity 0.35, mix-blend-mode overlay, on every field crop",
+        "purpose": "Keeps the source art's tooth on downscaled crops; static."
       }
     ],
     "motion": [
       {
         "name": "ease-expo-out",
         "value": "cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "Button lift and ripple ring breathing."
+        "purpose": "Button lift and ripple band breathing."
       },
       {
         "name": "duration-state",
@@ -317,8 +322,8 @@
       },
       {
         "name": "ripple",
-        "value": "9s infinite, scale 0.94 -> 1.04 -> 0.94, delays stepped by -1.8s",
-        "purpose": "The one authored motion: hero ripple rings. Off under reduced motion."
+        "value": "9s infinite, scale 0.94 -> 1.04 -> 0.94, four bands with delays stepped by -2.25s",
+        "purpose": "The one authored motion: hero ripple bands. Off under reduced motion."
       }
     ],
     "breakpoints": [
@@ -385,9 +390,9 @@
       "name": "Story Slide",
       "kind": "card",
       "refersTo": "story-slide",
-      "description": "Step card: field at one edge, giant art-coloured numeral, title, body.",
-      "html": "<div class=\"ds-slide\"><div class=\"ds-slide-field\"></div><span class=\"ds-slide-num\">1</span><h3 class=\"ds-slide-title\">Post your clues</h3><p class=\"ds-slide-body\">Copy the fields from your recap.</p></div>",
-      "css": ".ds-slide { position: relative; isolation: isolate; display: flex; flex-direction: column; gap: 16px; max-width: 340px; padding: calc(9rem + 16px) 24px 24px; overflow: hidden; background: #121212; border: 1px solid #2e2e2e; border-radius: 28px; color: #fff; } .ds-slide-field { position: absolute; inset: 0 0 auto; z-index: -1; height: calc(9rem + 16px); background: linear-gradient(120deg, #4cc4cc, #cdf070 35%, #f2928a 70%, #a3a3f2); mask-image: linear-gradient(to bottom, #000 45%, transparent); } .ds-slide-num { font: 900 7rem/0.8 'Archivo Variable', system-ui, sans-serif; font-stretch: 125%; letter-spacing: -0.04em; color: #cdf070; } .ds-slide-title { margin: 0; font: 900 1.375rem/1.25 'Archivo Variable', system-ui, sans-serif; font-stretch: 125%; color: #cdf070; } .ds-slide-body { margin: 0; color: #b3b3b3; font: 400 1rem/1.5 'Figtree Variable', system-ui, sans-serif; }"
+      "description": "Borderless charcoal step slide: different field crops bleeding in from top and bottom, centred giant art-coloured numeral, title, body.",
+      "html": "<div class=\"ds-slide\"><div class=\"ds-slide-field ds-slide-field--top\"></div><div class=\"ds-slide-field ds-slide-field--bottom\"></div><span class=\"ds-slide-num\">1</span><div class=\"ds-slide-copy\"><h3 class=\"ds-slide-title\">Post your clues</h3><p class=\"ds-slide-body\">Copy the fields from your recap.</p></div></div>",
+      "css": ".ds-slide { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; max-width: 340px; min-height: 32rem; padding: calc(8rem + 8px) 24px; overflow: hidden; background: #1c1c1c; border-radius: 28px; color: #fff; text-align: center; } .ds-slide-field { position: absolute; inset-inline: 0; z-index: -1; height: calc(8rem + 24px); mask-image: linear-gradient(to bottom, #000 40%, transparent); } .ds-slide-field--top { top: 0; background: linear-gradient(120deg, #4cc4cc, #cdf070 35%, #f2928a 70%, #a3a3f2); } .ds-slide-field--bottom { bottom: 0; scale: -1 -1; background: linear-gradient(120deg, #a3a3f2, #f2928a 40%, #f8c068); } .ds-slide-num { font: 900 7rem/0.8 'Archivo Variable', system-ui, sans-serif; font-stretch: 125%; letter-spacing: -0.04em; color: #cdf070; } .ds-slide-copy { display: grid; gap: 8px; max-width: 30ch; } .ds-slide-title { margin: 0; font: 900 1.375rem/1.25 'Archivo Variable', system-ui, sans-serif; font-stretch: 125%; color: #cdf070; } .ds-slide-body { margin: 0; color: #b3b3b3; font: 400 1rem/1.5 'Figtree Variable', system-ui, sans-serif; }"
     },
     {
       "name": "Receipt Sheet",
@@ -408,14 +413,14 @@
   ],
   "narrative": {
     "northStar": "The Recap Story Slide",
-    "overview": "\n**Creative North Star: \"The Recap Story Slide\"**\n\nEvery surface is a story slide from a year-end listening recap: a near-black stage, a liquid thermal field bleeding in from one or two edges, grain over everything, and one enormous statement in heavy extended type. The art never sits behind text; it owns the edges and fades to black before the copy starts. Text and controls live on solid black, so legibility never depends on which field colour is underneath.",
+    "overview": "\n\n**Creative North Star: \"The Recap Story Slide\"**\n\nEvery surface is a story slide from a year-end listening recap: a near-black stage, a liquid thermal field bleeding in from one or two edges, grain over everything, and one enormous statement in heavy extended type. The art never sits behind text; it owns the edges and fades to black before the copy starts. Text and controls live on solid black, so legibility never depends on which field colour is underneath.",
     "keyCharacteristics": [
-      "Near-black ground with static grain; dark theme only.",
+      "Near-black ground with static grain, and heavier grain on every field crop; dark theme only.",
       "Thermal-field crops at section edges, masked to black, never behind text.",
-      "White uppercase extended display type with a lime outline echo.",
+      "White uppercase extended display type, leaning forward, with a lime outline echo.",
       "Giant art-coloured numerals and art-coloured section headings.",
       "Black pill chips sitting on art; one lime pill action.",
-      "One authored motion: ripple rings breathing behind the hero type."
+      "One authored motion: gradient ripple bands breathing around the hero type."
     ],
     "rules": [
       {
@@ -445,7 +450,7 @@
       },
       {
         "name": "The Art Owns The Edges Rule",
-        "body": "Field crops sit at a container's top or bottom edge (or fill a header or band) and are masked to black before any text begins. Text is never set directly on art; it sits on a black chip or the black stage.",
+        "body": "Field crops sit at a container's top or bottom edge (or fill a header or band) and are masked to black before any text begins. Text is never set directly on art; it sits on a black chip or the black stage. Decorative strokes obey the same rule: the ripple bands are masked out over the copy.",
         "section": "elevation"
       },
       {
@@ -455,7 +460,7 @@
       },
       {
         "name": "The Imagery Rule",
-        "body": "Crops come only from logo-free texture regions of the recap campaign art in `references/`: no logo, wordmark, platform UI, faces or album art. They are produced by `scripts/art-crops.py`, which crops top (0 to 330) and bottom (680 to 1080) bands clear of the lockup band on the 1920 by 1080 sources, writes AVIF and WebP, enforces budgets (LCP crop at most 200 KB, every other file at most 120 KB) and embeds provenance in every output. Only the -G and -P source variants are used, because PRODUCT.md bans the platform's green. Shipping these crops is an accepted pre-launch risk and a deploy blocker until they are licensed or replaced with original art.",
+        "body": "Crops come only from logo-free texture regions of the recap campaign art in `references/`: no logo, wordmark, platform UI, faces or album art. They are produced by `scripts/art-crops.py`, which crops top (0 to 330) and bottom (680 to 1080) bands clear of the lockup band on the 1920 by 1080 sources, writes AVIF (crf 18, 4:4:4 chroma) and WebP, enforces budgets (LCP crop at most 200 KB, every other file at most 120 KB) and embeds provenance in every output. Only the -G and -P source variants are used, because PRODUCT.md bans the platform's green. Shipping these crops is an accepted pre-launch risk and a deploy blocker until they are licensed or replaced with original art.",
         "section": "components"
       }
     ],
@@ -475,6 +480,7 @@
       "Don't crop art that contains a logo, wordmark, platform UI, face or album art, or ship a crop outside `scripts/art-crops.py` and its budgets.",
       "Don't set body copy in an art colour.",
       "Don't animate fields or grain; the ripple rings are the only authored motion.",
+      "Don't let a ripple band cross running text; mask it out over the copy.",
       "Don't build a split hero with a product mock beside the copy, or a row of icon cards.",
       "Don't add a light theme; the system is dark only."
     ]

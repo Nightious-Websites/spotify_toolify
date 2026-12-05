@@ -140,9 +140,9 @@ components:
     rounded: "{rounded.pill}"
     padding: "4px 16px 4px 8px"
   story-slide:
-    backgroundColor: "{colors.ink}"
+    backgroundColor: "{colors.surface}"
     rounded: "{rounded.sheet}"
-    padding: "24px"
+    padding: "136px 24px"
   receipt-sheet:
     backgroundColor: "{colors.ink-deep}"
     rounded: "{rounded.sheet}"
@@ -170,22 +170,22 @@ Density is low and the voice is loud. One display statement per view, one lime a
 
 **Reference lock.** The aesthetic source is the `references/` folder only: the recap campaign art. Colour, type voice, imagery and mood come from there and nowhere else. Refero was used for layout anatomy only (the dark single-column signup card, the narrow receipt with row dividers, the stacked step cards) and never for style.
 
-**Reference brief.** Palette sampled from the reference numerals: lime, cyan, coral, lavender and butter on a #121212 ground (butter lives in the field crops; it has a `--art-butter` custom property but no CSS use yet). Type voice: a heavy extended grotesk (Archivo Variable at wdth 125, weight 800 to 900) with Figtree for body. Motifs: thermal field, grain, ripple rings, outline lockup, receipt sheet, story slide with a big numeral, black chips on art.
+**Reference brief.** Palette sampled from the reference numerals: lime, cyan, coral, lavender and butter on a #121212 ground (butter lives in the field crops and in one ripple-ring gradient, written as its hex; the `--art-butter` custom property has no CSS use yet). Type voice: a heavy extended grotesk (Archivo Variable at wdth 125, weight 800 to 900) with Figtree for body. Motifs: thermal field, grain, ripple rings, leaning outline lockup, receipt sheet, story slide with a big numeral, black chips on art.
 
 **Section-to-reference map (home page).**
-- Hero: a story slide. Field at the top and bottom edges, black stage in the middle, outline lockup, ripple rings.
-- How it works: a phone line-up of story slides, one big numeral each.
+- Hero: a story slide. Field at the top and bottom edges, black stage in the middle, leaning outline lockup, gradient ripple bands around the copy.
+- How it works: a phone line-up of story slides, fields bleeding in from top and bottom, one big centred numeral each.
 - Example match: a receipt sheet with a field header.
 - Privacy: black chips on a field band.
 - Signup: a glow-edged black panel.
 
 **Key Characteristics:**
-- Near-black ground with static grain; dark theme only.
+- Near-black ground with static grain, and heavier grain on every field crop; dark theme only.
 - Thermal-field crops at section edges, masked to black, never behind text.
-- White uppercase extended display type with a lime outline echo.
+- White uppercase extended display type, leaning forward, with a lime outline echo.
 - Giant art-coloured numerals and art-coloured section headings.
 - Black pill chips sitting on art; one lime pill action.
-- One authored motion: ripple rings breathing behind the hero type.
+- One authored motion: gradient ripple bands breathing around the hero type.
 
 ## Colors
 
@@ -195,17 +195,17 @@ A black stage lit by four sampled art colours, with lime reserved for the action
 - **Recap Lime** (accent): the only action colour. Primary buttons, selection, caret, checkbox accent, the lockup's outline echo, step 1, "agrees" status, privacy check icons. Hover lightens to Pale Lime (accent-hover), press deepens to Pressed Lime (accent-active). `--art-lime` carries the same value for art use.
 
 ### Secondary
-- **Thermal Cyan** (art-cyan): step 2 numeral and title, the privacy heading, alternate ripple rings. Also the focus ring colour (`--focus`), chosen because it holds 3:1 on black and on the field.
+- **Thermal Cyan** (art-cyan): step 2 numeral and title, the privacy heading, the middle stop of one ripple-ring gradient. Also the focus ring colour (`--focus`), chosen because it holds 3:1 on black and on the field.
 - **Warm Coral** (art-coral): step 3, the example heading, "differs" status, and the blurred glow behind the signup panel.
 
 ### Tertiary
-- **Soft Lavender** (art-lavender): the updates heading and the primary ripple rings. Links use a lighter lavender, **Link Lavender** (link), so they read as links and not as headings.
+- **Soft Lavender** (art-lavender): the updates heading and an end stop of both ripple-ring gradients. Links use a lighter lavender, **Link Lavender** (link), so they read as links and not as headings.
 
 ### Neutral
 - **Stage Black** (ink): page ground, slides, signup panel, chips on art, text on lime (`--on-accent`). Also the theme colour.
 - **Deep Black** (ink-deep): the receipt sheet and the footer, one step below the stage.
-- **Raised Charcoal** (surface): inputs, the generic panel, the skip link.
-- **Hairline** (hairline): 1px borders on slides, receipt, panels; dashed receipt row dividers; footer rule.
+- **Raised Charcoal** (surface): story slides, inputs, the generic panel, the skip link.
+- **Hairline** (hairline): 1px borders on the receipt and panels; dashed receipt row dividers; footer rule.
 - **Control Grey** (control-border): 2px input borders and the skip-link outline, at 3:1 on black.
 - **White** (text): running text and all display headings (`--heading`).
 - **Muted Grey** (text-2): captions, secondary copy, placeholders, receipt row labels, "not shared" status.
@@ -245,8 +245,8 @@ A black stage lit by four sampled art colours, with lime reserved for the action
 
 Single column, mobile first, centred container of 1120px plus gutters (16px, 24px from 768px, 32px from 1024px). Sections breathe at 64px vertical padding. The 8px-based spacing scale (4 to 64px) is the only spacing vocabulary.
 
-- The hero is full bleed and centred, with fluid top padding (8.5rem to 14rem) and a fluid foot that holds the bottom field. The header floats over it as two black chips.
-- Story slides stack on mobile and become a three-column line-up from 900px, staggered (middle slide down 64px, last slide down 32px) so they read as slides, not a card grid.
+- The hero is full bleed and centred, with fluid top padding (8.5rem to 14rem) and a fluid foot that holds the bottom field. The bottom field runs off the hero through the whole 64px section gap and fades only in the last 1.5rem above the next heading. The header floats over the hero as two black chips.
+- Story slides (at least 32rem tall, 36rem from 900px) stack on mobile and become a three-column line-up from 900px, staggered (middle slide down 64px, last slide down 32px) so they read as slides, not a card grid.
 - Content-and-object sections (example, signup) stack on mobile and become `1fr` plus a 520px column from 1024px with a 64px gap.
 - The privacy band is full bleed; its chips cap at 40rem and step across the band from 768px (even rows push right).
 - The receipt is a container query context: value and status stack below 420px and share a row above it.
@@ -254,7 +254,7 @@ Single column, mobile first, centred container of 1120px plus gutters (16px, 24p
 
 ## Elevation & Depth
 
-Depth is layered, not lifted. The field is the deepest layer, black shapes sit on it, and grain sits over everything at 7% opacity, static. Shadows are soft and dark, used only where a black object sits over art or must separate from the stage; there is no hover lift on containers.
+Depth is layered, not lifted. The field is the deepest layer, black shapes sit on it, and grain sits over everything at 7% opacity, static. Each field carries its own finer grain (overlay blend, 35% opacity) so downscaled crops keep the tooth of the source art. Shadows are soft and dark, used only where a black object sits over art or must separate from the stage; there is no hover lift on containers.
 
 ### Shadow Vocabulary
 - **Sheet drop** (`box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.8)`): the receipt sheet.
@@ -263,13 +263,13 @@ Depth is layered, not lifted. The field is the deepest layer, black shapes sit o
 - **Ink halo** (`box-shadow: 0 0 0 6px #121212`): under the focus ring of chips on art, so the ring holds 3:1 over any field.
 
 ### Named Rules
-**The Art Owns The Edges Rule.** Field crops sit at a container's top or bottom edge (or fill a header or band) and are masked to black before any text begins. Text is never set directly on art; it sits on a black chip or the black stage.
+**The Art Owns The Edges Rule.** Field crops sit at a container's top or bottom edge (or fill a header or band) and are masked to black before any text begins. Text is never set directly on art; it sits on a black chip or the black stage. Decorative strokes obey the same rule: the ripple bands are masked out over the copy.
 
 **The Still Field Rule.** Fields and grain never move. The ripple rings are the one authored motion (9s breathing scale, `cubic-bezier(0.16, 1, 0.3, 1)`), and all motion is off under reduced motion.
 
 ## Shapes
 
-Soft and round. Every control and chip is a full pill (999px). Story slides, the receipt and the signup panel are sheets at 28px; the generic panel is 24px. The glow edge wraps its panel with a 3px field border at sheet radius plus 3px. Borders are 1px hairlines on containers and 2px on controls; receipt rows divide with 1px dashed hairlines like a printed slip. The hero lockup carries an offset outline copy of itself (stroke 0.025em, offset 0.045em by 0.06em) in lime.
+Soft and round. Every control and chip is a full pill (999px). Story slides, the receipt and the signup panel are sheets at 28px; the generic panel is 24px. The glow edge wraps its panel with a 3px field border at sheet radius plus 3px. Borders are 1px hairlines on the receipt and panels (story slides are borderless) and 2px on controls; receipt rows divide with 1px dashed hairlines like a printed slip. The hero lockup leans forward (`skewX(-9deg)`) and carries an offset outline copy of itself (stroke 0.025em, offset 0.045em by 0.06em) in lime that leans with it.
 
 ## Components
 
@@ -286,7 +286,7 @@ Big, round and confident.
 - **Status chips:** outline pills in the receipt. Agrees is lime, differs is coral, not shared is muted grey with a hairline border; each pairs a 20px stroked SVG icon with a text word, so colour is never the only signal.
 
 ### Cards / Containers
-- **Story slide:** ink sheet at 28px with a hairline border. A field crop fills a fixed zone (9rem, 11rem from 900px) at the top edge, masked to black at 45%; alternate slides flip the field to the bottom edge. Holds a giant numeral and a title in the same art colour.
+- **Story slide:** borderless charcoal sheet at 28px, content centred horizontally and vertically, at least 32rem tall (36rem from 900px). Two different field crops bleed in from the top and bottom edges, each filling a zone of 8rem (9rem from 900px) plus 24px and masked to the solid middle from 40%; the bottom crop is mirrored on both axes. Holds a giant numeral and a title in the same art colour, copy capped at 30ch.
 - **Receipt sheet:** deep-black sheet, max 520px, sheet drop shadow, field header at least 9rem tall with an ink label chip, then dashed-divided rows of label, value and status chip.
 - **Glow-edged signup panel:** ink panel inside a 3px field frame, with a blurred coral glow behind it. Padding 24px, 32px from 768px; its submit button is full width.
 - **Panel:** charcoal fill, hairline border, 24px radius, for plain form pages.
@@ -301,12 +301,12 @@ Big, round and confident.
 Two black chips over the hero field: the wordmark at left, one link at right. On other pages the header sits in normal flow. The footer is deep black with a hairline top rule, caption-size notes first, then 48px text links in a wrapping row.
 
 ### Thermal Field (signature)
-A decorative `<picture>` crop, empty alt, AVIF first with WebP fallback at 800w and 1600w, object-fit cover, sized by its parent. It is hidden in forced-colors mode.
+A decorative `<picture>` crop, empty alt, AVIF first with WebP fallback at 800w and 1600w, object-fit cover, sized by its parent, with a grain overlay on top. Full-bleed bands (hero, privacy) request the 1600w plate up to 1100px wide, because cover crops them to a narrow slice there; on phones their `object-position` frames a contour edge rather than the soft middle. It is hidden in forced-colors mode.
 
-**The Imagery Rule.** Crops come only from logo-free texture regions of the recap campaign art in `references/`: no logo, wordmark, platform UI, faces or album art. They are produced by `scripts/art-crops.py`, which crops top (0 to 330) and bottom (680 to 1080) bands clear of the lockup band on the 1920 by 1080 sources, writes AVIF and WebP, enforces budgets (LCP crop at most 200 KB, every other file at most 120 KB) and embeds provenance in every output. Only the -G and -P source variants are used, because PRODUCT.md bans the platform's green. Shipping these crops is an accepted pre-launch risk and a deploy blocker until they are licensed or replaced with original art.
+**The Imagery Rule.** Crops come only from logo-free texture regions of the recap campaign art in `references/`: no logo, wordmark, platform UI, faces or album art. They are produced by `scripts/art-crops.py`, which crops top (0 to 330) and bottom (680 to 1080) bands clear of the lockup band on the 1920 by 1080 sources, writes AVIF (crf 18, 4:4:4 chroma) and WebP, enforces budgets (LCP crop at most 200 KB, every other file at most 120 KB) and embeds provenance in every output. Only the -G and -P source variants are used, because PRODUCT.md bans the platform's green. Shipping these crops is an accepted pre-launch risk and a deploy blocker until they are licensed or replaced with original art.
 
 ### Ripple Rings (signature)
-Five concentric ellipses behind the hero type, 1.5px strokes alternating lavender and cyan, opacity stepping from 0.32 down to 0.10, breathing between 94% and 104% scale on staggered delays. Hidden in forced-colors mode.
+Four concentric elliptical bands around the hero copy, stroked with two diagonal gradients (lavender, cyan, coral and butter, coral, lavender) at 14, 10, 8 and 6px non-scaling strokes, the whole set at 50% opacity. A mask cuts a hole over the copy: a soft radial hole (46rem by 22rem) from 768px, and on phones a vertical band so only the arcs above and below the text show. They breathe between 94% and 104% scale on delays stepped by a quarter of the 9s cycle. Hidden in forced-colors mode.
 
 ## Do's and Don'ts
 
@@ -326,5 +326,6 @@ Five concentric ellipses behind the hero type, 1.5px strokes alternating lavende
 - **Don't** crop art that contains a logo, wordmark, platform UI, face or album art, or ship a crop outside `scripts/art-crops.py` and its budgets.
 - **Don't** set body copy in an art colour.
 - **Don't** animate fields or grain; the ripple rings are the only authored motion.
+- **Don't** let a ripple band cross running text; mask it out over the copy.
 - **Don't** build a split hero with a product mock beside the copy, or a row of icon cards.
 - **Don't** add a light theme; the system is dark only.
