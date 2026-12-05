@@ -19,7 +19,7 @@ export const brand = {
   ogTitle: `${name} | ${tagline}`,
   ogDescription: description,
   ogImage: '/og.png',
-  themeColor: '#121212',
+  themeColor: '#060606',
   locale: 'en',
   nonAffiliation,
   trademarkNote: 'All product names are trademarks of their respective owners.',

@@ -4,9 +4,9 @@
 :root {
   color-scheme: dark;
 
-  --ink: #121212;
-  --ink-deep: #0b0b0b;
-  --surface: #1c1c1c;
+  --ink: #060606;
+  --ink-deep: #030303;
+  --surface: #0f0f10;
   --hairline: #2e2e2e;
   --accent: #cdf070;
   --accent-hover: #dcf596;
@@ -53,6 +53,10 @@
   --panel: 480px;
 
   --gutter: var(--space-md);
+
+  /* Depth: lifted panels catch a thin top light and throw a long soft shadow onto the near-black ground. */
+  --highlight: inset 0 1px 0 rgb(255 255 255 / 0.06);
+  --shadow-lift: 0 32px 80px -28px rgb(0 0 0 / 0.95), 0 10px 24px -12px rgb(0 0 0 / 0.8);
 }
 
 @media (min-width: 768px) {
@@ -98,6 +102,8 @@ body {
 
 main {
   flex: 1;
+  /* Full-bleed bands and entrance offsets never add a horizontal scroll. */
+  overflow-x: clip;
 }
 
 ::selection {
@@ -119,14 +125,14 @@ input {
   white-space: nowrap;
 }
 
-/* Static grain over the whole page, never animated. */
+/* Static grain over the whole page, never animated; a touch heavier on the deep ground, still under the art's own grain. */
 body::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  opacity: 0.07;
+  opacity: 0.09;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
@@ -276,6 +282,7 @@ a:hover {
     background-color 150ms,
     color 150ms,
     border-color 150ms,
+    box-shadow 200ms,
     translate 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -290,6 +297,7 @@ a:hover {
 
 .btn-primary:hover {
   background: var(--accent-hover);
+  box-shadow: 0 12px 32px -10px color-mix(in oklab, var(--accent) 55%, transparent);
 }
 
 .btn-primary:active {
