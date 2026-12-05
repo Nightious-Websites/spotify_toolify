@@ -77,7 +77,9 @@ export const copy = {
     ],
   },
   example: {
-    heading: 'What a match looks like',
+    heading: 'Exhibit A: a match, annotated',
+    aria: 'Example match',
+    plateCaption: 'Candle on toile, detail',
     label: 'Example only. Not a real person.',
     statusPrefix: 'Status:',
     rows: [
