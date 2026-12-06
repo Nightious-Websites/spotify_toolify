@@ -1,0 +1,41 @@
+---
+// Signed-in finder sub-nav (UI-SPEC "Navigation and shared"): four 48px chip links under the rail; wraps to two rows on phones.
+import { copy, routes } from '../../config/site';
+
+interface Props {
+  /** The viewer's pending incoming requests; 0 or undefined hides the badge. */
+  pending?: number;
+}
+
+const { pending = 0 } = Astro.props;
+const { nav } = copy.finder;
+const here = Astro.url.pathname.replace(/\/$/, '');
+const links = [
+  { href: routes.finder, label: nav.matches },
+  { href: routes.finderPost, label: nav.post },
+  { href: routes.requests, label: nav.requests, badge: true },
+  { href: routes.settings, label: nav.settings },
+];
+---
+
+<nav class="finder-nav" aria-label={nav.aria}>
+  <div class="container">
+    <ul>
+      {
+        links.map((l) => (
+          <li>
+            <a class="chip" href={l.href} aria-current={here === l.href ? 'page' : undefined}>
+              {l.label}
+              {l.badge && pending > 0 && (
+                <>
+                  <span class="badge" aria-hidden="true">{pending}</span>
+                  <span class="sr-only">{nav.pending(pending)}</span>
+                </>
+              )}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</nav>

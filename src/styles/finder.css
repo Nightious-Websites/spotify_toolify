@@ -23,3 +23,103 @@
     border-color: CanvasText;
   }
 }
+
+/* Sub-nav: chips wrap to two rows on phones and stay 48px (.chip). The current page takes the pressed-chip look. */
+.finder-nav {
+  padding-block-start: var(--space-lg);
+}
+
+.finder-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.finder-nav .chip {
+  font: 600 var(--fs-body) / 1.2 var(--font-ui);
+  text-decoration: none;
+}
+
+.finder-nav .chip[aria-current='page'] {
+  background: var(--surface-3);
+  border-color: var(--heading);
+}
+
+/* Pending badge: neutral on purpose (ice is the action colour, and a badge is not an action). */
+.badge {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 24px;
+  min-block-size: 24px;
+  padding-inline: var(--space-xs);
+  background: var(--heading);
+  color: var(--ink);
+  border-radius: var(--radius-pill);
+  font: 600 var(--fs-caption) / 1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Operate page frame: a container, a head and one static glow pool from the page's own --spill (no art, no motion). */
+.finder-page {
+  position: relative;
+  padding-block: var(--space-2xl) var(--space-3xl);
+}
+
+.finder-page::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: min(100%, 28rem);
+  pointer-events: none;
+  background: radial-gradient(ellipse 46% 60% at 30% 0%, color-mix(in oklab, var(--spill, transparent) 22%, transparent), transparent 72%);
+}
+
+.finder-page > .container {
+  position: relative;
+}
+
+/* A single column of case panels, one width per page. */
+.finder-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  max-inline-size: var(--panel);
+  margin-inline: auto;
+}
+
+/* Operate h1 is the Title size (the Headline size is for the preview and the sign-in plate page). */
+.finder-head h1 {
+  font: 400 clamp(1.5rem, 1rem + 1.4vw, 2.25rem) / 1 var(--font-display);
+  overflow-wrap: anywhere;
+}
+
+/* Case panel (settings, gate, inbox): .panel with a stacked body. User-supplied text wraps anywhere. */
+.finder-case {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  overflow-wrap: anywhere;
+}
+
+.finder-case > form {
+  margin-block-start: var(--space-sm);
+}
+
+@media (forced-colors: active) {
+  .finder-nav .chip[aria-current='page'] {
+    border-color: Highlight;
+    border-width: 3px;
+  }
+
+  .badge {
+    border: 1px solid ButtonText;
+  }
+
+  .finder-page::before {
+    display: none;
+  }
+}

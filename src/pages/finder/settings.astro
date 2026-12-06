@@ -1,5 +1,5 @@
 ---
-import Base from '../../layouts/Base.astro';
+import FinderLayout from '../../layouts/FinderLayout.astro';
 import { brand, copy, routes } from '../../config/site';
 
 export const prerender = false;
@@ -13,24 +13,28 @@ const confirmedOn = viewer.ageConfirmedAt
   : null;
 ---
 
-<Base title={settings.title} description={brand.description} path={routes.settings} noindex>
-  <section class="section">
-    <div class="wrap">
-      <h1>{settings.h1}</h1>
-      <div class="panel">
-        <h2>{settings.accountH}</h2>
-        <p>{settings.signedInAs(viewer.email)}</p>
-        {confirmedOn && <p>{settings.confirmed(confirmedOn)}</p>}
-        <form method="post" action="/api/auth/sign-out">
-          <button class="btn btn-primary" type="submit">{settings.signOut}</button>
-        </form>
+<FinderLayout title={settings.title} description={brand.description} path={routes.settings}>
+  <section class="finder-page spill-frost">
+    <div class="container">
+      <div class="finder-col">
+        <header class="finder-head">
+          <h1>{settings.h1}</h1>
+        </header>
+        <div class="panel finder-case">
+          <h2>{settings.accountH}</h2>
+          <p>{settings.signedInAs(viewer.email)}</p>
+          {confirmedOn && <p>{settings.confirmed(confirmedOn)}</p>}
+          <form method="post" action="/api/auth/sign-out">
+            <button class="btn btn-primary" type="submit">{settings.signOut}</button>
+          </form>
+        </div>
       </div>
     </div>
   </section>
-</Base>
+</FinderLayout>
 
 <style>
-  .panel > form {
-    margin-block-start: var(--space-lg);
+  .spill-frost {
+    --spill: #9aa6b8;
   }
 </style>

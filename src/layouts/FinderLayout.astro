@@ -1,6 +1,7 @@
 ---
 // Finder shell (D-13): Base, the signed-in sub-nav, the page's single polite status region and the client copy block.
 import Base from './Base.astro';
+import FinderNav from '../components/finder/FinderNav.astro';
 import '../styles/finder.css';
 import { copy } from '../config/site';
 
@@ -13,11 +14,13 @@ interface Props {
   pending?: number;
   /** Extra strings the page's client script needs (busy labels and so on). */
   clientCopy?: Record<string, string>;
+  /** Column frame the status region aligns with: the plate pages use `wrap`, every Operate page `container`. */
+  frame?: 'wrap' | 'container';
   /** Server-rendered text for the status region (a fixed copy string, never request input). */
   status?: string;
 }
 
-const { title, description, path, noindex = true, pending, clientCopy = {}, status } = Astro.props;
+const { title, description, path, noindex = true, pending, clientCopy = {}, status, frame = 'container' } = Astro.props;
 
 // Strings only: the client reads them with textContent. `<` is escaped so the block can never close its own script tag.
 const strings = Object.fromEntries(
@@ -34,7 +37,8 @@ const data = JSON.stringify(strings).replace(/</g, '\\u003c');
 ---
 
 <Base title={title} description={description} path={path} noindex={noindex}>
-  <div class="wrap">
+  {Astro.locals.viewer && <FinderNav pending={pending} />}
+  <div class={frame}>
     <div role="status" aria-label={copy.finder.status.regionLabel} class="finder-status" data-finder-status>{status}</div>
   </div>
   <slot />
