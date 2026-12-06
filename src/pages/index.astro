@@ -1197,6 +1197,145 @@ const stepPlates = [
           animation-range: normal, 0px 90vh;
         }
 
+        /* Hero side plates lag the page a little as it scrolls away (depth). The plate box moves, never the cover, the h1 or any
+           image: a translated image at scale 1 would bare the frame colour at its edge. At rest (scroll 0) both sit exactly where they were. */
+        @keyframes strip-lag-l {
+          to {
+            translate: 0 2rem;
+          }
+        }
+
+        @keyframes strip-lag-r {
+          to {
+            translate: 0 1.25rem;
+          }
+        }
+
+        .plate-left {
+          animation: strip-lag-l linear both;
+          animation-timeline: scroll(root);
+          animation-range: 0px 100vh;
+        }
+
+        .plate-right {
+          animation: strip-lag-r linear both;
+          animation-timeline: scroll(root);
+          animation-range: 0px 100vh;
+        }
+
+        /* Swirl crops pan, swell and shift hue slightly inside their clipped frames. Centred in the viewport (cover 50%) the crop is
+           exactly the approved art. Overscan: translate stays at or below (scale - 1) / 2 at every pose. Hue stays within 12 degrees
+           either way (no crop reaches platform green); the bands carry no hue at all. */
+        @keyframes swirl-pan {
+          from {
+            translate: -4% 3%;
+            scale: 1.12;
+            filter: hue-rotate(-12deg);
+          }
+
+          50% {
+            translate: 0 0;
+            scale: 1;
+            filter: hue-rotate(0deg);
+          }
+
+          to {
+            translate: 4% -3%;
+            scale: 1.12;
+            filter: hue-rotate(12deg);
+          }
+        }
+
+        .card :global(picture.field img),
+        .opener-art :global(picture.field img) {
+          animation: swirl-pan linear both;
+          animation-timeline: view();
+          animation-range: cover 0% cover 100%;
+        }
+
+        /* The two bands move differently: pearl sweeps sideways over its whole pass, ember rises on a diagonal the other way
+           and starts later. Translate and scale only, no filter. */
+        @keyframes band-sweep {
+          from {
+            translate: -5% 0;
+            scale: 1.14;
+          }
+
+          50% {
+            translate: 0 0;
+            scale: 1;
+          }
+
+          to {
+            translate: 5% 0;
+            scale: 1.14;
+          }
+        }
+
+        @keyframes band-rise {
+          from {
+            translate: 3% 4%;
+            scale: 1.1;
+          }
+
+          50% {
+            translate: 0 0;
+            scale: 1;
+          }
+
+          to {
+            translate: -3% -4%;
+            scale: 1.1;
+          }
+        }
+
+        .ch-exhibit > :global(picture.field.band img) {
+          animation: band-sweep linear both;
+          animation-timeline: view();
+          animation-range: cover 0% cover 100%;
+        }
+
+        .ch-next > :global(picture.field.band img) {
+          animation: band-rise linear both;
+          animation-timeline: view();
+          animation-range: cover 25% cover 100%;
+        }
+
+        /* Step and bento plates settle in (scale 1 or below: the stripes gate reads their image rects with motion on), done by entry 80%. */
+        @keyframes settle {
+          from {
+            translate: 0 1.25rem;
+            scale: 0.975;
+          }
+        }
+
+        .step > .plate,
+        .run > .plate {
+          animation: settle cubic-bezier(0, 0, 0.58, 1) both;
+          animation-timeline: view();
+          animation-range: entry 0% entry 80%;
+        }
+
+        /* Each story-card number rises into place on its own card's timeline. The card box never moves; 0.75rem is under the figure's
+           16px bottom margin and the scale shrinks, so the start pose never overlaps the line or the swirl. */
+        .tile.card {
+          view-timeline: --card block;
+        }
+
+        @keyframes fig-rise {
+          from {
+            translate: 0 0.75rem;
+            scale: 0.94;
+          }
+        }
+
+        .card .fig {
+          transform-origin: left bottom;
+          animation: fig-rise cubic-bezier(0, 0, 0.58, 1) both;
+          animation-timeline: --card;
+          animation-range: entry 15% entry 80%;
+        }
+
         @keyframes print-row {
           from {
             opacity: 0;
@@ -1229,6 +1368,20 @@ const stepPlates = [
         .receipt .row:nth-child(4) {
           animation-range: entry 22% cover 42%;
         }
+      }
+    }
+
+    /* Pointer feedback on the swirls: a small, decelerating swell on the image only (the card never lifts). It uses the transform
+       property, which composes with the scroll-linked translate and scale above instead of fighting them. Nothing moves under reduce. */
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+      .card :global(picture.field img),
+      .opener-art :global(picture.field img) {
+        transition: transform 450ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .tile.card:hover :global(picture.field img),
+      .opener-art:hover :global(picture.field img) {
+        transform: scale(1.05);
       }
     }
 
