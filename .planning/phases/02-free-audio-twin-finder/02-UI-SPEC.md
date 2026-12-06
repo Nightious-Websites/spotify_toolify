@@ -50,7 +50,7 @@ Component Inventory: omitted (`Tool: none`).
 
 All responses under `/finder` and `/admin` send `Cache-Control: private, no-store` and the same CSP and security headers as `_headers` (middleware, D-12). Every route except signed-out `/finder` renders `<meta name="robots" content="noindex">` through `Base`'s `noindex` prop. One `h1` per route; modal headings are `h2` (see Recorded Defaults R-17). The rail (`SiteHeader`) and footer are unchanged.
 
-**Finder sub-nav.** Signed-in finder routes show `nav.finder-nav` under the rail: four 48px chip links, **Matches, Your post, Requests, Settings**, wrapping to two rows on phones. The current page carries `aria-current="page"` and the pressed-chip look (lift fill, heading-coloured border). Requests carries the **pending badge**: a pill with the count in Inter Tight 600 12px, `--heading` fill with `--ink` text (neutral on purpose: ice is the action colour, and a badge is not an action), at least 24px tall and wide, hidden when the count is 0, with the spoken form " (N pending)" as `.sr-only` text. The count is the viewer's own data, so it is exempt from the no-totals rule.
+**Finder sub-nav.** Signed-in finder routes show `nav.finder-nav` under the rail: four 48px chip links, **Matches, Your post, Requests, Settings**, wrapping to two rows on phones. The current page carries `aria-current="page"` and the pressed-chip look (lift fill, heading-coloured border). Requests carries the **pending badge**: a pill with the count in Caption size at weight 600, `--heading` fill with `--ink` text (neutral on purpose: ice is the action colour, and a badge is not an action), at least 24px tall and wide, hidden when the count is 0, with the spoken form " (N pending)" as `.sr-only` text. The count is the viewer's own data, so it is exempt from the no-totals rule.
 
 ---
 
@@ -70,14 +70,13 @@ All responses under `/finder` and `/admin` send `Cache-Control: private, no-stor
 
 ## Spacing Scale
 
-Declared scale (multiples of 4): **4, 8, 12, 16, 24, 32, 48, 64**, exactly as 01.2 (12px is the declared half-step, inline only). Tokens `--space-xs..3xl` are reused; no token is added.
+Declared scale (multiples of 4): **4, 8, 16, 24, 32, 48, 64**, the standard project scale. The 12px half-step 01.2 used is **not** part of this phase's scale. Tokens `--space-xs..3xl` are reused; no token is added.
 
 | Token | Value | Finder usage |
 |-------|-------|--------------|
 | `--space-xs` | 4px | icon-to-word gap, pip label gap, badge inline padding |
-| `--space-sm` | 8px | input to label, chip and badge gaps, row label to value, redaction bar gap |
-| (12px half-step) | 12px | sub-nav chip gap, card footer gap, dialog button gap |
-| `--space-md` | 16px | card inner row gap, field gap inside a fieldset, dialog body stack, inbox row gap |
+| `--space-sm` | 8px | input to label, chip and badge gaps, sub-nav chip gap, row label to value, redaction bar gap |
+| `--space-md` | 16px | card inner row gap, card footer gap, dialog button gap, field gap inside a fieldset, dialog body stack, inbox row gap |
 | `--space-lg` | 24px | card padding (clamp 16 to 24), panel padding on phones, feed grid gap, fieldset gap |
 | `--space-xl` | 32px | panel padding from 768px, dialog padding from 768px, head to content |
 | `--space-2xl` | 48px | key-action height, space above the paging link, empty-state padding |
@@ -99,22 +98,18 @@ Breakpoints reused: 30rem, 40rem (glass phone blur), 48rem (three-up, sub-nav si
 
 ## Typography
 
-No new family, size or weight. Roles are those of `DESIGN.md`; this table maps finder elements to them.
+**Four sizes, two weights, for every finder surface.** No new family, size or weight, and no change to `global.css` or `DESIGN.md`: the finder maps its elements onto a subset of the existing V3 tokens.
 
-| Role | Family, weight, size, line height | Finder usage |
-|------|-----------------------------------|--------------|
-| Headline | League Gothic 400 uppercase, `clamp(3rem, 1.8rem + 4.5vw, 6rem)`, 0.9 | h1 of the signed-out preview and of `/finder/sign-in` (plate-page h1), the preview chapter openers |
-| Title | League Gothic 400 uppercase, `clamp(1.5rem, 1rem + 1.4vw, 2.25rem)`, 1 | h1 of every Operate view; card handle (h2); dialog heading (h2); empty-state heading |
-| Subhead | Source Serif 4 600, 1.375rem, 1.25 | fieldset legends, settings section h2s, gate h2 |
-| Deck | Source Serif 4 400, `clamp(1.125rem, 1rem + 0.45vw, 1.375rem)`, 1.5 | preview and gate lede |
-| Value | Source Serif 4 400, `clamp(1.375rem, 1.1rem + 0.9vw, 1.75rem)`, 1.15, tabular figures | card location value, revealed contact values, the OTP input text (Inter Tight, same size) |
-| Body | Source Serif 4 400, 1.0625rem, 1.5 | card clue values, notes, dialog body, empty-state body |
-| Note | Source Serif 4 italic 400, 1rem, 1.45 | "2 of 4 clues agree", direction line, form hints that explain a rule |
-| Label | Inter Tight 500 uppercase 0.12em, 0.75rem, 1.4 | clue row labels, filter legend, badge text, request direction label |
-| Control | Inter Tight 600 (button, form label) or 500 (link, chip), 1rem, 1.2 | buttons, sub-nav chips, inputs, selects, text-link buttons |
-| Caption | Inter Tight 400, 0.875rem, 1.5 | helpers, status lines, GeoNames credit, timestamps, errors |
+| Size | Token (as shipped) | Family, weight, line height | Finder usage |
+|------|--------------------|-----------------------------|--------------|
+| **Headline** | `--fs-heading`, `clamp(3rem, 1.8rem + 4.5vw, 6rem)` | League Gothic 400 uppercase, 0.9 | **only** the signed-out preview (h1 and its chapter h2s) and the `/finder/sign-in` plate-page h1 |
+| **Title** | `clamp(1.5rem, 1rem + 1.4vw, 2.25rem)` | League Gothic 400 uppercase, 1 | h1 of every Operate view; card handle (h2); dialog heading (h2); fieldset legends and settings section h2s; empty-state and quota headings; the gate h2 on the signed-in gate |
+| **Body** | `--fs-body`, 1.0625rem | Source Serif 4 400 or 600 (italic for hints and summaries), 1.5; **controls** use Inter Tight 600 at this same size | ledes, clue values, the card location value (weight 600), contact values, notes, dialog body, empty-state body, direction line, "N of M clues agree" (italic), buttons, chips, inputs, selects, textareas, text-link buttons, form labels, the OTP input |
+| **Caption** | `--fs-caption`, 0.875rem | Inter Tight 400, or 600 for labels, 1.5 | helpers, errors, status lines, timestamps, GeoNames credit; **labels** (clue row labels, filter legend, badge text, request direction label, pending-badge count) set in Caption at weight 600, uppercase, tracked 0.12em |
 
-Declared exceptions are those of 01.2 (six display sizes in one single-weight family; weights 400, 500, 600 site-wide; at most 2 per family). The OTP input sets `letter-spacing: 0.35em`, `font-variant-numeric: tabular-nums`, `text-align: center`, with `padding-inline-start` raised by the same 0.35em so the digits centre. League Gothic is never set in lowercase and never faux-bolded. User-supplied text (notes, report details, free-text clues) is Body or Caption, `overflow-wrap: anywhere`, never display type.
+**Weights: 400 and 600 only**, site-wide for this phase. League Gothic is 400 (its only weight). The shipped 500 (links, chips, labels) becomes 600 for chips, text-link buttons and labels; inline links in running text stay 400 with the ice underline.
+
+**How the count holds (resolution for the checker).** The preview and the sign-in page keep the Headline as the plate-page masthead, and the count is still four because the **Label size (0.75rem) is folded into Caption**: labels are 14px uppercase at weight 600 instead of 12px at weight 500, a small visible change from the home receipt that keeps the finder inside four sizes. The Value, Note, Subhead, Deck and Control sizes are not used on any finder surface. Operate views use Title, Body and Caption only; Headline appears on two routes. The OTP input sets `letter-spacing: 0.35em`, `font-variant-numeric: tabular-nums`, `text-align: center`, with `padding-inline-start` raised by the same 0.35em so the digits centre. Finder controls set their size from `--fs-body` in scoped finder classes; the shipped 16px button on the home and `/remove` is untouched. League Gothic is never set in lowercase and never faux-bolded. User-supplied text (notes, report details, free-text clues) is Body or Caption, `overflow-wrap: anywhere`, never display type.
 
 ---
 
@@ -131,7 +126,7 @@ No new token. The page is the void; depth in the signed-in views comes from case
 
 **Ice is reserved for:** the one primary button per view or dialog (fill), links and text-link buttons, the caret and selection, checkbox and radio `accent-color`, the focus ring inside panels and dialogs, and the ice tint behind a mutual card (at most 20% in `oklab` over `#0e0f13`, the existing `.r-meter` tint).
 **Chapter accents are reserved for:** the opener rule, the League Gothic numerals on the preview story cards (teal `#51c4cc`, periwinkle `#9a9bfd`, amber `#fdcc6f`, each sampled from its own swirl), the focus ring outside panels. The sub-nav's current page uses the lift chip look, not an accent. A chapter accent never fills a button, a badge or a surface above tile size.
-**Destructive is reserved for:** Delete my post, Delete my account, Block this person, Ban account (outlined danger buttons) and inline errors. Hide post, Restore post, Dismiss report and Decline are not destructive and never use danger.
+**Destructive is reserved for:** Delete my post, Delete my account, Block this person, Ban account (outlined danger buttons) and inline errors. Hide post, Restore post, Dismiss report and Decline request are not destructive and never use danger.
 
 Rules carried over: One Ice Rule (every panel and dialog resets the accent to ice); No Green Rule (every new spill and swirl hue stays outside 125 to 160 degrees; sampled values are measured by the planner with PIL and recorded); `--meta` only on void, case, raised, lift and dense (computed 2026-12-06: `#8a8d99` on dense `#15161b` is 5.47:1), never on the ice-tinted mutual card, glass or art; those use `--text-2`; status is always an icon plus a word.
 
@@ -159,12 +154,12 @@ The Exhibit A receipt, made live. One Astro component `EvidenceCard.astro` with 
 ┌──────────────────────────────────────────────┐
 │ QUIET HERON 482                  [● ● Mutual]│  Title-tier handle (h2), direction badge
 │ Posted 3 hours ago                           │  Caption
-│ You are each close to where the other's twin │  Note (italic serif), the direction line
+│ You are each close to where the other's twin │  Body italic, the direction line
 │ was.                                         │
 │ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ │  dashed rule, as the receipt header
-│ CLOSE TO                                     │  Label
-│ Lisbon, Portugal            ● Agrees         │  Value + status (icon + word)
-│ 2 of 4 clues agree   ● ● ◐ ○                 │  Note + pips (each pip has a text label)
+│ CLOSE TO                                     │  Caption, uppercase, 600
+│ Lisbon, Portugal            ● Agrees         │  Body 600 + status (icon + word)
+│ 2 of 4 clues agree   ● ● ◐ ○                 │  Body italic + pips (each pip has a text label)
 │ ▸ See the evidence                           │  <details>, 48px summary
 │ [ Send request ]   Report   Block            │  primary pill + two text-link buttons
 └──────────────────────────────────────────────┘
@@ -173,16 +168,16 @@ The Exhibit A receipt, made live. One Astro component `EvidenceCard.astro` with 
 **Anatomy, top to bottom (all copy in `copy.finder.card`):**
 
 1. **Header row:** handle (Title tier, `h2`, `overflow-wrap: anywhere`) and the direction badge on the same line, wrapping on phones. Then "Posted N hours ago" (Caption, `--text-2` on the mutual tint, `--meta` allowed elsewhere).
-2. **Direction badge** (a pill, 1px `--text-2` border, Label type, 14px sprite icon, 24px minimum height; the card is the 48px target, the badge is not interactive):
+2. **Direction badge** (a pill, 1px `--text-2` border, Caption label type, 14px sprite icon, 24px minimum height; the card is the 48px target, the badge is not interactive):
    - **Mutual** (`#s-mutual`: two filled discs overlapping). Line: "You are each close to where the other's twin was."
    - **One way** (`#s-oneway`: one filled disc beside a hollow disc). Two lines by direction: "They are close to where your twin was." (their own location matches your twin's) and "You are close to where their twin was." (yours matches their twin's). "Mutual" is shown only when both directions agree. The copy never states that Wrapped paired anyone both ways (R-02).
-3. **Location row** (always shown to a viewer with a post): label "Close to", value "City, Country" (Value tier), status icon plus word: **Agrees** (city and country agree, `#s-agrees`), or **Country only** (country agrees, city does not; reuses the half-dot `#s-differs`, the word carries the difference, R-03).
+3. **Location row** (always shown to a viewer with a post): label "Close to", value "City, Country" (Body, weight 600), status icon plus word: **Agrees** (city and country agree, `#s-agrees`), or **Country only** (country agrees, city does not; reuses the half-dot `#s-differs`, the word carries the difference, R-03).
 4. **Summary:** italic "N of M clues agree" with M pips (30px, wrapping). M is the number of **twin clues the viewer gave**; the card shows no row for a clue the viewer left empty. When M is 0 the summary reads "You haven't added optional clues, so there's nothing more to compare." with a link "Add clues to your post".
 5. **Details** (`<details>`, closed by default, summary "See the evidence" with a 48px target and a chevron drawn by a CSS mask): one row per comparable clue (label, then value or a redaction, then status), then one line "Their side: 2 agree with you, 1 differs, 1 not shared." (counts only, no values, the reverse direction). Row kinds, exactly as the receipt:
    - **agrees**: value shown in Body, status "Agrees" with the filled dot.
    - **differs**: a drawn redaction bar (2px radius, `--text-2` fill, 5em wide, 0.75em tall) in place of the value, status "Differs (value hidden)" with the half dot. The conflicting value is **never in the response** (D-09): the bar is pure markup, identical for every conflicting row.
    - **missing**: a dashed absent rule in place of the value, status "Not shared" with the dashed ring, plus a reason line in Caption: "They didn't share this." or "You didn't add your twin's clue for this." The word is "Not shared", matching the live home receipt (R-04).
-6. **Footer:** `Send request` (primary ice pill, 48px) and two text-link buttons `Report` and `Block` (Control 500, 48px tall, ice underline). Each carries `.sr-only` handle text after the visible word so names are unique ("Report Quiet Heron"; the visible word is inside the accessible name, WCAG 2.5.3). If a request already exists in either direction the primary is replaced by a status line (icon plus word): "Request sent", "Connected", "Request declined", or, when they asked you, "They sent you a request" with the link "Review request". Footer wraps to two rows at 320px.
+6. **Footer:** `Send request` (primary ice pill, 48px) and two text-link buttons `Report` and `Block` (Body size, Inter Tight 600, 48px tall, ice underline). Each carries `.sr-only` handle text after the visible word so names are unique ("Report Quiet Heron"; the visible word is inside the accessible name, WCAG 2.5.3). If a request already exists in either direction the primary is replaced by a status line (icon plus word): "Request sent", "Connected", "Request declined", or, when they asked you, "They sent you a request" with the link "Review request". Footer wraps to two rows at 320px.
 
 **Mutual tint:** `.evidence.is-mutual` swaps the case fill for the ice tint over `#0e0f13` and its border for `--hairline-strong`. Text on it is `--heading` and `--text-2` only. Tinting marks the top ranking tier; it is never the only signal (the badge has an icon and the word).
 
@@ -198,10 +193,10 @@ Four chapters on `.wrap`, `padding-top: var(--chapter)`. Neighbouring chapters d
 
 | # | Chapter | Composition | Content | Art |
 |---|---------|-------------|---------|-----|
-| 1 | Opener (`ch-hero`) | from 60rem two columns: h1, deck, actions and note left (cols 1-7); header plate right (cols 8-12, 4:5, tier A). Phones: text, then a 14rem plate | h1 (Headline), deck, primary CTA `Sign in to post your clues` (ice pill), text link `Read how matching works` (to `/#how`), note `copy.hero.note` | `ev-cover`, `load="high"`, spill `#5a91c0` A. The h1 and plate never move (LCP) |
+| 1 | Opener (`ch-hero`) | from 60rem two columns: h1, deck, actions and note left (cols 1-7); header plate right (cols 8-12, 4:5, tier A). Phones: text, then a 14rem plate | h1 (Headline), lede (Body), primary CTA `Sign in to post your clues` (ice pill), text link `Read how matching works` (to `/#how`), note `copy.hero.note` | `ev-cover`, `load="high"`, spill `#5a91c0` A. The h1 and plate never move (LCP) |
 | 2 | Recent posts (`ch-fine`-style, cyan) | `.opener`: h2 left, art-only swirl card (`sw-reverb`) beside it from 60rem (stripes gate rule 4), then **three concealed cards** three-up from 48rem, stacked on phones | h2 `Recent posts, clues hidden`; the cards | three story-card swirls (`sw-ink`, `sw-iris-top`, `sw-dusk`) in flow, never under text |
 | 3 | How to read a match (lilac) | one contained case tile, three-up status rows from 48rem, stacked below | h2 plus `Agrees`, `Differs (value hidden)`, `Not shared` rows with sprite icons, then `Mutual` and `One way` in one italic paragraph | none |
-| 4 | Gate (`ch-next`, coral) | centred h2 and deck on void, then the glass-2 panel over the `sw-ember` band anchored to the section foot | h2, deck, primary CTA (same label as chapter 1) | `sw-ember`, palette `ember`, panel spill `#d98a78` |
+| 4 | Gate (`ch-next`, coral) | centred h2 (Headline) and lede (Body) on void, then the glass-2 panel over the `sw-ember` band anchored to the section foot | h2, deck, primary CTA (same label as chapter 1) | `sw-ember`, palette `ember`, panel spill `#d98a78` |
 
 **Concealed card** (`ConcealedCard.astro`, a story card): swirl crop in flow at the top edge faded into the card by a mask, the handle in League Gothic Title tier coloured by its swirl numeral, `Posted N hours ago`, then **four identical decorative rows** (labels `Close to`, `Age as shown`, `Star sign`, `Usually listens`, each followed by the same fixed-width redaction bar), all `aria-hidden`, and one visible line with the lock icon: "City and clues hidden until you post." The rows are static markup shared by every card: **nothing about a post leaks, not even which clues it has** (acceptance: zero clue, contact, location or playlist fields in the JSON, FIND-02). The card is not interactive and has no heading level skip: the handle is an `h3` under the chapter `h2`. Real data on a card is the handle and the posting hour, nothing else.
 
@@ -224,7 +219,7 @@ Code lifetime shown in the copy is 10 minutes (R-13; the value lives in the same
 
 ### 3. `/finder` gate: signed in without a live post (Operate)
 
-Page head (h1, Deck), one primary button, then the same three concealed cards (the preview component, without the chapters, art or motion: static, cards on case tiles with their swirls in flow). Variants: **no post yet** and **post expired** (h1 and body differ, same layout). The page glow `#5a91c0` sits behind the head. All four sub-nav links are shown.
+Page head (h1 in Title, lede in Body), one primary button, then the same three concealed cards (the preview component, without the chapters, art or motion: static, cards on case tiles with their swirls in flow). Variants: **no post yet** and **post expired** (h1 and body differ, same layout). The page glow `#5a91c0` sits behind the head. All four sub-nav links are shown.
 
 ### 4. `/finder` feed: signed in with a post (Operate)
 
@@ -272,7 +267,7 @@ One `<form data-finder-form>` in `.container`; below 60rem one column, from 60re
 
 ### 6. Connection request (dialog, Operate)
 
-Opened from `Send request` on a card. One shared `<dialog id="dlg-request">` per page, filled from the card's `data-handle` and `data-post-id` at open time (R-16). It is a dense panel (see Dialog anatomy). Contents: h2 `Ask {handle} to connect`, body "If they accept, you'll each see the contact details the other chose. They never see your email unless you share it.", a **What they'll see if they accept** `<dl>` of **your** chosen contact fields (rendered from your post; read-only; link `Change what you share` to `/finder/post`), a `<textarea name="note" maxlength="280" rows="4">` labelled `Add a note (optional)` with the caption "Up to 280 characters. Say hello, not where you live.", then `Cancel` and the primary `Send request`. Initial focus goes to the note field (the dialog is a form, not a destructive confirm); Esc closes it without sending. Success: the dialog closes, the card swaps its primary for "Request sent", the page status region says "Request sent to {handle}." and focus returns to that line.
+Opened from `Send request` on a card. One shared `<dialog id="dlg-request">` per page, filled from the card's `data-handle` and `data-post-id` at open time (R-16). It is a dense panel (see Dialog anatomy). Contents: h2 `Ask {handle} to connect`, body "If they accept, you'll each see the contact details the other chose. They never see your email unless you share it.", a **What they'll see if they accept** `<dl>` of **your** chosen contact fields (rendered from your post; read-only; link `Change what you share` to `/finder/post`), a `<textarea name="note" maxlength="280" rows="4">` labelled `Add a note (optional)` with the caption "Up to 280 characters. Say hello, not where you live.", then `Don't send` and the primary `Send request`. Initial focus goes to the note field (the dialog is a form, not a destructive confirm); Esc closes it without sending. Success: the dialog closes, the card swaps its primary for "Request sent", the page status region says "Request sent to {handle}." and focus returns to that line.
 
 ### 7. Requests inbox (`/finder/requests`, Operate)
 
@@ -280,7 +275,7 @@ Page head (h1 `Requests`), then a three-link segmented nav (`Pending`, `Accepted
 
 | State | Incoming row (they asked you) | Outgoing row (you asked them) |
 |-------|-------------------------------|-------------------------------|
-| **Pending** | Label `They asked you`, time `Asked 2 days ago`, their note in a `blockquote` headed `Their note` (plain text, `overflow-wrap: anywhere`), helper "If you accept, you'll see their contact details and they'll see yours. Declining is final: they can't ask again.", primary `Accept`, text-link button `Decline` | Label `You asked them`, time, your note, status `Waiting for a reply` (icon plus word); no action |
+| **Pending** | Label `They asked you`, time `Asked 2 days ago`, their note in a `blockquote` headed `Their note` (plain text, `overflow-wrap: anywhere`), helper "If you accept, you'll see their contact details and they'll see yours. Declining is final: they can't ask again.", primary `Accept request`, text-link button `Decline request` | Label `You asked them`, time, your note, status `Waiting for a reply` (icon plus word); no action |
 | **Accepted** | Status `Connected`, and the **contact block**: a `<dl>` titled `Their details` (Email as a `mailto:` link, the others as selectable plain text), caption "Shared with you on {date}. A match is a lead, not proof of who someone is. Take the usual care when you first talk." | the same |
 | **Declined** | Status `You declined`, no actions | Status `They declined`, no actions |
 
@@ -289,16 +284,16 @@ The contact block exists only in the Accepted state and only for the fields the 
 ### 8. Report and block (dialogs, Operate)
 
 Shared `<dialog id="dlg-report">` and `<dialog id="dlg-block">`, opened from the card footer and the inbox row.
-**Report:** h2 `Report {handle}`; legend `Why are you reporting this?` with **five radios** (R-12): `Pretending to be someone else`, `Harassment or unwanted contact`, `Spam or a scam`, `Under 18`, `Something else`; optional `<textarea>` `Anything else we should know? (optional)` (500 characters); buttons `Cancel` and the primary `Send report`. The reason is required (error `Pick a reason.`). Success: dialog closes, an inline note stays on the card: "Report sent. We'll email you when we've reviewed it." (the receipt is also emailed; nothing is hidden automatically).
-**Block:** h2 `Block {handle}?`; body (see Copywriting); the **safe action `Cancel` has `autofocus`**; the destructive `Block this person` is an outlined danger button placed first in a right-aligned row so a second click cannot land on it by position (MWG dialog guidance). Success: the card is removed, status region "{handle} is blocked.", focus on the status region. There is no unblock in 1A (R-15); the dialog says so.
+**Report:** h2 `Report {handle}`; legend `Why are you reporting this?` with **five radios** (R-12): `Pretending to be someone else`, `Harassment or unwanted contact`, `Spam or a scam`, `Under 18`, `Something else`; optional `<textarea>` `Anything else we should know? (optional)` (500 characters); buttons `Don't report` and the primary `Send report`. The reason is required (error `Pick a reason.`). Success: dialog closes, an inline note stays on the card: "Report sent. We'll email you when we've reviewed it." (the receipt is also emailed; nothing is hidden automatically).
+**Block:** h2 `Block {handle}?`; body (see Copywriting); the **safe action `Keep them unblocked` has `autofocus`**; the destructive `Block this person` is an outlined danger button placed first in a right-aligned row so a second click cannot land on it by position (MWG dialog guidance). Success: the card is removed, status region "{handle} is blocked.", focus on the status region. There is no unblock in 1A (R-15); the dialog says so.
 
 ### 9. `/finder/settings` (Operate)
 
-One 36rem column of three case panels, each with an `h2` (Subhead): **Account** (the signed-in address, the date of the 18+ confirmation, `Sign out`); **Your data** (body and `Request my data`); **Delete your account** (danger tile: body and an outlined danger `Delete my account` that opens `#dlg-delete-account`). A link row to the privacy notice and terms closes the page. `Sign out` is a button in a `POST` form (`Signing out…` while busy), then a redirect to `/finder/sign-in` with the `signedOut` status.
+One 36rem column of three case panels, each with an `h2` (Title): **Account** (the signed-in address, the date of the 18+ confirmation, `Sign out`); **Your data** (body and `Request my data`); **Delete your account** (danger tile: body and an outlined danger `Delete my account` that opens `#dlg-delete-account`). A link row to the privacy notice and terms closes the page. `Sign out` is a button in a `POST` form (`Signing out…` while busy), then a redirect to `/finder/sign-in` with the `signedOut` status.
 
 ### 10. `/admin/reports` (Operate, moderators only)
 
-Reachable only with a session whose email is on the moderator allowlist (D-16); **anyone else gets the site 404** (not a 403, so the route does not advertise itself). No art, no glow, no motion, `noindex`. Page head h1 `Reports`, a two-link filter (`Open`, `Resolved`), then one column (56rem) of case tiles, oldest first. Each tile: report id and reason (Label), time, the reporter's optional details in a `blockquote` (untrusted text, escaped, `overflow-wrap: anywhere`), the **reported post** in full (a `<dl>` of location and every clue value, visible to moderators only), post status (`Live`, `Hidden`, `Account banned`), `Reports on this account: N`, and the actions: primary `Hide post` (or `Restore post` when hidden), outlined danger `Ban account`, text-link button `Dismiss report`. Hide and Ban open a shared confirm dialog (`#dlg-hide`, `#dlg-ban`, safe action first); every action writes an audit row and queues the reporter's review-complete email, and the tile then shows `Handled by {moderator} on {date}`. The Discord and email alerts carry only the report id and reason code (D-16); this page is the only place content is shown.
+Reachable only with a session whose email is on the moderator allowlist (D-16); **anyone else gets the site 404** (not a 403, so the route does not advertise itself). No art, no glow, no motion, `noindex`. Page head h1 `Reports`, a two-link filter (`Open`, `Resolved`), then one column (56rem) of case tiles, oldest first. Each tile: report id and reason (Caption label), time, the reporter's optional details in a `blockquote` (untrusted text, escaped, `overflow-wrap: anywhere`), the **reported post** in full (a `<dl>` of location and every clue value, visible to moderators only), post status (`Live`, `Hidden`, `Account banned`), `Reports on this account: N`, and the actions: primary `Hide post` (or `Restore post` when hidden), outlined danger `Ban account`, text-link button `Dismiss report`. Hide and Ban open a shared confirm dialog (`#dlg-hide`, `#dlg-ban`, safe action first); every action writes an audit row and queues the reporter's review-complete email, and the tile then shows `Handled by {moderator} on {date}`. The Discord and email alerts carry only the report id and reason code (D-16); this page is the only place content is shown.
 
 ---
 
@@ -307,7 +302,7 @@ Reachable only with a session whose email is on the moderator allowlist (D-16); 
 Native `<dialog>` opened from script with `showModal()` (not `command` and `commandfor`: in-app browsers are the main arrival path and older WebViews lack Invoker Commands; R-16). A shared `<dialog>` per type per page is filled at open time from the trigger's `data-*` through `textContent` (never `innerHTML`). The dialog is a dense panel: `--glass-dense` fill, 1px `--hairline-strong` border, 20px radius, padding 24px (32px from 768px), `max-inline-size: 32rem`, `inline-size: calc(100% - 32px)`, `::backdrop` `rgb(8 8 11 / .8)`, `overscroll-behavior: contain` on the dialog and its backdrop, and the page behind never gets `overflow: hidden`.
 
 - **Name:** `aria-labelledby` on its `h2`. No `role="dialog"`, no `aria-modal`, no focus trap, no `inert` handling, no Esc handler (the browser provides them). `closedby="closerequest"` (Esc and back gesture; click-outside is not enabled so a half-typed note is not lost).
-- **Focus:** the first field of a form dialog, or the safe action (`Cancel`, `Keep my account`, `Keep post`) on a destructive confirm. The browser returns focus to the invoker; when the invoker is gone (blocked card) the script focuses the status region.
+- **Focus:** the first field of a form dialog, or the dismiss button on a destructive confirm (`Keep them unblocked`, `Keep my post`, `Keep my account`, `Keep the post live`, `Keep the account`). The browser returns focus to the invoker; when the invoker is gone (blocked card) the script focuses the status region.
 - **Close:** buttons use `<form method="dialog">` or call `close()`. `returnValue` is read in the `close` listener, then reset to `''` (an empty value means dismissed).
 - **Submit:** a dialog holding a real submit is a `<form data-finder-form>` inside the dialog; on success it closes itself, on failure it stays open and shows `[role=alert]` inside.
 - **No toasts** (R-06): results appear in the page's single `role="status"` region at the place of the action, so no message depends on a layer that a modal can hide.
@@ -318,7 +313,7 @@ Native `<dialog>` opened from script with `showModal()` (not `command` and `comm
 
 ## Form and validation contract (all finder forms)
 
-- Field anatomy is the shipped one: label above (Control 600), input (pill, 48px, ink at 85%, 2px `--control-border`), Caption helper, a `[data-error-for]` slot. Errors: border `--danger`, leading masked circle-alert icon plus the message in `--danger` Caption, never colour alone. Radios and checkboxes sit in 48px rows under a hairline; 20px controls with `accent-color` ice. A `<textarea>` is a 12px-radius box (not a pill), min 6rem tall, same border and fill, vertical resize only.
+- Field anatomy is the shipped one: label above (Body size, Inter Tight 600), input (pill, 48px, ink at 85%, 2px `--control-border`), Caption helper, a `[data-error-for]` slot. Errors: border `--danger`, leading masked circle-alert icon plus the message in `--danger` Caption, never colour alone. Radios and checkboxes sit in 48px rows under a hairline; 20px controls with `accent-color` ice. A `<textarea>` is a 12px-radius box (not a pill), min 6rem tall, same border and fill, vertical resize only.
 - **Timing (MWG `accessible-error-announcement`):** nothing is flagged before interaction. Every control starts `aria-invalid="false"`; `aria-invalid="true"` and the error `id` in `aria-describedby` are set exactly when `:user-invalid` matches (with the `.user-invalid-fallback` class where unsupported). One polite live region per page announces an error that appears on blur, 500ms later. After a failed submit, focus goes to the error summary (long forms) or the first invalid field (short forms); `novalidate` is on, so the script does it.
 - **Server is authoritative:** every rule above is re-checked server-side; a server error maps to the same slots. A generic server failure goes to the form's `[data-alert]` (`role="alert"`, `tabindex="-1"`, takes focus).
 - **Busy:** the submit swaps to its loading label, gets `aria-busy="true"`, and repeat submits are ignored. Labels are in the Copywriting Contract.
@@ -349,7 +344,6 @@ All strings live in `src/config/site.ts` under `copy.finder.*` and `copy.admin.*
 | `nav.matches` / `nav.post` / `nav.requests` / `nav.settings` | `Matches` / `Your post` / `Requests` / `Settings` |
 | `nav.pending(n)` (screen reader only) | ` ({n} pending)` |
 | `status.regionLabel` | `Updates` (the label of the polite status region) |
-| `common.cancel` | `Cancel` |
 | `common.reload` | `Reload the page` |
 | `common.working` | `Working…` |
 
@@ -516,7 +510,7 @@ Shared `errors.emailEmpty`, `emailInvalid`, `turnstileFailed`, `turnstileExpired
 | `request.body` | `If they accept, you'll each see the contact details the other chose. They never see your email unless you share it.` |
 | `request.shares` / `request.change` | `What they'll see if they accept` / `Change what you share` |
 | `request.noteLabel` / `request.noteHint` | `Add a note (optional)` / `Up to 280 characters. Say hello, not where you live.` |
-| `request.send` / `request.sending` | `Send request` / `Sending…` |
+| `request.send` / `request.sending` / `request.cancel` | `Send request` / `Sending…` / `Don't send` |
 | `request.done(h)` | `Request sent to {h}.` |
 | `errors.requestAlready` | `You've already asked this person.` |
 | `errors.requestUnavailable` | `This person isn't available any more.` |
@@ -527,8 +521,8 @@ Shared `errors.emailEmpty`, `emailInvalid`, `turnstileFailed`, `turnstileExpired
 | `inbox.asked(t)` | `Asked {t}` |
 | `inbox.note` | `Their note` (for your own sent note: `Your note`) |
 | `inbox.helper` | `If you accept, you'll see their contact details and they'll see yours. Declining is final: they can't ask again.` |
-| `inbox.accept` / `inbox.accepting` | `Accept` / `Accepting…` |
-| `inbox.decline` / `inbox.declining` | `Decline` / `Declining…` |
+| `inbox.accept` / `inbox.accepting` | `Accept request` / `Accepting…` |
+| `inbox.decline` / `inbox.declining` | `Decline request` / `Declining…` |
 | `inbox.waiting` | `Waiting for a reply` |
 | `inbox.connected` / `inbox.youDeclined` / `inbox.theyDeclined` | `Connected` / `You declined` / `They declined` |
 | `inbox.details` / `inbox.sharedOn(d)` | `Their details` / `Shared with you on {d}.` |
@@ -543,12 +537,12 @@ Shared `errors.emailEmpty`, `emailInvalid`, `turnstileFailed`, `turnstileExpired
 | `report.legend` | `Why are you reporting this?` |
 | `report.reasons` | `Pretending to be someone else`, `Harassment or unwanted contact`, `Spam or a scam`, `Under 18`, `Something else` |
 | `report.detailsLabel` | `Anything else we should know? (optional)` |
-| `report.send` / `report.sending` | `Send report` / `Sending…` |
+| `report.send` / `report.sending` / `report.cancel` | `Send report` / `Sending…` / `Don't report` |
 | `report.done` | `Report sent. We'll email you when we've reviewed it.` |
 | `errors.reasonRequired` | `Pick a reason.` |
 | `block.h2(h)` | `Block {h}?` |
 | `block.body` | `Neither of you will see the other again, and you can't contact each other. If you were connected, the contact details stop showing in Toolify. We can't take back anything already copied elsewhere. You can't undo this here.` |
-| `block.confirm` / `block.cancel` | `Block this person` / `Cancel` |
+| `block.confirm` / `block.cancel` | `Block this person` / `Keep them unblocked` |
 | `block.done(h)` | `{h} is blocked.` |
 
 ### Settings
@@ -579,8 +573,8 @@ Shared `errors.emailEmpty`, `emailInvalid`, `turnstileFailed`, `turnstileExpired
 | `reports.count(n)` | `Reports on this account: {n}` |
 | `reports.hide` / `reports.restore` / `reports.ban` / `reports.dismiss` | `Hide post` / `Restore post` / `Ban account` / `Dismiss report` |
 | `reports.handled(m, d)` | `Handled by {m} on {d}` |
-| `reports.hideDialog` | h2 `Hide this post?`, body `It disappears from the finder. The reporter gets an email saying the review is complete.`, buttons `Hide post` and `Cancel` |
-| `reports.banDialog` | h2 `Ban this account?`, body `It is signed out and can't sign in again. The reporter gets an email saying the review is complete.`, buttons `Ban account` and `Cancel` |
+| `reports.hideDialog` | h2 `Hide this post?`, body `It disappears from the finder. The reporter gets an email saying the review is complete.`, buttons `Hide post` and `Keep the post live` |
+| `reports.banDialog` | h2 `Ban this account?`, body `It is signed out and can't sign in again. The reporter gets an email saying the review is complete.`, buttons `Ban account` and `Keep the account` |
 | `reports.empty` | `No open reports.` |
 | `reports.error` | `We couldn't load the reports. Reload the page.` |
 
@@ -638,6 +632,7 @@ Every item here is a default the researcher chose, not an owner answer. Each can
 | R-24 | Handles are two words plus a number (for example "Quiet Heron 482"), assigned at post creation from a fixed, reviewed word list, stable for the life of the post | random, non-identifying, and readable aloud |
 | R-25 | "Joined Spotify" is the clue label (a descriptive use inside a copy value). **Planner: if `check-brand` rejects it, fall back to `Joined` with the hint "Month and year, as Wrapped showed it."** | the label matches Wrapped; brand rules decide |
 | R-26 | Operate pages carry depth through case tiles, hairlines and one static page glow, not art. Only signed-out `/finder` and `/finder/sign-in` carry plates | restrained mode; avoids the "entire page is black" complaint without adding art families to six more routes |
+| R-28 | Revision 1 (checker): (a) dismiss buttons are dialog-specific (`Don't send`, `Don't report`, `Keep them unblocked`, `Keep my post`, `Keep my account`, `Keep the post live`, `Keep the account`), no bare `Cancel`; (b) finder type is four sizes (Headline, Title, Body, Caption) and two weights (400, 600), Label folded into Caption, controls on the Body size; (c) the 12px half-step is dropped from this phase's scale; (d) `Accept request` and `Decline request` replace the bare verbs | checker Dimensions 1, 4 and 5 (blocking) and the non-blocking note; none contradicts D-13, CLAUDE.md or an owner answer, because the finder still uses only shipped V3 tokens |
 | R-27 | Inbox is paged only if it grows past 20 rows per state, with the same `Show the next 20` link | the volume in 1A is small; reuse the feed pattern |
 
 ---
