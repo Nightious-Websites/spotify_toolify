@@ -88,7 +88,7 @@ Plans:
 
 **Requirements:** HOME-01, BRAND-01 (design revamp; no new requirements). **UI hint:** yes.
 **Depends on:** Phase 1
-**Plans:** 9/15 plans executed
+**Plans:** 14/15 plans executed
 
 Plans:
 **Wave 1**
@@ -119,19 +119,19 @@ Plans:
 - [x] 01.2-09-PLAN.md — Wave A fix batch, reviewer re-check, owner live review (blocking)
 
 **Wave 10** *(blocked on Wave 9 completion)*
-- [ ] 01.2-10-PLAN.md — Owner decision on the thin photo pool (blocking), Wave B art research and ev3 crops
+- [x] 01.2-10-PLAN.md — Owner decision on the thin photo pool (blocking), Wave B art research and ev3 crops
 
 **Wave 11** *(blocked on Wave 10 completion)*
-- [ ] 01.2-11-PLAN.md — Plate-page frame and V3 panels; /privacy and /terms with three plates each
+- [x] 01.2-11-PLAN.md — Plate-page frame and V3 panels; /privacy and /terms with three plates each
 
 **Wave 12** *(blocked on Wave 11 completion)*
-- [ ] 01.2-12-PLAN.md — /remove and 404 on glass over their plates; full Wave B suite green
+- [x] 01.2-12-PLAN.md — /remove and 404 on glass over their plates; full Wave B suite green
 
 **Wave 13** *(blocked on Wave 12 completion)*
-- [ ] 01.2-13-PLAN.md — Whole-site gates, Wave B evidence, Wave B reviewer batch (orchestrator)
+- [x] 01.2-13-PLAN.md — Whole-site gates, Wave B evidence, Wave B reviewer batch (orchestrator)
 
 **Wave 14** *(blocked on Wave 13 completion)*
-- [ ] 01.2-14-PLAN.md — Wave B fix batch, re-check, owner review of every route with phase-end shots (blocking)
+- [x] 01.2-14-PLAN.md — Wave B fix batch, re-check, owner review of every route with phase-end shots (blocking)
 
 **Wave 15** *(blocked on Wave 14 completion)*
 - [ ] 01.2-15-PLAN.md — Final prune, og.png re-render, surface briefs, DESIGN.md via documenter, final gates
