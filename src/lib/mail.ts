@@ -11,19 +11,75 @@ export type MailEnv = {
   EMAIL?: unknown;
 };
 
-// Test hook: every message the stub transport "sent". Plan 02 adds the qbox and cf transports.
+// Test hook: every message the stub transport "sent".
 export const stubSent: MailMessage[] = [];
 
-export async function sendMail(msg: MailMessage, env: MailEnv): Promise<{ ok: boolean; transport: string }> {
-  const transport = env.MAIL_PRIMARY;
-  if (transport === 'stub') {
-    // Local only: check-predeploy refuses a deploy config whose primary sender is the stub.
-    console.log(`MAIL_STUB ${JSON.stringify({ kind: msg.kind, to: msg.to, subject: msg.subject, text: msg.text })}`);
-    stubSent.push(msg);
-    return { ok: true, transport };
+// retryable: the other provider may succeed (quota, outage, timeout). final: it would not, or must not be tried
+// (validation, suppressed or opted-out recipient, nothing configured).
+type Outcome = { ok: true } | { ok: false; retryable: boolean; reason: string };
+const sent: Outcome = { ok: true };
+const final = (reason: string): Outcome => ({ ok: false, retryable: false, reason });
+const retry = (reason: string): Outcome => ({ ok: false, retryable: true, reason });
+
+async function qbox(msg: MailMessage, env: MailEnv): Promise<Outcome> {
+  if (!env.QBOX_SEND_TOKEN) return final('mail:transport-unconfigured');
+  try {
+    const res = await fetch('https://delivery.qboxmail.com/v1/send', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${env.QBOX_SEND_TOKEN}`, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        messages: [{ from: env.MAIL_FROM, to: [msg.to], subject: msg.subject, text_body: msg.text, html_body: msg.html, tags: [msg.kind] }],
+      }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (res.status === 202) return sent;
+    const reason = `mail:qbox:${res.status}`;
+    return res.status === 429 || res.status >= 500 ? retry(reason) : final(reason);
+  } catch (e) {
+    return retry(e instanceof Error && e.name === 'TimeoutError' ? 'mail:timeout' : 'mail:network');
   }
-  console.error('mail:transport-unconfigured');
-  return { ok: false, transport };
+}
+
+// Only these codes mean "this provider is out of room or down". Everything else, suppression included, stays final.
+const CF_RETRYABLE = new Set(['E_DAILY_LIMIT_EXCEEDED', 'E_RATE_LIMIT_EXCEEDED', 'E_INTERNAL_SERVER_ERROR', 'E_DELIVERY_FAILED']);
+
+async function cf(msg: MailMessage, env: MailEnv): Promise<Outcome> {
+  const binding = env.EMAIL as { send(m: object): Promise<unknown> } | undefined;
+  if (!binding) return final('mail:transport-unconfigured');
+  try {
+    await binding.send({ from: env.MAIL_FROM, to: msg.to, subject: msg.subject, text: msg.text, html: msg.html });
+    return sent;
+  } catch (e) {
+    const code = (e as { code?: unknown } | null)?.code;
+    if (typeof code !== 'string') return retry('mail:cf:error'); // shortcut: a throw without a code is treated as an outage, not validation
+    return CF_RETRYABLE.has(code) ? retry(`mail:cf:${code}`) : final(`mail:cf:${code}`);
+  }
+}
+
+function stub(msg: MailMessage): Outcome {
+  // Local only: check-predeploy refuses a deploy config whose primary sender is the stub.
+  console.log(`MAIL_STUB ${JSON.stringify({ kind: msg.kind, to: msg.to, subject: msg.subject, text: msg.text })}`);
+  stubSent.push(msg);
+  return sent;
+}
+
+const TRANSPORTS: Record<string, (msg: MailMessage, env: MailEnv) => Outcome | Promise<Outcome>> = { qbox, cf, stub };
+
+async function attempt(name: string, msg: MailMessage, env: MailEnv): Promise<Outcome> {
+  const out = await (TRANSPORTS[name]?.(msg, env) ?? final('mail:transport-unconfigured'));
+  if (!out.ok) console.error(out.reason); // reason code only: never the address, subject or body
+  return out;
+}
+
+// Switching providers is configuration: MAIL_PRIMARY, then MAIL_FALLBACK only after a retryable failure.
+export async function sendMail(msg: MailMessage, env: MailEnv): Promise<{ ok: boolean; transport: string }> {
+  let transport = env.MAIL_PRIMARY;
+  let out = await attempt(transport, msg, env);
+  if (!out.ok && out.retryable && env.MAIL_FALLBACK !== transport) {
+    transport = env.MAIL_FALLBACK;
+    out = await attempt(transport, msg, env);
+  }
+  return { ok: out.ok, transport };
 }
 
 // The last line is the origin-bound OTP line (UI-SPEC): "@host #code".
@@ -32,3 +88,18 @@ export function otpMessage(email: string, code: string): MailMessage {
   const text = [...copy.mail.otp.body(code, minutes), brand.nonAffiliation, '', `@${brand.domain} #${code}`].join('\n');
   return { to: email, subject: copy.mail.otp.subject, text, kind: 'otp' };
 }
+
+// Builders take ids and codes only, never a handle, note, clue or report detail (SAFE-02, FIND-06).
+const notice = (to: string, kind: MailKind, subject: string, body: readonly string[]): MailMessage => ({
+  to,
+  subject,
+  text: [...body, '', brand.nonAffiliation].join('\n'),
+  kind,
+});
+
+export const requestMessage = (to: string) => notice(to, 'request', copy.mail.request.subject, copy.mail.request.body);
+export const reportReviewMessage = (to: string) => notice(to, 'report_review', copy.mail.reportReview.subject, copy.mail.reportReview.body);
+export const dataRequestMessage = (to: string, requestId: string) =>
+  notice(to, 'data_request', copy.mail.dataRequest.subject(requestId), copy.mail.dataRequest.body(requestId));
+export const moderatorAlertMessage = (to: string, reportId: string, reasonCode: string) =>
+  notice(to, 'moderator_alert', copy.mail.moderatorAlert.subject(reportId), copy.mail.moderatorAlert.body(reportId, reasonCode));
