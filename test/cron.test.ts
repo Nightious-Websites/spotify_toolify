@@ -6,7 +6,7 @@ import { tombstoneHash } from '../src/lib/dal/account';
 import { deleteInactive, hardDeleteExpired, purgeEphemera, purgeTombstones } from '../src/lib/dal/lifecycle';
 import { enqueue } from '../src/lib/outbox';
 import { stubSent } from '../src/lib/mail';
-import { bulkPosts, clearBulk, createPost, createUser, truncate } from './helpers/seed';
+import { bulkPosts, createPost, createUser, truncate } from './helpers/seed';
 
 const CRON = '*/5 * * * *';
 const DAILY = '17 3 * * *';
@@ -55,7 +55,7 @@ const DAY = 86_400_000;
 const ago = (days: number, extraMs = 0) => new Date(NOW.getTime() - days * DAY + extraMs).toISOString();
 const count = async (sql: string, ...args: unknown[]) => (await env.DB.prepare(`SELECT count(*) AS n FROM ${sql}`).bind(...args).first<{ n: number }>())!.n;
 
-const reset = () => truncate(env.DB, ['email_outbox', 'card_view', 'rate_counter', 'tombstone', 'account_state', 'session', 'verification', 'post_contacts', 'posts']).then(() => clearBulk(env.DB));
+const reset = () => truncate(env.DB, ['email_outbox', 'card_view', 'rate_counter', 'tombstone', 'account_state', 'session', 'verification', 'post_contacts', 'posts', 'user']);
 beforeEach(reset);
 
 describe('hardDeleteExpired', () => {

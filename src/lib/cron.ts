@@ -1,9 +1,23 @@
+import { deleteInactive, hardDeleteExpired, purgeEphemera, purgeTombstones } from './dal/lifecycle';
+import { drainOutbox } from './outbox';
+
 export type Job = { name: string; run(env: Env, now: Date): Promise<void> };
+
+// A job that returns a row count logs `cron:<name>:<count>` (counts only, never an identifier).
+const counted = (name: string, fn: (env: Env, now: Date) => Promise<number>): Job => ({
+  name,
+  run: async (env, now) => console.log(`cron:${name}:${await fn(env, now)}`),
+});
 
 // Keyed by the cron strings in wrangler.jsonc. Adding a job is a list entry here.
 export const JOBS: Record<string, Job[]> = {
-  '*/5 * * * *': [],
-  '17 3 * * *': [],
+  '*/5 * * * *': [counted('drainOutbox', async (env, now) => (await drainOutbox(env, now)).sent)],
+  '17 3 * * *': [
+    counted('hardDeleteExpired', hardDeleteExpired),
+    counted('purgeTombstones', purgeTombstones),
+    counted('deleteInactive', deleteInactive),
+    counted('purgeEphemera', purgeEphemera),
+  ],
 };
 
 export async function runCron(env: Env, cron: string, now = new Date()): Promise<void> {
