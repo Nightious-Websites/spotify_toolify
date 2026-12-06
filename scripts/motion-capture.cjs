@@ -11,6 +11,8 @@ const B = require('./lib/browser.cjs');
     process.exit(2);
   }
   const W = +Ws || 1440, H = +Hs || 900, red = reduced === '1';
+  const outAbs = path.resolve(out); // only ever wipe a capture dir, never an arbitrary path
+  if (!/[\\/](\.impeccable[\\/]review|tmp)[\\/]/.test(outAbs + '/')) throw new Error(`refusing to clear ${outAbs}: out-dir must be under .impeccable/review/ or /tmp/`);
   fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
   const browser = await B.launch();
   const ctx = await B.context(browser, { viewport: { width: W, height: H }, reducedMotion: red ? 'reduce' : 'no-preference', bypassCSP: true });
