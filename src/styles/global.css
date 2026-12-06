@@ -421,6 +421,39 @@ a:hover {
   background: color-mix(in oklab, var(--spill) 18%, var(--surface-lo));
 }
 
+/* Field (one art crop). Lives here, not in Field.astro: a component stylesheet shared by the home and the legal pages is split into its own
+   render-blocking file, which moved the home's font swap past first paint (a 1e-4 layout shift). The [data-art-family] attribute keeps
+   the specificity the scoped rules had. */
+.field[data-art-family] {
+  position: relative;
+  display: block;
+  /* clip, not hidden: a scroll container would capture the view() timelines of descendants. */
+  overflow: clip;
+  pointer-events: none;
+}
+
+/* Grain on top of the crop, as in the source art, so downscaled crops keep their tooth. */
+.field[data-art-family]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.35;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.no-grain[data-art-family]::after {
+  content: none;
+}
+
+.field[data-art-family] img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: var(--art-pos, 50% 50%);
+}
+
 .ar-4x5 {
   aspect-ratio: 4 / 5;
 }
@@ -1046,6 +1079,10 @@ input[type='checkbox'] {
 
   :focus-visible {
     outline: 2px solid Highlight;
+  }
+
+  .field[data-art-family] {
+    display: none;
   }
 
   .panel,
