@@ -4,14 +4,14 @@ milestone: v1.0
 current_phase: 02
 current_phase_name: Free Audio Twin Finder
 status: executing
-stopped_at: Completed 02-09-PLAN.md
-last_updated: "2026-12-06T23:05:00.429Z"
-state_head: 735d55d16ccad579724ebefbdaf23e3c08eb7d0e
+stopped_at: Completed 02-07-PLAN.md
+last_updated: "2026-12-06T23:14:00.078Z"
+state_head: c14f825a7da9ceaa5051167cca517151121a2f39
 progress:
   total_phases: 6
   completed_phases: 1
   total_plans: 50
-  completed_plans: 38
+  completed_plans: 39
 milestone_name: Toolify launch
 ---
 
@@ -27,7 +27,7 @@ See `.planning/PROJECT.md` for product decisions, `.planning/REQUIREMENTS.md` fo
 ## Current Position
 
 Phase: 02 (Free Audio Twin Finder) â€” EXECUTING
-Plan: 11 of 22
+Plan: 12 of 22
 Status: Ready to execute
 
 ## Next Action
@@ -136,8 +136,8 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 
 ## Session
 
-**Last session:** 2026-12-06T23:05:00.266Z
-**Stopped at:** Completed 02-09-PLAN.md
+**Last session:** 2026-12-06T23:13:59.918Z
+**Stopped at:** Completed 02-07-PLAN.md
 **Resume file:** None
 
 ## Accumulated Context
@@ -190,6 +190,7 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 | Phase 02 P06 | 9 min | 3 tasks | 10 files |
 | Phase 02 P18 | 4 min | 2 tasks | 4 files |
 | Phase 02 P09 | 8 min | 2 tasks | 13 files |
+| Phase 02 P07 | 25 min | 2 tasks | 11 files |
 
 ## Decisions
 
@@ -256,3 +257,7 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 - [Phase 02]: 02-06: compare pre-record copy check against the 01.2 baseline (01.1 is stale for /); retention numbers in legal text come from finder.ts constants; legal-text.ts pinned by LEGAL_SHA256 in rule 9
 - [Phase 02]: 02-18: loadViewer takes a defer callback (waitUntil in middleware) and the ban is read per request; liveWhere alias validated against /^[a-z_]+$/
 - [Phase 02]: 02-09: edit mode is any unexpired post; geoname id sent as a number (02-04 int() rejects long digit strings); delete redirects to /finder?status=postDeleted
+- [Phase 02]: Scoring weights: score = (agrees minus differs) forward plus reverse; city agrees only within one country
+- [Phase 02]: getFeed keys = { cursor: CURSOR_HMAC_KEY }, cursor signature bound to the viewer; filter queries count unless the cursor is valid
+- [Phase 02]: Card quota: a partly admitted page returns the admitted cards; only a fully refused page is the quota state and flags the day
+- [Phase 02]: Artists agree-value shows only shared names; reverse counts are { agrees, comparable, differs, missing }
