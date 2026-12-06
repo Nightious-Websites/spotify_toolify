@@ -1,7 +1,9 @@
 import { CITY_RADIUS_KM, PAGE_SIZE, POOL_CAP } from '../../config/finder';
+import { decodeCursor, encodeCursor } from '../cursor';
 import { toCard, type CardView, type Candidate, type DisplaySide } from '../disclose';
 import { compareRanked, scoreCandidate, type ScoreSide } from '../score';
 import { liveWhere } from './live';
+import { admitCards, admitFilter, flagRepeatOffender } from '../quota';
 import { getOwnPost } from './posts';
 
 // Scoring columns of a side, plus the display columns of the candidate's own side (names it may show when a clue agrees).
@@ -30,20 +32,51 @@ export async function getFinderState(db: D1Database, viewerId: string, now: Date
   return p.live || p.publishesInMinutes > 0 ? 'feed' : 'gate';
 }
 
-export type FeedPage = { cards: CardView[]; nextCursor: string | null; quota: 'ok' | 'cards' | 'filters' };
+export type FeedOpts = { tier?: 'city' | 'country'; mutualOnly?: boolean; cursor?: string };
+export type FeedPage = { cards: CardView[]; nextCursor: string | null; quota: 'ok' | 'cards' | 'filters'; filtersRemaining?: number };
 
-export async function getFeed(db: D1Database, viewerId: string, _opts: object, now: Date, _keys: { cursor: string }): Promise<FeedPage> {
+/** One page of ranked, redacted cards. The page never carries a total, and `keys.cursor` is CURSOR_HMAC_KEY. */
+export async function getFeed(db: D1Database, viewerId: string, opts: FeedOpts, now: Date, keys: { cursor: string }): Promise<FeedPage> {
   const own = await getOwnPost(db, viewerId, now);
   if (!own || own.expired) return { cards: [], nextCursor: null, quota: 'ok' }; // a viewer without a live post never gets data
+
+  // The signature also covers the viewer, so a cursor is only good for the session that was given it.
+  const cursorKey = `${keys.cursor}:${viewerId}`;
+  const pos = opts.cursor ? await decodeCursor(opts.cursor, cursorKey) : null;
+  // A filter request that is not a continuation counts, so a junk cursor cannot dodge the cap.
+  let filters: { filtersRemaining?: number } = {};
+  if ((opts.tier || opts.mutualOnly) && !pos) {
+    const f = await admitFilter(db, viewerId, now);
+    if (!f.ok) return { cards: [], nextCursor: null, quota: 'filters', filtersRemaining: 0 };
+    filters = { filtersRemaining: f.remaining };
+  }
+
   const w = liveWhere('p', viewerId, now);
   const { results } = await db
     .prepare(`SELECT ${POOL_COLS} FROM posts p WHERE ${w.sql} AND (p.own_cc = ? OR p.twin_cc = ?) ORDER BY p.published_at DESC LIMIT ?`)
     .bind(...w.binds, own.twin.cc, own.own.cc, POOL_CAP)
     .all<Row>();
   const ranked = results
-    .map(candidate)
-    .map((c) => ({ c, s: scoreCandidate(own, c, CITY_RADIUS_KM) }))
-    .map(({ c, s }) => ({ c, s, tier: s.tier, score: s.score, publishedAt: c.publishedAt, id: c.id }))
-    .sort(compareRanked);
-  return { cards: ranked.slice(0, PAGE_SIZE).map((r) => toCard(r.s, r.c, own.twin, now)), nextCursor: null, quota: 'ok' };
+    .map((r) => {
+      const c = candidate(r);
+      const s = scoreCandidate(own, c, CITY_RADIUS_KM);
+      return { c, s, tier: s.tier, score: s.score, publishedAt: c.publishedAt, id: c.id };
+    })
+    .filter((r) => (opts.tier === 'city' ? r.tier < 2 : opts.tier === 'country' ? r.tier === 2 : true) && (!opts.mutualOnly || r.tier === 0))
+    .sort(compareRanked)
+    .filter((r) => !pos || compareRanked(r, pos) > 0);
+
+  const page = ranked.slice(0, PAGE_SIZE);
+  const admitted = new Set(await admitCards(db, viewerId, page.map((r) => r.id), now));
+  if (page.length && !admitted.size) {
+    await flagRepeatOffender(db, viewerId, now);
+    return { cards: [], nextCursor: null, quota: 'cards', ...filters };
+  }
+  const last = page.at(-1);
+  return {
+    cards: page.filter((r) => admitted.has(r.id)).map((r) => toCard(r.s, r.c, own.twin, now)),
+    nextCursor: ranked.length > PAGE_SIZE && last ? await encodeCursor({ tier: last.s.tier, score: last.score, publishedAt: last.publishedAt, id: last.id }, cursorKey) : null,
+    quota: 'ok',
+    ...filters,
+  };
 }
