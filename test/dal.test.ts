@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { livePostById, livePreviewWhere, liveWhere } from '../src/lib/dal/live';
+import { loadViewer } from '../src/lib/viewer';
 import { banUser, blockPair, createPost, createUser, truncate } from './helpers/seed';
 
 const NOW = new Date();
@@ -58,5 +59,42 @@ describe('live predicate', () => {
 
   it('rejects an alias that is not a plain identifier', () => {
     expect(() => liveWhere('p; DROP TABLE posts', 'x', NOW)).toThrow();
+  });
+});
+
+describe('loadViewer', () => {
+  const session = (id: string) => ({ user: { id, email: `${id}@example.com`, ageConfirmedAt: null } });
+  const state = (id: string) => env.DB.prepare('SELECT banned_at, last_seen_day FROM account_state WHERE user_id = ?').bind(id).first<{ banned_at: string | null; last_seen_day: string }>();
+  // Collects the deferred write the middleware hands to waitUntil, so a test can await it.
+  const run = async (id: string, today: string) => {
+    const pending: Promise<unknown>[] = [];
+    const v = await loadViewer(env.DB, session(id), today, (p) => pending.push(p));
+    await Promise.all(pending);
+    return { v, writes: pending.length };
+  };
+
+  it('returns null for a banned user', async () => {
+    const id = await newUser();
+    await banUser(env.DB, id);
+    expect((await run(id, '2026-12-06')).v).toBeNull();
+  });
+
+  it('returns null for a signed-out session', async () => {
+    expect((await run('nobody', '2026-12-06')).v).toBeNull();
+  });
+
+  it('writes last_seen_day on the first request of a day and not on the second', async () => {
+    const id = await newUser();
+    await env.DB.prepare('INSERT INTO account_state (user_id, last_seen_day) VALUES (?, ?)').bind(id, '2026-12-05').run();
+    expect((await run(id, '2026-12-06')).writes).toBe(1);
+    expect((await state(id))?.last_seen_day).toBe('2026-12-06');
+    expect((await run(id, '2026-12-06')).writes).toBe(0);
+  });
+
+  it('returns the viewer unchanged for a user without an account_state row and creates the row', async () => {
+    const id = await newUser();
+    const { v } = await run(id, '2026-12-06');
+    expect(v).toEqual({ id, email: `${id}@example.com`, ageConfirmedAt: null });
+    expect(await state(id)).toEqual({ banned_at: null, last_seen_day: '2026-12-06' });
   });
 });
