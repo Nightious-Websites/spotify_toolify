@@ -4,14 +4,14 @@ milestone: v1.0
 current_phase: 02
 current_phase_name: Free Audio Twin Finder
 status: executing
-stopped_at: Completed 02-07-PLAN.md
-last_updated: "2026-12-06T23:14:00.078Z"
-state_head: c14f825a7da9ceaa5051167cca517151121a2f39
+stopped_at: Completed 02-08-PLAN.md
+last_updated: "2026-12-06T23:21:33.381Z"
+state_head: 983767fba7caa0bb62bbc763d7a31c0123b32d0d
 progress:
   total_phases: 6
   completed_phases: 1
   total_plans: 50
-  completed_plans: 39
+  completed_plans: 40
 milestone_name: Toolify launch
 ---
 
@@ -27,7 +27,7 @@ See `.planning/PROJECT.md` for product decisions, `.planning/REQUIREMENTS.md` fo
 ## Current Position
 
 Phase: 02 (Free Audio Twin Finder) â€” EXECUTING
-Plan: 12 of 22
+Plan: 13 of 22
 Status: Ready to execute
 
 ## Next Action
@@ -136,8 +136,8 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 
 ## Session
 
-**Last session:** 2026-12-06T23:13:59.918Z
-**Stopped at:** Completed 02-07-PLAN.md
+**Last session:** 2026-12-06T23:21:33.210Z
+**Stopped at:** Completed 02-08-PLAN.md
 **Resume file:** None
 
 ## Accumulated Context
@@ -191,6 +191,7 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 | Phase 02 P18 | 4 min | 2 tasks | 4 files |
 | Phase 02 P09 | 8 min | 2 tasks | 13 files |
 | Phase 02 P07 | 25 min | 2 tasks | 11 files |
+| Phase 02 P08 | 15 min | 2 tasks | 6 files |
 
 ## Decisions
 
@@ -261,3 +262,5 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 - [Phase 02]: getFeed keys = { cursor: CURSOR_HMAC_KEY }, cursor signature bound to the viewer; filter queries count unless the cursor is valid
 - [Phase 02]: Card quota: a partly admitted page returns the admitted cards; only a fully refused page is the quota state and flags the day
 - [Phase 02]: Artists agree-value shows only shared names; reverse counts are { agrees, comparable, differs, missing }
+- [Phase 02]: 02-08: accept also requires the recipient to hold an unexpired, unhidden post with contacts and a non-banned sender (inside the conditional UPDATE), so an exchange is never one-way
+- [Phase 02]: 02-08: every request refusal about the target is request_unavailable (404); inbox and pendingCount drop banned and blocked people; declined rows are state only
