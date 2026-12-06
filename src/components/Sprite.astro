@@ -1,0 +1,27 @@
+---
+// Shared status sprite (UI-SPEC "Icon library"). Every symbol is a 14px shape that takes the text colour.
+// s-agrees, s-differs and s-missing are byte-identical to the copies in src/pages/index.astro (02-22 swaps the home page onto this component).
+---
+
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <symbol id="s-agrees" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="currentColor"></circle></symbol>
+  <symbol id="s-differs" viewBox="0 0 14 14">
+    <circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.2"></circle>
+    <path d="M7 1.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"></path>
+  </symbol>
+  <symbol id="s-missing" viewBox="0 0 14 14">
+    <circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 2"></circle>
+  </symbol>
+  <symbol id="s-mutual" viewBox="0 0 14 14">
+    <circle cx="4.75" cy="7" r="4.25" fill="currentColor"></circle>
+    <circle cx="9.25" cy="7" r="4.25" fill="currentColor"></circle>
+  </symbol>
+  <symbol id="s-oneway" viewBox="0 0 14 14">
+    <circle cx="3.75" cy="7" r="3.25" fill="currentColor"></circle>
+    <circle cx="10.25" cy="7" r="2.65" fill="none" stroke="currentColor" stroke-width="1.2"></circle>
+  </symbol>
+  <symbol id="s-lock" viewBox="0 0 14 14">
+    <rect x="2.5" y="6.25" width="9" height="6.25" rx="1.25" fill="currentColor"></rect>
+    <path d="M4.5 6.25V4.5a2.5 2.5 0 0 1 5 0v1.75" fill="none" stroke="currentColor" stroke-width="1.3"></path>
+  </symbol>
+</svg>

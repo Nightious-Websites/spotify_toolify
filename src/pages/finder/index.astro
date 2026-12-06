@@ -1,0 +1,141 @@
+---
+// /finder (UI-SPEC section 4): the signed-in feed. The server decides the state and only CardView models reach the template (D-09).
+// The signed-out preview and the gate states are built in 02-22; until then they render only their h1.
+import { env } from 'cloudflare:workers';
+import FinderLayout from '../../layouts/FinderLayout.astro';
+import Sprite from '../../components/Sprite.astro';
+import EvidenceCard from '../../components/finder/EvidenceCard.astro';
+import { brand, copy, routes } from '../../config/site';
+import { getFinderState, getFeed, type FeedPage } from '../../lib/dal/feed';
+import { getOwnPost } from '../../lib/dal/posts';
+import { pendingCount } from '../../lib/dal/connections';
+
+export const prerender = false;
+
+const viewer = Astro.locals.viewer;
+const now = new Date();
+const { feed, gate, preview, post: p } = copy.finder;
+
+// Status text is chosen by key, never echoed from the URL.
+const statusKey = Astro.url.searchParams.get('status');
+const status = statusKey === 'postDeleted' ? p.deleted : statusKey === 'deleted' ? copy.finder.settings.deleted : undefined;
+
+const state = viewer ? await getFinderState(env.DB, viewer.id, now) : null;
+const own = viewer && state === 'feed' ? await getOwnPost(env.DB, viewer.id, now) : null;
+
+let page: FeedPage | null = null;
+let failed = false;
+if (viewer && own) {
+  try {
+    page = await getFeed(env.DB, viewer.id, {}, now, { cursor: env.CURSOR_HMAC_KEY });
+  } catch (e) {
+    console.error('feed load failed', e);
+    failed = true;
+  }
+}
+const pending = viewer ? await pendingCount(env.DB, viewer.id).catch(() => 0) : 0;
+
+const country = (cc: string) => new Intl.DisplayNames('en', { type: 'region' }).of(cc) ?? cc;
+const where = own ? [own.own.cityText, country(own.own.cc)].filter(Boolean).join(', ') : '';
+const days = own ? Math.ceil((Date.parse(own.expiresAt) - now.getTime()) / 86_400_000) : 0;
+
+const h1 = !viewer ? preview.h1 : state === 'expired' ? gate.expiredH1 : state === 'gate' ? gate.h1 : feed.h1;
+const title = state === 'feed' ? feed.title : `${h1} | ${brand.name}`;
+---
+
+<FinderLayout title={title} description={brand.description} path={routes.finder} pending={pending} status={status}>
+  {
+    own ? (
+      <section class="finder-page spill-feed">
+        <Sprite />
+        <div class="container">
+          <header class="finder-head">
+            <h1 id="matches-h1" tabindex="-1">{h1}</h1>
+          </header>
+
+          <div class="tile yours">
+            <span class="label">{feed.yourPost}</span>
+            <span class="where">{feed.yourPostValue(where)}</span>
+            <span class="caption">{feed.expires(days)}</span>
+            <a class="textlink" href={routes.finderPost}>{feed.editPost}</a>
+          </div>
+
+          {own.publishesInMinutes > 0 && <p class="tile note">{feed.pending}</p>}
+
+          {failed && (
+            <div class="tile note">
+              <h2>{feed.error}</h2>
+            </div>
+          )}
+
+          {page && (
+            <ol class="grid">
+              {page.cards.map((card) => (
+                <li>
+                  <EvidenceCard card={card} variant="feed" />
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
+      </section>
+    ) : (
+      <section class="finder-page">
+        <div class="container">
+          <header class="finder-head">
+            <h1 tabindex="-1">{h1}</h1>
+          </header>
+        </div>
+      </section>
+    )
+  }
+</FinderLayout>
+
+<style>
+  .spill-feed {
+    --spill: #5a91c0;
+  }
+
+  .finder-head {
+    margin-block-end: var(--space-lg);
+  }
+
+  .yours {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm) var(--space-lg);
+    margin-block-end: var(--space-lg);
+    overflow-wrap: anywhere;
+  }
+
+  .where {
+    font: 400 var(--fs-body) / 1.5 var(--font-text);
+    color: var(--heading);
+  }
+
+  .note {
+    margin-block-end: var(--space-lg);
+  }
+
+  /* One column at 320px, auto-fill from 22rem; a single card keeps its natural width. */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+    align-items: start;
+    gap: var(--space-md);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .grid > li {
+    min-inline-size: 0;
+  }
+
+  @media (min-width: 48rem) {
+    .grid {
+      gap: var(--space-lg);
+    }
+  }
+</style>

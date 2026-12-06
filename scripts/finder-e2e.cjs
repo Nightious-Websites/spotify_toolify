@@ -2,7 +2,7 @@
 // Rendered harness runner for the finder: one local server, the real OTP sign-in fixture, an axe helper, and every scripts/e2e/*.cjs flow.
 // Local only: wrangler dev with Turnstile test keys, local D1, the stub mail transport. No login, no deploy.
 //   node scripts/finder-e2e.cjs [--base URL] [--only name,name]     (build first: `npx astro build`)
-// A flow file exports `async (t) => {}`; t = { base, logPath, browser, signIn, page, axe, check }. Prints `FLOW OK <name>`, then `FINDER E2E OK`.
+// A flow file exports `async (t) => {}`; t = { base, logPath, browser, persist, signIn, page, axe, check }. Prints `FLOW OK <name>`, then `FINDER E2E OK`.
 const fs = require('node:fs');
 const net = require('node:net');
 const os = require('node:os');
@@ -58,7 +58,7 @@ async function startServer() {
   const child = spawn('npx', args, { cwd: root, detached: true, stdio: ['ignore', out, out] });
   const base = `http://127.0.0.1:${port}`;
   for (let i = 0; i < 90; i++) {
-    if (await fetch(`${base}/`).then((r) => r.ok, () => false)) return { base, logPath, stop: () => (process.kill(-child.pid), fs.rmSync(state, { recursive: true, force: true })) };
+    if (await fetch(`${base}/`).then((r) => r.ok, () => false)) return { base, logPath, persist, stop: () => (process.kill(-child.pid), fs.rmSync(state, { recursive: true, force: true })) };
     await new Promise((r) => setTimeout(r, 1000));
   }
   process.kill(-child.pid);
@@ -101,7 +101,7 @@ async function main() {
     .filter((n) => !only || only.includes(n));
   if (!flows.length) throw new Error(`no flow matched ${only?.join(',') ?? '*'}`);
 
-  const server = arg('base') ? { base: arg('base').replace(/\/$/, ''), logPath: arg('log'), stop() {} } : await startServer();
+  const server = arg('base') ? { base: arg('base').replace(/\/$/, ''), logPath: arg('log'), persist: [], stop() {} } : await startServer();
   if (!server.logPath) throw new Error('--base needs --log FILE (the server log the stub mail transport writes to)');
   const browser = await browserLib.launch();
   const { base, logPath } = server;
@@ -110,6 +110,8 @@ async function main() {
     base,
     logPath,
     browser,
+    // wrangler's --persist-to arguments for the local D1 this server runs on (empty with --base: the default .wrangler/state), for scripts/lib/e2e-seed.cjs.
+    persist: server.persist,
     // The real OTP sign-in; returns the `name=value` session cookie. Each call comes from its own client IP (documentation range
     // 198.51.100.0/24), so the per-IP burst limiter (5 per 60 s) never throttles a harness that signs in many times.
     signIn: async (email) => (await session.signIn({ base, logPath, email, ip: `198.51.100.${++signIns}` })).cookie,
