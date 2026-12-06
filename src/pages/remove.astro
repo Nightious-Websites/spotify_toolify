@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Field from '../components/Field.astro';
 import RemoveForm from '../components/RemoveForm.astro';
 import { brand, copy, routes } from '../config/site';
 
@@ -12,20 +13,60 @@ const { remove } = copy;
   path={routes.remove}
   noindex
 >
-  <section class="container section">
-    <div class="remove stack">
-      <h1>{remove.title}</h1>
-      <p>{remove.intro}</p>
-      <div class="panel">
+  <section class="ch-hero section">
+    <div class="wrap plate-page">
+      <header class="page-head">
+        <h1>{remove.title}</h1>
+        <p>{remove.intro}</p>
+      </header>
+      <figure class="plate plate-a spill-melon header-plate">
+        <Field
+          name="ev-spare"
+          family="melon"
+          grain={false}
+          class="ar-remove-head"
+          load="eager"
+          sizes="(min-width: 64rem) 38rem, 88vw"
+        />
+      </figure>
+      <div class="panel glass-3 spill-melon">
         <RemoveForm />
+      </div>
+      <div class="margins">
+        <figure class="plate plate-b spill-gems margin-left">
+          <Field name="ev3-remove" family="gems" grain={false} class="ar-3x4" sizes="(min-width: 64rem) 22vw, 44vw" />
+        </figure>
+        <figure class="plate plate-c spill-iris margin-right align-end is-swirl">
+          <Field name="ev-tile-d" family="swirl" class="ar-2x1" sizes="(min-width: 64rem) 22vw, 44vw" />
+        </figure>
       </div>
     </div>
   </section>
 </Base>
 
 <style>
-  .remove {
+  /* One class per crop (sampled from the crop, hue outside 125-160). */
+  .spill-melon {
+    --spill: #d68417;
+  }
+
+  .spill-gems {
+    --spill: #83a8c9;
+  }
+
+  .spill-iris {
+    --spill: #4c409f;
+  }
+
+  /* The header crop is 1600x470; the class lands on Field's <picture>, so it cannot be scoped. */
+  .header-plate :global(.ar-remove-head) {
+    aspect-ratio: 1600 / 470;
+  }
+
+  .panel {
+    align-self: start;
+    justify-self: center;
+    inline-size: 100%;
     max-inline-size: var(--panel);
-    gap: var(--space-lg);
   }
 </style>
