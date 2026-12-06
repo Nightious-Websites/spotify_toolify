@@ -9,6 +9,16 @@ const SIDES = ['own', 'twin'] as const;
 const SIDE_FIELDS = ['cc', 'city', 'age', 'sign', 'listens', 'listens_other', 'joined_month', 'joined_year', 'artists', 'genre', 'song'];
 // The optional clues counted by "{n} added" (the joined pair counts once). Same rule as ClueFields.astro.
 const CLUES = ['age', 'sign', 'listens', 'joined_month', 'artists', 'genre', 'song'];
+// Draft (R-09): the location and clue fields only. An explicit allowlist, so contacts, the email and the Turnstile token can never reach storage (T-02-45).
+const DRAFT_KEY = 'toolify:finder:draft:v1';
+const DRAFT_FIELDS = SIDES.flatMap((p) => [...SIDE_FIELDS, 'geoname_id'].map((f) => `${p}_${f}`));
+const dropDraft = () => {
+  try {
+    localStorage.removeItem(DRAFT_KEY);
+  } catch {
+    // storage blocked: there is no draft to drop
+  }
+};
 
 const form = document.querySelector<HTMLFormElement>('form[data-finder-form="post"]');
 if (form) init(form);
@@ -120,6 +130,7 @@ function init(form: HTMLFormElement) {
       setTimeout(() => announce(copy.saved!), 50);
       return;
     }
+    dropDraft();
     form.hidden = true;
     const panel = created!;
     panel.hidden = false;
@@ -131,6 +142,7 @@ function init(form: HTMLFormElement) {
     const n = CLUES.filter((f) => get(`${p}_${f}`)).length + (!get(`${p}_joined_month`) && get(`${p}_joined_year`) ? 1 : 0);
     const caption = form.querySelector<HTMLElement>(`[data-clues-count="${p}"]`);
     if (caption) caption.textContent = n ? copy.cluesAdded!.replace('{n}', String(n)) : '';
+    return n;
   };
   for (const details of form.querySelectorAll<HTMLElement>('details[data-clues]')) {
     const p = details.dataset.clues!;
@@ -155,8 +167,66 @@ function init(form: HTMLFormElement) {
       if (value !== 'confirm') return;
       const reply = await postJson(ENDPOINT, undefined, 'DELETE');
       // 404: the post was already gone (expired or deleted in another tab), which is the state the user asked for.
-      if (reply.body?.ok || reply.status === 404) location.assign(copy.deletedHref!);
-      else announce(copy.postFailed!);
+      if (reply.body?.ok || reply.status === 404) {
+        dropDraft();
+        location.assign(copy.deletedHref!);
+      } else announce(copy.postFailed!);
     },
   });
+
+  if (!edit) initDraft();
+
+  /** Create form only: every change saves the allowlisted fields; a valid draft is restored on load, a malformed one dropped silently. */
+  function initDraft() {
+    const note = form.querySelector<HTMLElement>('[data-draft-restored]')!;
+    const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement | null;
+    const helper = (p: string) => form.querySelector<HTMLElement>(`[data-side="${p}"] [data-city-helper]`)!;
+
+    form.addEventListener('change', () => {
+      const draft: Record<string, string> = {};
+      for (const name of DRAFT_FIELDS) if (get(name)) draft[name] = get(name);
+      try {
+        if (Object.keys(draft).length) localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+        else localStorage.removeItem(DRAFT_KEY);
+      } catch {
+        // storage full or blocked: the form still works without a draft
+      }
+    });
+
+    let saved: unknown = null;
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      saved = raw === null ? null : JSON.parse(raw);
+    } catch {
+      dropDraft();
+    }
+    if (saved === null) return;
+    if (typeof saved !== 'object' || Array.isArray(saved)) return dropDraft();
+
+    let filled = 0;
+    for (const name of DRAFT_FIELDS) {
+      const value = (saved as Record<string, unknown>)[name];
+      const el = field(name);
+      if (typeof value !== 'string' || !value || !el) continue;
+      el.value = value;
+      filled++;
+    }
+    if (!filled) return dropDraft();
+    // Values are set without events, so what cities.ts and the clue caption do on a change is done here.
+    for (const p of SIDES) {
+      if (get(`${p}_cc`)) helper(p).textContent = copy.cityHelper!;
+      if (refreshCount(p)) form.querySelector<HTMLDetailsElement>(`details[data-clues="${p}"]`)!.open = true;
+    }
+    note.hidden = false;
+    note.querySelector('button')!.addEventListener('click', () => {
+      dropDraft();
+      for (const name of DRAFT_FIELDS) field(name)!.value = '';
+      for (const p of SIDES) {
+        refreshCount(p);
+        helper(p).textContent = copy.cityNeedCountry!;
+      }
+      note.hidden = true;
+      field('own_cc')!.focus();
+    });
+  }
 }

@@ -57,6 +57,14 @@ const clientCopy = {
 
       <form class="post" method="post" novalidate data-finder-form="post" data-mode={edit ? 'edit' : 'create'}>
         <ErrorSummary />
+        {
+          !edit && (
+            <div class="draft-note" role="status" data-draft-restored hidden>
+              <p class="caption">{p.draftRestored}</p>
+              <button class="textlink linkbtn" type="button">{p.draftClear}</button>
+            </div>
+          )
+        }
         <div class="cases">
           <fieldset class="panel case">
             <legend class="case-legend">{p.youLegend}</legend>
@@ -87,6 +95,7 @@ const clientCopy = {
             <a class="textlink" href={routes.finder}>{p.back}</a>
             {edit && <button class="btn btn-outline-danger" type="button" data-opens="dlg-delete-post">{p.delete}</button>}
           </div>
+          {!edit && <p class="caption">{p.draftNote}</p>}
         </div>
         <noscript><p>{copy.errors.noscript}</p></noscript>
       </form>
@@ -173,6 +182,28 @@ const clientCopy = {
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-lg);
+  }
+
+  .draft-note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--space-lg);
+  }
+
+  .draft-note[hidden] {
+    display: none;
+  }
+
+  /* A text link that is a button: 48px target from .textlink, underlined like the sign-in page's. */
+  .linkbtn {
+    padding: 0;
+    background: none;
+    border: 0;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+    cursor: pointer;
   }
 
   .created {

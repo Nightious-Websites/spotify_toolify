@@ -21,6 +21,57 @@ async function summary(t, page) {
   await page.click('[data-error-summary] a[href="#post-own-cc"]');
 }
 
+const DRAFT_KEY = 'toolify:finder:draft:v1';
+const draftValue = (page) => page.evaluate((k) => localStorage.getItem(k), DRAFT_KEY);
+const noSideways = (page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+const RESTORED = 'We restored your draft from this device.';
+
+// Draft (R-09): location and clue fields are kept across a reload; contacts never reach storage. Navigates with goto, not reload, so the
+// browser's own form restoration cannot stand in for the draft.
+async function draft(t, page, url) {
+  const notice = '[data-draft-restored]';
+  t.check((await text(page, '.actions > .caption')) === 'We keep a draft of this form on this device until you publish.', 'the static draft caption sits under the actions');
+  t.check(await page.isHidden(notice), 'no restored notice without a draft');
+
+  await page.selectOption('#post-own-cc', 'ES');
+  await page.fill('#post-own-city', 'Mataro');
+  await page.press('#post-own-city', 'Tab'); // blur first: its status line would shift the layout under the click
+  await page.click('details[data-clues="own"] summary');
+  await page.fill('#post-own-genre', 'Dream pop');
+  await page.fill('#post-instagram', 'secret.handle');
+  await page.check('#post-share-email');
+  await page.press('#post-instagram', 'Tab'); // change fires on blur
+  const saved = JSON.parse(await draftValue(page));
+  t.check(saved.own_cc === 'ES' && saved.own_city === 'Mataro' && saved.own_genre === 'Dream pop', 'a change saves the location and clue fields');
+  t.check(!Object.keys(saved).some((k) => /instagram|discord|other$|email|turnstile/.test(k)), `no contact key in the draft, got ${Object.keys(saved)}`);
+  t.check(!(await draftValue(page)).includes('secret.handle'), 'the contact value is nowhere in the stored draft');
+
+  await page.goto(url);
+  t.check((await page.inputValue('#post-own-cc')) === 'ES' && (await page.inputValue('#post-own-city')) === 'Mataro', 'a reload restores country and city');
+  t.check((await page.inputValue('#post-own-genre')) === 'Dream pop', 'a reload restores a clue');
+  t.check(await page.$eval('details[data-clues="own"]', (d) => d.open), 'the clue details open when a clue is restored');
+  t.check((await text(page, '[data-clues-count="own"]')) === '1 added', 'the clue count follows the restored draft');
+  t.check((await text(page, '#post-own-city-helper')) !== 'Choose a country first to see matches.', 'the city helper follows the restored country');
+  t.check((await page.inputValue('#post-instagram')) === '' && !(await page.isChecked('#post-share-email')), 'contacts are never restored');
+  t.check(await page.isVisible(notice), 'the restored notice is shown');
+  t.check((await text(page, `${notice} .caption`)) === RESTORED, 'the notice reads as the deck says');
+
+  // Clear draft empties the form, drops the key and puts focus on the first field.
+  await page.click(`${notice} button`);
+  t.check((await draftValue(page)) === null, 'Clear draft removes the key');
+  t.check((await page.inputValue('#post-own-cc')) === '' && (await page.inputValue('#post-own-city')) === '' && (await page.inputValue('#post-own-genre')) === '', 'Clear draft empties the fields');
+  t.check(await page.isHidden(notice), 'Clear draft hides the notice');
+  t.check(await focused(page, '#post-own-cc'), 'focus moves to the first field after Clear draft');
+
+  // A malformed value is removed silently and the form loads empty.
+  for (const bad of ['{nope', '[1,2]', '"text"']) {
+    await page.evaluate(([k, v]) => localStorage.setItem(k, v), [DRAFT_KEY, bad]);
+    await page.goto(url);
+    t.check((await draftValue(page)) === null, `a malformed draft ${bad} is removed`);
+    t.check((await page.inputValue('#post-own-cc')) === '' && (await page.isHidden(notice)), `a malformed draft ${bad} loads an empty form with no notice`);
+  }
+}
+
 async function typeahead(t, page, copy) {
   let requests = 0;
   page.on('request', (r) => r.url().includes('/api/finder/cities') && requests++);
@@ -95,13 +146,18 @@ module.exports = async (t) => {
   t.check((await page.locator('[data-turnstile]').count()) === 1, 'create mode has the Turnstile slot');
   await t.axe(page, 'editor create');
 
+  await draft(t, page, `${t.base}/finder/post`);
   await summary(t, page);
   await typeahead(t, page, copy);
 
   await page.check('#post-share-email');
+  await page.press('#post-share-email', 'Tab');
+  const mid = JSON.parse(await draftValue(page));
+  t.check(mid.own_cc === 'ES' && !('share_email' in mid) && !('instagram' in mid), 'the draft before publish holds location only');
   await turnstileReady(page);
   await page.click('[data-submit]');
   await page.waitForSelector('[data-created]:not([hidden])', { timeout: 15000 });
+  t.check((await draftValue(page)) === null, 'publishing clears the draft');
   t.check(await focused(page, '[data-created] h2'), 'focus moves to the success heading');
   t.check((await text(page, '[data-created] h2')) === 'Your post is on its way.', 'the success heading is shown');
   t.check(await page.isHidden('form[data-finder-form="post"]'), 'the form body is replaced by the success panel');
