@@ -1181,12 +1181,12 @@ const stepPlates = [
         /* Every centre moves down only (away from the deck, CTA and note), colours unchanged. The from state is the rest centres above. */
         @keyframes field-breathe {
           to {
-            --hf-x1: 30%;
-            --hf-y1: 79%;
-            --hf-x2: 62%;
-            --hf-y2: 75%;
-            --hf-x3: 56%;
-            --hf-y3: 92%;
+            --hf-x1: 36%;
+            --hf-y1: 83%;
+            --hf-x2: 58%;
+            --hf-y2: 80%;
+            --hf-x3: 62%;
+            --hf-y3: 96%;
           }
         }
 
@@ -1198,11 +1198,13 @@ const stepPlates = [
           animation-range: normal, 0px 90vh;
         }
 
-        /* Hero side plates lag the page a little as it scrolls away (depth). The plate box moves, never the cover, the h1 or any
-           image: a translated image at scale 1 would bare the frame colour at its edge. At rest (scroll 0) both sit exactly where they were. */
+        /* Hero exit, scroll-linked over the first viewport and at rest at scroll 0. The side plates lag and fan outward with a small tilt (the
+           plate box moves, never the cover, the h1 or any image: a translated image at scale 1 would bare the frame colour at its edge).
+           The deck, the actions and the note rise ahead of the page at different rates and soften. The cover, the h1 and .plate-centre stay still. */
         @keyframes strip-lag {
           to {
-            translate: 0 var(--lag);
+            translate: var(--fan) var(--lag);
+            rotate: var(--tilt);
           }
         }
 
@@ -1214,11 +1216,79 @@ const stepPlates = [
         }
 
         .plate-left {
-          --lag: 5rem;
+          --lag: 6rem;
+          --fan: -3rem;
+          --tilt: -3deg;
         }
 
         .plate-right {
-          --lag: 3rem;
+          --lag: 4rem;
+          --fan: 3rem;
+          --tilt: 3deg;
+        }
+
+        @keyframes hero-exit {
+          to {
+            opacity: 0.15;
+            translate: 0 var(--up);
+          }
+        }
+
+        .ch-hero .deck,
+        .ch-hero .actions,
+        .ch-hero .note {
+          animation: hero-exit linear both;
+          animation-timeline: scroll(root);
+          animation-range: 0px 55vh;
+        }
+
+        .ch-hero .deck {
+          --up: -3rem;
+        }
+
+        .ch-hero .actions {
+          --up: -5rem;
+        }
+
+        .ch-hero .note {
+          --up: -7rem;
+        }
+
+        /* Section entrances: each opener heading (and the closing deck) rises in and unmasks while it crosses the lower half of the screen,
+           finishing around the middle (cover 45%), a little differently per section. Text elements only, never a section or a surface. */
+        @keyframes enter {
+          from {
+            opacity: 0;
+            translate: var(--ex, 0) var(--ey, 2.75rem);
+            scale: var(--es, 1);
+          }
+        }
+
+        .opener h2,
+        .ch-next .deck {
+          animation: enter linear both;
+          animation-timeline: view();
+          animation-range: entry 0% cover 45%;
+        }
+
+        .ch-fine .opener h2 {
+          --ex: -2.5rem;
+          --ey: 1.5rem;
+        }
+
+        .ch-exhibit .opener h2 {
+          --ey: 3.5rem;
+          animation-range: entry 0% cover 50%;
+        }
+
+        .ch-next .opener h2 {
+          --ey: 2.5rem;
+          --es: 0.92;
+        }
+
+        .ch-next .deck {
+          --ey: 2rem;
+          animation-range: entry 8% cover 52%;
         }
 
         /* Swirl crops pan, swell and shift hue slightly inside their clipped frames. The pan is linear so the swirl keeps moving while the
@@ -1250,20 +1320,6 @@ const stepPlates = [
 
           to {
             scale: 1.18;
-          }
-        }
-
-          50% {
-            translate: 0 0;
-            scale: 1;
-            filter: hue-rotate(0deg);
-            animation-timing-function: cubic-bezier(0.42, 0, 1, 1);
-          }
-
-          to {
-            translate: 7% -5%;
-            scale: 1.18;
-            filter: hue-rotate(8deg);
           }
         }
 
@@ -1321,31 +1377,135 @@ const stepPlates = [
         .ch-next > :global(picture.field.band img) {
           animation: band-rise linear both;
           animation-timeline: view();
-          animation-range: cover 25% cover 100%;
+          animation-range: cover 0% cover 55%;
         }
 
-        /* Step and bento plates settle in (scale 1 or below: the stripes gate reads their image rects with motion on). The range runs on
-           into cover so the settle is still visible once the plate is on screen. */
-        @keyframes settle {
+        /* The three steps rise in a stagger (children of the case panel; no surface inside a step), finishing around the middle of the screen.
+           From 60rem each plate image also pans inside its frame: the stripes gate reads plate image rects at 320 and 390, where a plate
+           image must not scale past 1. */
+        @keyframes step-rise {
           from {
-            translate: 0 1.25rem;
-            scale: 0.975;
+            opacity: 0;
+            translate: 0 4rem;
           }
         }
 
-        .step > .plate,
-        .run > .plate {
-          animation: settle cubic-bezier(0, 0, 0.58, 1) both;
+        .step {
+          animation: step-rise linear both;
           animation-timeline: view();
-          animation-range: entry 20% cover 40%;
+          animation-range: entry 0% cover 38%;
         }
 
-        /* Each story-card number rises into place on its own timeline, finishing while the number is on screen. The card box never moves;
-           0.75rem is under the figure's 16px bottom margin and the scale shrinks, so the start pose never overlaps the line or the swirl. */
+        .step:nth-child(2) {
+          animation-range: entry 4% cover 42%;
+        }
+
+        .step:nth-child(3) {
+          animation-range: entry 8% cover 46%;
+        }
+
+        @keyframes plate-pan {
+          from {
+            translate: 0 -5%;
+            scale: 1.12;
+          }
+
+          to {
+            translate: 0 5%;
+            scale: 1.12;
+          }
+        }
+
+        @media (min-width: 60rem) {
+          .step > .plate :global(picture.field img),
+          .run > .plate :global(picture.field img) {
+            animation: plate-pan linear both;
+            animation-timeline: view();
+          }
+        }
+
+        /* Bento plates and the exhibit plate settle in (scale 1 or below), done around the middle of the screen. */
+        @keyframes settle {
+          from {
+            translate: 0 3rem;
+            scale: 0.96;
+          }
+        }
+
+        .run > .plate,
+        .exhibit-plate {
+          animation: settle cubic-bezier(0, 0, 0.58, 1) both;
+          animation-timeline: view();
+          animation-range: entry 5% cover 45%;
+        }
+
+        /* Bento tile contents rise in tile order (children only: a tile is a surface, so it never takes opacity or a filter). The meter
+           reads on its own timeline, its four pip swatches fill from the inline start like Wrapped bars. */
+        .r-meter {
+          view-timeline: --meter block;
+        }
+
+        .r-meter .meter-top,
+        .r-meter .score,
+        .r-meter .pips,
+        .r-meter .hint,
+        .r-meter .chips {
+          --ey: 2rem;
+          animation: enter linear both;
+          animation-timeline: --meter;
+        }
+
+        .r-meter .meter-top {
+          animation-range: entry 8% cover 24%;
+        }
+
+        .r-meter .score {
+          animation-range: entry 14% cover 30%;
+        }
+
+        .r-meter .pips {
+          animation-range: entry 20% cover 36%;
+        }
+
+        .r-meter .hint {
+          animation-range: entry 26% cover 40%;
+        }
+
+        .r-meter .chips {
+          animation-range: entry 32% cover 46%;
+        }
+
+        @keyframes pip-fill {
+          from {
+            scale: 0 1;
+          }
+        }
+
+        .pip::before {
+          transform-origin: left center;
+          animation: pip-fill linear both;
+          animation-timeline: --meter;
+          animation-range: entry 26% cover 38%;
+        }
+
+        .pip:nth-child(2)::before {
+          animation-range: entry 30% cover 42%;
+        }
+
+        .pip:nth-child(3)::before {
+          animation-range: entry 34% cover 46%;
+        }
+
+        .pip:nth-child(4)::before {
+          animation-range: entry 38% cover 50%;
+        }
+
+        /* Each story-card number rises into place, later and further than before, and its lines follow. The card box never moves. */
         @keyframes fig-rise {
           from {
-            translate: 0 0.75rem;
-            scale: 0.94;
+            opacity: 0;
+            translate: 0 1.75rem;
+            scale: 0.82;
           }
         }
 
@@ -1353,7 +1513,57 @@ const stepPlates = [
           transform-origin: left bottom;
           animation: fig-rise cubic-bezier(0, 0, 0.58, 1) both;
           animation-timeline: view();
-          animation-range: entry 0% cover 35%;
+          animation-range: entry 10% cover 45%;
+        }
+
+        .card > .line,
+        .card > .lines,
+        .card .in > .line {
+          --ey: 1.75rem;
+          animation: enter linear both;
+          animation-timeline: view();
+          animation-range: entry 15% cover 50%;
+        }
+
+        .r-quote blockquote {
+          --ey: 3rem;
+          animation: enter linear both;
+          animation-timeline: view();
+          animation-range: entry 0% cover 45%;
+        }
+
+        .r-quote figcaption {
+          --ey: 1.5rem;
+          animation: enter linear both;
+          animation-timeline: view();
+          animation-range: entry 10% cover 52%;
+        }
+
+        /* The signup form's children rise into the glass panel as it enters: translate only, so the fields stay readable and usable at
+           every step. The panel itself (the glass, its backdrop and its ancestors) never animates. */
+        @keyframes form-rise {
+          from {
+            translate: 0 3rem;
+          }
+        }
+
+        .signup-panel {
+          view-timeline: --panel block;
+        }
+
+        .signup-panel :global([data-form-body] > .field),
+        .signup-panel :global([data-form-body] > .btn) {
+          animation: form-rise linear both;
+          animation-timeline: --panel;
+          animation-range: entry 0% cover 28%;
+        }
+
+        .signup-panel :global([data-form-body] > .field:nth-child(2)) {
+          animation-range: entry 8% cover 36%;
+        }
+
+        .signup-panel :global([data-form-body] > .btn) {
+          animation-range: entry 16% cover 44%;
         }
 
         @keyframes print-row {
