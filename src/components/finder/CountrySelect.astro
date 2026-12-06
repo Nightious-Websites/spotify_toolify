@@ -1,0 +1,27 @@
+---
+// Country field (UI-SPEC section 5): a server-rendered <select>, first option disabled, values are ISO alpha-2, labels from Intl.DisplayNames
+// (countryName) sorted with Intl.Collator. Control styles are shared by every select in the form and live in post.astro.
+import { COUNTRIES, countryName } from '../../config/countries';
+import { copy } from '../../config/site';
+
+interface Props {
+  side: 'own' | 'twin';
+  value?: string | null;
+}
+
+const { side, value } = Astro.props;
+const id = `post-${side}-cc`;
+const collator = new Intl.Collator('en');
+const options = COUNTRIES.map((c) => ({ cc: c.cc, label: countryName(c.cc) })).sort((a, b) => collator.compare(a.label, b.label));
+---
+
+<div class="field">
+  <label for={id}>{copy.finder.post.countryLabel}</label>
+  <span class="sel">
+    <select id={id} name={`${side}_cc`} autocomplete="off" aria-invalid="false" required>
+      <option value="" disabled selected={!value}>{copy.finder.post.countryPlaceholder}</option>
+      {options.map((o) => <option value={o.cc} selected={o.cc === value}>{o.label}</option>)}
+    </select>
+  </span>
+  <p id={`${id}-error`} data-error-for={`${side}_cc`}></p>
+</div>

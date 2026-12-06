@@ -1,0 +1,268 @@
+---
+// /finder/post (UI-SPEC section 5): one editor for create, edit and renewal. A live (unexpired) post is edited; none, or an expired one, is
+// written again. Behaviour: src/scripts/finder/editor.ts. The server (02-04) is authoritative; the client checks are a convenience.
+import { env } from 'cloudflare:workers';
+import FinderLayout from '../../layouts/FinderLayout.astro';
+import TurnstileField from '../../components/TurnstileField.astro';
+import ConfirmDialog from '../../components/finder/ConfirmDialog.astro';
+import CityField from '../../components/finder/CityField.astro';
+import ClueFields from '../../components/finder/ClueFields.astro';
+import ContactFields from '../../components/finder/ContactFields.astro';
+import CountrySelect from '../../components/finder/CountrySelect.astro';
+import ErrorSummary from '../../components/finder/ErrorSummary.astro';
+import { brand, copy, routes } from '../../config/site';
+import { getOwnPost } from '../../lib/dal/posts';
+
+export const prerender = false;
+
+const viewer = Astro.locals.viewer;
+if (!viewer) return Astro.redirect(`${routes.signIn}?next=%2Ffinder%2Fpost`, 302);
+
+// An expired post is renewed, so the page is the create form again; the server deletes the old row in the same batch as the insert.
+const existing = await getOwnPost(env.DB, viewer.id, new Date());
+const post = existing && !existing.expired ? existing : null;
+const edit = post !== null;
+
+const { post: p, errors } = copy.finder;
+const expires = post ? new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(post.expiresAt)) : '';
+// alreadyPosted is a string with one link; the client rebuilds it from its three parts.
+const [alreadyPre, alreadyLink, alreadyPost] = errors.alreadyPosted as [string, { text: string }, string];
+const clientCopy = {
+  cityHelper: p.cityHelper,
+  cityNeedCountry: p.cityNeedCountry,
+  cityMatched: p.cityMatched,
+  cityFree: p.cityFree,
+  citySuggestFail: p.citySuggestFail,
+  cluesAdded: p.cluesAdded(0).replace('0', '{n}'),
+  publishing: p.publishing,
+  saving: p.saving,
+  saved: p.saved,
+  postFailed: errors.postFailed,
+  alreadyPre,
+  alreadyLink: alreadyLink.text,
+  alreadyPost,
+  alreadyHref: routes.finderPost,
+  deletedHref: `${routes.finder}?status=postDeleted`,
+};
+---
+
+<FinderLayout title={edit ? `${p.editH1} | ${brand.name}` : p.createTitle} description={brand.description} path={routes.finderPost} clientCopy={clientCopy}>
+  <section class="finder-page spill-copper">
+    <div class="container">
+      <header class="finder-head">
+        <h1>{edit ? p.editH1 : p.createH1}</h1>
+        <p>{p.intro}</p>
+        {edit ? <p class="caption">{p.expires(expires)}</p> : <p class="caption">{p.publishNote}</p>}
+      </header>
+
+      <form class="post" method="post" novalidate data-finder-form="post" data-mode={edit ? 'edit' : 'create'}>
+        <ErrorSummary />
+        <div class="cases">
+          <fieldset class="panel case">
+            <legend class="case-legend">{p.youLegend}</legend>
+            <div class="stack">
+              <CountrySelect side="own" value={post?.own.cc} />
+              <CityField side="own" data={post?.own} credit />
+              <ClueFields side="own" data={post?.own} />
+            </div>
+          </fieldset>
+
+          <fieldset class="panel case">
+            <legend class="case-legend">{p.twinLegend}</legend>
+            <div class="stack">
+              <CountrySelect side="twin" value={post?.twin.cc} />
+              <CityField side="twin" data={post?.twin} />
+              <ClueFields side="twin" data={post?.twin} />
+            </div>
+          </fieldset>
+
+          <ContactFields email={viewer.email} data={post?.contacts} />
+        </div>
+
+        <div class="actions">
+          <div role="alert" tabindex="-1" data-alert></div>
+          <button class="btn btn-primary" type="submit" data-submit>{edit ? p.save : p.publish}</button>
+          {!edit && <TurnstileField />}
+          <div class="links">
+            <a class="textlink" href={routes.finder}>{p.back}</a>
+            {edit && <button class="btn btn-outline-danger" type="button" data-opens="dlg-delete-post">{p.delete}</button>}
+          </div>
+        </div>
+        <noscript><p>{copy.errors.noscript}</p></noscript>
+      </form>
+
+      {
+        !edit && (
+          <div class="panel finder-case created" data-created hidden>
+            <h2 tabindex="-1">{p.createdHeading}</h2>
+            <p>{p.createdBody}</p>
+            <a class="btn btn-primary" href={routes.finder}>{p.createdCta}</a>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  {edit && <ConfirmDialog id="dlg-delete-post" title={p.deleteDialog.h2} body={p.deleteDialog.body} confirmLabel={p.deleteDialog.confirm} dismissLabel={p.deleteDialog.cancel} danger />}
+</FinderLayout>
+
+<script>
+  import '../../scripts/finder/editor.ts';
+</script>
+
+<style>
+  .spill-copper {
+    --spill: #c98a5c;
+  }
+
+  .finder-head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    max-inline-size: 44rem;
+    margin-block-end: var(--space-lg);
+  }
+
+  .post {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+  }
+
+  /* An author display beats the UA [hidden] rule; the editor hides the form once the success panel shows. */
+  .post[hidden] {
+    display: none;
+  }
+
+  /* One column below 60rem; two case panels side by side from 60rem, the contact panel full width beneath. */
+  .cases {
+    display: grid;
+    gap: var(--space-lg);
+    align-items: start;
+  }
+
+  @media (min-width: 60rem) {
+    .cases {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .cases > :global(#post-contact) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-lg);
+    max-inline-size: 36rem;
+  }
+
+  /* Alerts stay in the tree (inserts are announced) but take no gap while empty. */
+  .actions > [role='alert']:empty {
+    margin-block-end: calc(-1 * var(--space-lg));
+  }
+
+  .actions > :global(.turnstile-slot) {
+    align-self: stretch;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-lg);
+  }
+
+  .created {
+    max-inline-size: var(--panel);
+  }
+
+  /* .finder-case sets display, which would override [hidden]. */
+  .created[hidden] {
+    display: none;
+  }
+
+  /* Shared control styles for every field in the editor; the components are markup only. */
+  .case {
+    min-inline-size: 0;
+    margin: 0;
+  }
+
+  /* The legend floats so it sits inside the panel as a heading instead of straddling the border. */
+  .post :global(.case-legend) {
+    float: inline-start;
+    inline-size: 100%;
+    margin-block-end: var(--space-md);
+    padding: 0;
+    color: var(--heading);
+    font: 400 clamp(1.5rem, 1rem + 1.4vw, 2.25rem) / 1 var(--font-display);
+    text-transform: uppercase;
+  }
+
+  .post :global(.stack) {
+    clear: both;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+  }
+
+  .post :global(select) {
+    appearance: none;
+    display: block;
+    inline-size: 100%;
+    min-block-size: 3rem;
+    margin-block-start: var(--space-sm);
+    padding: var(--space-sm) calc(var(--space-lg) + 1.5rem) var(--space-sm) var(--space-lg);
+    background: rgb(8 8 11 / 0.85);
+    color: var(--heading);
+    border: 2px solid var(--control-border);
+    border-radius: var(--radius-pill);
+    font: 600 var(--fs-body) / 1.5 var(--font-ui);
+  }
+
+  .post :global(select[aria-invalid='true']) {
+    border-color: var(--danger);
+  }
+
+  /* Chevron from a mask so it follows the text colour (and forced colours); it never takes a click. */
+  .post :global(.sel) {
+    position: relative;
+    display: block;
+  }
+
+  .post :global(.sel)::after {
+    content: '';
+    position: absolute;
+    inset-block-start: calc(var(--space-sm) + 1.5rem - 10px);
+    inset-inline-end: var(--space-lg);
+    inline-size: 20px;
+    block-size: 20px;
+    background: var(--heading);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E") center / 20px no-repeat;
+    pointer-events: none;
+  }
+
+  /* Text controls in the editor take the Body size (UI-SPEC typography: controls sit on the Body size). */
+  .post :global(input:not([type='checkbox'])) {
+    font: 600 var(--fs-body) / 1.5 var(--font-ui);
+  }
+
+  .post :global(label) {
+    font-size: var(--fs-body);
+  }
+
+  @media (scripting: none) {
+    .post .cases,
+    .post .actions {
+      display: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .post :global(.sel)::after {
+      background: CanvasText;
+    }
+  }
+</style>

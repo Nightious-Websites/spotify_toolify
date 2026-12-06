@@ -9,11 +9,11 @@ let cached: Copy | null = null;
 export const readCopy = (): Copy =>
   (cached ??= JSON.parse(document.querySelector('[data-finder-copy]')?.textContent ?? '{}') as Copy);
 
-/** POST JSON, same origin. A network failure is `{ status: 0, body: { code: 'network' } }`; a 401 sends the browser to sign in. */
-export async function postJson(url: string, body: unknown): Promise<Reply> {
+/** POST (or PUT, DELETE) JSON, same origin. A network failure is `{ status: 0, body: { code: 'network' } }`; a 401 sends the browser to sign in. */
+export async function postJson(url: string, body: unknown, method: 'POST' | 'PUT' | 'DELETE' = 'POST'): Promise<Reply> {
   try {
     const res = await fetch(url, {
-      method: 'POST',
+      method,
       headers: { 'content-type': 'application/json' },
       credentials: 'same-origin',
       body: JSON.stringify(body),
@@ -116,4 +116,53 @@ export function errorSummary(form: HTMLElement, errors: Record<string, string>):
 export function announce(message: string): void {
   const el = document.querySelector<HTMLElement>('[data-finder-status]');
   if (el) el.textContent = message;
+}
+
+type TurnstileApi = { render(el: HTMLElement, options: Record<string, unknown>): string; reset(id?: string): void };
+
+/**
+ * Renders the interaction-only Turnstile widget into `slot` (explicit render, so it waits for api.js).
+ * `take()` resolves with a token, or null after 12 s or on a widget error; `reset()` discards the single-use token and mints the next.
+ */
+export function mountTurnstile(slot: HTMLElement): { take(): Promise<string | null>; reset(): void } {
+  const api = () => (window as unknown as { turnstile?: TurnstileApi }).turnstile;
+  let token: string | null = null;
+  let waiter: ((t: string | null) => void) | null = null;
+  let id: string | undefined;
+  const settle = (t: string | null) => {
+    token = t;
+    waiter?.(t);
+    waiter = null;
+  };
+  const reset = () => {
+    token = null;
+    if (id !== undefined) api()?.reset(id);
+  };
+  const render = () => {
+    const ts = api();
+    if (!ts || id !== undefined) return;
+    id = ts.render(slot, {
+      sitekey: slot.dataset.sitekey,
+      theme: 'dark',
+      size: slot.clientWidth >= 300 ? 'flexible' : 'compact',
+      appearance: 'interaction-only',
+      callback: settle,
+      'error-callback': () => settle(null),
+      // shortcut: an expired or timed-out token is replaced silently; take() reports a missing token.
+      'expired-callback': reset,
+      'timeout-callback': reset,
+    });
+  };
+  if (api()) render();
+  else window.addEventListener('load', render, { once: true });
+  return {
+    reset,
+    take: () =>
+      token
+        ? Promise.resolve(token)
+        : new Promise<string | null>((resolve) => {
+            waiter = resolve;
+            setTimeout(() => waiter === resolve && ((waiter = null), resolve(null)), 12000);
+          }),
+  };
 }

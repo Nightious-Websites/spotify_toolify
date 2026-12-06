@@ -1,0 +1,52 @@
+---
+// City field (UI-SPEC section 5, D-11): a text input with a native <datalist>, the hidden GeoNames id, a helper, a status line read out on
+// blur, and (first field of the page only) the GeoNames credit. Behaviour: src/scripts/finder/cities.ts.
+import { FIELD_MAX } from '../../lib/post-input';
+import type { Side } from '../../lib/post-input';
+import { copy } from '../../config/site';
+
+interface Props {
+  side: 'own' | 'twin';
+  data?: Side | null;
+  credit?: boolean;
+}
+
+const { side, data, credit = false } = Astro.props;
+const { post } = copy.finder;
+const id = `post-${side}-city`;
+---
+
+<div class="field" data-city-field data-side={side}>
+  <label for={id}>{post.cityLabel}</label>
+  <input
+    id={id}
+    name={`${side}_city`}
+    type="text"
+    list={`cities-${side}`}
+    autocomplete="off"
+    autocapitalize="words"
+    spellcheck="false"
+    enterkeyhint="next"
+    maxlength={FIELD_MAX.city}
+    value={data?.cityText ?? ''}
+    aria-invalid="false"
+    aria-describedby={`${id}-helper`}
+    required
+  />
+  <input type="hidden" name={`${side}_geoname_id`} value={data?.geonameId ?? ''} />
+  <datalist id={`cities-${side}`}></datalist>
+  <p id={`${id}-helper`} class="caption" data-city-helper>{data?.cc ? post.cityHelper : post.cityNeedCountry}</p>
+  <p class="caption" role="status" data-city-status></p>
+  <p id={`${id}-error`} data-error-for={`${side}_city`}></p>
+  {
+    credit && (
+      <p class="caption">
+        {post.cityCredit.map((s) => (typeof s === 'string' ? s : <a href={s.href} rel="noopener">{s.text}</a>))}
+      </p>
+    )
+  }
+</div>
+
+<script>
+  import '../../scripts/finder/cities.ts';
+</script>

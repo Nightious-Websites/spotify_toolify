@@ -542,6 +542,7 @@ export const copy = {
       listensOther: 'Write what you meant by Other, or choose another option.',
       contactNone: 'Add at least one way to reach you.',
       tooLong: "That's too long. Shorten it and try again.",
+      contactInvalid: "That doesn't look right. Check it and try again.",
       postFailed: "Your post didn't go through. Nothing was lost. Try again in a minute.",
       alreadyPosted: [
         'You already have a post this season. ',

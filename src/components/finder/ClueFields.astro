@@ -1,0 +1,177 @@
+---
+// Optional clues for one side (UI-SPEC section 5): a <details> labelled "More clues, optional", open on edit when any value exists,
+// with the "{n} added" caption (kept current by editor.ts). Values come from the server on edit; nothing is prefilled by script.
+import { FIELD_MAX, LISTENS, SIGNS } from '../../lib/post-input';
+import type { Side } from '../../lib/post-input';
+import { copy } from '../../config/site';
+
+interface Props {
+  side: 'own' | 'twin';
+  data?: Side | null;
+}
+
+const { side, data } = Astro.props;
+const { post } = copy.finder;
+const id = (f: string) => `post-${side}-${f}`;
+const name = (f: string) => `${side}_${f}`;
+
+const LISTEN_LABEL: Record<string, string> = {
+  late_night: post.listens.options.lateNight,
+  early_morning: post.listens.options.earlyMorning,
+  daytime: post.listens.options.daytime,
+  evening: post.listens.options.evening,
+  other: post.listens.options.other,
+};
+const month = new Intl.DateTimeFormat('en', { month: 'long', timeZone: 'UTC' });
+const months = Array.from({ length: 12 }, (_, i) => ({ n: i + 1, label: month.format(Date.UTC(2000, i, 1)) }));
+const thisYear = new Date().getUTCFullYear();
+const years = Array.from({ length: thisYear - 2007 }, (_, i) => thisYear - i);
+
+// How many of the optional clues carry a value (the joined pair counts once). The same rule runs in editor.ts.
+const added = data
+  ? [data.age, data.sign, data.listens, data.joinedMonth ?? data.joinedYear, data.artists?.length ? 1 : null, data.genre, data.song].filter(
+      (v) => v !== null && v !== undefined && v !== '',
+    ).length
+  : 0;
+---
+
+<details class="clues" data-clues={side} open={added > 0}>
+  <summary>
+    {post.moreClues}
+    <span class="caption" data-clues-count={side}>{added ? post.cluesAdded(added) : ''}</span>
+  </summary>
+
+  <div class="stack">
+    <div class="field">
+      <label for={id('age')}>{post.age.label}</label>
+      <input id={id('age')} name={name('age')} type="text" inputmode="numeric" pattern="\d{2}" maxlength="2" autocomplete="off" value={data?.age ?? ''} aria-invalid="false" aria-describedby={`${id('age')}-hint`} />
+      <p id={`${id('age')}-hint`} class="caption">{post.age.hint}</p>
+      <p id={`${id('age')}-error`} data-error-for={name('age')}></p>
+    </div>
+
+    <div class="field">
+      <label for={id('sign')}>{post.sign.label}</label>
+      <span class="sel">
+        <select id={id('sign')} name={name('sign')} autocomplete="off">
+          <option value="">{post.skip}</option>
+          {SIGNS.map((s, i) => <option value={s} selected={data?.sign === s}>{post.sign.options[i]}</option>)}
+        </select>
+      </span>
+    </div>
+
+    <div class="field listens">
+      <label for={id('listens')}>{post.listens.label}</label>
+      <span class="sel">
+        <select id={id('listens')} name={name('listens')} autocomplete="off">
+          <option value="">{post.skip}</option>
+          {LISTENS.map((l) => <option value={l} selected={data?.listens === l}>{LISTEN_LABEL[l]}</option>)}
+        </select>
+      </span>
+      {/* Shown by CSS only (:has below), so it needs no script and a stale value is dropped by the server. */}
+      <div class="other">
+        <label for={id('listens_other')}>{post.listens.otherLabel}</label>
+        <input id={id('listens_other')} name={name('listens_other')} type="text" maxlength={FIELD_MAX.listensOther} autocomplete="off" value={data?.listensOther ?? ''} aria-invalid="false" />
+        <p id={`${id('listens_other')}-error`} data-error-for={name('listens_other')}></p>
+      </div>
+    </div>
+
+    <fieldset class="joined" id={id('joined')} name={name('joined')} tabindex="-1">
+      <legend>{post.joined.label}</legend>
+      <div class="pair">
+        <div class="field">
+          <label for={id('joined_month')}>{post.joined.month}</label>
+          <span class="sel">
+            <select id={id('joined_month')} name={name('joined_month')} autocomplete="off">
+              <option value=""></option>
+              {months.map((m) => <option value={m.n} selected={data?.joinedMonth === m.n}>{m.label}</option>)}
+            </select>
+          </span>
+        </div>
+        <div class="field">
+          <label for={id('joined_year')}>{post.joined.year}</label>
+          <span class="sel">
+            <select id={id('joined_year')} name={name('joined_year')} autocomplete="off">
+              <option value=""></option>
+              {years.map((y) => <option value={y} selected={data?.joinedYear === y}>{y}</option>)}
+            </select>
+          </span>
+        </div>
+      </div>
+      <p id={`${id('joined')}-error`} data-error-for={name('joined')}></p>
+    </fieldset>
+
+    <div class="field">
+      <label for={id('artists')}>{post.artists.label}</label>
+      <input id={id('artists')} name={name('artists')} type="text" maxlength={FIELD_MAX.artists} autocomplete="off" value={data?.artistsDisplay ?? ''} aria-invalid="false" aria-describedby={`${id('artists')}-hint`} />
+      <p id={`${id('artists')}-hint`} class="caption">{post.artists.hint}</p>
+      <p id={`${id('artists')}-error`} data-error-for={name('artists')}></p>
+    </div>
+
+    <div class="field">
+      <label for={id('genre')}>{post.genre.label}</label>
+      <input id={id('genre')} name={name('genre')} type="text" maxlength={FIELD_MAX.genre} autocomplete="off" value={data?.genre ?? ''} aria-invalid="false" />
+      <p id={`${id('genre')}-error`} data-error-for={name('genre')}></p>
+    </div>
+
+    <div class="field">
+      <label for={id('song')}>{post.gift.label}</label>
+      <input id={id('song')} name={name('song')} type="text" maxlength={FIELD_MAX.song} autocomplete="off" value={data?.song ?? ''} aria-invalid="false" aria-describedby={`${id('song')}-hint`} />
+      <p id={`${id('song')}-hint`} class="caption">{post.gift.hint}</p>
+      <p id={`${id('song')}-error`} data-error-for={name('song')}></p>
+    </div>
+  </div>
+</details>
+
+<style>
+  .clues {
+    border-block-start: 1px solid var(--hairline);
+    padding-block-start: var(--space-md);
+  }
+
+  /* The summary is the 48px target; the count sits beside the label. */
+  .clues summary {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    min-block-size: 3rem;
+    font: 600 var(--fs-body) / 1.2 var(--font-ui);
+    cursor: pointer;
+  }
+
+  .clues[open] summary {
+    margin-block-end: var(--space-md);
+  }
+
+  /* "Other, in your words" appears only while Other is chosen. */
+  .other {
+    display: none;
+    margin-block-start: var(--space-md);
+  }
+
+  .listens:has(option[value='other']:checked) .other {
+    display: block;
+  }
+
+  .joined {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-inline-size: 0;
+  }
+
+  .joined legend {
+    padding: 0;
+    font: 600 var(--fs-body) / 1.4 var(--font-ui);
+  }
+
+  .pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-md);
+  }
+
+  .joined:focus-visible {
+    outline-offset: 4px;
+  }
+</style>

@@ -1,0 +1,56 @@
+---
+// "How to reach you" (UI-SPEC section 5): at least one of four ways. Only people whose request the owner accepts ever see these.
+// The fieldset carries name="contact" so the error summary can link to it and the server's `contact` code has a slot.
+import { FIELD_MAX } from '../../lib/post-input';
+import type { Contacts } from '../../lib/post-input';
+import { copy } from '../../config/site';
+
+interface Props {
+  email: string;
+  data?: Contacts | null;
+}
+
+const { email, data } = Astro.props;
+const { post } = copy.finder;
+const text = [
+  { name: 'instagram', label: post.contact.instagram, max: FIELD_MAX.instagram, hint: '' },
+  { name: 'discord', label: post.contact.discord, max: FIELD_MAX.discord, hint: '' },
+  { name: 'other', label: post.contact.other, max: FIELD_MAX.other, hint: post.contact.otherHint },
+] as const;
+---
+
+<fieldset class="panel case" id="post-contact" name="contact" tabindex="-1">
+  <legend class="case-legend">{post.contactLegend}</legend>
+  <div class="stack">
+    <p class="caption" id="post-contact-intro">{post.contactIntro}</p>
+    <div class="field">
+      <label for="post-share-email">
+        <input id="post-share-email" name="share_email" type="checkbox" checked={data?.shareEmail} aria-describedby="post-share-email-note" />
+        <span>{post.contact.email}</span>
+      </label>
+      <p id="post-share-email-note" class="caption">{post.contact.emailNote(email)}</p>
+    </div>
+    {
+      text.map((f) => (
+        <div class="field">
+          <label for={`post-${f.name}`}>{f.label}</label>
+          <input
+            id={`post-${f.name}`}
+            name={f.name}
+            type="text"
+            maxlength={f.max}
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            value={data?.[f.name] ?? ''}
+            aria-invalid="false"
+            aria-describedby={f.hint ? `post-${f.name}-hint` : undefined}
+          />
+          {f.hint && <p id={`post-${f.name}-hint`} class="caption">{f.hint}</p>}
+          <p id={`post-${f.name}-error`} data-error-for={f.name}></p>
+        </div>
+      ))
+    }
+    <p id="post-contact-error" data-error-for="contact"></p>
+  </div>
+</fieldset>

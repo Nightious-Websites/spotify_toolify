@@ -1,0 +1,132 @@
+---
+// Generic confirm dialog (UI-SPEC "Dialog anatomy"): delete post, block, delete account and later the moderator confirms.
+// The text is the default; a trigger's data-<titleKey> / data-<bodyKey> replace it at open time (src/scripts/finder/dialogs.ts).
+// The dismiss button is first in focus order and has autofocus: the safe action wins the initial focus on a destructive confirm.
+interface Props {
+  id: string;
+  title: string;
+  body: string;
+  confirmLabel: string;
+  dismissLabel: string;
+  titleKey?: string;
+  bodyKey?: string;
+  danger?: boolean;
+}
+
+const { id, title, body, confirmLabel, dismissLabel, titleKey = 'title', bodyKey = 'body', danger = false } = Astro.props;
+---
+
+<dialog id={id} class:list={['confirm', { danger }]} closedby="closerequest" aria-labelledby={`${id}-title`}>
+  <form method="dialog">
+    <h2 id={`${id}-title`} data-fill={titleKey}>{title}</h2>
+    <p data-fill={bodyKey}>{body}</p>
+    <div class="actions">
+      <button class={danger ? 'btn btn-primary' : 'btn btn-outline'} type="submit" value="cancel" autofocus>{dismissLabel}</button>
+      <button class={danger ? 'btn btn-outline-danger' : 'btn btn-primary'} type="submit" value="confirm">{confirmLabel}</button>
+    </div>
+  </form>
+</dialog>
+
+<style>
+  /* Dense case surface, not glass: nothing real to blur (UI-SPEC colour table). Never set display on dialog itself: it would override the closed state. */
+  dialog.confirm {
+    inline-size: calc(100% - 32px);
+    max-inline-size: 32rem;
+    padding: var(--space-lg);
+    background: var(--glass-dense);
+    color: var(--text);
+    border: 1px solid var(--hairline-strong);
+    border-radius: var(--radius-sheet);
+    overscroll-behavior: contain;
+  }
+
+  dialog.confirm form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+  }
+
+  dialog.confirm p {
+    overflow-wrap: anywhere;
+  }
+
+  /* Dismiss is first in the DOM (and focus order); the row is reversed so the confirm sits at the row's start, and nothing moves
+     under the pointer when the dialog opens. */
+  .actions {
+    display: flex;
+    flex-direction: row-reverse;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: var(--space-md);
+  }
+
+  /* Neutral dismiss for a confirm that is not destructive. */
+  .btn-outline {
+    background: transparent;
+    border-color: var(--control-border);
+    color: var(--heading);
+  }
+
+  dialog.confirm::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background: rgb(8 8 11 / 0.8);
+  }
+
+  /* Open and close fade and settle over 200ms; the entry state is @starting-style (animate-to-from-top-layer guide). */
+  dialog.confirm {
+    opacity: 0;
+    translate: 0 0.75rem;
+    transition-property: opacity, translate, display, overlay;
+    transition-duration: 200ms;
+    transition-timing-function: ease-out;
+    transition-behavior: allow-discrete;
+  }
+
+  dialog.confirm[open] {
+    opacity: 1;
+    translate: 0 0;
+
+    @starting-style {
+      opacity: 0;
+      translate: 0 0.75rem;
+    }
+  }
+
+  dialog.confirm::backdrop {
+    opacity: 0;
+    transition-property: opacity, display, overlay;
+    transition-duration: 200ms;
+    transition-timing-function: ease-out;
+    transition-behavior: allow-discrete;
+  }
+
+  dialog.confirm[open]::backdrop {
+    opacity: 1;
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
+  @media (min-width: 768px) {
+    dialog.confirm {
+      padding: var(--space-xl);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    dialog.confirm,
+    dialog.confirm::backdrop {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    dialog.confirm {
+      background: Canvas;
+      border-color: CanvasText;
+      box-shadow: none;
+    }
+  }
+</style>
