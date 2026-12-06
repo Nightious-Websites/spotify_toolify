@@ -96,3 +96,16 @@ export async function contactsFor(db: D1Database, viewerId: string, connectionId
     .all<Contact>();
   return rows.results.sort((a, b) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind));
 }
+
+export type InboxItem =
+  | { id: string; direction: 'incoming' | 'outgoing'; state: 'pending'; createdAt: string; note: string | null; handle: string | null }
+  | { id: string; direction: 'incoming' | 'outgoing'; state: 'accepted'; decidedAt: string; handle: string | null; contacts: Contact[] }
+  | { id: string; direction: 'incoming' | 'outgoing'; state: 'declined' };
+
+// RED stubs: signatures only, no behaviour yet.
+export async function getInbox(_db: D1Database, _viewerId: string, _now: Date): Promise<InboxItem[]> {
+  return [];
+}
+export async function pendingCount(_db: D1Database, _viewerId: string): Promise<number> {
+  return 0;
+}

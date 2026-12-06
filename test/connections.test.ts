@@ -1,7 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { REQUESTS_PER_DAY } from '../src/config/finder';
-import { contactsFor, createRequest, decideRequest } from '../src/lib/dal/connections';
+import { contactsFor, createRequest, decideRequest, getInbox, pendingCount } from '../src/lib/dal/connections';
 import { hit, windowStart } from '../src/lib/limits';
 import { handleDecide } from '../src/pages/api/finder/decide';
 import { handleRequest } from '../src/pages/api/finder/request';
@@ -25,6 +25,12 @@ const pair = async () => {
   const aPost = await createPost(env.DB, a.id, { handle: 'Alder Fox 01' }, { share_email: 1, instagram: 'a_insta' });
   const bPost = await createPost(env.DB, b.id, { handle: 'Birch Owl 02' }, { share_email: 0, discord: 'b#1234', other: 'b on signal' });
   return { a, b, aPost, bPost };
+};
+
+const idOf = async (r: ReturnType<typeof createRequest>) => {
+  const made = await r;
+  if (!made.ok) throw new Error(made.code);
+  return made.id;
 };
 
 const connectionOf = (userId: string) => env.DB.prepare('SELECT * FROM connections WHERE sender_id = ?').bind(userId).first<Record<string, any>>();
@@ -151,5 +157,109 @@ describe('decide endpoint', () => {
     expect([declined.status, declined.headers.get('location')]).toEqual([303, '/finder/requests?status=declined']);
     const failed = await decideAs(b, { connectionId: id, action: 'accept' }, 'application/x-www-form-urlencoded');
     expect([failed.status, failed.headers.get('location')]).toEqual([303, '/finder/requests?status=failed']);
+  });
+});
+
+describe('races, repeats and the inbox', () => {
+  it('concurrent accept and decline have exactly one winner, and recipient contacts exist only if accept won', async () => {
+    for (let i = 0; i < 5; i++) {
+      await truncate(env.DB, ['connection_contacts', 'connections', 'email_outbox', 'post_contacts', 'posts']);
+      const { a, b, bPost } = await pair();
+      const id = await idOf(createRequest(env.DB, a.id, bPost, null, NOW));
+      const [acc, dec] = await Promise.all([decideRequest(env.DB, b.id, id, 'accept', NOW), decideRequest(env.DB, b.id, id, 'decline', NOW)]);
+      expect([acc.ok, dec.ok].filter(Boolean)).toHaveLength(1);
+      const loser = acc.ok ? dec : acc;
+      expect(loser).toEqual({ ok: false, code: 'action_failed' });
+      const state = (await env.DB.prepare('SELECT state FROM connections WHERE id = ?').bind(id).first<{ state: string }>())?.state;
+      expect(state).toBe(acc.ok ? 'accepted' : 'declined');
+      const mine = await env.DB.prepare("SELECT count(*) AS n FROM connection_contacts WHERE connection_id = ? AND side = 'recipient'").bind(id).first<{ n: number }>();
+      expect(mine?.n).toBe(acc.ok ? 2 : 0);
+    }
+  });
+
+  it('refuses a new request from either side after a decline, without saying why', async () => {
+    const { a, b, aPost, bPost } = await pair();
+    const id = await idOf(createRequest(env.DB, a.id, bPost, null, NOW));
+    await decideRequest(env.DB, b.id, id, 'decline', NOW);
+    expect(await createRequest(env.DB, a.id, bPost, null, NOW)).toEqual({ ok: false, code: 'request_unavailable' });
+    expect(await createRequest(env.DB, b.id, aPost, null, NOW)).toEqual({ ok: false, code: 'request_unavailable' });
+  });
+
+  it('answers request_already while a request is pending or accepted, from either side', async () => {
+    const { a, b, aPost, bPost } = await pair();
+    const id = await idOf(createRequest(env.DB, a.id, bPost, null, NOW));
+    expect(await createRequest(env.DB, a.id, bPost, null, NOW)).toEqual({ ok: false, code: 'request_already' });
+    expect(await createRequest(env.DB, b.id, aPost, null, NOW)).toEqual({ ok: false, code: 'request_already' });
+    await decideRequest(env.DB, b.id, id, 'accept', NOW);
+    expect(await createRequest(env.DB, a.id, bPost, null, NOW)).toEqual({ ok: false, code: 'request_already' });
+  });
+
+  it('inbox shows a pending incoming request with the sender handle and note', async () => {
+    const { a, b, bPost } = await pair();
+    const id = await idOf(createRequest(env.DB, a.id, bPost, 'hi there', NOW));
+    const inbox = await getInbox(env.DB, b.id, NOW);
+    expect(inbox).toEqual([expect.objectContaining({ id, direction: 'incoming', state: 'pending', handle: 'Alder Fox 01', note: 'hi there' })]);
+    expect(JSON.stringify(inbox)).not.toContain(a.email); // nothing of the sender's contacts before accept
+  });
+
+  it('inbox marks a pending request gone once the sender post is no longer live', async () => {
+    const { a, b, bPost } = await pair();
+    await createRequest(env.DB, a.id, bPost, 'hi', NOW);
+    await env.DB.prepare('DELETE FROM posts WHERE user_id = ?').bind(a.id).run();
+    expect(await getInbox(env.DB, b.id, NOW)).toEqual([expect.objectContaining({ direction: 'incoming', state: 'pending', handle: null })]);
+  });
+
+  it('inbox shows a pending outgoing request to the sender', async () => {
+    const { a, bPost } = await pair();
+    const id = await idOf(createRequest(env.DB, a.id, bPost, 'mine', NOW));
+    expect(await getInbox(env.DB, a.id, NOW)).toEqual([expect.objectContaining({ id, direction: 'outgoing', state: 'pending', handle: 'Birch Owl 02', note: 'mine' })]);
+  });
+
+  it('inbox shows an accepted request with the other side contacts on both sides', async () => {
+    const { a, b, bPost } = await pair();
+    const id = await idOf(createRequest(env.DB, a.id, bPost, null, NOW));
+    await decideRequest(env.DB, b.id, id, 'accept', NOW);
+    expect(await getInbox(env.DB, a.id, NOW)).toEqual([
+      expect.objectContaining({ id, state: 'accepted', contacts: [{ kind: 'discord', value: 'b#1234' }, { kind: 'other', value: 'b on signal' }] }),
+    ]);
+    expect(await getInbox(env.DB, b.id, NOW)).toEqual([
+      expect.objectContaining({ id, state: 'accepted', contacts: [{ kind: 'email', value: a.email }, { kind: 'instagram', value: 'a_insta' }] }),
+    ]);
+  });
+
+  it('inbox shows a declined request as state only', async () => {
+    const { a, b, bPost } = await pair();
+    const id = await idOf(createRequest(env.DB, a.id, bPost, 'secret note', NOW));
+    await decideRequest(env.DB, b.id, id, 'decline', NOW);
+    for (const [viewer, direction] of [[a, 'outgoing'], [b, 'incoming']] as const) {
+      expect(await getInbox(env.DB, viewer.id, NOW)).toEqual([{ id, direction, state: 'declined' }]);
+    }
+  });
+
+  it('inbox drops requests from blocked and banned people', async () => {
+    const { a, b, bPost } = await pair();
+    await createRequest(env.DB, a.id, bPost, null, NOW);
+    await blockPair(env.DB, b.id, a.id);
+    expect(await getInbox(env.DB, b.id, NOW)).toEqual([]);
+    expect(await getInbox(env.DB, a.id, NOW)).toEqual([]);
+  });
+
+  it('pendingCount counts pending incoming requests and excludes blocked and banned senders', async () => {
+    const b = await newViewer();
+    const bPost = await createPost(env.DB, b.id, {}, { share_email: 1 });
+    const senders = [await newViewer(), await newViewer(), await newViewer(), await newViewer()];
+    for (const s of senders) {
+      await createPost(env.DB, s.id, {}, { share_email: 1 });
+      await createRequest(env.DB, s.id, bPost, null, NOW);
+    }
+    expect(await pendingCount(env.DB, b.id)).toBe(4);
+    await banUser(env.DB, senders[0]!.id);
+    await blockPair(env.DB, b.id, senders[1]!.id);
+    await blockPair(env.DB, senders[2]!.id, b.id);
+    expect(await pendingCount(env.DB, b.id)).toBe(1);
+    const lastId = (await connectionOf(senders[3]!.id))!.id;
+    await decideRequest(env.DB, b.id, lastId, 'decline', NOW);
+    expect(await pendingCount(env.DB, b.id)).toBe(0);
+    expect(await pendingCount(env.DB, senders[3]!.id)).toBe(0); // outgoing requests do not count
   });
 });
