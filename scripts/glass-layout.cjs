@@ -110,6 +110,25 @@ function denseProbe(sel) {
   return out;
 }
 
+// Forced colours hide every plate, so an overlap that leaned on one collapses onto the text above it: no text box outside a panel may
+// intersect the panel by more than a pixel.
+function forcedOverlaps(sel) {
+  const out = [];
+  const name = (e) => `${e.tagName.toLowerCase()}${e.classList.length ? `.${[...e.classList].slice(0, 2).join('.')}` : ''}`;
+  const scope = document.querySelector('main') || document; // the rail and the skip link are not page content
+  for (const s of scope.querySelectorAll(sel)) {
+    const r = s.getBoundingClientRect();
+    for (const t of scope.querySelectorAll('h1, h2, h3, p, label, a, button')) {
+      if (s.contains(t) || t.contains(s)) continue;
+      const q = t.getBoundingClientRect();
+      if (!q.width || !q.height) continue;
+      const oy = Math.min(q.bottom, r.bottom) - Math.max(q.top, r.top), ox = Math.min(q.right, r.right) - Math.max(q.left, r.left);
+      if (oy > 1 && ox > 1) out.push(`${name(t)} "${(t.textContent || '').trim().slice(0, 24)}" overlaps ${name(s)} by ${Math.round(oy)}px`);
+    }
+  }
+  return out;
+}
+
 const overflow = () => ({ doc: document.documentElement.scrollWidth, body: document.body.scrollWidth, w: innerWidth });
 
 /* ---- node side ---- */
@@ -194,6 +213,18 @@ async function reducedRun(browser, a, route, w) {
   await ctx.close();
   const n = first.length + later.length;
   return [[n === 0, `${at}: getAnimations() empty (${n}${n ? `: ${[...first, ...later].slice(0, 4).join(', ')}` : ''})`]];
+}
+
+// Forced colours: the panel must not cover text (the 404 panel hid the bottom of its h1 once the plates were gone).
+async function forcedRun(browser, a, route, w) {
+  const at = `${route} ${w}x${heightFor(w)} forced colours`;
+  const ctx = await B.context(browser, { viewport: { width: w, height: heightFor(w) }, reducedMotion: 'reduce', forcedColors: 'active' });
+  const page = await ctx.newPage();
+  await page.goto(a.base + route, { waitUntil: 'load' });
+  await B.rest(page, 1500);
+  const bad = await page.evaluate(forcedOverlaps, SEL);
+  await ctx.close();
+  return [[bad.length === 0, `${at}: no text under a panel${bad.length ? ` (${bad.slice(0, 2).join('; ')})` : ''}`]];
 }
 
 // D-07: with prefers-reduced-transparency, then prefers-contrast, every glass surface is dense and unblurred.
@@ -460,6 +491,13 @@ async function selfCheck() {
     if (on && d.length === 1 && d[0].includes('glass-2') && /backdrop-filter/.test(d[0])) planted.push(`dense fallback (${name}): only the surface that ignores the feature is reported`);
     else bad.push(`dense fallback (${name}): emulation ${on}, reports ${JSON.stringify(d)}, want exactly the ignoring surface`);
   }
+  // Forced-colours geometry: a panel pulled up over the h1 is reported, a clear one is not.
+  await page.setViewportSize({ width: 500, height: 600 });
+  await page.setContent('<!doctype html><meta charset="utf-8"><h1 style="margin:0;height:40px">Title</h1><div class="panel" style="margin-top:-16px;height:80px">x</div>');
+  const fo = await page.evaluate(forcedOverlaps, SEL);
+  await page.setContent('<!doctype html><meta charset="utf-8"><h1 style="margin:0;height:40px">Title</h1><div class="panel" style="margin-top:8px;height:80px">x</div>');
+  const fc = await page.evaluate(forcedOverlaps, SEL);
+  if (fo.length === 1 && fc.length === 0) planted.push(`forced-colours overlap: ${fo[0]}`); else bad.push(`forced-colours overlap: ${fo.length} reports for the overlap, ${fc.length} for the clear panel, want 1 and 0`);
   // D-02 depth: a flat void with one small plate fails all three step checks; plates and tiles every 200px pass them.
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.setContent(SELF_VOID);
@@ -494,6 +532,7 @@ async function run(a) {
   const browser = await B.launch();
   for (const route of routes) {
     const jobs = [...WIDTHS.map((w) => widthRun(browser, a, route, w)), ...DEEP.map((w) => reducedRun(browser, a, route, w)),
+      ...(route === '/' ? [] : DEEP.map((w) => forcedRun(browser, a, route, w))),
       ...(route === '/' ? DEEP.flatMap((w) => [denseRun(browser, a, route, w), fontSwapRun(browser, a, route, w)]) : [])];
     // Depth runs take screenshots, so they go one at a time after the others and do not compete for the CPU.
     const out = await Promise.allSettled(jobs);
