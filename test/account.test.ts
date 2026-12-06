@@ -1,7 +1,8 @@
 import { env } from 'cloudflare:workers';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { deleteAccount, tombstoneHash } from '../src/lib/dal/account';
+import { deleteAccount, requestData, tombstoneHash } from '../src/lib/dal/account';
 import { handleAccount } from '../src/pages/api/finder/account';
+import { handleDataRequest } from '../src/pages/api/finder/data-request';
 import type { Viewer } from '../src/lib/viewer';
 import { banUser, blockPair, createPost, createUser, truncate } from './helpers/seed';
 
@@ -135,5 +136,65 @@ describe('POST /api/finder/account', () => {
     expect(cookies[1]).not.toMatch(/Secure/);
     expect((await one('SELECT count(*) AS n FROM "user" WHERE id = ?', u.id))!.n).toBe(0);
     expect((await handleAccount(post({ confirm: true }), deps(viewerOf(u)))).status).toBe(200);
+  });
+});
+
+describe('requestData', () => {
+  it('writes the request and one operator outbox row that carries the id and no address', async () => {
+    const u = await newUser();
+    const r = await requestData(env.DB, u.id, NOW);
+    expect(r.ok).toBe(true);
+    const id = (r as { id: string }).id;
+    expect(await one('SELECT user_id, requested_at, fulfilled_at FROM data_request WHERE id = ?', id)).toEqual({ user_id: u.id, requested_at: NOW.toISOString(), fulfilled_at: null });
+    const rows = (await env.DB.prepare('SELECT * FROM email_outbox').all<Record<string, any>>()).results;
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ kind: 'data_request', to_role: 'operator', recipient_id: null, ref_id: id, dedupe_key: `data:${id}`, sent_at: null });
+    expect(JSON.stringify(rows)).not.toContain(u.email);
+  });
+
+  it('refuses a second request on the same day with rate_limited and allows one the next day', async () => {
+    const u = await newUser();
+    await requestData(env.DB, u.id, NOW);
+    expect(await requestData(env.DB, u.id, new Date(NOW.getTime() + 3_600_000))).toEqual({ ok: false, code: 'rate_limited' });
+    expect((await one('SELECT count(*) AS n FROM data_request'))!.n).toBe(1);
+    expect((await one('SELECT count(*) AS n FROM email_outbox'))!.n).toBe(1);
+    expect((await requestData(env.DB, u.id, new Date(NOW.getTime() + 86_400_000))).ok).toBe(true);
+  });
+});
+
+describe('POST /api/finder/data-request', () => {
+  const send = (type: string, body: string) => new Request(`${ORIGIN}/api/finder/data-request`, { method: 'POST', headers: { 'content-type': type, origin: ORIGIN }, body });
+  const form = () => send('application/x-www-form-urlencoded', '');
+  const json = () => send('application/json', '{}');
+  const deps = (viewer: Viewer | null) => ({ viewer, db: env.DB, now: () => NOW });
+
+  it('401 without a viewer', async () => {
+    expect((await handleDataRequest(json(), deps(null))).status).toBe(401);
+    expect((await one('SELECT count(*) AS n FROM data_request'))!.n).toBe(0);
+  });
+
+  it('the plain form redirects 303 to the done status, then to the rate-limited status', async () => {
+    const u = await newUser();
+    const viewer: Viewer = { id: u.id, email: u.email, ageConfirmedAt: null };
+    const first = await handleDataRequest(form(), deps(viewer));
+    expect([first.status, first.headers.get('location')]).toEqual([303, '/finder/settings?status=dataDone']);
+    const second = await handleDataRequest(form(), deps(viewer));
+    expect([second.status, second.headers.get('location')]).toEqual([303, '/finder/settings?status=rateLimited']);
+  });
+
+  it('JSON answers ok, then 429 rate_limited', async () => {
+    const u = await newUser();
+    const viewer: Viewer = { id: u.id, email: u.email, ageConfirmedAt: null };
+    expect(await (await handleDataRequest(json(), deps(viewer))).json()).toEqual({ ok: true });
+    const again = await handleDataRequest(json(), deps(viewer));
+    expect([again.status, await again.json()]).toEqual([429, { ok: false, code: 'rate_limited' }]);
+  });
+});
+
+describe('no bulk export', () => {
+  it('no finder API route exports or dumps data: requests are fulfilled by the operator', () => {
+    const routes = Object.keys(import.meta.glob('../src/pages/api/finder/*.ts'));
+    expect(routes.length).toBeGreaterThan(0);
+    expect(routes.filter((f) => /export|download|dump/i.test(f))).toEqual([]);
   });
 });
