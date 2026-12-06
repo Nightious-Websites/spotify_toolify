@@ -66,9 +66,9 @@ describe('loadViewer', () => {
   const session = (id: string) => ({ user: { id, email: `${id}@example.com`, ageConfirmedAt: null } });
   const state = (id: string) => env.DB.prepare('SELECT banned_at, last_seen_day FROM account_state WHERE user_id = ?').bind(id).first<{ banned_at: string | null; last_seen_day: string }>();
   // Collects the deferred write the middleware hands to waitUntil, so a test can await it.
-  const run = async (id: string, today: string) => {
+  const run = async (id: string | null, today: string) => {
     const pending: Promise<unknown>[] = [];
-    const v = await loadViewer(env.DB, session(id), today, (p) => pending.push(p));
+    const v = await loadViewer(env.DB, id ? session(id) : null, today, (p) => pending.push(p));
     await Promise.all(pending);
     return { v, writes: pending.length };
   };
@@ -80,7 +80,7 @@ describe('loadViewer', () => {
   });
 
   it('returns null for a signed-out session', async () => {
-    expect((await run('nobody', '2026-12-06')).v).toBeNull();
+    expect((await run(null, '2026-12-06')).v).toBeNull();
   });
 
   it('writes last_seen_day on the first request of a day and not on the second', async () => {
