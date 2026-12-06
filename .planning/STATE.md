@@ -4,14 +4,14 @@ milestone: v1.0
 current_phase: 02
 current_phase_name: Free Audio Twin Finder
 status: executing
-stopped_at: Completed 02-11-PLAN.md
-last_updated: "2026-12-06T23:54:08.550Z"
-state_head: 90db76c3d4a691b1dffe50c444c58560aa47e863
+stopped_at: Completed 02-19-PLAN.md
+last_updated: "2026-12-06T23:57:08.743Z"
+state_head: 144d2be7114647b52bc62669d56e993f7cd63798
 progress:
   total_phases: 6
   completed_phases: 1
   total_plans: 50
-  completed_plans: 43
+  completed_plans: 44
 milestone_name: Toolify launch
 ---
 
@@ -27,7 +27,7 @@ See `.planning/PROJECT.md` for product decisions, `.planning/REQUIREMENTS.md` fo
 ## Current Position
 
 Phase: 02 (Free Audio Twin Finder) â€” EXECUTING
-Plan: 16 of 22
+Plan: 17 of 22
 Status: Ready to execute
 
 ## Next Action
@@ -136,8 +136,8 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 
 ## Session
 
-**Last session:** 2026-12-06T23:54:08.371Z
-**Stopped at:** Completed 02-11-PLAN.md
+**Last session:** 2026-12-06T23:57:08.555Z
+**Stopped at:** Completed 02-19-PLAN.md
 **Resume file:** None
 
 ## Accumulated Context
@@ -195,6 +195,7 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 | Phase 02 P21 | 25 min | 2 tasks | 4 files |
 | Phase 02 P10 | 25 min | 2 tasks | 8 files |
 | Phase 02 P11 | 15 min | 3 tasks | 11 files |
+| Phase 02 P19 | 8 min | 2 tasks | 3 files |
 
 ## Decisions
 
@@ -272,3 +273,4 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 - [Phase 02]: 02-10: country-only cards (tier 2) show no direction badge or line; Mutual and One way would overclaim
 - [Phase 02]: 02-11: account deletion also removes verification rows holding the address; a repeat delete keeps max(banned) on the tombstone
 - [Phase 02]: 02-11: retention windows (post +30d, tombstone 30d, inactive 12mo, counters 8d, card views 2d, sent mail 7d) enforced by tested cron jobs; reports and moderation_audit outlive deletion, flagged vs privacy text 'nothing else'
+- [Phase 02]: 02-19: city radius compare adds a 1 mm tolerance so a point exactly on 60 km agrees (float haversine gave 60.00000000000007)
