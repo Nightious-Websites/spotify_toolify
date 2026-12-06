@@ -395,7 +395,7 @@ async function selfCheck() {
 async function run(a) {
   const routes = a.routes || (a.wave === 'B' ? ['/', '/remove', '/privacy', '/terms', '/no-such-page'] : ['/']);
   const V3 = '.glass-1, .glass-2, .glass-3, .tile, .r-quote, .plate-caption, .ch, .site-footer';
-  const sel = a.wave === 'B' ? `${V3}, .panel` : V3;
+  const sel = a.wave === 'B' ? `${V3}, .panel, .page-head` : V3; // .page-head: the h1 and caption sit on the page glow (plan 14)
   const browser = await B.launch();
   const decoder = await (await B.context(browser, {})).newPage();
   const all = [];
