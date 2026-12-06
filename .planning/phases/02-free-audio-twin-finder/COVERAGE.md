@@ -37,7 +37,7 @@
 
 # API Coverage — Discord webhook
 
-> Built in 02-08 (`src/lib/alerts.ts`). Payload carries only a report id and a reason code (D-16).
+> Built in 02-20 (`src/lib/alerts.ts`). Payload carries only a report id and a reason code (D-16).
 
 | capability | decision | reason |
 |---|---|---|

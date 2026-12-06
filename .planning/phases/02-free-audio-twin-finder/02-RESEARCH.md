@@ -485,17 +485,17 @@ export async function handleAuth(request: Request, d: AuthDeps): Promise<Respons
 2. **Do connections outlive posts (recommended default: yes, via snapshots).** R-11 stands. Key `connections` by `UNIQUE(user_lo, user_hi)` (D-04), not by post id. Store the contact details each side agreed to as immutable rows in `connection_contacts(connection_id, side, kind, value)`: the sender's at request time (so the request dialog's "What they'll see if they accept" stays true even if they edit the post afterwards), the recipient's at accept time. Visible only when `state='accepted'`, viewer is a party and no block exists; cascade on connection delete; block and account deletion delete them. Post expiry or deletion does not touch them. Decline is final per user pair for the life of both accounts. Shown date "Shared with you on {date}" is `decided_at`.
 3. **Does check-brand accept "Joined Spotify" (recommended default: yes, as a copy value).** Probed on a copy: the string value passes (`BRAND OK`); identifiers must be `joined_month` and `joined_year`; no key or file may contain the prefix. The fallback `Joined` is not needed. Keep UI-SPEC R-25 as written, minus its fallback.
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **Which Qboxmail product does the owner hold or intend to buy?**
+1. **Which Qboxmail product does the owner hold or intend to buy?** RESOLVED for planning: OWNER STOP 1. Plan 02-02 builds the `qbox` (HTTP Send API) and `cf` transports with failover behind `MAIL_PRIMARY`/`MAIL_FALLBACK`, so the owner's product choice is configuration only; `check-predeploy.sh` (02-17) refuses the stub sender at deploy.
    - Known: Hosting mailbox SMTP is 250 messages per 24 h per account, raisable to 1,000/2,000/5,000 by plan, 5 messages per second, newsletters not allowed, transactional allowed [CITED: docs.qboxmail.com/en/features/smtp-policy]. Delivery product has the HTTP API and its own plans.
    - Unclear: the owner's account type and the Delivery plan.
    - Recommendation: see OWNER STOP 1; build `qbox` (HTTP) and `cf` transports behind `MAIL_PRIMARY` so the owner's choice is a config switch.
-2. **Resend and Turnstile (Pitfall 3).** Recommendation: widget reset; planner may choose resend credits.
-3. **"Usually listens" labels and reciprocity** stay as recorded UI-SPEC defaults (R-01, R-02); the owner checks `references/` before launch.
-4. **Cloudflare Email Sending daily quota** for a new account is unpublished; file the limit-increase request early (owner action).
-5. **Moderator allowlist storage.** `MODERATOR_EMAILS` as a var versus secret; recommend a secret (it is a list of personal addresses).
-6. **Hash for the abuse tombstone.** Use HMAC-SHA256 with a dedicated secret (`TOMBSTONE_HMAC_KEY`), not a bare SHA-256: low-entropy email addresses are guessable offline.
+2. **Resend and Turnstile (Pitfall 3).** Recommendation: widget reset; planner may choose resend credits. RESOLVED: widget reset. Plan 02-03 keeps Turnstile outside the swapped sign-in region and calls `turnstile.reset()` on each resend; no resend credits.
+3. **"Usually listens" labels and reciprocity** stay as recorded UI-SPEC defaults (R-01, R-02); the owner checks `references/` before launch. RESOLVED: plan 02-04 stores listens as keys (labels live in copy, so a label change needs no migration) and the copy never claims reciprocity; the label check is an owner item in the 02-15 shot review.
+4. **Cloudflare Email Sending daily quota** for a new account is unpublished; file the limit-increase request early (owner action). RESOLVED: owner action recorded in 02-02 `user_setup`; the code caps exposure with the global hourly OTP ceiling (`OTP_GLOBAL_HOURLY_MAX`, 02-02) and fails over only on retryable errors.
+5. **Moderator allowlist storage.** `MODERATOR_EMAILS` as a var versus secret; recommend a secret (it is a list of personal addresses). RESOLVED: secret. Plan 02-16 names it in the `wrangler.jsonc` secrets comment and its `user_setup`, with a fake vitest binding and never in `vars`; 02-17 adds the fake to `.dev.vars.example`; 02-12 reads it through `isModerator`.
+6. **Hash for the abuse tombstone.** Use HMAC-SHA256 with a dedicated secret (`TOMBSTONE_HMAC_KEY`), not a bare SHA-256: low-entropy email addresses are guessable offline. RESOLVED: HMAC-SHA256 with `TOMBSTONE_HMAC_KEY` and domain separation (`tomb:` for tombstones and reported addresses in 02-11, 02-12 and 02-20; `rl:` for rate-limit keys in 02-05).
 
 ## OWNER STOPS surfaced by this research (new or sharpened; none decided here)
 

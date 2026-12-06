@@ -158,24 +158,31 @@ Plans:
 
 **Requirements:** BRAND-01 (finder surfaces), FIND-01–06, SAFE-01–02, ABUSE-01, DATA-01, OPS-01, LEGAL-01 (finder), QUAL-01, QUAL-02. **UI hint:** yes.
 
-**Plans:** 15 plans in 7 waves (slice 1A; FIND-04 is 1B)
+**Plans:** 22 plans in 10 waves (slice 1A; FIND-04 is 1B)
 
 Plans:
-- [ ] 02-01-PLAN.md — Tracer: emailed-code sign-in on Better Auth to /finder/settings; Worker entry with cron, header mirror, spike checks, finder copy deck, brand Rule D (wave 1)
+- [ ] 02-16-PLAN.md — Worker rails: wrangler config, custom entry with cron, header mirror, viewer seam, finder constants, shared JSON helpers, vitest bindings (wave 1)
+- [ ] 02-17-PLAN.md — Finder copy deck in site.ts, brand Rule D, predeploy guards and typegen inputs (wave 1)
 - [ ] 02-05-PLAN.md — GeoNames cities seed, cities table and lookup endpoint; exact D1 rate counters (wave 1)
-- [ ] 02-02-PLAN.md — Mail transports (Qboxmail HTTP, Cloudflare Email, stub) with failover; OTP limits and global ceiling; cost model (wave 2)
-- [ ] 02-03-PLAN.md — Finder shell and nav, sign-in UI, rendered harness runner (wave 2)
-- [ ] 02-04-PLAN.md — Finder schema, DAL live filter, post create/edit/delete/renew API, ban-aware viewer (wave 2)
-- [ ] 02-06-PLAN.md — Finder privacy and terms drafts, DPIA draft, DATA-01 30-day backups, freeze re-pins (wave 2)
-- [ ] 02-07-PLAN.md — Directional scoring, disclosure, signed cursor, quotas, preview data (wave 3)
-- [ ] 02-08-PLAN.md — Requests, accept/decline with contact snapshots, block, report, outbox, PII-free alerts (wave 3)
-- [ ] 02-09-PLAN.md — Post editor with city typeahead, draft, shared dialogs (wave 3)
-- [ ] 02-10-PLAN.md — /finder preview, gate and evidence feed with filters and paging (wave 4)
-- [ ] 02-11-PLAN.md — Account deletion, data request, settings panels, retention cron jobs (wave 4)
-- [ ] 02-12-PLAN.md — Moderator reports page, hide/restore/ban/dismiss, silent banned sign-in refusal (wave 4)
-- [ ] 02-13-PLAN.md — Request, report and block dialogs, requests inbox, pending badge (wave 5)
-- [ ] 02-14-PLAN.md — Rendered gates: finder smoke, sentinel, glass suite, a11y sweep (wave 6)
-- [ ] 02-15-PLAN.md — Phase close: all gates, Impeccable polish, QUAL-02 record, owner shot review (blocking) (wave 7)
+- [ ] 02-01-PLAN.md — Tracer: emailed-code sign-in on Better Auth to /finder/settings; spike checks P1-P8, sign-in fixture, signed-in header parity (wave 2)
+- [ ] 02-02-PLAN.md — Mail transports (Qboxmail HTTP, Cloudflare Email, stub) with failover; OTP limits and global ceiling; cost model (wave 3)
+- [ ] 02-03-PLAN.md — Finder shell and nav, sign-in UI, rendered harness runner (wave 3)
+- [ ] 02-04-PLAN.md — Finder schema, post create/edit/delete/renew API with write limits (wave 3)
+- [ ] 02-06-PLAN.md — Finder privacy and terms drafts, DPIA draft, DATA-01 30-day backups, freeze re-pins (wave 3)
+- [ ] 02-09-PLAN.md — Post editor with city typeahead and shared dialogs (wave 4)
+- [ ] 02-18-PLAN.md — Shared live filter, ban-aware viewer, DAL grep gate (wave 4)
+- [ ] 02-07-PLAN.md — Directional scoring, disclosure, signed cursor, quotas, preview data (wave 5)
+- [ ] 02-08-PLAN.md — Requests, accept/decline with contact snapshots, outbox and drain, inbox data (wave 5)
+- [ ] 02-21-PLAN.md — Editor draft (no contacts), long text, 320px and forced-colours hardening (wave 5)
+- [ ] 02-10-PLAN.md — /finder evidence feed with filters, paging and quota states (wave 6)
+- [ ] 02-11-PLAN.md — Account deletion, data request, settings panels, retention cron jobs (wave 6)
+- [ ] 02-19-PLAN.md — Scoring edge-case tests and the scorer benchmark (wave 6)
+- [ ] 02-20-PLAN.md — Block, report and PII-free moderator alerts (wave 6)
+- [ ] 02-12-PLAN.md — Moderator reports page, hide/restore/ban/dismiss, silent banned sign-in refusal (wave 7)
+- [ ] 02-22-PLAN.md — /finder signed-out Persuade preview, gate states, shared sprite and motion consolidation (wave 7)
+- [ ] 02-13-PLAN.md — Request, report and block dialogs, requests inbox, pending badge (wave 8)
+- [ ] 02-14-PLAN.md — Rendered gates: finder smoke, sentinel, glass suite, a11y sweep (wave 9)
+- [ ] 02-15-PLAN.md — Phase close: all gates, Impeccable polish, QUAL-02 record, owner shot review (blocking) (wave 10)
 
 ## Phase 3: Partner Network
 
