@@ -158,11 +158,11 @@ Plans:
 
 **Requirements:** BRAND-01 (finder surfaces), FIND-01–06, SAFE-01–02, ABUSE-01, DATA-01, OPS-01, LEGAL-01 (finder), QUAL-01, QUAL-02. **UI hint:** yes.
 
-**Plans:** 22 plans in 10 waves (slice 1A; FIND-04 is 1B)
+**Plans:** 1/22 plans executed in 10 waves (slice 1A; FIND-04 is 1B)
 
 Plans:
 **Wave 1**
-- [ ] 02-16-PLAN.md — Worker rails: wrangler config, custom entry with cron, header mirror, viewer seam, finder constants, shared JSON helpers, vitest bindings (wave 1)
+- [x] 02-16-PLAN.md — Worker rails: wrangler config, custom entry with cron, header mirror, viewer seam, finder constants, shared JSON helpers, vitest bindings (wave 1)
 - [ ] 02-17-PLAN.md — Finder copy deck in site.ts, brand Rule D, predeploy guards and typegen inputs (wave 1)
 - [ ] 02-05-PLAN.md — GeoNames cities seed, cities table and lookup endpoint; exact D1 rate counters (wave 1)
 
