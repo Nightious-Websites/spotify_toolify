@@ -4,14 +4,14 @@ milestone: v1.0
 current_phase: 02
 current_phase_name: Free Audio Twin Finder
 status: executing
-stopped_at: Completed 02-04-PLAN.md
-last_updated: "2026-12-06T22:44:02.654Z"
-state_head: 2f4c2ac20a5c3a98313a69e8f5098a579ef386e5
+stopped_at: Completed 02-06-PLAN.md
+last_updated: "2026-12-06T22:48:56.570Z"
+state_head: 9e81732236a4d3dd4e072a719f87b8132a00323f
 progress:
   total_phases: 6
   completed_phases: 1
   total_plans: 50
-  completed_plans: 35
+  completed_plans: 36
 milestone_name: Toolify launch
 ---
 
@@ -27,7 +27,7 @@ See `.planning/PROJECT.md` for product decisions, `.planning/REQUIREMENTS.md` fo
 ## Current Position
 
 Phase: 02 (Free Audio Twin Finder) â€” EXECUTING
-Plan: 8 of 22
+Plan: 9 of 22
 Status: Ready to execute
 
 ## Next Action
@@ -136,8 +136,8 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 
 ## Session
 
-**Last session:** 2026-12-06T22:44:02.483Z
-**Stopped at:** Completed 02-04-PLAN.md
+**Last session:** 2026-12-06T22:48:56.400Z
+**Stopped at:** Completed 02-06-PLAN.md
 **Resume file:** None
 
 ## Accumulated Context
@@ -187,6 +187,7 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 | Phase 02 P02 | 9 min | 2 tasks | 8 files |
 | Phase 02 P03 | 19 min | 3 tasks | 14 files |
 | Phase 02 P04 | 10 min | 2 tasks | 7 files |
+| Phase 02 P06 | 9 min | 3 tasks | 10 files |
 
 ## Decisions
 
@@ -250,3 +251,4 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 - [Phase 02]: 02-02: OTP burst keys and hour counters are HMAC digests; global send ceiling counted before Turnstile (plan order), move after if bots drain it
 - [Phase 02]: 02-03: verify success reloads /finder/sign-in so safeNext is the only redirect implementation; harness runs on a throwaway D1 with a distinct client IP per fixture sign-in
 - [Phase 02]: 02-04: post body is flat (own_*, twin_*, share_email, instagram, discord, other) and error keys reuse those names; renewal after expiry is delete-and-insert in one batch; create order is burst, parse, Turnstile, daily cap, insert
+- [Phase 02]: 02-06: compare pre-record copy check against the 01.2 baseline (01.1 is stale for /); retention numbers in legal text come from finder.ts constants; legal-text.ts pinned by LEGAL_SHA256 in rule 9
