@@ -307,9 +307,9 @@ const stepPlates = [
 
     .ch-hero::before {
       background:
-        radial-gradient(ellipse 52% 34% at 22% 76%, var(--hf-teal), transparent 72%),
-        radial-gradient(ellipse 50% 36% at 70% 72%, var(--hf-iris), transparent 72%),
-        radial-gradient(ellipse 36% 24% at 48% 90%, var(--hf-coral), transparent 70%);
+        radial-gradient(ellipse 52% 34% at var(--hf-x1, 22%) var(--hf-y1, 76%), var(--hf-teal), transparent 72%),
+        radial-gradient(ellipse 50% 36% at var(--hf-x2, 70%) var(--hf-y2, 72%), var(--hf-iris), transparent 72%),
+        radial-gradient(ellipse 36% 24% at var(--hf-x3, 48%) var(--hf-y3, 90%), var(--hf-coral), transparent 70%);
     }
 
     /* Grain over the field (the same noise as Field's), so the soft gradients dither instead of banding. */
@@ -1127,11 +1127,76 @@ const stepPlates = [
       inline-size: min(100%, 36rem);
     }
 
-    /* ---- Motion: the one authored moment. The four receipt rows print in once as the receipt enters the viewport.
-       Opt-in: with reduced motion, or without scroll-driven animation, nothing is offset or hidden. The glass element and
-       its ancestors never animate (a transform, opacity or clip on them would break the backdrop); only the rows do. ---- */
+    /* ---- Motion (D-24, fluid): mostly scroll-linked, so it moves only while the visitor scrolls. The one time-based effect is the hero
+       field's 2.4 s load bloom. Opt-in: with reduced motion, or without scroll-driven animation, nothing is offset, hidden or running.
+       Only children and pseudo-elements move; a glass surface and its ancestors never animate (a transform, opacity or filter on
+       them would break the backdrop). ---- */
     @media (prefers-reduced-motion: no-preference) {
       @supports ((animation-timeline: view()) and (animation-range: entry)) {
+        /* Hero field centres, registered so the gradient can be animated. Initial values equal the rest positions. */
+        @property --hf-x1 {
+          syntax: '<percentage>';
+          inherits: false;
+          initial-value: 22%;
+        }
+
+        @property --hf-y1 {
+          syntax: '<percentage>';
+          inherits: false;
+          initial-value: 76%;
+        }
+
+        @property --hf-x2 {
+          syntax: '<percentage>';
+          inherits: false;
+          initial-value: 70%;
+        }
+
+        @property --hf-y2 {
+          syntax: '<percentage>';
+          inherits: false;
+          initial-value: 72%;
+        }
+
+        @property --hf-x3 {
+          syntax: '<percentage>';
+          inherits: false;
+          initial-value: 48%;
+        }
+
+        @property --hf-y3 {
+          syntax: '<percentage>';
+          inherits: false;
+          initial-value: 90%;
+        }
+
+        @keyframes field-bloom {
+          from {
+            opacity: 0;
+            scale: 0.94;
+          }
+        }
+
+        /* Every centre moves down only (away from the deck, CTA and note), colours unchanged. */
+        @keyframes field-breathe {
+          to {
+            --hf-x1: 30%;
+            --hf-y1: 79%;
+            --hf-x2: 62%;
+            --hf-y2: 75%;
+            --hf-x3: 56%;
+            --hf-y3: 92%;
+          }
+        }
+
+        .ch-hero::before {
+          animation:
+            field-bloom 2.4s cubic-bezier(0.16, 1, 0.3, 1) both,
+            field-breathe linear both;
+          animation-timeline: auto, scroll(root);
+          animation-range: normal, 0px 90vh;
+        }
+
         @keyframes print-row {
           from {
             opacity: 0;
