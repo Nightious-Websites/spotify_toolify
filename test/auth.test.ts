@@ -24,7 +24,7 @@ vi.mock('../src/lib/mail', async (original) => {
 
 beforeEach(async () => {
   siteverifyOk();
-  await truncate(env.DB, ['session', 'account', 'verification', 'user']);
+  await truncate(env.DB, ['session', 'account', 'verification', 'user', 'rate_counter']);
 });
 afterEach(() => vi.restoreAllMocks());
 
@@ -130,12 +130,12 @@ describe('fixtures', () => {
     expect(session?.user.email).toBe('fixture@example.com');
   });
 
-  it('sendMail stub records the message; other transports report unconfigured', async () => {
+  it('sendMail stub records the message; a transport without its token reports unconfigured', async () => {
     const msg = { to: 'x@example.com', subject: 's', text: 't', kind: 'otp' as const };
     const log = vi.spyOn(console, 'log').mockImplementation(() => {});
     expect(await sendMail(msg, { ...env, MAIL_PRIMARY: 'stub' })).toEqual({ ok: true, transport: 'stub' });
     expect(log.mock.calls[0]![0]).toMatch(/^MAIL_STUB \{/);
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    expect(await sendMail(msg, { ...env, MAIL_PRIMARY: 'qbox' })).toEqual({ ok: false, transport: 'qbox' });
+    expect(await sendMail(msg, { ...env, MAIL_PRIMARY: 'qbox', QBOX_SEND_TOKEN: undefined })).toEqual({ ok: false, transport: 'qbox' });
   });
 });

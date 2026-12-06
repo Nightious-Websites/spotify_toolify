@@ -22,10 +22,19 @@ export async function createUser(db: D1Database, o: { email: string; ageConfirme
   return id;
 }
 
+// Burst limiters that always admit: the real bindings keep state across tests, so only the limit tests pass them in.
+export const openLimiter = (): RateLimit => ({ limit: async () => ({ success: true }) });
+
 export const authDeps = (over: Partial<AuthDeps> = {}): AuthDeps => ({
   authHandler: (r) => auth.handler(r),
   secret: env.TURNSTILE_SECRET_KEY,
   hostnames: env.TURNSTILE_HOSTNAMES,
+  db: env.DB,
+  hmacKey: env.TOMBSTONE_HMAC_KEY,
+  otpIp: openLimiter(),
+  otpEmail: openLimiter(),
+  globalHourlyMax: Number(env.OTP_GLOBAL_HOURLY_MAX),
+  now: () => new Date(),
   ...over,
 });
 

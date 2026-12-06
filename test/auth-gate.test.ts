@@ -1,15 +1,18 @@
+import { env } from 'cloudflare:workers';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { handleAuth } from '../src/lib/auth-gate';
-import { authDeps, authPost, ORIGIN, SEND, sendBody, siteverifyOk, VERIFY } from './helpers/seed';
+import { OTP_SENDS_PER_EMAIL_HOUR, OTP_SENDS_PER_IP_HOUR, OTP_VERIFY_FAILS_PER_EMAIL_HOUR } from '../src/config/finder';
+import { authDeps, authPost, openLimiter, ORIGIN, SEND, sendBody, siteverifyOk, truncate, VERIFY } from './helpers/seed';
 
 // A fake Better Auth: records what reaches it. The wrapper must refuse before it is ever called.
 const handler = vi.fn(async (r: Request) => Response.json({ success: true, body: await r.text() }));
 const run = (request: Request) => handleAuth(request, authDeps({ authHandler: handler }));
 const SIGN_OUT = '/api/auth/sign-out';
 
-beforeEach(() => {
+beforeEach(async () => {
   handler.mockClear();
   siteverifyOk();
+  await truncate(env.DB, ['rate_counter']);
 });
 afterEach(() => vi.restoreAllMocks());
 
@@ -127,5 +130,123 @@ describe('sign-out', () => {
     expect(res.status).toBe(500);
     expect(await res.json()).toEqual({ ok: false, code: 'server_error' });
     expect(err.mock.calls).toEqual([['auth_gate_error', 'TypeError']]);
+  });
+});
+
+// D-02, D-10, RESEARCH Pitfall 4: the limits run before Turnstile and Better Auth; a refusal sends nothing.
+describe('OTP send limits', () => {
+  const ip = (n: number) => ({ 'cf-connecting-ip': `203.0.113.${n}` });
+  const send = (email: string, deps = authDeps({ authHandler: handler }), headers: Record<string, string> = ip(1)) =>
+    handleAuth(authPost(SEND, sendBody(email), headers), deps);
+  const turnstileCalls = () => vi.mocked(fetch).mock.calls.length;
+  const expectRefused = async (res: Response, status: number, code: string) => {
+    expect(res.status).toBe(status);
+    expect(await res.json()).toEqual({ ok: false, code });
+  };
+
+  it('with the real OTP_EMAIL binding a second send to one address inside 60 s is 429; another address is unaffected', async () => {
+    const deps = authDeps({ authHandler: handler, otpEmail: env.OTP_EMAIL });
+    const who = `cool-${crypto.randomUUID()}@example.com`;
+    expect((await send(who, deps)).status).toBe(200);
+    const calls = [handler.mock.calls.length, turnstileCalls()];
+    await expectRefused(await send(who, deps), 429, 'rate_limited');
+    expect([handler.mock.calls.length, turnstileCalls()]).toEqual(calls);
+    expect((await send(`other-${crypto.randomUUID()}@example.com`, deps)).status).toBe(200);
+  });
+
+  it('the per-IP burst refuses a send and a verify before anything else runs', async () => {
+    const deps = authDeps({ authHandler: handler, otpIp: { limit: async () => ({ success: false }) } });
+    await expectRefused(await send('a@example.com', deps), 429, 'rate_limited');
+    await expectRefused(await handleAuth(authPost(VERIFY, { email: 'a@example.com', otp: '123456', ageConfirmed: true }), deps), 429, 'rate_limited');
+    expect(handler).not.toHaveBeenCalled();
+    expect(turnstileCalls()).toBe(0);
+  });
+
+  it(`the ${OTP_SENDS_PER_EMAIL_HOUR + 1}th send to one address in an hour is 429, and it never reaches Turnstile or Better Auth`, async () => {
+    for (let i = 0; i < OTP_SENDS_PER_EMAIL_HOUR; i++) expect((await send('hour@example.com')).status).toBe(200);
+    const calls = [handler.mock.calls.length, turnstileCalls()];
+    await expectRefused(await send('hour@example.com'), 429, 'rate_limited');
+    expect([handler.mock.calls.length, turnstileCalls()]).toEqual(calls);
+    expect((await send('fresh@example.com')).status).toBe(200);
+  });
+
+  it(`the ${OTP_SENDS_PER_IP_HOUR + 1}st send from one IP bucket in an hour is 429; another bucket is unaffected`, async () => {
+    for (let i = 0; i < OTP_SENDS_PER_IP_HOUR; i++) expect((await send(`ip${i}@example.com`)).status).toBe(200);
+    await expectRefused(await send('ip-over@example.com'), 429, 'rate_limited');
+    expect((await send('ip-over@example.com', undefined, ip(2))).status).toBe(200);
+  });
+
+  it('at the global hourly ceiling the next send is 503 send_busy', async () => {
+    const deps = authDeps({ authHandler: handler, globalHourlyMax: 2 });
+    expect((await send('g1@example.com', deps, ip(1))).status).toBe(200);
+    expect((await send('g2@example.com', deps, ip(2))).status).toBe(200);
+    const calls = [handler.mock.calls.length, turnstileCalls()];
+    await expectRefused(await send('g3@example.com', deps, ip(3)), 503, 'send_busy');
+    expect([handler.mock.calls.length, turnstileCalls()]).toEqual(calls);
+  });
+
+  it('counters reset in the next hour (the injected clock)', async () => {
+    let now = new Date('2026-12-06T10:30:00Z');
+    const deps = authDeps({ authHandler: handler, now: () => now });
+    for (let i = 0; i < OTP_SENDS_PER_EMAIL_HOUR; i++) await send('clock@example.com', deps);
+    await expectRefused(await send('clock@example.com', deps), 429, 'rate_limited');
+    now = new Date('2026-12-06T11:00:00Z');
+    expect((await send('clock@example.com', deps)).status).toBe(200);
+  });
+
+  it('stores HMAC digests, never the raw email or IP, as counter keys', async () => {
+    await send('Digest.Me@example.com', undefined, { 'cf-connecting-ip': '198.51.100.77' });
+    const { results } = await env.DB.prepare('SELECT key FROM rate_counter').all<{ key: string }>();
+    expect(results.length).toBeGreaterThan(0);
+    for (const { key } of results) {
+      expect(key).toMatch(/^(otp:global|[a-z]+:[0-9a-f]{32})$/);
+      expect(key).not.toContain('digest');
+      expect(key).not.toContain('198.51.100.77');
+    }
+  });
+});
+
+describe('OTP verify lock', () => {
+  const wrong = (code: string, status = 400) => vi.fn(async () => Response.json({ code, message: 'no' }, { status }));
+  const verify = (email: string, deps = authDeps({ authHandler: wrong('INVALID_OTP') })) =>
+    handleAuth(authPost(VERIFY, { email, otp: '000000', ageConfirmed: true }), deps);
+
+  it(`after ${OTP_VERIFY_FAILS_PER_EMAIL_HOUR} failed codes for one email the next verify is 429 and Better Auth is not called`, async () => {
+    const bad = wrong('INVALID_OTP');
+    const deps = authDeps({ authHandler: bad });
+    for (let i = 0; i < OTP_VERIFY_FAILS_PER_EMAIL_HOUR; i++) expect((await verify('lock@example.com', deps)).status).toBe(400);
+    const res = await verify('lock@example.com', deps);
+    expect(res.status).toBe(429);
+    expect(await res.json()).toEqual({ ok: false, code: 'rate_limited' });
+    expect(bad).toHaveBeenCalledTimes(OTP_VERIFY_FAILS_PER_EMAIL_HOUR);
+    expect((await verify('someone-else@example.com', deps)).status).toBe(400);
+  });
+
+  it('TOO_MANY_ATTEMPTS counts as a failure too', async () => {
+    const deps = authDeps({ authHandler: wrong('TOO_MANY_ATTEMPTS', 403) });
+    for (let i = 0; i < OTP_VERIFY_FAILS_PER_EMAIL_HOUR; i++) await verify('many@example.com', deps);
+    expect((await verify('many@example.com', deps)).status).toBe(429);
+  });
+
+  it('a successful sign-in and an unrelated error do not count', async () => {
+    const ok = vi.fn(async () => Response.json({ token: 't' }));
+    const other = vi.fn(async () => Response.json({ code: 'SOMETHING_ELSE' }, { status: 400 }));
+    for (let i = 0; i < OTP_VERIFY_FAILS_PER_EMAIL_HOUR + 2; i++) {
+      expect((await verify('fine@example.com', authDeps({ authHandler: ok }))).status).toBe(200);
+      expect((await verify('fine@example.com', authDeps({ authHandler: other }))).status).toBe(400);
+    }
+  });
+
+  it('the failure count resets in the next hour', async () => {
+    let now = new Date('2026-12-06T10:59:00Z');
+    const deps = authDeps({ authHandler: wrong('INVALID_OTP'), now: () => now });
+    for (let i = 0; i < OTP_VERIFY_FAILS_PER_EMAIL_HOUR; i++) await verify('later@example.com', deps);
+    expect((await verify('later@example.com', deps)).status).toBe(429);
+    now = new Date('2026-12-06T11:00:00Z');
+    expect((await verify('later@example.com', deps)).status).toBe(400);
+  });
+
+  it('the open limiter default admits (guard against a test helper that always refuses)', async () => {
+    expect(await openLimiter().limit({ key: 'k' })).toEqual({ success: true });
   });
 });
