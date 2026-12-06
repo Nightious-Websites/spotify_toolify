@@ -816,9 +816,18 @@ const stepPlates = [
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
+      /* One line per chip (Finish A): the label never wraps and strands the icon. */
       .chip {
         inline-size: 100%;
         padding-inline: var(--space-sm) var(--space-md);
+        white-space: nowrap;
+      }
+    }
+
+    /* At 320 and 360 two 48px chips no longer fit side by side, so each takes its own row. */
+    @media (max-width: 23.99rem) {
+      .chips {
+        grid-template-columns: minmax(0, 1fr);
       }
     }
 
@@ -1064,8 +1073,10 @@ const stepPlates = [
         column-gap: var(--space-lg);
       }
 
+      /* align-self: start, so the frame ends at the caption and never stretches into empty space below the photo (N3). */
       .exhibit-plate {
         grid-area: 1 / 2 / 2 / 8;
+        align-self: start;
       }
 
       /* 9rem: the V3 composition offset the owner saw, declared in the UI-SPEC. */

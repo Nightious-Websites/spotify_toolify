@@ -534,7 +534,7 @@ a:hover {
   }
 }
 
-/* Pip: a 52px swatch over its label. The page lights it with a :has() rule on its chip. */
+/* Pip: a 30px swatch over its label. The page lights it with a :has() rule on its chip. */
 .pip {
   display: grid;
   gap: var(--space-sm);
@@ -559,9 +559,10 @@ a:hover {
   background: var(--text-2);
 }
 
+/* The agrees pip (solid --text-2) stays the brightest mark in the meter, so the differs half and rim sit one step down, on --meta. */
 .pip[data-kind='differs']::before {
-  background: linear-gradient(90deg, var(--heading) 50%, transparent 0);
-  border: 1px solid var(--heading);
+  background: linear-gradient(90deg, var(--meta) 50%, transparent 0);
+  border: 1px solid var(--meta);
 }
 
 .pip[data-kind='missing']::before {
@@ -815,11 +816,12 @@ input[type='checkbox'] {
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='7.5'/%3E%3Cpath d='M10 6v5M10 13.5v.01'/%3E%3C/svg%3E") center / 20px no-repeat;
 }
 
-/* The reserved bot-check slot (65px, keeps CLS at 0) gets its own surface so an empty slot reads as a check still loading, not a hole. */
+/* The reserved bot-check slot (65px, keeps CLS at 0): a quiet dashed hairline marks reserved space, so it no longer reads as an empty input (N1).
+   An outline, not a border: the slot's box (and the widget's 65px) must not change. */
 [data-turnstile] {
-  background: var(--glass-dense);
-  /* An inset ring, not a border: the slot's box (and the widget's 65px) must not change, CLS stays 0. */
-  box-shadow: inset 0 0 0 1px var(--hairline-strong);
+  background: transparent;
+  outline: 1px dashed var(--hairline-strong);
+  outline-offset: -1px;
   border-radius: var(--radius-card);
 }
 
