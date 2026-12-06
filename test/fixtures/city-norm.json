@@ -1,0 +1,13 @@
+[
+  { "in": "São Paulo", "out": "sao paulo" },
+  { "in": "Zürich", "out": "zurich" },
+  { "in": "Kraków", "out": "krakow" },
+  { "in": "İstanbul", "out": "istanbul" },
+  { "in": "Barcelona", "out": "barcelona" },
+  { "in": "  New   York  City ", "out": "new york city" },
+  { "in": "Ｔｏｋｙｏ", "out": "tokyo" },
+  {
+    "in": "Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch-Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch",
+    "out": "llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch-llanfairpwllgwyngyllg"
+  }
+]
