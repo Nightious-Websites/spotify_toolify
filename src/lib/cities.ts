@@ -1,3 +1,5 @@
+import { isCountry } from '../config/countries';
+
 // City lookup over the GeoNames `cities` table (D-11). Seed: scripts/seed-cities.py. Data: GeoNames, CC BY 4.0.
 export const CITY_ATTRIBUTION = 'City data © GeoNames, CC BY 4.0.';
 
@@ -30,4 +32,20 @@ export async function lookupCity(db: D1Database, id: number): Promise<City | nul
     .bind(id)
     .first<{ geoname_id: number; cc: string; name: string; region: string | null; lat: number; lon: number }>();
   return r ? { geonameId: r.geoname_id, cc: r.cc, name: r.name, region: r.region, lat: r.lat, lon: r.lon } : null;
+}
+
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'x-content-type-options': 'nosniff' } });
+
+/** GET /api/finder/cities?cc=ES&q=barc: public, read-only; bound parameters, cc allow-listed. */
+export async function handleCities(url: URL, db: D1Database): Promise<Response> {
+  const cc = (url.searchParams.get('cc') ?? '').toUpperCase();
+  if (!isCountry(cc)) return json({ ok: false, code: 'bad_request' }, 400);
+  try {
+    const hits = await searchCities(db, cc, url.searchParams.get('q') ?? '');
+    return json({ ok: true, cities: hits.map((h) => ({ id: h.geonameId, name: h.name, region: h.region })) });
+  } catch (e) {
+    console.error('cities_error', e instanceof Error ? e.name : 'unknown');
+    return json({ ok: false, code: 'server_error' }, 500);
+  }
 }

@@ -60,7 +60,7 @@ describe('handleCities', () => {
   const get = (qs: string) => handleCities(new URL(`https://x.test/api/finder/cities?${qs}`), env.DB);
 
   it('returns { ok, cities: [{ id, name, region }] } with at most 8 entries and safe headers', async () => {
-    const r = await get('cc=ES&q=barc');
+    const r = await get('cc=ES&q=barce');
     expect(r.status).toBe(200);
     expect(r.headers.get('content-type')).toBe('application/json');
     expect(r.headers.get('x-content-type-options')).toBe('nosniff');

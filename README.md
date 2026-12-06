@@ -18,6 +18,18 @@ bash scripts/check-brand.sh            # brand guard over source and built outpu
 
 Everything runs locally. Nothing here logs in to Cloudflare or deploys.
 
+## City data
+
+City data © GeoNames, CC BY 4.0. The finder city typeahead reads the GeoNames `cities15000` file (primary names only, no alternate names). The generated SQL stays under the ignored `.wrangler/` directory; nothing from the download is committed.
+
+```bash
+python3 -I scripts/seed-cities.py --write                              # download, validate, write .wrangler/seed/cities.sql
+python3 -I scripts/seed-cities.py --check                              # re-validate the generated SQL
+npx wrangler d1 execute DB --local --file .wrangler/seed/cities.sql    # load into the local database
+```
+
+Owner step, after `wrangler login` and `d1 create`: `npx wrangler d1 execute DB --remote --file .wrangler/seed/cities.sql`.
+
 ## Deploy is held
 
 The site is not deployed yet. Before it can be, the owner has to:
