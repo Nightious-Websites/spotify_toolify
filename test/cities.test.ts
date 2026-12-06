@@ -1,7 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { beforeAll, describe, expect, it } from 'vitest';
 import fixture from './fixtures/city-norm.json';
-import { lookupCity, normalizeCity, searchCities } from '../src/lib/cities';
+import { handleCities, lookupCity, normalizeCity, searchCities } from '../src/lib/cities';
 
 const ROWS: [number, string, string, string | null, number, number, number][] = [
   [3128760, 'ES', 'Barcelona', 'Catalonia', 41.38879, 2.15899, 1_620_343],
@@ -53,5 +53,34 @@ describe('lookupCity', () => {
       geonameId: 3129168, cc: 'ES', name: 'Badalona', region: 'Catalonia', lat: 41.45004, lon: 2.24741,
     });
     expect(await lookupCity(env.DB, 1)).toBeNull();
+  });
+});
+
+describe('handleCities', () => {
+  const get = (qs: string) => handleCities(new URL(`https://x.test/api/finder/cities?${qs}`), env.DB);
+
+  it('returns { ok, cities: [{ id, name, region }] } with at most 8 entries and safe headers', async () => {
+    const r = await get('cc=ES&q=barc');
+    expect(r.status).toBe(200);
+    expect(r.headers.get('content-type')).toBe('application/json');
+    expect(r.headers.get('x-content-type-options')).toBe('nosniff');
+    expect(await r.json()).toEqual({ ok: true, cities: [{ id: 3128760, name: 'Barcelona', region: 'Catalonia' }] });
+    expect(((await (await get('cc=ES&q=bar')).json()) as { cities: unknown[] }).cities).toHaveLength(8);
+  });
+  it.each(['q=barc', 'cc=zz&q=barc', 'cc=ESP&q=barc', 'cc=ZZ&q=barc', 'cc=&q=barc'])('rejects an unknown country (%s)', async (qs) => {
+    const r = await get(qs);
+    expect(r.status).toBe(400);
+    expect(await r.json()).toEqual({ ok: false, code: 'bad_request' });
+  });
+  it('returns an empty list for a short or missing q, and never errors on a long q', async () => {
+    for (const qs of ['cc=ES', 'cc=ES&q=b', 'cc=ES&q=']) {
+      const r = await get(qs);
+      expect([r.status, await r.json()]).toEqual([200, { ok: true, cities: [] }]);
+    }
+    expect((await get(`cc=ES&q=${'a'.repeat(500)}`)).status).toBe(200);
+  });
+  it('treats a quote in q as data', async () => {
+    expect((await get("cc=ES&q=ba'; DROP TABLE cities;--")).status).toBe(200);
+    expect(await lookupCity(env.DB, 3128760)).not.toBeNull();
   });
 });
