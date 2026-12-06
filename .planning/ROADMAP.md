@@ -158,7 +158,7 @@ Plans:
 
 **Requirements:** BRAND-01 (finder surfaces), FIND-01–06, SAFE-01–02, ABUSE-01, DATA-01, OPS-01, LEGAL-01 (finder), QUAL-01, QUAL-02. **UI hint:** yes.
 
-**Plans:** 9/22 plans executed in 10 waves (slice 1A; FIND-04 is 1B)
+**Plans:** 10/22 plans executed in 10 waves (slice 1A; FIND-04 is 1B)
 
 Plans:
 **Wave 1**
@@ -176,7 +176,7 @@ Plans:
 - [x] 02-06-PLAN.md — Finder privacy and terms drafts, DPIA draft, DATA-01 30-day backups, freeze re-pins (wave 3)
 
 **Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 02-09-PLAN.md — Post editor with city typeahead and shared dialogs (wave 4)
+- [x] 02-09-PLAN.md — Post editor with city typeahead and shared dialogs (wave 4)
 - [x] 02-18-PLAN.md — Shared live filter, ban-aware viewer, DAL grep gate (wave 4)
 
 **Wave 5** *(blocked on Wave 4 completion)*
