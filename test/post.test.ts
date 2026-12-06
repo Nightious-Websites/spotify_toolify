@@ -5,7 +5,7 @@ import { handlePost, type PostDeps } from '../src/pages/api/finder/post';
 import { getOwnPost } from '../src/lib/dal/posts';
 import { auth } from '../src/lib/auth';
 import { viewerFromSession, type Viewer } from '../src/lib/viewer';
-import { createUser, insertCity, sessionCookieFor, siteverifyOk } from './helpers/seed';
+import { createUser, insertCity, openLimiter, sessionCookieFor, siteverifyOk } from './helpers/seed';
 
 const NOW = new Date('2026-12-06T12:00:00.000Z');
 const MIN = 60_000;
@@ -31,6 +31,7 @@ const deps = (viewer: Viewer | null, over: Partial<PostDeps> = {}): PostDeps => 
   db: env.DB,
   secret: env.TURNSTILE_SECRET_KEY,
   hostnames: env.TURNSTILE_HOSTNAMES,
+  postWrite: openLimiter(),
   now: () => NOW,
   ...over,
 });
@@ -182,5 +183,140 @@ describe('create: gates and validation', () => {
     expect([res.status, (await res.json()) as object]).toEqual([409, { ok: false, code: 'already_posted' }]);
     expect((await env.DB.prepare('SELECT count(*) AS n FROM posts WHERE user_id = ?').bind(v.id).first<{ n: number }>())!.n).toBe(1);
     expect((await rowOf(v.id))!.own_cc).toBe('ES');
+  });
+});
+
+const later = (ms: number) => ({ now: () => new Date(NOW.getTime() + ms) });
+const count = async (table: string, where: string, ...binds: unknown[]) =>
+  (await env.DB.prepare(`SELECT count(*) AS n FROM ${table} WHERE ${where}`).bind(...binds).first<{ n: number }>())!.n;
+
+describe('renewal after expiry', () => {
+  it('replaces the expired row in one batch: one row, a new id, the old contacts gone', async () => {
+    siteverifyOk();
+    const v = await newViewer();
+    await call(v, 'POST', valid({ instagram: 'old.one' }));
+    const old = (await rowOf(v.id))!;
+
+    const res = await call(v, 'POST', valid({ share_email: false, discord: 'fresh.one' }), later(61 * DAY));
+    expect(res.status).toBe(201);
+    const row = (await rowOf(v.id))!;
+    expect(await count('posts', 'user_id = ?', v.id)).toBe(1);
+    expect(row.id).not.toBe(old.id);
+    expect(row.expires_at).toBe(new Date(NOW.getTime() + 121 * DAY).toISOString());
+    expect(await count('post_contacts', 'post_id = ?', old.id)).toBe(0);
+    expect(await env.DB.prepare('SELECT discord, instagram FROM post_contacts WHERE post_id = ?').bind(row.id).first()).toEqual({ discord: 'fresh.one', instagram: null });
+  });
+});
+
+describe('edit', () => {
+  it('changes clues and contacts but never the stamps or the handle', async () => {
+    siteverifyOk();
+    const v = await newViewer();
+    await call(v, 'POST', valid({ own_age: 30 }));
+    const before = (await rowOf(v.id))!;
+
+    const res = await call(v, 'PUT', valid({ own_age: 41, twin_sign: 'leo', share_email: false, instagram: 'edited.name' }), later(2 * DAY));
+    expect(res.status).toBe(200);
+    const after = (await rowOf(v.id))!;
+    expect(after).toMatchObject({ own_age: 41, twin_sign: 'leo', id: before.id, handle: before.handle, published_at: before.published_at, expires_at: before.expires_at, created_at: before.created_at });
+    expect(await env.DB.prepare('SELECT share_email, instagram FROM post_contacts WHERE post_id = ?').bind(before.id).first()).toEqual({ share_email: 0, instagram: 'edited.name' });
+    expect(await res.json()).toMatchObject({ ok: true, post: { id: before.id, own: { age: 41 }, expiresAt: before.expires_at } });
+  });
+
+  it('answers 404 for an expired or missing post and writes nothing', async () => {
+    siteverifyOk();
+    const v = await newViewer();
+    const missing = await call(v, 'PUT', valid());
+    expect([missing.status, (await missing.json()) as object]).toEqual([404, { ok: false, code: 'not_found' }]);
+    await call(v, 'POST', valid({ own_age: 30 }));
+    expect((await call(v, 'PUT', valid({ own_age: 50 }), later(61 * DAY))).status).toBe(404);
+    expect((await rowOf(v.id))!.own_age).toBe(30);
+  });
+
+  it('validates like create and needs no Turnstile token', async () => {
+    siteverifyOk();
+    const v = await newViewer();
+    await call(v, 'POST', valid());
+    const bad = await call(v, 'PUT', valid({ own_age: 12 }));
+    expect([bad.status, (await bad.json()) as object]).toMatchObject([400, { code: 'invalid', errors: { own_age: 'ageRange' } }]);
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json({ success: false }));
+    expect((await call(v, 'PUT', valid({ own_age: 40, 'cf-turnstile-response': undefined }))).status).toBe(200);
+  });
+
+  it('edits only the session post, whatever ids the body carries (IDOR)', async () => {
+    siteverifyOk();
+    const [a, b] = [await newViewer(), await newViewer()];
+    await call(a, 'POST', valid({ own_age: 30 }));
+    await call(b, 'POST', valid({ own_age: 31 }));
+    const bPost = (await rowOf(b.id))!;
+    const res = await call(a, 'PUT', valid({ own_age: 77, id: bPost.id, user_id: b.id }));
+    expect(res.status).toBe(200);
+    expect(await rowOf(b.id)).toEqual(bPost);
+    expect((await rowOf(a.id))!.own_age).toBe(77);
+  });
+});
+
+describe('delete', () => {
+  it('removes the post and its contacts at once and leaves connections alone', async () => {
+    siteverifyOk();
+    const [a, b] = await Promise.all([newViewer(), newViewer()]);
+    await call(a, 'POST', valid());
+    const post = (await rowOf(a.id))!;
+    const [lo, hi] = [a.id, b.id].sort();
+    await env.DB.prepare("INSERT INTO connections (id, user_lo, user_hi, sender_id, recipient_id, state, created_at) VALUES ('c1', ?, ?, ?, ?, 'accepted', ?)")
+      .bind(lo, hi, a.id, b.id, NOW.toISOString()).run();
+
+    const res = await call(a, 'DELETE', null);
+    expect(res.status).toBe(200);
+    expect(await count('posts', 'id = ?', post.id)).toBe(0);
+    expect(await count('post_contacts', 'post_id = ?', post.id)).toBe(0);
+    expect(await count('connections', "id = 'c1'")).toBe(1);
+  });
+
+  it('answers 404 for a missing or expired post and never touches another user', async () => {
+    siteverifyOk();
+    const [a, b] = [await newViewer(), await newViewer()];
+    await call(b, 'POST', valid());
+    const res = await call(a, 'DELETE', null);
+    expect([res.status, (await res.json()) as object]).toEqual([404, { ok: false, code: 'not_found' }]);
+    expect(await count('posts', 'user_id = ?', b.id)).toBe(1);
+    expect((await call(b, 'DELETE', null, later(61 * DAY))).status).toBe(404);
+    expect(await count('posts', 'user_id = ?', b.id)).toBe(1);
+  });
+});
+
+describe('write limits', () => {
+  it('allows 3 creates per user per UTC day and answers 429 for the 4th', async () => {
+    siteverifyOk();
+    const v = await newViewer();
+    for (let i = 0; i < 3; i++) {
+      expect((await call(v, 'POST', valid())).status).toBe(201);
+      expect((await call(v, 'DELETE', null)).status).toBe(200);
+    }
+    const res = await call(v, 'POST', valid());
+    expect([res.status, (await res.json()) as object]).toEqual([429, { ok: false, code: 'rate_limited' }]);
+    expect(await rowOf(v.id)).toBeNull();
+    // The cap is per user and per day: another user, and the next day, are still admitted.
+    expect((await call(await newViewer(), 'POST', valid())).status).toBe(201);
+    expect((await call(v, 'POST', valid(), later(DAY))).status).toBe(201);
+  });
+
+  it('answers 429 when the POST_WRITE burst binding refuses, on every method', async () => {
+    siteverifyOk();
+    const v = await newViewer();
+    const real = { postWrite: env.POST_WRITE };
+    expect((await call(v, 'DELETE', null, real)).status).toBe(404);
+    expect((await call(v, 'PUT', valid(), real)).status).toBe(404);
+    for (const m of ['POST', 'PUT', 'DELETE']) {
+      const res = await call(v, m, valid(), real);
+      expect([m, res.status, ((await res.json()) as { code: string }).code]).toEqual([m, 429, 'rate_limited']);
+    }
+  });
+
+  it('does not spend the daily cap on invalid input', async () => {
+    siteverifyOk();
+    const v = await newViewer();
+    for (let i = 0; i < 4; i++) expect((await call(v, 'POST', valid({ own_age: 3 }))).status).toBe(400);
+    expect((await call(v, 'POST', valid())).status).toBe(201);
   });
 });
