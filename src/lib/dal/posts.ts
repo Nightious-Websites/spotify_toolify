@@ -16,6 +16,7 @@ const clueColumns = (i: PostInput): [string, unknown][] =>
   );
 
 const contactValues = (c: Contacts) => [c.shareEmail ? 1 : 0, c.instagram, c.discord, c.other];
+const notExpired = (n: number) => `expires_at > ?${n}`;
 const inMs = (now: Date, ms: number) => new Date(now.getTime() + ms).toISOString();
 
 export type OwnerPost = {
@@ -91,4 +92,25 @@ export async function createPost(db: D1Database, viewerId: string, input: PostIn
     throw e;
   }
   return { ok: true, id };
+}
+
+/** Edits a live post's clues and contacts. Stamps and handle are not in the column list, so editing never extends the expiry (R-10). */
+export async function updatePost(db: D1Database, viewerId: string, input: PostInput, now: Date): Promise<{ ok: boolean }> {
+  const cols = clueColumns(input);
+  const at = now.toISOString();
+  const [post] = await db.batch([
+    db
+      .prepare(`UPDATE posts SET ${cols.map(([c], i) => `${c} = ?${i + 1}`).join(', ')} WHERE user_id = ?${cols.length + 1} AND season = ?${cols.length + 2} AND ${notExpired(cols.length + 3)}`)
+      .bind(...cols.map(([, v]) => v), viewerId, SEASON, at),
+    db
+      .prepare(`UPDATE post_contacts SET share_email = ?1, instagram = ?2, discord = ?3, other = ?4 WHERE post_id = (SELECT id FROM posts WHERE user_id = ?5 AND season = ?6 AND ${notExpired(7)})`)
+      .bind(...contactValues(input.contacts), viewerId, SEASON, at),
+  ]);
+  return { ok: post!.meta.changes === 1 };
+}
+
+/** Deletes the viewer's live post; its contacts cascade. Connections do not reference posts, so they stay. */
+export async function deletePost(db: D1Database, viewerId: string, now: Date): Promise<boolean> {
+  const r = await db.prepare(`DELETE FROM posts WHERE user_id = ?1 AND season = ?2 AND ${notExpired(3)}`).bind(viewerId, SEASON, now.toISOString()).run();
+  return r.meta.changes > 0; // may count cascaded contact rows
 }
