@@ -9,7 +9,7 @@ requires:
 provides:
   - Fluid, mostly scroll-linked motion on the home (D-24)
   - UI-SPEC Motion Contract rewritten, with the final easing record
-  - 18 v3m-* motion evidence sets (gitignored)
+  - 30 v3m-* motion evidence directories (gitignored), after round 3
 affects: [plan-10, wave-b]
 tech-stack:
   added: []
@@ -28,13 +28,13 @@ requirements: [HOME-01]
 status: complete
 duration: ~2 h
 completed: 2026-12-05
-commits: 3
+commits: 6
 plan_head_before: f11a717023972b629d0f63f510c8602c595eeea9
-plan_head_after: dfefa07b261a3549bd125d1f8bf1733666ac08e7
+plan_head_after: bb9f3c3e26109a14febbab9acf759cf12b0f0fad
 actuals:
   tokens: 4400
   tasks: 3
-  commits: 3
+  commits: 6
 ---
 
 # Phase quick-261205-th0 Plan 01: Wave A motion pass Summary
@@ -181,3 +181,46 @@ The orchestrator runs `impeccable-motion-reviewer` on the v3m-* sets, then the o
 The motion re-check (`.impeccable/review/v3/a/motion-d24-recheck.md`) found that the centre slow-down cancelled the bigger amplitude while a card is fully in view. To fix it, the card and opener swirls now use two animations: `swirl-pan` (linear translate plus hue) and `swirl-swell` (scale 1.18 to 1.04 to 1.18, eased at the centre). When centred, the crop is the approved art at 1.04x. The bands are unchanged.
 
 Re-run after the change, all passing: `npm run check`, `check-glass-css`, vitest, the full Wave A glass suite, and an edge probe (853 samples at 390 and 1440, minimum overscan 1.14 px). The VERIFICATION report predates this change. Evidence sets were not recaptured.
+
+## Round 3 (owner: "only the bottom sections have animation")
+
+One code commit, `bb9f3c3` (`src/pages/index.astro` only). The UI-SPEC Motion Contract is updated to match and left uncommitted for the orchestrator. Diagnosis from the coordinator's probe held: nothing was broken, the upper motion was too small or sat at the bottom edge of the screen. The fix is a larger, section-wide set whose motion runs through mid-screen (cover 45% to 50%) in one language: rise, unmask, depth.
+
+**Bug fixed on the way (Rule 1).** Commit `6e55ab5` (the swirl-swell split) left an orphaned `50% { ... } to { ... } }` block after `@keyframes swirl-swell`. Its extra closing brace ended the `@supports` guard early, so every rule after it (swirl application, bands, settles, numbers, print rows) sat outside the guard. In a browser without scroll-driven animation that would have left those elements pinned at their final keyframe pose. The stray block is removed; checked on the built CSS: one `@supports` block contains every keyframe and every `animation-timeline`, and there is none outside it.
+
+**What moves now** (all inside the same no-preference + `@supports` guard; start states only there):
+
+| Section | Motion | Timeline and range |
+|---|---|---|
+| Hero | `hero-exit` on `.deck`, `.actions`, `.note`: rise ahead of the page (-3, -5, -7rem) and soften to opacity .15. Side plates fan out: translate -3rem 6rem and tilt -3deg (left), 3rem 4rem and +3deg (right). Field breathes further, still downward only: (36%, 83%), (58%, 80%), (62%, 96%) from (22%, 76%), (70%, 72%), (48%, 90%). `ev-cover`, `.plate-centre` and the h1 stay still | `scroll(root)`, `0px 55vh` (text), `0px 100vh` (plates), `0px 90vh` (field) |
+| All four openers | `enter` on each `.opener h2` and the closing `.ch-next .deck`: opacity 0 to 1 plus a 2.75rem rise. Varied: Fine from the left (-2.5rem, 1.5rem), Exhibit a deeper 3.5rem rise, the closing heading from scale .92 | own `view()`, `entry 0%` to `cover 45%` (Exhibit `cover 50%`, deck `entry 8%` to `cover 52%`), linear |
+| How | `step-rise` on each `.step` (opacity and a 4rem rise), staggered; from 60rem each plate image pans (`plate-pan`, translate +-5% at scale 1.12) | `entry 0%` to `cover 38%`, `entry 4%` to `cover 42%`, `entry 8%` to `cover 46%` |
+| Fine | meter children rise in reading order (`.meter-top`, `.score`, `.pips`, `.hint`, `.chips`); the four pip swatches fill from the inline start (`pip-fill`, `scale` 0 1 to 1); card numbers rise later and further (opacity, 1.75rem, scale .82, `entry 10%` to `cover 45%`) and their lines follow; the quote and its caption rise; bento plates settle (3rem, scale .96, `entry 5%` to `cover 45%`) | meter on `view-timeline: --meter` (pips `entry 26%` to `cover 50%`), others on their own `view()` |
+| Exhibit | heading entrance, exhibit plate settles (same `settle` as the bento plates), swirl and pearl band as before, receipt print unchanged | as above |
+| Updates | heading and deck enter; the ember band's range is now `cover 0%` to `cover 55%` (it never reached the end of its 25% to 100% range before the page ended); the signup form's fields and button rise 3rem (translate only, no opacity) on `view-timeline: --panel` | `entry 0%` to `cover 28%`, `entry 8%` to `cover 36%`, `entry 16%` to `cover 44%` |
+
+Rules kept: no `.tile`, `.r-quote`, `.ch`, glass surface or any ancestor of one takes opacity or a filter (only their children do; the signup panel's children move, the panel never does); compositor properties only (opacity, translate, scale, rotate); the plate images scale above 1 only from 60rem; no `will-change` or `drift` token; the 1.8 s bloom is still the only time-based effect; the print block is byte-identical.
+
+**Acceptance probe** (`/tmp/th0/probe.cjs` and `probe.py`, throwaway, not committed). At 1440x900 and 390x844 it steps the scroll every 150 px, screenshots a no-preference and a reduce context at the same offset after a 220 ms settle, and takes the mean absolute grey difference over each `main > section`'s visible part. Pass rule: peak at least 4.0 in at least 2 steps where the section covers the middle of the viewport. "Before" is HEAD `09419c4` (code of `6e55ab5`), on astro dev (4321); "after" is the final build on 8790.
+
+| Section | 1440 before: mid-peak, mid steps >= 4 | 1440 after | 390 before | 390 after |
+|---|---|---|---|---|
+| hero | 16.01, 4 | 21.31, 4 | 0.84, 0 FAIL | 10.19, 2 |
+| How | 6.35, 2 | 11.86, 7 | 8.94, 6 | 18.32, 8 |
+| Fine | 6.11, 2 | 13.18, 9 | 7.57, 4 | 13.48, 7 |
+| Exhibit | 2.87, 0 FAIL | 12.43, 4 | 2.14, 0 FAIL | 17.25, 3 |
+| Updates | 4.27, 2 | 11.37, 4 | 1.78, 0 FAIL | 10.89, 2 |
+
+All ten cells pass after. Before, three of ten failed (Exhibit at both sizes and Updates and hero at 390), and the passing ones were near the floor (6.1 to 6.4 for How and Fine at 1440, close to the bands' 6). Hero at 390 and Updates at 390 qualify on exactly two steps each: the hero text has left the screen by about 450 px of scroll, and at 390 the Updates section is a thousand pixels tall with its entrance in the lower half and the page ending soon after. They are above the floor with margin on the values (9.4 to 10.2 and 5.9 to 10.9), not on the count. The probe measures how much changes, not how it feels.
+
+**Gates** (the full set, run last; no gate script, threshold, budget or exception changed): `npm run check`, vitest, check-brand, art-crops, check-glass-css; `glass-suite.sh --wave A` (LAYOUT, CONTRAST, SCROLL, STRIPES OK, first try, the exact-zero CLS line did not flake; 0 long frames at 4x); stripes self-check; copy-freeze `COPY FROZEN OK (5 pages, 244 items)`; smoke alone `SMOKE OK`. The new opacity entrances did not need the fallback ranges: settles and entrances end at cover 45% to 50% and the depth shots pass. Weakest depth glow moved: 1440 tier b 0.0163 to 0.0129, tier c 0.0115 to 0.0096 (floors .008 and .005); 390 tier a 0.0234 to 0.0238, b 0.0215.
+
+**Layout checks for the fan** (`/tmp/th0/overlap.cjs`, at scroll 0, half and full viewport): no horizontal overflow at 480, 960, 1440 or 2560; at the end of the range the left plate ends 61 px (480), 123 (960), 179 (1440) and 203 (2560) above the next heading, the right plate 141 to 283 px. Nothing overlaps content.
+
+**Evidence** (30 directories under `.impeccable/review/motion/`, recaptured after the final build; all duplicate frame offsets removed): `v3m-hero`, `v3m-how`, `v3m-fine`, `v3m-enter` (a heading's entrance on `#fine .opener`), `v3m-card`, `v3m-opener`, `v3m-pearl`, `v3m-ember`, `v3m-receipt`, `v3m-settle` (step rise at 1440), `v3m-390-hero`, `v3m-390-fine`, `v3m-390-card`, `v3m-390-ember` and `v3m-hero-bloom`, each normal and reduced. Hero sets allow only the section pseudo-element, the two side plates, `.deck`, `.actions` and `.note` as animated targets (never an image, `.plate-centre` or the h1).
+
+**Risks to flag**
+- **Full-page screenshots.** The new entrances start at opacity 0, so a screenshot that does not scroll (a Playwright full-page capture, a print-to-PDF, possibly `impeccable shot` full-page mode) shows the below-fold headings, step columns and card text in their start state, that is blank or half-faded. Real visitors, scroll-through captures and the gates are unaffected. If the owner's review tooling takes full-page shots, scroll through first or use the `v3m-*` evidence.
+- **Taste.** Travel (2.5 to 4rem), the fan tilt (3 deg) and the hero fade to .15 are chosen to be seen, not conservative. The owner judges them at the `impeccable shot` stop.
+- **Meter bars.** The meter fill uses a physical `left` origin (the page is LTR English).
+- **Hero 390** is the thinnest pass (two qualifying steps), see above.
