@@ -1,14 +1,20 @@
 import { env } from 'cloudflare:workers';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { CARD_VIEWS_PER_DAY, FILTERS_PER_HOUR } from '../src/config/finder';
 import { getFeed, getFinderState } from '../src/lib/dal/feed';
-import { blockPair, createPost, createUser, truncate } from './helpers/seed';
+import { getPreview } from '../src/lib/dal/preview';
+import { windowStart } from '../src/lib/limits';
+import { blockPair, bulkPosts, clearBulk, createPost, createUser, truncate } from './helpers/seed';
 
 const NOW = new Date();
 const SENTINEL = 'ZQSENTINEL7781';
 const HOUR = 3_600_000;
 const newUser = () => createUser(env.DB, { email: `u${crypto.randomUUID()}@example.com` });
 
-beforeEach(() => truncate(env.DB, ['post_contacts', 'posts', 'blocks', 'account_state']));
+beforeEach(async () => {
+  await truncate(env.DB, ['card_view', 'rate_counter', 'reports', 'post_contacts', 'posts', 'blocks', 'account_state']);
+  await clearBulk(env.DB);
+});
 
 // The viewer: Barcelona (ES), twin Lisbon (PT). Candidate seeds use these places.
 const BARCELONA = { cc: 'ES', geoname_id: 3128760, city_text: 'Barcelona', city_norm: 'barcelona', lat: 41.38879, lon: 2.15899 };
@@ -82,5 +88,139 @@ describe('getFeed tracer', () => {
     const u = await newUser();
     await cand('one', LISBON, BARCELONA);
     expect(await getFeed(env.DB, u, {}, NOW, keys)).toEqual({ cards: [], nextCursor: null, quota: 'ok' });
+  });
+});
+
+const DAY = 24 * HOUR;
+const fourTiers = async () => {
+  const viewer = await viewerPost();
+  await cand('country', PORTO, MADRID);
+  await cand('oneway', LISBON, MADRID);
+  await cand('mutual', LISBON, BARCELONA);
+  return viewer;
+};
+const handles = (p: { cards: { handle: string }[] }) => p.cards.map((c) => c.handle);
+
+describe('paging', () => {
+  it('45 candidates give pages of 20, 20 and 5 without duplicates', async () => {
+    const viewer = await viewerPost();
+    await bulkPosts(env.DB, 45, NOW);
+    const seen: string[] = [];
+    let cursor: string | undefined;
+    const sizes: number[] = [];
+    let last = null as string | null;
+    for (let i = 0; i < 3; i++) {
+      const page = await getFeed(env.DB, viewer, { cursor }, NOW, keys);
+      sizes.push(page.cards.length);
+      seen.push(...page.cards.map((c) => c.postId));
+      last = page.nextCursor;
+      cursor = page.nextCursor ?? undefined;
+    }
+    expect(sizes).toEqual([20, 20, 5]);
+    expect(new Set(seen).size).toBe(45);
+    expect(last).toBeNull();
+  });
+
+  it('a tampered, malformed or another viewer\'s cursor returns page 1', async () => {
+    const viewer = await viewerPost();
+    await bulkPosts(env.DB, 45, NOW);
+    const first = await getFeed(env.DB, viewer, {}, NOW, keys);
+    const next = first.nextCursor!;
+    const other = await newUser();
+    await createPost(env.DB, other, { handle: 'Other', ...place('own', BARCELONA), ...place('twin', LISBON) });
+    const foreign = (await getFeed(env.DB, other, {}, NOW, keys)).nextCursor ?? (await getFeed(env.DB, other, {}, NOW, { cursor: 'x' })).nextCursor;
+    for (const cursor of [next.slice(0, -2) + 'AA', 'junk', '', foreign ?? 'foreign']) {
+      expect((await getFeed(env.DB, viewer, { cursor }, NOW, keys)).cards.map((c) => c.postId)).toEqual(first.cards.map((c) => c.postId));
+    }
+    const second = await getFeed(env.DB, viewer, { cursor: next }, NOW, keys);
+    expect(second.cards[0]!.postId).not.toBe(first.cards[0]!.postId);
+  });
+});
+
+describe('filters', () => {
+  it('tier city keeps mutual and one-way, country keeps country only, mutual keeps mutual', async () => {
+    const viewer = await fourTiers();
+    expect(handles(await getFeed(env.DB, viewer, { tier: 'city' }, NOW, keys))).toEqual(['mutual', 'oneway']);
+    expect(handles(await getFeed(env.DB, viewer, { tier: 'country' }, NOW, keys))).toEqual(['country']);
+    expect(handles(await getFeed(env.DB, viewer, { mutualOnly: true }, NOW, keys))).toEqual(['mutual']);
+  });
+
+  it('the 61st filter query in an hour returns the filters quota and no cards; page one without filters is free', async () => {
+    const viewer = await fourTiers();
+    await env.DB.prepare('INSERT INTO rate_counter (key, window, n) VALUES (?, ?, ?)').bind(`filter:${viewer}`, windowStart(NOW, 'hour'), FILTERS_PER_HOUR - 1).run();
+    const sixty = await getFeed(env.DB, viewer, { tier: 'city' }, NOW, keys);
+    expect(sixty).toMatchObject({ quota: 'ok', filtersRemaining: 0 });
+    expect(sixty.cards.length).toBeGreaterThan(0);
+    expect(await getFeed(env.DB, viewer, { tier: 'city' }, NOW, keys)).toEqual({ cards: [], nextCursor: null, quota: 'filters', filtersRemaining: 0 });
+    expect((await getFeed(env.DB, viewer, {}, NOW, keys)).quota).toBe('ok');
+  });
+
+  it('a junk cursor does not dodge the filter quota', async () => {
+    const viewer = await fourTiers();
+    await env.DB.prepare('INSERT INTO rate_counter (key, window, n) VALUES (?, ?, ?)').bind(`filter:${viewer}`, windowStart(NOW, 'hour'), FILTERS_PER_HOUR).run();
+    expect((await getFeed(env.DB, viewer, { tier: 'city', cursor: 'junk' }, NOW, keys)).quota).toBe('filters');
+  });
+
+  it('paging within a filter (a valid cursor) does not count as a new filter query', async () => {
+    const viewer = await viewerPost();
+    await bulkPosts(env.DB, 45, NOW);
+    const first = await getFeed(env.DB, viewer, { mutualOnly: true }, NOW, keys);
+    await env.DB.prepare('UPDATE rate_counter SET n = ? WHERE key = ?').bind(FILTERS_PER_HOUR, `filter:${viewer}`).run();
+    const second = await getFeed(env.DB, viewer, { mutualOnly: true, cursor: first.nextCursor! }, NOW, keys);
+    expect(second.quota).toBe('ok');
+    expect(second.cards).toHaveLength(20);
+  });
+});
+
+describe('card quota', () => {
+  // 400 candidates: the viewer's first page is bp0, bp1, bp10... and the pre-filled views are the 300 highest ids.
+  const prefill = (viewer: string, now: Date, n = CARD_VIEWS_PER_DAY) =>
+    env.DB.prepare('INSERT INTO card_view (viewer_id, day, post_id) SELECT ?1, ?2, id FROM posts WHERE user_id LIKE \'bulk%\' ORDER BY id DESC LIMIT ?3').bind(viewer, now.toISOString().slice(0, 10), n).run();
+
+  it('after 300 distinct cards the next page is the quota state; a seen card does not count again', async () => {
+    const viewer = await viewerPost();
+    await bulkPosts(env.DB, 400, NOW);
+    await prefill(viewer, NOW);
+    expect(await getFeed(env.DB, viewer, {}, NOW, keys)).toEqual({ cards: [], nextCursor: null, quota: 'cards' });
+    // the prefilled ids are the ones a page of the highest ids would show; they are already seen, so they still pass
+    await env.DB.prepare('DELETE FROM card_view').run();
+    const first = await getFeed(env.DB, viewer, {}, NOW, keys);
+    expect(first.cards).toHaveLength(20);
+    await env.DB.prepare('INSERT INTO card_view (viewer_id, day, post_id) SELECT ?1, ?2, id FROM posts WHERE user_id LIKE \'bulk%\' AND id NOT IN (SELECT post_id FROM card_view) ORDER BY id DESC LIMIT 280').bind(viewer, NOW.toISOString().slice(0, 10)).run();
+    expect((await getFeed(env.DB, viewer, {}, NOW, keys)).cards).toHaveLength(20); // all seen: still admitted
+    expect((await getFeed(env.DB, viewer, { cursor: first.nextCursor! }, NOW, keys)).quota).toBe('cards');
+  });
+
+  it('three quota days within seven flag the viewer once with an open scraping report', async () => {
+    const viewer = await viewerPost();
+    await bulkPosts(env.DB, 400, NOW);
+    for (const d of [0, 1, 2, 3]) {
+      const now = new Date(NOW.getTime() + d * DAY);
+      await prefill(viewer, now);
+      expect((await getFeed(env.DB, viewer, {}, now, keys)).quota).toBe('cards');
+    }
+    const r = await env.DB.prepare(`SELECT reason, reporter_id, resolved_at FROM reports WHERE reported_user_id = ?`).bind(viewer).all();
+    expect(r.results).toEqual([{ reason: 'scraping', reporter_id: null, resolved_at: null }]);
+  });
+});
+
+describe('getPreview', () => {
+  it('0 posts gives none, 2 give 2, 10 give 3, each with only handle and postedHoursAgo', async () => {
+    expect(await getPreview(env.DB, NOW)).toEqual([]);
+    await bulkPosts(env.DB, 2, NOW);
+    expect(await getPreview(env.DB, NOW)).toHaveLength(2);
+    await clearBulk(env.DB);
+    await bulkPosts(env.DB, 10, NOW);
+    const cards = await getPreview(env.DB, NOW);
+    expect(cards).toHaveLength(3);
+    for (const c of cards) {
+      expect(Object.keys(c).sort()).toEqual(['handle', 'postedHoursAgo']);
+      expect(c.postedHoursAgo).toBe(1);
+    }
+  });
+
+  it('shows only live posts', async () => {
+    await createPost(env.DB, await newUser(), { handle: 'gone', expires_at: new Date(NOW.getTime() - HOUR).toISOString() });
+    expect(await getPreview(env.DB, NOW)).toEqual([]);
   });
 });

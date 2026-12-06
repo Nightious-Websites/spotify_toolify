@@ -120,3 +120,20 @@ export const banUser = (db: D1Database, userId: string) =>
 export const insertCity = (db: D1Database, c: { id: number; cc: string; name: string; region?: string | null; lat?: number; lon?: number; population?: number }) =>
   db.prepare('INSERT INTO cities (geoname_id, cc, name, name_norm, region, lat, lon, population) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
     .bind(c.id, c.cc, c.name, normalizeCity(c.name), c.region ?? null, c.lat ?? 0, c.lon ?? 0, c.population ?? 0).run();
+
+// n live Lisbon-to-Barcelona posts with ids bp0..bp{n-1}, each owned by its own user bulk0..bulk{n-1} (for paging and quota tests).
+export async function bulkPosts(db: D1Database, n: number, now: Date) {
+  const t = now.toISOString();
+  const rows = 'WITH RECURSIVE n(i) AS (SELECT 0 UNION ALL SELECT i + 1 FROM n WHERE i < ?1 - 1)';
+  await db.batch([
+    db.prepare(`${rows} INSERT INTO "user" (id, name, email, emailVerified, createdAt, updatedAt, ageConfirmedAt) SELECT 'bulk' || i, '', 'bulk' || i || '@example.com', 1, ?2, ?2, ?2 FROM n`).bind(n, t),
+    db
+      .prepare(
+        `${rows} INSERT INTO posts (id, user_id, season, clue_schema_version, handle, created_at, published_at, expires_at, own_cc, own_geoname_id, own_city_text, own_city_norm, twin_cc, twin_geoname_id, twin_city_text, twin_city_norm)
+         SELECT 'bp' || i, 'bulk' || i, '2026', 1, 'Bulk ' || i, ?2, ?2, ?3, 'PT', 2267057, 'Lisbon', 'lisbon', 'ES', 3128760, 'Barcelona', 'barcelona' FROM n`,
+      )
+      .bind(n, new Date(now.getTime() - 3_600_000).toISOString(), new Date(now.getTime() + 30 * 24 * 3_600_000).toISOString()),
+  ]);
+}
+
+export const clearBulk = (db: D1Database) => db.prepare(`DELETE FROM "user" WHERE id LIKE 'bulk%'`).run();
