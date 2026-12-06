@@ -1256,14 +1256,6 @@ const stepPlates = [
 
         /* Section entrances: each opener heading (and the closing deck) rises in and unmasks while it crosses the lower half of the screen,
            finishing around the middle (cover 45%), a little differently per section. Text elements only, never a section or a surface. */
-        @keyframes enter {
-          from {
-            opacity: 0;
-            translate: var(--ex, 0) var(--ey, 2.75rem);
-            scale: var(--es, 1);
-          }
-        }
-
         .opener h2,
         .ch-next .deck {
           animation: enter linear both;
@@ -1295,34 +1287,6 @@ const stepPlates = [
            card is in view; only the zoom eases (into 1.04 at cover 50%, so it never flips direction at a hard corner). Centred, the crop
            is the approved art at 1.04x. Overscan: translate stays at or below (scale - 1) / 2 at every pose. Hue
            stays within 8 degrees either way (measured: no crop reaches platform green); the bands carry no hue at all. */
-        @keyframes swirl-pan {
-          from {
-            translate: -7% 5%;
-            filter: hue-rotate(-8deg);
-          }
-
-          to {
-            translate: 7% -5%;
-            filter: hue-rotate(8deg);
-          }
-        }
-
-        @keyframes swirl-swell {
-          from {
-            scale: 1.18;
-            animation-timing-function: cubic-bezier(0, 0, 0.58, 1);
-          }
-
-          50% {
-            scale: 1.04;
-            animation-timing-function: cubic-bezier(0.42, 0, 1, 1);
-          }
-
-          to {
-            scale: 1.18;
-          }
-        }
-
         .card :global(picture.field img),
         .opener-art :global(picture.field img) {
           animation: swirl-pan linear both, swirl-swell linear both;
@@ -1425,13 +1389,6 @@ const stepPlates = [
         }
 
         /* Bento plates and the exhibit plate settle in (scale 1 or below), done around the middle of the screen. */
-        @keyframes settle {
-          from {
-            translate: 0 3rem;
-            scale: 0.96;
-          }
-        }
-
         .run > .plate,
         .exhibit-plate {
           animation: settle cubic-bezier(0, 0, 0.58, 1) both;

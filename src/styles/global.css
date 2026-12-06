@@ -295,8 +295,11 @@ a:hover {
   gap: var(--space-md);
 }
 
-/* Interim case surface for /remove, legal and 404 until Wave B turns forms panels into glass-3. */
+/* Case surface for any page that does not opt into glass. A panel resets the chapter accent to ice, so a chapter colour never
+   reaches a form or a consent line (D-07). Wave B: forms panels add .glass-3 and overlap their header plate; legal uses .panel-dense. */
 .panel {
+  --acc: var(--accent);
+  --on-acc: var(--on-accent);
   background: var(--surface);
   border: 1px solid var(--hairline);
   border-radius: var(--radius-sheet);
@@ -307,6 +310,21 @@ a:hover {
   .panel {
     padding: var(--space-xl);
   }
+}
+
+/* Forms panel: glass over the header plate. The plate is a sibling, never an ancestor, so the blur reads the art. */
+.panel.glass-3 {
+  position: relative;
+  z-index: 2;
+  margin-block-start: calc(-1 * var(--space-3xl));
+}
+
+/* Legal panel (Read mode): near-opaque, no blur, never any art behind the text. */
+.panel-dense {
+  background: rgb(18 19 23 / 0.96);
+  backdrop-filter: none;
+  border: 1px solid var(--glass-rim);
+  border-radius: var(--radius-sheet);
 }
 
 /* Home frame: .wrap is the content column, .ch a chapter (padding-top only; neighbours differ by composition, never by a band). */
@@ -423,6 +441,10 @@ a:hover {
   aspect-ratio: 2 / 1;
 }
 
+.ar-3x1 {
+  aspect-ratio: 3 / 1;
+}
+
 .plate-caption {
   margin: 12px 0 0;
   font: 400 var(--fs-caption) / 1.5 var(--font-ui);
@@ -460,6 +482,112 @@ a:hover {
     grid-template-columns: 1fr 1fr;
     align-items: end;
     column-gap: var(--space-xl);
+  }
+}
+
+/* Plate page (Wave B): page head, header plate, panel and two margin plates. Below 64rem it is one column (head, header plate, panel,
+   then the margin plates as a 2-up row); from 64rem the panel sits in a centre track of 38.5rem (65ch plus its padding, so legal keeps its
+   reading measure) with a margin plate either side. The side tracks equal columns 1-3 and 10-12 of a 12-column grid at 1440 and widen
+   rather than squeeze the panel below it. Every plate renders at every width (no display: none). .is-split puts the left plate before the
+   panel and the right one after it, so two gradient plates are never side by side. */
+.plate-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'head' 'header' 'panel' 'margins';
+  gap: var(--space-xl);
+}
+
+.plate-page.is-split {
+  grid-template-areas: 'head' 'header' 'ml' 'panel' 'mr';
+}
+
+.page-head {
+  grid-area: head;
+  display: grid;
+  gap: var(--space-sm);
+  padding-block-start: var(--space-lg);
+  border-block-start: 1px solid color-mix(in oklab, var(--acc) 55%, var(--hairline));
+}
+
+.page-head h1 {
+  font: 400 var(--fs-heading) / 0.9 var(--font-display);
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.page-head.is-centred {
+  text-align: center;
+}
+
+.header-plate {
+  grid-area: header;
+  max-inline-size: 64rem;
+}
+
+.plate-page > .panel {
+  grid-area: panel;
+}
+
+.margins {
+  grid-area: margins;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.75rem, 2vw, 1.5rem);
+}
+
+.is-split .margins {
+  display: contents;
+}
+
+.is-split .margin-left {
+  grid-area: ml;
+  inline-size: 50%;
+}
+
+.is-split .margin-right {
+  grid-area: mr;
+  inline-size: 50%;
+  justify-self: end;
+}
+
+.margin-left,
+.margin-right,
+.align-start {
+  align-self: start;
+}
+
+.align-end {
+  align-self: end;
+}
+
+@media (min-width: 64rem) {
+  .plate-page,
+  .plate-page.is-split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 38.5rem) minmax(0, 1fr);
+    grid-template-areas:
+      '. head .'
+      '. header .'
+      'ml panel mr';
+    column-gap: var(--space-lg);
+  }
+
+  .margins {
+    display: contents;
+  }
+
+  .margin-left,
+  .is-split .margin-left {
+    grid-area: ml;
+    inline-size: auto;
+  }
+
+  .margin-right,
+  .is-split .margin-right {
+    grid-area: mr;
+    inline-size: auto;
+    justify-self: stretch;
   }
 }
 
@@ -832,6 +960,74 @@ input[type='checkbox'] {
   }
 }
 
+/* Scroll-linked motion shared by the home and the Wave B plate pages (D-24). Opt-in: with reduced motion, or without scroll-driven
+   animation, nothing is offset, hidden or running. Only text headings, plates and the crops inside them move: a glass surface, a legal
+   panel and their ancestors never animate, and no body text does. The home composes these keyframes in src/pages/index.astro. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes enter {
+      from {
+        opacity: 0;
+        translate: var(--ex, 0) var(--ey, 2.75rem);
+        scale: var(--es, 1);
+      }
+    }
+
+    @keyframes settle {
+      from {
+        translate: 0 3rem;
+        scale: 0.96;
+      }
+    }
+
+    @keyframes swirl-pan {
+      from {
+        translate: -7% 5%;
+        filter: hue-rotate(-8deg);
+      }
+
+      to {
+        translate: 7% -5%;
+        filter: hue-rotate(8deg);
+      }
+    }
+
+    @keyframes swirl-swell {
+      from {
+        scale: 1.18;
+        animation-timing-function: cubic-bezier(0, 0, 0.58, 1);
+      }
+
+      50% {
+        scale: 1.04;
+        animation-timing-function: cubic-bezier(0.42, 0, 1, 1);
+      }
+
+      to {
+        scale: 1.18;
+      }
+    }
+
+    /* Plate pages: the h1 rises in and unmasks, each plate settles, and the gradient (swirl) crops pan. */
+    .page-head h1 {
+      animation: enter linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+
+    .plate-page .plate {
+      animation: settle cubic-bezier(0, 0, 0.58, 1) both;
+      animation-timeline: view();
+      animation-range: entry 5% cover 45%;
+    }
+
+    .plate-page .is-swirl picture.field img {
+      animation: swirl-pan linear both, swirl-swell linear both;
+      animation-timeline: view(), view();
+    }
+  }
+}
+
 /* Motion off for everyone who asks: animations and smooth scrolling stop. The page has no spatial transition, so colour feedback is untouched. */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -852,8 +1048,14 @@ input[type='checkbox'] {
     outline: 2px solid Highlight;
   }
 
-  .panel {
+  .panel,
+  .panel-dense {
     border-color: CanvasText;
+  }
+
+  .panel-dense {
+    background: Canvas;
+    color: CanvasText;
   }
 
   /* Photo plates (and their captions) are hidden; the text tiles keep a system-colour border. */
