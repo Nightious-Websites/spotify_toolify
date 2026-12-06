@@ -1,0 +1,115 @@
+---
+// Feed filters (UI-SPEC section 4): a plain GET form that never auto-submits, so each change is one deliberate query against the hourly cap.
+import { FILTERS_WARN_AT } from '../../config/finder';
+import { copy, routes } from '../../config/site';
+
+interface Props {
+  loc: 'any' | 'city' | 'country';
+  mutual: boolean;
+  /** Filter queries left this hour, from getFeed (undefined when this request was not a filter query). */
+  remaining?: number;
+  /** The hourly cap refused this request. */
+  exhausted: boolean;
+}
+
+const { loc, mutual, remaining, exhausted } = Astro.props;
+const { filters } = copy.finder;
+const active = loc !== 'any' || mutual;
+---
+
+<form class="tile filters" method="get" action={routes.finder}>
+  <fieldset>
+    <legend>{filters.legend}</legend>
+    <div class="opts">
+      {
+        (['any', 'city', 'country'] as const).map((v) => (
+          <label class="opt">
+            <input type="radio" name="loc" value={v} checked={loc === v} />
+            {filters[v]}
+          </label>
+        ))
+      }
+      <label class="opt">
+        <input type="checkbox" name="mutual" value="1" checked={mutual} />
+        {filters.mutual}
+      </label>
+    </div>
+  </fieldset>
+  <div class="actions">
+    <button class="btn btn-primary" type="submit">{filters.apply}</button>
+    {active && <a class="textlink" href={routes.finder}>{filters.clear}</a>}
+  </div>
+  {
+    exhausted ? (
+      <p role="alert">{filters.quota}</p>
+    ) : (
+      remaining !== undefined && remaining <= FILTERS_WARN_AT && <p class="caption">{filters.left(remaining)}</p>
+    )
+  }
+</form>
+
+<style>
+  .filters {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    margin-block-end: var(--space-lg);
+  }
+
+  fieldset {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  legend {
+    padding: 0;
+    margin-block-end: var(--space-sm);
+    font: 400 clamp(1.5rem, 1rem + 1.4vw, 2.25rem) / 1 var(--font-display);
+    text-transform: uppercase;
+    color: var(--heading);
+  }
+
+  .opts {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 48px rows; the global input and checkbox-label rules are for the wide forms, so they are undone here. */
+  .filters .opt {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    min-block-size: 3rem;
+    padding: 0;
+    border: 0;
+    font: 600 var(--fs-body) / 1.5 var(--font-ui);
+  }
+
+  .filters .opt input {
+    flex: none;
+    display: inline-block;
+    inline-size: 20px;
+    block-size: 20px;
+    min-block-size: 0;
+    margin: 0;
+    padding: 0;
+    accent-color: var(--accent);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-md);
+  }
+
+  @media (min-width: 48rem) {
+    .opts {
+      flex-direction: row;
+      flex-wrap: wrap;
+      column-gap: var(--space-lg);
+    }
+  }
+</style>

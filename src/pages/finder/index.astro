@@ -5,6 +5,7 @@ import { env } from 'cloudflare:workers';
 import FinderLayout from '../../layouts/FinderLayout.astro';
 import Sprite from '../../components/Sprite.astro';
 import EvidenceCard from '../../components/finder/EvidenceCard.astro';
+import FeedFilters from '../../components/finder/FeedFilters.astro';
 import { brand, copy, routes } from '../../config/site';
 import { getFinderState, getFeed, type FeedPage } from '../../lib/dal/feed';
 import { getOwnPost } from '../../lib/dal/posts';
@@ -23,11 +24,18 @@ const status = statusKey === 'postDeleted' ? p.deleted : statusKey === 'deleted'
 const state = viewer ? await getFinderState(env.DB, viewer.id, now) : null;
 const own = viewer && state === 'feed' ? await getOwnPost(env.DB, viewer.id, now) : null;
 
+// Query -> filters: unknown values are ignored; a cursor is only forwarded, getFeed verifies its signature.
+const params = Astro.url.searchParams;
+const loc = params.get('loc') === 'city' ? 'city' : params.get('loc') === 'country' ? 'country' : 'any';
+const mutual = params.get('mutual') === '1';
+const cursor = params.get('cursor');
+const filtered = loc !== 'any' || mutual;
+
 let page: FeedPage | null = null;
 let failed = false;
 if (viewer && own) {
   try {
-    page = await getFeed(env.DB, viewer.id, {}, now, { cursor: env.CURSOR_HMAC_KEY });
+    page = await getFeed(env.DB, viewer.id, { tier: loc === 'any' ? undefined : loc, mutualOnly: mutual || undefined, cursor: cursor && cursor.length <= 400 ? cursor : undefined }, now, { cursor: env.CURSOR_HMAC_KEY });
   } catch (e) {
     console.error('feed load failed', e);
     failed = true;
@@ -38,6 +46,8 @@ const pending = viewer ? await pendingCount(env.DB, viewer.id).catch(() => 0) : 
 const country = (cc: string) => new Intl.DisplayNames('en', { type: 'region' }).of(cc) ?? cc;
 const where = own ? [own.own.cityText, country(own.own.cc)].filter(Boolean).join(', ') : '';
 const days = own ? Math.ceil((Date.parse(own.expiresAt) - now.getTime()) / 86_400_000) : 0;
+
+const nextHref = (c: string) => `${routes.finder}?${new URLSearchParams({ ...(loc !== 'any' && { loc }), ...(mutual && { mutual: '1' }), cursor: c })}`;
 
 const h1 = !viewer ? preview.h1 : state === 'expired' ? gate.expiredH1 : state === 'gate' ? gate.h1 : feed.h1;
 const title = state === 'feed' ? feed.title : `${h1} | ${brand.name}`;
@@ -62,13 +72,32 @@ const title = state === 'feed' ? feed.title : `${h1} | ${brand.name}`;
 
           {own.publishesInMinutes > 0 && <p class="tile note">{feed.pending}</p>}
 
+          {page && <FeedFilters loc={loc} mutual={mutual} remaining={page.filtersRemaining} exhausted={page.quota === 'filters'} />}
+
           {failed && (
             <div class="tile note">
-              <h2>{feed.error}</h2>
+              <p>{feed.error}</p>
+              <a class="textlink" href={`${Astro.url.pathname}${Astro.url.search}`}>{copy.finder.common.reload}</a>
             </div>
           )}
 
-          {page && (
+          {page?.quota === 'cards' && (
+            <div class="tile note">
+              <h2>{feed.quotaH}</h2>
+              <p>{feed.quotaBody}</p>
+              <p class="caption">{feed.quotaNote}</p>
+            </div>
+          )}
+
+          {page?.quota === 'ok' && page.cards.length === 0 && (
+            <div class="tile note">
+              <h2>{filtered ? feed.filteredH : feed.emptyH}</h2>
+              <p>{filtered ? feed.filteredBody : feed.emptyBody}</p>
+              {filtered ? <a class="textlink" href={routes.finder}>{feed.filteredCta}</a> : <a class="btn btn-primary" href={routes.finderPost}>{feed.emptyCta}</a>}
+            </div>
+          )}
+
+          {page && page.cards.length > 0 && (
             <ol class="grid">
               {page.cards.map((card) => (
                 <li>
@@ -76,6 +105,20 @@ const title = state === 'feed' ? feed.title : `${h1} | ${brand.name}`;
                 </li>
               ))}
             </ol>
+          )}
+
+          {page && page.cards.length > 0 && (
+            <div class="paging">
+              {page.nextCursor ? (
+                <a class="btn btn-primary" rel="next" href={nextHref(page.nextCursor)}>{feed.next}</a>
+              ) : (
+                <>
+                  <p>{feed.end}</p>
+                  <p class="caption">{feed.endNote}</p>
+                  <a class="textlink" href="#matches-h1">{feed.top}</a>
+                </>
+              )}
+            </div>
           )}
         </div>
       </section>
@@ -115,7 +158,20 @@ const title = state === 'feed' ? feed.title : `${h1} | ${brand.name}`;
   }
 
   .note {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-sm);
     margin-block-end: var(--space-lg);
+    overflow-wrap: anywhere;
+  }
+
+  .paging {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-sm);
+    margin-block-start: var(--space-2xl);
   }
 
   /* One column at 320px, auto-fill from 22rem; a single card keeps its natural width. */
@@ -139,3 +195,9 @@ const title = state === 'feed' ? feed.title : `${h1} | ${brand.name}`;
     }
   }
 </style>
+
+<script>
+  // Paging reloads the page, so the h1 takes focus (UI-SPEC interaction contract). Back and reload keep the browser's own restoration.
+  const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+  if (nav?.type === 'navigate' && new URLSearchParams(location.search).has('cursor')) document.getElementById('matches-h1')?.focus();
+</script>

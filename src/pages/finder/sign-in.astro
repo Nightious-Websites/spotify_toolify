@@ -1,16 +1,25 @@
 ---
 // /finder/sign-in (UI-SPEC section 2): the /remove plate-page frame around the two-step email-code form.
+import { env } from 'cloudflare:workers';
 import FinderLayout from '../../layouts/FinderLayout.astro';
 import Field from '../../components/Field.astro';
 import SignInForm from '../../components/finder/SignInForm.astro';
 import { OTP_EXPIRES_SECONDS } from '../../config/finder';
 import { brand, copy, routes } from '../../config/site';
+import { getOwnPost } from '../../lib/dal/posts';
 import { safeNext } from '../../lib/next-path';
 
 export const prerender = false;
 
 // A signed-in visitor never sees the form; `next` is honoured only as an internal path (safeNext, T-02-15).
-if (Astro.locals.viewer) return Astro.redirect(safeNext(Astro.url.searchParams.get('next')), 302);
+// Without one, the landing page is the editor for a viewer with no live post, else the feed (UI-SPEC section 2).
+const viewer = Astro.locals.viewer;
+if (viewer) {
+  const raw = Astro.url.searchParams.get('next');
+  if (raw && safeNext(raw) === raw) return Astro.redirect(raw, 302);
+  const post = await getOwnPost(env.DB, viewer.id, new Date());
+  return Astro.redirect(post && !post.expired ? routes.finder : routes.finderPost, 302);
+}
 
 const { signIn } = copy.finder;
 // Status text is chosen by key, never echoed from the URL (T-02-16).
