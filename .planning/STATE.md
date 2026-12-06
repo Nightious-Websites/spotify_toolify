@@ -5,8 +5,8 @@ current_phase: "01.2"
 current_phase_name: "Site revamp: owner-chosen direction"
 status: executing
 stopped_at: Completed 01.2-09-PLAN.md
-last_updated: "2026-12-06T02:07:45.160Z"
-state_head: b72aa331dff4283ac707c4dcc0de018ab4ebe4f1
+last_updated: "2026-12-06T03:30:01.067Z"
+state_head: 6e55ab5c7b03da960f339eee0fb992648d07b7ca
 progress:
   total_phases: 6
   completed_phases: 1
@@ -28,11 +28,11 @@ See `.planning/PROJECT.md` for product decisions, `.planning/REQUIREMENTS.md` fo
 
 Phase: 01.2 (Site revamp: owner-chosen direction) — EXECUTING
 Plan: 10 of 15
-Status: Plan 09 complete; Wave A home rework done (quick 261205-q4k, commits 8a3d9e3..b72aa33, gates green). Awaiting owner re-review of the reworked home; Wave B waits
+Status: Plan 09 complete; Wave A home approved by the owner (rework 261205-q4k), then motion pass 261205-th0 done (D-24, commits 6ded91f..HEAD, gates green). Awaiting the owner's look at the motion; Wave B (Plan 10) next
 
 ## Next Action
 
-0. **Owner re-review of the reworked Wave A home (quick 261205-q4k done, relay `http://10.0.10.212:4322/`), then Plan 10.** Rework shipped: Wrapped story cards on swirl crops, swirl cards beside the How/Fine/Exhibit openers, CSS hero field, Exhibit `sw-pearl` and signup `sw-ember` bands, 7 new `sw-*` crops, `ev-close` and `ev-tile-c` retired, stripes gate re-scoped; review fixes WR-01/WR-02 in b72aa33. Open for the owner: hero field strength, olive rims in the swirls (7-10%), whether the two bottom-pool bands read as stripes at 390. Previous item, kept for reference: **`/gsd-quick`: Wave A home rework (openers recomposed, D-02 bands reopened, gradient-swirl Wrapped-card art) → owner re-review → Plan 10.** Owner answer (2026-12-05, Plan 09 Task 3, verbatim in `01.2-09-SUMMARY.md` and the `01.2-CONTEXT.md` amendment): O1 options A and B both approved; D-02 amended, D-03 re-scoped, D-14 opened for the colour-gradient swirl crops, D-23 added (Wrapped story-card feel: dark card, iridescent swirl at the edges, one huge coloured stat number, small type; keep the real-life photo crops). Defaults kept for a-d. Still pending for the next owner stop: iOS/WebKit check (not checked), receipt easing, CLS tolerance, wiring `check-predeploy.sh`, "0 logins" wording, CTA target, O6 image swaps, N1-N5 and Finish A-C CSS fixes. Do not start Wave B before the re-review. The relay `10.0.10.212:4322` may keep serving.
+0. **Owner check of the D-24 motion pass (quick 261205-th0, relay `http://10.0.10.212:4322/`), then Plan 10 (Wave B photo-pool decision).** Owner approved the reworked home 2026-12-05 and asked for fluid motion (D-24). The motion shipped is scroll-linked plus a 1.8 s bloom, everything at rest under reduced motion. Owner taste items: amplitude, bloom feel, fluid enough. Not tested: iOS/WebKit, Safari, Firefox. Earlier item, done: **Owner re-review of the reworked Wave A home (quick 261205-q4k done, relay `http://10.0.10.212:4322/`), then Plan 10.** Rework shipped: Wrapped story cards on swirl crops, swirl cards beside the How/Fine/Exhibit openers, CSS hero field, Exhibit `sw-pearl` and signup `sw-ember` bands, 7 new `sw-*` crops, `ev-close` and `ev-tile-c` retired, stripes gate re-scoped; review fixes WR-01/WR-02 in b72aa33. Open for the owner: hero field strength, olive rims in the swirls (7-10%), whether the two bottom-pool bands read as stripes at 390. Previous item, kept for reference: **`/gsd-quick`: Wave A home rework (openers recomposed, D-02 bands reopened, gradient-swirl Wrapped-card art) → owner re-review → Plan 10.** Owner answer (2026-12-05, Plan 09 Task 3, verbatim in `01.2-09-SUMMARY.md` and the `01.2-CONTEXT.md` amendment): O1 options A and B both approved; D-02 amended, D-03 re-scoped, D-14 opened for the colour-gradient swirl crops, D-23 added (Wrapped story-card feel: dark card, iridescent swirl at the edges, one huge coloured stat number, small type; keep the real-life photo crops). Defaults kept for a-d. Still pending for the next owner stop: iOS/WebKit check (not checked), receipt easing, CLS tolerance, wiring `check-predeploy.sh`, "0 logins" wording, CTA target, O6 image swaps, N1-N5 and Finish A-C CSS fixes. Do not start Wave B before the re-review. The relay `10.0.10.212:4322` may keep serving.
 1. **Phase 01.2 Step 1:** build three direction mockups (Dark editorial, Ambient canvas, Bento board) at `.planning/sketches/001-direction-options/`. Each gets fresh Refero references (none from 01.1, and not Partiful, Frame.io or Bento), its own `references/` art set (at least 3 families, new `art-crops.py` entries) and a DRAFT copy deck. Pre-check each with an isolated Impeccable critique plus the anti-stripe and contrast checks, then **stop for the owner**: serve on `10.0.10.212:4323`, share 1440/390 shots and the reference lists.
 2. Then Step 2 (discuss, variant sketches `002-*`, UI-SPEC, copy re-baseline) and Step 3 (plan and execute Waves A and B, each ending at an owner stop). The plan is in the 2026-12-05 decision below.
 3. Phase 2 stays on hold until the owner approves 01.2. Phases 2–4 must be **re-researched for Workers** at plan time; the pre-Workers research at `.planning/research/pre-workers/` is input only.
@@ -124,6 +124,7 @@ Name Toolify / `toolify.services`. Order: landing → finder (launches alone) �
 | # | Description | Date | Commit | Status | Directory |
 |---|-------------|------|--------|--------|-----------|
 | 261205-q4k | Wave A home rework: openers recomposed, gradient bands, Wrapped-card swirl art | 2026-12-05 | b72aa33 | Needs Review | [261205-q4k-wave-a-home-rework-openers-recomposed-gr](./quick/261205-q4k-wave-a-home-rework-openers-recomposed-gr/) |
+| 261205-th0 | Wave A motion pass: fluid scroll-linked motion on the home (D-24) | 2026-12-05 | 6e55ab5 | Needs Review | [261205-th0-wave-a-motion-pass-fluid-scroll-linked-m](./quick/261205-th0-wave-a-motion-pass-fluid-scroll-linked-m/) |
 
 ## Session
 
@@ -205,3 +206,4 @@ Name Toolify / `toolify.services`. Order: landing → finder (launches alone) �
 - [Phase 01.2]: Plan 08: review findings triaged into 27 fixable-inside items (Plan 09 Task 1) and 15 owner items; finish P1-2 (55% near-black vs D-02 band ban) is the headline owner question
 - [Phase 01.2]: Plan 08: evidence captures for reviewers must run reduced motion, force lazy imgs eager, step the page and decode all images (original desktop/mobile shots were invalid)
 - [Phase 01.2]: Owner Wave A review: changes first. O1 A and B approved (recompose openers; D-02 band ban reopened, D-03 re-scoped); gradient-swirl Wrapped-card art direction (D-23); a-d defaults kept
+- [Phase 01.2]: Owner approved the reworked Wave A home; asked for fluid motion (D-24); motion pass via /gsd-quick before Plan 10
