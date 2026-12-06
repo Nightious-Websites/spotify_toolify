@@ -82,13 +82,13 @@ Plans:
 
 **Success:**
 - The owner approves the direction sketches, the variant sketches, the Wave A live review and the phase-end shots.
-- Anti-stripe: at most one page-level art field; no section paints its own full-bleed background image.
+- Anti-stripe: at most one page-level art field; full-bleed swirl surfaces allowed (D-02/D-03 amended 2026-12-05) but no two adjacent full-bleed sections share a family or palette.
 - WCAG 2.2 AA on rendered pixels; motion off under reduced motion; CLS 0; LCP is the intended hero asset; no horizontal scroll at 320–2560.
 - IDs, data hooks and form behaviour unchanged; no platform green, no "Spotify" in any surface name.
 
 **Requirements:** HOME-01, BRAND-01 (design revamp; no new requirements). **UI hint:** yes.
 **Depends on:** Phase 1
-**Plans:** 14/15 plans executed
+**Plans:** 15/15 plans complete
 
 Plans:
 **Wave 1**
@@ -134,7 +134,7 @@ Plans:
 - [x] 01.2-14-PLAN.md — Wave B fix batch, re-check, owner review of every route with phase-end shots (blocking)
 
 **Wave 15** *(blocked on Wave 14 completion)*
-- [ ] 01.2-15-PLAN.md — Final prune, og.png re-render, surface briefs, DESIGN.md via documenter, final gates
+- [x] 01.2-15-PLAN.md — Final prune, og.png re-render, surface briefs, DESIGN.md via documenter, final gates
 
 ## Phase 2: Free Audio Twin Finder
 

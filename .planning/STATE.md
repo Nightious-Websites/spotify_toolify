@@ -1,12 +1,12 @@
 ---
 gsd_state_version: "1.0"
 milestone: v1.0
-current_phase: "01.2"
-current_phase_name: "Site revamp: owner-chosen direction"
-status: executing
-stopped_at: Completed 01.2-15-PLAN.md (phase close; verify-work, ui-review, code-review next, orchestrator)
-last_updated: "2026-12-06T14:57:38.857Z"
-state_head: b8e94b542b7be097997f8505f072d21bc97ed4b0
+current_phase: 02
+current_phase_name: Free Audio Twin Finder
+status: planning
+stopped_at: Phase 01.2 complete, ready to plan Phase 02
+last_updated: "2026-12-06T15:09:10.499Z"
+state_head: 06f3071ead18cc0cf2cb33ad6302df2c6bbd6d55
 progress:
   total_phases: 6
   completed_phases: 1
@@ -26,19 +26,27 @@ See `.planning/PROJECT.md` for product decisions, `.planning/REQUIREMENTS.md` fo
 
 ## Current Position
 
-Phase: 01.2 (Site revamp: owner-chosen direction) — EXECUTING
-Plan: 15 of 15
-Status: Plan 15 done (phase close: ev-tile-b pruned, og.png re-rendered, four briefs, DESIGN.md and design.json rewritten, every gate green). Next: the orchestrator runs verify-work, ui-review and code-review, then closes the phase. Earlier: Plan 14 done and approved by the owner on 2026-12-06 (Wave B fix batch plus regression patch; both suites and all gates green; owner reply "approved"; defaults kept: no On this page nav, repeated art accepted, iPhone not checked by owner). Next: Plan 15, phase close (prune unused crops, re-render og.png, regenerate DESIGN.md), then verify-work, ui-review, code-review.
+Phase: 02 — Free Audio Twin Finder
+Plan: Not started
+Status: Ready to plan
 
 ## Next Action
 
-0. **Phase 01.2 close, orchestrator: `/gsd-verify-work`, `/gsd-ui-review`, `/gsd-code-review`, then ROADMAP and phase complete.** Plan 15 done (`01.2-15-SUMMARY.md`): Earlier item, done: **Plan 15 next (phase close).** Plan 14 done (`01.2-14-SUMMARY.md`): Wave B approved by the owner 2026-12-06; HOME-01 and BRAND-01 ticked (BRAND-01's trademark clearance still gates deploy). Earlier item, done: **Plan 13 next, then Plans 14-15.** Plan 12 done (`01.2-12-SUMMARY.md`): /remove and 404 shipped on `.plate-page`; a swirl header plate needs `palette` on its Field. Earlier item: **Plan 12 (/remove on the plate page, forms panel `.glass-3` over the header plate).** Plan 11 done: frame classes, dense legal panel and legal plates shipped; Plans 12-14 reuse `.plate-page`, `.is-swirl`, `.align-end` (see `01.2-11-SUMMARY.md`). Earlier item: **Plan 11 (Wave B `.panel` glass).** Plan 10 is done: the owner chose option A (photos + swirls) on 2026-12-05; crops and per-route plan are in `research/07-wave-b-art.md`. Earlier item, done: **Plan 10 Task 1: owner decides the Wave B photo pool (A/B/C).** The owner approved the round-3 motion ("looks good!", 2026-12-05). Earlier item, done: **Owner check of the D-24 motion pass (quick 261205-th0, relay `http://10.0.10.212:4322/`), then Plan 10 (Wave B photo-pool decision).** Owner approved the reworked home 2026-12-05 and asked for fluid motion (D-24). The motion shipped is scroll-linked plus a 1.8 s bloom, everything at rest under reduced motion. Owner taste items: amplitude, bloom feel, fluid enough. Not tested: iOS/WebKit, Safari, Firefox. Earlier item, done: **Owner re-review of the reworked Wave A home (quick 261205-q4k done, relay `http://10.0.10.212:4322/`), then Plan 10.** Rework shipped: Wrapped story cards on swirl crops, swirl cards beside the How/Fine/Exhibit openers, CSS hero field, Exhibit `sw-pearl` and signup `sw-ember` bands, 7 new `sw-*` crops, `ev-close` and `ev-tile-c` retired, stripes gate re-scoped; review fixes WR-01/WR-02 in b72aa33. Open for the owner: hero field strength, olive rims in the swirls (7-10%), whether the two bottom-pool bands read as stripes at 390. Previous item, kept for reference: **`/gsd-quick`: Wave A home rework (openers recomposed, D-02 bands reopened, gradient-swirl Wrapped-card art) → owner re-review → Plan 10.** Owner answer (2026-12-05, Plan 09 Task 3, verbatim in `01.2-09-SUMMARY.md` and the `01.2-CONTEXT.md` amendment): O1 options A and B both approved; D-02 amended, D-03 re-scoped, D-14 opened for the colour-gradient swirl crops, D-23 added (Wrapped story-card feel: dark card, iridescent swirl at the edges, one huge coloured stat number, small type; keep the real-life photo crops). Defaults kept for a-d. Still pending for the next owner stop: iOS/WebKit check (not checked), receipt easing, CLS tolerance, wiring `check-predeploy.sh`, "0 logins" wording, CTA target, O6 image swaps, N1-N5 and Finish A-C CSS fixes. Do not start Wave B before the re-review. The relay `10.0.10.212:4322` may keep serving.
-1. **Phase 01.2 Step 1:** build three direction mockups (Dark editorial, Ambient canvas, Bento board) at `.planning/sketches/001-direction-options/`. Each gets fresh Refero references (none from 01.1, and not Partiful, Frame.io or Bento), its own `references/` art set (at least 3 families, new `art-crops.py` entries) and a DRAFT copy deck. Pre-check each with an isolated Impeccable critique plus the anti-stripe and contrast checks, then **stop for the owner**: serve on `10.0.10.212:4323`, share 1440/390 shots and the reference lists.
-2. Then Step 2 (discuss, variant sketches `002-*`, UI-SPEC, copy re-baseline) and Step 3 (plan and execute Waves A and B, each ending at an owner stop). The plan is in the 2026-12-05 decision below.
-3. Phase 2 stays on hold until the owner approves 01.2. Phases 2–4 must be **re-researched for Workers** at plan time; the pre-Workers research at `.planning/research/pre-workers/` is input only.
-4. The blockers below gate deploy or go-live only, not build.
-
-Research and drafts are not approval to implement or deploy.
+0. **Phase 01.2 is complete (2026-12-06).** The owner approved the whole site. Verification passed 12/12. UI review scored 17/24. The code review found no source bugs; WR-02 and WR-03 are fixed.
+   - Follow-ups (for `/gsd-quick`, not blocking):
+     - spacing literals outside the scale;
+     - tokenise the `--spill` hex values;
+     - gate hardening from `01.2-REVIEW.md`: WR-01, WR-04 to WR-07;
+     - `build.format: 'file'`;
+     - the three long gate scripts Repowise flags;
+     - a Repowise re-index;
+     - the hidden hero side plates load eagerly on phones.
+   - Owner-only items:
+     - the iPhone/WebKit check;
+     - privacy "On this page" nav;
+     - the Wave B art repeats (accepted).
+   - Deploy blockers: `{CONTROLLER}`, `{GOVERNING_LAW}`, counsel notes, art licences, domain, trademark, and the Turnstile test key. `scripts/check-predeploy.sh` now fails on all of them.
+1. **Next phase:** Phase 2 (free Audio Twin finder). Re-research it for Workers at plan time; `.planning/research/pre-workers/` is input only. Start with `/gsd-discuss-phase 2` when the owner says go.
 
 ## Decisions (2026-12-05, user): variant pick (sketch 002)
 
@@ -129,7 +137,7 @@ Name Toolify / `toolify.services`. Order: landing → finder (launches alone) �
 ## Session
 
 **Last session:** 2026-12-06T14:57:38.720Z
-**Stopped at:** Completed 01.2-15-PLAN.md (phase close; verify-work, ui-review, code-review next, orchestrator)
+**Stopped at:** Phase 01.2 complete, ready to plan Phase 02
 **Resume file:** None
 
 ## Accumulated Context
