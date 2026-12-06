@@ -1,6 +1,6 @@
 import { SEASON } from '../../config/finder';
-import { windowStart } from '../limits';
-import { livePostById } from './live';
+import { enqueue, requestKey } from '../outbox';
+import { livePostById, livePreviewWhere } from './live';
 import { getOwnPost } from './posts';
 
 // Connections are keyed by user pair and outlive posts (R-11). Contacts move only through the two snapshots below.
@@ -50,9 +50,7 @@ export async function createRequest(db: D1Database, viewerId: string, postId: st
         .prepare(`INSERT INTO connections (id, user_lo, user_hi, sender_id, recipient_id, state, note, created_at) VALUES (?1, ?2, ?3, ?4, ?5, 'pending', ?6, ?7)`)
         .bind(id, lo, hi, viewerId, target.userId, note?.trim() || null, at),
       snapshot(db, id, 'sender', viewerId, at, 'pending', ''),
-      db
-        .prepare(`INSERT OR IGNORE INTO email_outbox (id, kind, to_role, recipient_id, ref_id, dedupe_key, created_at) VALUES (?1, 'request', 'user', ?2, ?3, ?4, ?5)`)
-        .bind(crypto.randomUUID(), target.userId, id, `request:${target.userId}:${windowStart(now, 'hour')}`, at),
+      enqueue(db, { kind: 'request', toRole: 'user', recipientId: target.userId, refId: id, dedupeKey: requestKey(target.userId, now) }, now),
     ]);
   } catch (e) {
     // A parallel request for the same pair won UNIQUE (user_lo, user_hi): the batch rolled back.
@@ -84,17 +82,24 @@ export async function decideRequest(db: D1Database, viewerId: string, connection
   return res!.meta.changes === 1 ? { ok: true, state } : { ok: false, code: 'action_failed' };
 }
 
-/** The other side's snapshot, only for an accepted connection the viewer belongs to; otherwise nothing. */
-export async function contactsFor(db: D1Database, viewerId: string, connectionId: string): Promise<Contact[]> {
+type ContactRow = Contact & { connection_id: string };
+
+// The other side's snapshot of each accepted connection the viewer belongs to (one connection, or all of them for null).
+async function contactRows(db: D1Database, viewerId: string, connectionId: string | null): Promise<ContactRow[]> {
   const rows = await db
     .prepare(
-      `SELECT cc.kind, cc.value FROM connection_contacts cc JOIN connections c ON c.id = cc.connection_id
-       WHERE c.id = ?2 AND c.state = 'accepted' AND (c.sender_id = ?1 OR c.recipient_id = ?1)
+      `SELECT cc.connection_id, cc.kind, cc.value FROM connection_contacts cc JOIN connections c ON c.id = cc.connection_id
+       WHERE (?2 IS NULL OR c.id = ?2) AND c.state = 'accepted' AND (c.sender_id = ?1 OR c.recipient_id = ?1)
          AND cc.side = CASE WHEN c.sender_id = ?1 THEN 'recipient' ELSE 'sender' END`,
     )
     .bind(viewerId, connectionId)
-    .all<Contact>();
+    .all<ContactRow>();
   return rows.results.sort((a, b) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind));
+}
+
+/** The other side's snapshot, only for an accepted connection the viewer belongs to; otherwise nothing. */
+export async function contactsFor(db: D1Database, viewerId: string, connectionId: string): Promise<Contact[]> {
+  return (await contactRows(db, viewerId, connectionId)).map(({ kind, value }) => ({ kind, value }));
 }
 
 export type InboxItem =
@@ -102,10 +107,50 @@ export type InboxItem =
   | { id: string; direction: 'incoming' | 'outgoing'; state: 'accepted'; decidedAt: string; handle: string | null; contacts: Contact[] }
   | { id: string; direction: 'incoming' | 'outgoing'; state: 'declined' };
 
-// RED stubs: signatures only, no behaviour yet.
-export async function getInbox(_db: D1Database, _viewerId: string, _now: Date): Promise<InboxItem[]> {
-  return [];
+// The other person is neither banned nor blocked in either direction. Anonymous placeholders: binds are [viewer, viewer].
+const visibleTo = (viewerId: string, other: string) => ({
+  sql: `NOT EXISTS (SELECT 1 FROM account_state s WHERE s.user_id = ${other} AND s.banned_at IS NOT NULL)
+    AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.blocker_id = ? AND b.blocked_id = ${other}) OR (b.blocker_id = ${other} AND b.blocked_id = ?))`,
+  binds: [viewerId, viewerId],
+});
+
+/**
+ * View models for /finder/requests, newest first. `handle` is the other person's handle while their post is live, else null
+ * ("No longer available"). Pending shows the note, accepted the other side's snapshot, declined nothing but the state.
+ * shortcut: capped at 200 rows, upgrade to a cursor if anyone gets near it.
+ */
+export async function getInbox(db: D1Database, viewerId: string, now: Date): Promise<InboxItem[]> {
+  const live = livePreviewWhere('p', now);
+  const vis = visibleTo(viewerId, 'x.other_id');
+  // Anonymous placeholders bind in text order: the handle subquery, then the derived table, then the visibility filter.
+  const rows = await db
+    .prepare(
+      `SELECT x.id, x.sender_id, x.state, x.note, x.created_at, x.decided_at,
+         (SELECT p.handle FROM posts p WHERE p.user_id = x.other_id AND ${live.sql}) AS handle
+       FROM (SELECT c.*, CASE WHEN c.sender_id = ? THEN c.recipient_id ELSE c.sender_id END AS other_id FROM connections c WHERE c.user_lo = ? OR c.user_hi = ?) x
+       WHERE ${vis.sql} ORDER BY x.created_at DESC LIMIT 200`,
+    )
+    .bind(...live.binds, viewerId, viewerId, viewerId, ...vis.binds)
+    .all<{ id: string; sender_id: string; state: 'pending' | 'accepted' | 'declined'; note: string | null; created_at: string; decided_at: string | null; handle: string | null }>();
+
+  const contacts = new Map<string, Contact[]>();
+  if (rows.results.some((r) => r.state === 'accepted')) {
+    for (const { connection_id, kind, value } of await contactRows(db, viewerId, null)) contacts.set(connection_id, [...(contacts.get(connection_id) ?? []), { kind, value }]);
+  }
+  return rows.results.map((r): InboxItem => {
+    const direction = r.sender_id === viewerId ? 'outgoing' : 'incoming';
+    if (r.state === 'declined') return { id: r.id, direction, state: 'declined' };
+    if (r.state === 'accepted') return { id: r.id, direction, state: 'accepted', decidedAt: r.decided_at!, handle: r.handle, contacts: contacts.get(r.id) ?? [] };
+    return { id: r.id, direction, state: 'pending', createdAt: r.created_at, note: r.note, handle: r.handle };
+  });
 }
-export async function pendingCount(_db: D1Database, _viewerId: string): Promise<number> {
-  return 0;
+
+/** Pending incoming requests from senders who are neither blocked nor banned: the badge number. */
+export async function pendingCount(db: D1Database, viewerId: string): Promise<number> {
+  const vis = visibleTo(viewerId, 'c.sender_id');
+  const r = await db
+    .prepare(`SELECT count(*) AS n FROM connections c WHERE c.recipient_id = ? AND c.state = 'pending' AND ${vis.sql}`)
+    .bind(viewerId, ...vis.binds)
+    .first<{ n: number }>();
+  return r?.n ?? 0;
 }
