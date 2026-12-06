@@ -4,14 +4,14 @@ milestone: v1.0
 current_phase: "01.2"
 current_phase_name: "Site revamp: owner-chosen direction"
 status: executing
-stopped_at: Completed 01.2-13-PLAN.md
-last_updated: "2026-12-06T05:58:10.024Z"
-state_head: 8bf73d2b4ae59f3feaffc81ffa5fd794785cd81c
+stopped_at: Completed 01.2-14-PLAN.md (owner approved Wave B 2026-12-06)
+last_updated: "2026-12-06T14:26:51.185Z"
+state_head: cc0255536a4fbd29783a0722537d8dcd45eb44f9
 progress:
   total_phases: 6
   completed_phases: 1
   total_plans: 28
-  completed_plans: 26
+  completed_plans: 27
 milestone_name: Toolify launch
 ---
 
@@ -27,12 +27,12 @@ See `.planning/PROJECT.md` for product decisions, `.planning/REQUIREMENTS.md` fo
 ## Current Position
 
 Phase: 01.2 (Site revamp: owner-chosen direction) — EXECUTING
-Plan: 14 of 15
-Status: Plan 12 done (/remove and 404 on the plate page with glass-3 panels; full wave B suite green on /remove, /privacy, /terms, /no-such-page; home Wave A suite green). Next: Plan 13. Plan 11 done (`.plate-page` frame, `.panel-dense`, `.panel.glass-3` overlap, /privacy and /terms with three plates each, shared scroll motion keyframes in global.css, Field styles in global.css). Next: Plan 12, /remove on the plate page
+Plan: 15 of 15
+Status: Plan 14 done and approved by the owner on 2026-12-06 (Wave B fix batch plus regression patch; both suites and all gates green; owner reply "approved"; defaults kept: no On this page nav, repeated art accepted, iPhone not checked by owner). Next: Plan 15, phase close (prune unused crops, re-render og.png, regenerate DESIGN.md), then verify-work, ui-review, code-review.
 
 ## Next Action
 
-0. **Plan 13 next, then Plans 14-15.** Plan 12 done (`01.2-12-SUMMARY.md`): /remove and 404 shipped on `.plate-page`; a swirl header plate needs `palette` on its Field. Earlier item: **Plan 12 (/remove on the plate page, forms panel `.glass-3` over the header plate).** Plan 11 done: frame classes, dense legal panel and legal plates shipped; Plans 12-14 reuse `.plate-page`, `.is-swirl`, `.align-end` (see `01.2-11-SUMMARY.md`). Earlier item: **Plan 11 (Wave B `.panel` glass).** Plan 10 is done: the owner chose option A (photos + swirls) on 2026-12-05; crops and per-route plan are in `research/07-wave-b-art.md`. Earlier item, done: **Plan 10 Task 1: owner decides the Wave B photo pool (A/B/C).** The owner approved the round-3 motion ("looks good!", 2026-12-05). Earlier item, done: **Owner check of the D-24 motion pass (quick 261205-th0, relay `http://10.0.10.212:4322/`), then Plan 10 (Wave B photo-pool decision).** Owner approved the reworked home 2026-12-05 and asked for fluid motion (D-24). The motion shipped is scroll-linked plus a 1.8 s bloom, everything at rest under reduced motion. Owner taste items: amplitude, bloom feel, fluid enough. Not tested: iOS/WebKit, Safari, Firefox. Earlier item, done: **Owner re-review of the reworked Wave A home (quick 261205-q4k done, relay `http://10.0.10.212:4322/`), then Plan 10.** Rework shipped: Wrapped story cards on swirl crops, swirl cards beside the How/Fine/Exhibit openers, CSS hero field, Exhibit `sw-pearl` and signup `sw-ember` bands, 7 new `sw-*` crops, `ev-close` and `ev-tile-c` retired, stripes gate re-scoped; review fixes WR-01/WR-02 in b72aa33. Open for the owner: hero field strength, olive rims in the swirls (7-10%), whether the two bottom-pool bands read as stripes at 390. Previous item, kept for reference: **`/gsd-quick`: Wave A home rework (openers recomposed, D-02 bands reopened, gradient-swirl Wrapped-card art) → owner re-review → Plan 10.** Owner answer (2026-12-05, Plan 09 Task 3, verbatim in `01.2-09-SUMMARY.md` and the `01.2-CONTEXT.md` amendment): O1 options A and B both approved; D-02 amended, D-03 re-scoped, D-14 opened for the colour-gradient swirl crops, D-23 added (Wrapped story-card feel: dark card, iridescent swirl at the edges, one huge coloured stat number, small type; keep the real-life photo crops). Defaults kept for a-d. Still pending for the next owner stop: iOS/WebKit check (not checked), receipt easing, CLS tolerance, wiring `check-predeploy.sh`, "0 logins" wording, CTA target, O6 image swaps, N1-N5 and Finish A-C CSS fixes. Do not start Wave B before the re-review. The relay `10.0.10.212:4322` may keep serving.
+0. **Plan 15 next (phase close).** Plan 14 done (`01.2-14-SUMMARY.md`): Wave B approved by the owner 2026-12-06; HOME-01 and BRAND-01 ticked (BRAND-01's trademark clearance still gates deploy). Earlier item, done: **Plan 13 next, then Plans 14-15.** Plan 12 done (`01.2-12-SUMMARY.md`): /remove and 404 shipped on `.plate-page`; a swirl header plate needs `palette` on its Field. Earlier item: **Plan 12 (/remove on the plate page, forms panel `.glass-3` over the header plate).** Plan 11 done: frame classes, dense legal panel and legal plates shipped; Plans 12-14 reuse `.plate-page`, `.is-swirl`, `.align-end` (see `01.2-11-SUMMARY.md`). Earlier item: **Plan 11 (Wave B `.panel` glass).** Plan 10 is done: the owner chose option A (photos + swirls) on 2026-12-05; crops and per-route plan are in `research/07-wave-b-art.md`. Earlier item, done: **Plan 10 Task 1: owner decides the Wave B photo pool (A/B/C).** The owner approved the round-3 motion ("looks good!", 2026-12-05). Earlier item, done: **Owner check of the D-24 motion pass (quick 261205-th0, relay `http://10.0.10.212:4322/`), then Plan 10 (Wave B photo-pool decision).** Owner approved the reworked home 2026-12-05 and asked for fluid motion (D-24). The motion shipped is scroll-linked plus a 1.8 s bloom, everything at rest under reduced motion. Owner taste items: amplitude, bloom feel, fluid enough. Not tested: iOS/WebKit, Safari, Firefox. Earlier item, done: **Owner re-review of the reworked Wave A home (quick 261205-q4k done, relay `http://10.0.10.212:4322/`), then Plan 10.** Rework shipped: Wrapped story cards on swirl crops, swirl cards beside the How/Fine/Exhibit openers, CSS hero field, Exhibit `sw-pearl` and signup `sw-ember` bands, 7 new `sw-*` crops, `ev-close` and `ev-tile-c` retired, stripes gate re-scoped; review fixes WR-01/WR-02 in b72aa33. Open for the owner: hero field strength, olive rims in the swirls (7-10%), whether the two bottom-pool bands read as stripes at 390. Previous item, kept for reference: **`/gsd-quick`: Wave A home rework (openers recomposed, D-02 bands reopened, gradient-swirl Wrapped-card art) → owner re-review → Plan 10.** Owner answer (2026-12-05, Plan 09 Task 3, verbatim in `01.2-09-SUMMARY.md` and the `01.2-CONTEXT.md` amendment): O1 options A and B both approved; D-02 amended, D-03 re-scoped, D-14 opened for the colour-gradient swirl crops, D-23 added (Wrapped story-card feel: dark card, iridescent swirl at the edges, one huge coloured stat number, small type; keep the real-life photo crops). Defaults kept for a-d. Still pending for the next owner stop: iOS/WebKit check (not checked), receipt easing, CLS tolerance, wiring `check-predeploy.sh`, "0 logins" wording, CTA target, O6 image swaps, N1-N5 and Finish A-C CSS fixes. Do not start Wave B before the re-review. The relay `10.0.10.212:4322` may keep serving.
 1. **Phase 01.2 Step 1:** build three direction mockups (Dark editorial, Ambient canvas, Bento board) at `.planning/sketches/001-direction-options/`. Each gets fresh Refero references (none from 01.1, and not Partiful, Frame.io or Bento), its own `references/` art set (at least 3 families, new `art-crops.py` entries) and a DRAFT copy deck. Pre-check each with an isolated Impeccable critique plus the anti-stripe and contrast checks, then **stop for the owner**: serve on `10.0.10.212:4323`, share 1440/390 shots and the reference lists.
 2. Then Step 2 (discuss, variant sketches `002-*`, UI-SPEC, copy re-baseline) and Step 3 (plan and execute Waves A and B, each ending at an owner stop). The plan is in the 2026-12-05 decision below.
 3. Phase 2 stays on hold until the owner approves 01.2. Phases 2–4 must be **re-researched for Workers** at plan time; the pre-Workers research at `.planning/research/pre-workers/` is input only.
@@ -128,8 +128,8 @@ Name Toolify / `toolify.services`. Order: landing → finder (launches alone) �
 
 ## Session
 
-**Last session:** 2026-12-06T05:58:09.901Z
-**Stopped at:** Completed 01.2-13-PLAN.md
+**Last session:** 2026-12-06T14:26:51.051Z
+**Stopped at:** Completed 01.2-14-PLAN.md (owner approved Wave B 2026-12-06)
 **Resume file:** None
 
 ## Accumulated Context
@@ -170,6 +170,7 @@ Name Toolify / `toolify.services`. Order: landing → finder (launches alone) �
 | Phase 01.2 P11 | 70min | 2 tasks | 6 files |
 | Phase 01.2 P12 | 40min | 2 tasks | 4 files |
 | Phase 01.2 P13 | ~25min | 2 tasks | 0 files |
+| Phase 01.2 P14 | ~3h (two sessions, incl. gates and re-check) | 3 tasks | 40 files |
 
 ## Decisions
 
@@ -216,3 +217,7 @@ Name Toolify / `toolify.services`. Order: landing → finder (launches alone) �
 - [Phase 01.2]: Plan 11: legal pages use a 38.5rem centre track (65ch plus panel padding) with 1fr margin tracks, same as the 12-column grid at 1440; Field styles live in global.css so the shared component sheet is not split out (home CLS stays exactly 0)
 - [Phase 01.2]: Plan 12: a swirl header plate declares data-art-palette (Plate.palette) because the swell scales it past 90% of a narrow viewport; 404 centre plate is the swirl between two photos
 - [Phase 01.2]: 01.2-13: legal pages keep calm D-24 motion (margin plates settle, margin swirls pan; text, panels, glass, h1, header plates static); build.format 'file' deferred; privacy in-page nav owner-only
+- [Phase 01.2]: Wave B plate pages: margin plates move only below 64rem (sticky and static from 64rem); header plates, h1, 404 strip, text and panels never move
+- [Phase 01.2]: Bot-check slot sits below the submit button (65px reserve kept) in the remove and signup forms
+- [Phase 01.2]: Darkness assert: every crop a Wave B route renders has at most 35% of pixels below L40
+- [Phase 01.2]: Owner approved Wave B on 2026-12-06 with defaults: no On this page nav, repeated art accepted, iPhone not checked by owner
