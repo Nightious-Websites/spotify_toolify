@@ -1,0 +1,139 @@
+import { env } from 'cloudflare:workers';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { deleteAccount, tombstoneHash } from '../src/lib/dal/account';
+import { handleAccount } from '../src/pages/api/finder/account';
+import type { Viewer } from '../src/lib/viewer';
+import { banUser, blockPair, createPost, createUser, truncate } from './helpers/seed';
+
+const NOW = new Date('2026-12-06T12:00:00.000Z');
+const KEY = env.TOMBSTONE_HMAC_KEY;
+const ORIGIN = 'https://toolify.services';
+
+const TABLES = ['data_request', 'email_outbox', 'reports', 'card_view', 'connection_contacts', 'connections', 'blocks', 'post_contacts', 'posts', 'account_state', 'tombstone', 'rate_counter', 'verification', 'session'];
+beforeEach(() => truncate(env.DB, TABLES));
+
+const newUser = async () => {
+  const email = `u${crypto.randomUUID()}@Example.com`;
+  return { id: await createUser(env.DB, { email }), email };
+};
+const one = async (sql: string, ...args: unknown[]) => env.DB.prepare(sql).bind(...args).first<Record<string, any>>();
+
+/** Every row, in every table, with any column equal to `id`. moderation_audit is the one deliberate exception: it has no foreign keys and outlives users (0004). */
+async function referencing(id: string): Promise<string[]> {
+  const tables = (await env.DB.prepare(`SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' AND name NOT LIKE 'd1_%' AND name <> 'moderation_audit'`).all<{ name: string }>()).results;
+  const hits: string[] = [];
+  for (const { name } of tables) {
+    const cols = (await env.DB.prepare(`SELECT name FROM pragma_table_info('${name}')`).all<{ name: string }>()).results;
+    for (const { name: col } of cols) {
+      const r = await one(`SELECT count(*) AS n FROM "${name}" WHERE "${col}" = ?`, id);
+      if (r!.n > 0) hits.push(`${name}.${col}`);
+    }
+  }
+  return hits;
+}
+
+// A user with one of everything, connected to a counterpart who keeps their own post.
+async function populated() {
+  const me = await newUser();
+  const other = await newUser();
+  const myPost = await createPost(env.DB, me.id, {}, { share_email: 1, instagram: 'me_insta' });
+  const theirPost = await createPost(env.DB, other.id);
+  const [lo, hi] = me.id < other.id ? [me.id, other.id] : [other.id, me.id];
+  const connId = crypto.randomUUID();
+  await env.DB.batch([
+    env.DB.prepare(`INSERT INTO connections (id, user_lo, user_hi, sender_id, recipient_id, state, created_at, decided_at) VALUES (?, ?, ?, ?, ?, 'accepted', ?, ?)`).bind(connId, lo, hi, me.id, other.id, NOW.toISOString(), NOW.toISOString()),
+    env.DB.prepare(`INSERT INTO connection_contacts (connection_id, side, kind, value) VALUES (?, 'sender', 'instagram', 'me_insta'), (?, 'recipient', 'discord', 'them#1')`).bind(connId, connId),
+    env.DB.prepare('INSERT INTO card_view (viewer_id, day, post_id) VALUES (?, ?, ?)').bind(me.id, '2026-12-06', theirPost),
+    env.DB.prepare('INSERT INTO card_view (viewer_id, day, post_id) VALUES (?, ?, ?)').bind(other.id, '2026-12-06', myPost),
+    env.DB.prepare(`INSERT INTO reports (id, reporter_id, reported_user_id, post_id, reason, created_at) VALUES ('rep1', ?, ?, ?, 'spam', ?)`).bind(me.id, other.id, theirPost, NOW.toISOString()),
+    env.DB.prepare(`INSERT INTO email_outbox (id, kind, to_role, recipient_id, ref_id, dedupe_key, created_at) VALUES ('ob1', 'request', 'user', ?, NULL, 'k1', ?)`).bind(me.id, NOW.toISOString()),
+    env.DB.prepare(`INSERT INTO data_request (id, user_id, requested_at) VALUES ('dr1', ?, ?)`).bind(me.id, NOW.toISOString()),
+    env.DB.prepare(`INSERT INTO session (id, expiresAt, token, createdAt, updatedAt, userId) VALUES ('s1', ?, 't1', ?, ?, ?)`).bind(NOW.toISOString(), NOW.toISOString(), NOW.toISOString(), me.id),
+    env.DB.prepare(`INSERT INTO verification (id, identifier, value, expiresAt, createdAt, updatedAt) VALUES ('v1', ?, 'hash', ?, ?, ?)`).bind(`sign-in-otp-${me.email.toLowerCase()}`, NOW.toISOString(), NOW.toISOString(), NOW.toISOString()),
+  ]);
+  await blockPair(env.DB, me.id, other.id);
+  return { me, other, myPost, theirPost, connId };
+}
+
+describe('deleteAccount', () => {
+  it('leaves no row that references the user and only the keyed tombstone behind', async () => {
+    const { me, other, theirPost } = await populated();
+    expect(await referencing(me.id)).not.toEqual([]); // the fixture does reach every table
+    expect(await deleteAccount(env.DB, me.id, KEY, NOW)).toEqual({ ok: true });
+
+    expect(await referencing(me.id)).toEqual([]);
+    const t = await env.DB.prepare('SELECT * FROM tombstone').all<Record<string, any>>();
+    expect(t.results).toEqual([{ email_hmac: await tombstoneHash(KEY, me.email), banned: 0, created_at: NOW.toISOString() }]);
+    expect(JSON.stringify(t.results)).not.toContain(me.email.toLowerCase());
+    expect((await one('SELECT count(*) AS n FROM connections'))!.n).toBe(0);
+    expect((await one('SELECT count(*) AS n FROM connection_contacts'))!.n).toBe(0);
+    expect((await one('SELECT count(*) AS n FROM verification'))!.n).toBe(0);
+    // The counterpart keeps their own post and user; the report they were named in survives with the filer cleared.
+    expect((await one('SELECT count(*) AS n FROM posts WHERE id = ?', theirPost))!.n).toBe(1);
+    expect((await one('SELECT count(*) AS n FROM "user" WHERE id = ?', other.id))!.n).toBe(1);
+    expect(await one(`SELECT reporter_id, reported_user_id FROM reports WHERE id = 'rep1'`)).toEqual({ reporter_id: null, reported_user_id: other.id });
+  });
+
+  it('a second call returns ok and changes nothing', async () => {
+    const { me } = await populated();
+    await deleteAccount(env.DB, me.id, KEY, NOW);
+    expect(await deleteAccount(env.DB, me.id, KEY, new Date(NOW.getTime() + 86_400_000))).toEqual({ ok: true });
+    expect((await one('SELECT count(*) AS n, min(created_at) AS at FROM tombstone'))).toEqual({ n: 1, at: NOW.toISOString() });
+  });
+
+  it('a banned user leaves a banned tombstone', async () => {
+    const u = await newUser();
+    await banUser(env.DB, u.id);
+    await deleteAccount(env.DB, u.id, KEY, NOW);
+    expect((await one('SELECT banned FROM tombstone WHERE email_hmac = ?', await tombstoneHash(KEY, u.email)))!.banned).toBe(1);
+  });
+
+  it('a later deletion of the same address cannot clear the banned flag', async () => {
+    const email = 'again@example.com';
+    const first = await createUser(env.DB, { email });
+    await banUser(env.DB, first);
+    await deleteAccount(env.DB, first, KEY, NOW);
+    const second = await createUser(env.DB, { email });
+    await deleteAccount(env.DB, second, KEY, NOW);
+    expect((await one('SELECT banned FROM tombstone'))!.banned).toBe(1);
+  });
+});
+
+describe('tombstoneHash', () => {
+  it('is keyed, hex, and the same for case and compatibility forms of one address', async () => {
+    const h = await tombstoneHash(KEY, 'a@example.com');
+    expect(h).toMatch(/^[0-9a-f]{64}$/);
+    expect(await tombstoneHash(KEY, ' A@Example.com ')).toBe(h);
+    expect(await tombstoneHash(KEY, 'ａ@example.com')).toBe(h); // fullwidth a, folded by NFKC
+    expect(await tombstoneHash('another-key', 'a@example.com')).not.toBe(h);
+  });
+});
+
+describe('POST /api/finder/account', () => {
+  const post = (body: unknown, type = 'application/json') =>
+    new Request(`${ORIGIN}/api/finder/account`, { method: 'POST', headers: { 'content-type': type, origin: ORIGIN }, body: typeof body === 'string' ? body : JSON.stringify(body) });
+  const deps = (viewer: Viewer | null) => ({ viewer, db: env.DB, tombstoneKey: KEY, now: () => NOW });
+  const viewerOf = (u: { id: string; email: string }): Viewer => ({ id: u.id, email: u.email, ageConfirmedAt: null });
+
+  it('401 without a viewer, 400 without confirm true or as a form, and nothing is deleted', async () => {
+    const u = await newUser();
+    expect((await handleAccount(post({ confirm: true }), deps(null))).status).toBe(401);
+    expect((await handleAccount(post({ confirm: 'yes' }), deps(viewerOf(u)))).status).toBe(400);
+    expect((await handleAccount(post({}), deps(viewerOf(u)))).status).toBe(400);
+    expect((await handleAccount(post('confirm=true', 'application/x-www-form-urlencoded'), deps(viewerOf(u)))).status).toBe(400);
+    expect((await one('SELECT count(*) AS n FROM "user" WHERE id = ?', u.id))!.n).toBe(1);
+  });
+
+  it('deletes, expires both session cookies, and a repeat is still 200', async () => {
+    const u = await newUser();
+    const res = await handleAccount(post({ confirm: true }), deps(viewerOf(u)));
+    expect(res.status).toBe(200);
+    const cookies = res.headers.getSetCookie();
+    expect(cookies).toHaveLength(2);
+    expect(cookies[0]).toMatch(/^__Secure-toolify\.session_token=;.*Max-Age=0.*Path=\/.*HttpOnly.*SameSite=Lax.*Secure/);
+    expect(cookies[1]).toMatch(/^toolify\.session_token=;.*Max-Age=0.*Path=\/.*HttpOnly.*SameSite=Lax/);
+    expect(cookies[1]).not.toMatch(/Secure/);
+    expect((await one('SELECT count(*) AS n FROM "user" WHERE id = ?', u.id))!.n).toBe(0);
+    expect((await handleAccount(post({ confirm: true }), deps(viewerOf(u)))).status).toBe(200);
+  });
+});

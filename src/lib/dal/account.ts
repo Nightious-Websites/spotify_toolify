@@ -1,0 +1,51 @@
+import { hit, windowStart } from '../limits';
+import { enqueue } from '../outbox';
+import { normalizeEmail } from '../waitlist';
+
+/** HMAC-SHA256 hex of `tomb:` + the NFKC-normalised address (the scheme `reported_email_hmac` uses): the only thing a deleted account leaves. */
+export async function tombstoneHash(key: string, email: string): Promise<string> {
+  const enc = new TextEncoder();
+  const k = await crypto.subtle.importKey('raw', enc.encode(key), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const address = normalizeEmail(email.normalize('NFKC')) ?? email.normalize('NFKC').trim().toLowerCase();
+  const mac = new Uint8Array(await crypto.subtle.sign('HMAC', k, enc.encode(`tomb:${address}`)));
+  return Array.from(mac, (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/**
+ * Erases an account in one atomic batch: the tombstone (keyed hash plus the banned flag) is written and the user row deleted, and the
+ * ON DELETE CASCADE keys remove every session, account, post, contact, connection, block, card view and state row; reports, outbox and
+ * data-request rows keep their SET NULL keys. Pending sign-in codes (verification rows hold the address) go in the same batch.
+ * A missing user is already deleted, so a repeat succeeds.
+ */
+export async function deleteAccount(db: D1Database, userId: string, key: string, now: Date): Promise<{ ok: true }> {
+  const u = await db
+    .prepare('SELECT u.email AS email, s.banned_at AS banned_at FROM "user" u LEFT JOIN account_state s ON s.user_id = u.id WHERE u.id = ?')
+    .bind(userId)
+    .first<{ email: string; banned_at: string | null }>();
+  if (!u) return { ok: true };
+  const hash = await tombstoneHash(key, u.email);
+  await db.batch([
+    db
+      .prepare(
+        'INSERT INTO tombstone (email_hmac, banned, created_at) VALUES (?1, ?2, ?3) ON CONFLICT(email_hmac) DO UPDATE SET banned = max(banned, excluded.banned), created_at = excluded.created_at',
+      )
+      .bind(hash, u.banned_at ? 1 : 0, now.toISOString()),
+    db.prepare('DELETE FROM verification WHERE instr(lower(identifier), lower(?)) > 0').bind(u.email),
+    db.prepare('DELETE FROM "user" WHERE id = ?').bind(userId),
+  ]);
+  return { ok: true };
+}
+
+/**
+ * Records a data request and queues one operator mail carrying only the request id (no address), atomically. One request per user per day;
+ * the second answers `rate_limited` and writes nothing. The operator fulfils it within one month.
+ */
+export async function requestData(db: D1Database, userId: string, now: Date): Promise<{ ok: true; id: string } | { ok: false; code: 'rate_limited' }> {
+  if (!(await hit(db, `datareq:${userId}`, windowStart(now, 'day'), 1))) return { ok: false, code: 'rate_limited' };
+  const id = crypto.randomUUID();
+  await db.batch([
+    db.prepare('INSERT INTO data_request (id, user_id, requested_at) VALUES (?1, ?2, ?3)').bind(id, userId, now.toISOString()),
+    enqueue(db, { kind: 'data_request', toRole: 'operator', recipientId: null, refId: id, dedupeKey: `data:${id}` }, now),
+  ]);
+  return { ok: true, id };
+}

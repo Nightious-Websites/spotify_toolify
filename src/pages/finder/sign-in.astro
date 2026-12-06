@@ -24,7 +24,7 @@ if (viewer) {
 const { signIn } = copy.finder;
 // Status text is chosen by key, never echoed from the URL (T-02-16).
 const params = Astro.url.searchParams;
-const status = params.get('status') === 'signedOut' ? signIn.signedOut : params.get('reason') === 'ended' ? signIn.sessionEnded : undefined;
+const status = params.get('status') === 'signedOut' ? signIn.signedOut : params.get('status') === 'deleted' ? copy.finder.settings.deleted : params.get('reason') === 'ended' ? signIn.sessionEnded : undefined;
 
 // codeIntro is a function in the deck; the client gets the two halves around the address.
 const MARK = '\u0001';

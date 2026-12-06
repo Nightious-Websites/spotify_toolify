@@ -1,5 +1,6 @@
 ---
 import FinderLayout from '../../layouts/FinderLayout.astro';
+import ConfirmDialog from '../../components/finder/ConfirmDialog.astro';
 import { brand, copy, routes } from '../../config/site';
 
 export const prerender = false;
@@ -11,9 +12,13 @@ const { settings } = copy.finder;
 const confirmedOn = viewer.ageConfirmedAt
   ? new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(viewer.ageConfirmedAt))
   : null;
+
+// Status text is chosen by key, never echoed from the URL: the data-request form posts, then redirects back here.
+const key = Astro.url.searchParams.get('status');
+const status = key === 'dataDone' ? settings.dataDone : key === 'rateLimited' ? copy.errors.rateLimited : undefined;
 ---
 
-<FinderLayout title={settings.title} description={brand.description} path={routes.settings}>
+<FinderLayout title={settings.title} description={brand.description} path={routes.settings} status={status} clientCopy={{ signingOut: settings.signingOut }}>
   <section class="finder-page spill-frost">
     <div class="container">
       <div class="finder-col">
@@ -24,17 +29,62 @@ const confirmedOn = viewer.ageConfirmedAt
           <h2>{settings.accountH}</h2>
           <p>{settings.signedInAs(viewer.email)}</p>
           {confirmedOn && <p>{settings.confirmed(confirmedOn)}</p>}
-          <form method="post" action="/api/auth/sign-out">
+          <form method="post" action="/api/auth/sign-out" data-signout>
             <button class="btn btn-primary" type="submit">{settings.signOut}</button>
           </form>
         </div>
+        <div class="panel finder-case">
+          <h2>{settings.dataH}</h2>
+          <p>{settings.dataBody}</p>
+          <form method="post" action="/api/finder/data-request">
+            <button class="btn btn-primary" type="submit">{settings.dataCta}</button>
+          </form>
+        </div>
+        <div class="panel finder-case danger-tile">
+          <h2>{settings.deleteH}</h2>
+          <p>{settings.deleteBody}</p>
+          <p role="alert" tabindex="-1" data-alert></p>
+          <div>
+            <button class="btn btn-outline-danger" type="button" data-opens="dlg-delete-account">{settings.deleteCta}</button>
+          </div>
+        </div>
+        <p class="links">
+          <a class="textlink" href={routes.privacy}>{copy.footer.privacy}</a>
+          <a class="textlink" href={routes.terms}>{copy.footer.terms}</a>
+        </p>
       </div>
     </div>
   </section>
+  <ConfirmDialog id="dlg-delete-account" title={settings.deleteDialog.h2} body={settings.deleteBody} confirmLabel={settings.deleteDialog.confirm} dismissLabel={settings.deleteDialog.cancel} danger />
 </FinderLayout>
+
+<script>
+  import '../../scripts/finder/settings.ts';
+</script>
 
 <style>
   .spill-frost {
     --spill: #9aa6b8;
+  }
+
+  .danger-tile {
+    border-color: var(--danger);
+  }
+
+  /* Stays in the tree so an insert is announced, but takes no gap while empty. */
+  .danger-tile > [role='alert']:empty {
+    margin-block-end: calc(-1 * var(--space-md));
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-lg);
+  }
+
+  @media (forced-colors: active) {
+    .danger-tile {
+      border-color: CanvasText;
+    }
   }
 </style>
