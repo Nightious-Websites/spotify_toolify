@@ -62,8 +62,6 @@ CROPS = {
     'ev-exhibit': _e('2026-Expressive-Logo-BTS-Clean-4x5_', (0, 0, 900, 900), folder='miscimages', size=(2160, 2700),
                      widths=(450, 900), exclude=(), avoid=((440, 900, 1660, 2120), (1580, 0, 2160, 980))),  # beanie mark, hand
     'ev-tile-a': _e('V3_Creators_Purple_', (1180, 830, 1680, 1080), widths=(400, 500), exclude=((250, 825),)),  # two-line lockup
-    'ev-tile-b': _e('PR_WrappedParty_QUIZ_', (0, 0, 720, 1440), folder='wrapped_party', size=(3840, 2160),
-                    widths=(400, 560), exclude=(), avoid=((720, 280, 3110, 1880), (3560, 40, 3820, 290))),  # phones, logo
     # Wave B fix batch (plan 14): re-cut from the lower swirl of the Audiobooks intro card (a region sw-iris-top does not use), 3:4 like the gems plate.
     'ev-tile-d': _e('26W_Audiobooks_01', (160, 1350, 616, 1958), folder='listener_experience', size=(913, 1974),
                     widths=(456,), exclude=((0, 170), (880, 1180)), avoid=((0, 1700, 150, 1974),)),  # icons, headline text, Next button (x 40-155 at most)

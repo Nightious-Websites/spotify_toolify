@@ -46,14 +46,6 @@
     "width": 500,
     "height": 250
   },
-  "ev-tile-b": {
-    "widths": [
-      400,
-      560
-    ],
-    "width": 560,
-    "height": 1120
-  },
   "ev-tile-d": {
     "widths": [
       456
