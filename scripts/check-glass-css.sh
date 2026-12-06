@@ -6,7 +6,7 @@
 #   5 no inline style attribute on the five pages (CSP)       6 no compositing hint / drift keyframes / drift class in src/
 #   7 D-10 IDs (incl. fine, exhibit, m-score) and data hooks (incl. data-clue-meter, data-art-family) on the home page
 #   8 [data-form-body][hidden] rule intact
-#   9 form.ts, legal-text.ts, _headers equal PHASE_BASE (site.ts is free to change; test/copy-frozen.test.ts pins its frozen keys)
+#   9 form.ts and _headers equal PHASE_BASE; legal-text.ts equals the reviewed finder draft (LEGAL_SHA256); site.ts is free to change (test/copy-frozen.test.ts pins its frozen keys)
 #   10 every V3 vocabulary class (UI-SPEC "Class vocabulary") is defined in the built CSS; scoped selectors count
 #   11 no executable inline <script>, no on*= handler, no javascript: URL on the five pages (CSP script-src 'self')
 #   12 no brightness() inside any backdrop-filter in the built CSS (glass is an ink tint, never a dimmed backdrop)
@@ -60,8 +60,13 @@ for c in $VOCAB; do
   grep -Eq "class=\"[^\"]*\b$c\b" "$home" || echo "note: .$c not used on home" >&2
 done
 # 9
-git diff --quiet "$PHASE_BASE" -- src/scripts/form.ts src/config/legal-text.ts public/_headers \
+git diff --quiet "$PHASE_BASE" -- src/scripts/form.ts public/_headers \
   || fail 9 "frozen file differs from $PHASE_BASE"
+# legal-text.ts was unfrozen for the finder legal set (02-06, D-15). Any later edit to it must update LEGAL_SHA256 deliberately
+# (sha256sum src/config/legal-text.ts); 02-15 re-pins if its fix batch touches legal copy.
+LEGAL_SHA256=047bf22f2131425da264340454e6f836c86e1ad1712af082269cf0a32e68b9e9
+[ "$(sha256sum src/config/legal-text.ts | cut -d' ' -f1)" = "$LEGAL_SHA256" ] \
+  || fail 9 "src/config/legal-text.ts differs from the reviewed finder draft (re-pin LEGAL_SHA256 if the edit is deliberate)"
 # 11 (data blocks such as type=application/json are never executed, so they pass)
 for p in index.html remove/index.html privacy/index.html terms/index.html 404.html; do
   [ -f "$DIST/$p" ] || continue

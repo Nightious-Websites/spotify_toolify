@@ -199,7 +199,7 @@ describe('consent record pairing', () => {
   // Bump legal.consentVersion whenever the consent sentence or the privacy scope changes, then update both literals here.
   it('names the exact consent sentence and its version together', () => {
     expect(copy.updates.consent).toBe('Email me when Toolify launches new tools.');
-    expect(legal.consentVersion).toBe('2026-12-v1');
+    expect(legal.consentVersion).toBe('2026-12-v2');
   });
 });
 

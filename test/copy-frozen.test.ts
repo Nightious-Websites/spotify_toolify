@@ -90,7 +90,7 @@ describe('frozen copy keys', () => {
     expect(copy.privacy).toEqual({ title: 'Privacy notice' });
     expect(copy.terms).toEqual({ title: 'Terms of use' });
     expect(copy.legal).toEqual({
-      updated: 'Last updated 2026-12-04. Version 2026-12-v1.',
+      updated: 'Last updated 2026-12-06. Version 2026-12-v2.',
       draftNote: 'Draft. Needs counsel review before launch.',
     });
   });
@@ -111,8 +111,8 @@ describe('frozen copy keys', () => {
     expect(legal).toEqual({
       controller: '{CONTROLLER}',
       contactEmail: 'privacy@toolify.services',
-      consentVersion: '2026-12-v1',
-      updatedAt: '2026-12-04',
+      consentVersion: '2026-12-v2',
+      updatedAt: '2026-12-06',
       reviewed: false,
     });
   });

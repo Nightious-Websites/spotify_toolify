@@ -26,3 +26,8 @@ export const REQUESTS_PER_DAY = 20;
 export const REPORTS_PER_DAY = 10;
 export const REPEAT_QUOTA_DAYS = 3;
 export const REPEAT_QUOTA_WINDOW_DAYS = 7;
+// Retention windows the daily cron enforces (02-11) and the privacy text quotes (02-06), so text and code share one number.
+export const RATE_COUNTER_DAYS = 8;
+export const CARD_VIEW_DAYS = 2;
+export const OUTBOX_SENT_DAYS = 7;
+export const BACKUP_DAYS = 30; // D1 Time Travel on Workers Paid; not configurable (D-07)
