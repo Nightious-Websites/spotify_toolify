@@ -38,7 +38,8 @@ export function cityAgrees(a: Place, b: Place, radiusKm = 60): boolean {
   if (a.geonameId !== null && a.geonameId === b.geonameId) return true;
   if (a.geonameId === null || b.geonameId === null) return a.geonameId === null && b.geonameId === null && a.norm !== '' && a.norm === b.norm;
   if (a.lat === null || a.lon === null || b.lat === null || b.lon === null) return false;
-  return haversineKm({ lat: a.lat, lon: a.lon }, { lat: b.lat, lon: b.lon }) <= radiusKm;
+  // 1e-6 km (1 mm) absorbs float error so a point exactly on the radius agrees (60.0 km agrees, 60.1 km does not).
+  return haversineKm({ lat: a.lat, lon: a.lon }, { lat: b.lat, lon: b.lon }) <= radiusKm + 1e-6;
 }
 
 const norm = (s: string) => s.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().split(/\s+/).filter(Boolean).join(' ');
