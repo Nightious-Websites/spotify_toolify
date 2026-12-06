@@ -64,8 +64,9 @@ CROPS = {
     'ev-tile-a': _e('V3_Creators_Purple_', (1180, 830, 1680, 1080), widths=(400, 500), exclude=((250, 825),)),  # two-line lockup
     'ev-tile-b': _e('PR_WrappedParty_QUIZ_', (0, 0, 720, 1440), folder='wrapped_party', size=(3840, 2160),
                     widths=(400, 560), exclude=(), avoid=((720, 280, 3110, 1880), (3560, 40, 3820, 290))),  # phones, logo
-    'ev-tile-d': _e('26W_Genre_04_LatinTrap_', (300, 160, 780, 400), folder='listener_experience', size=(913, 1974),
-                    widths=(480,), exclude=((0, 158), (400, 1974))),  # track pill above, genre list below
+    # Wave B fix batch (plan 14): re-cut from the lower swirl of the Audiobooks intro card (a region sw-iris-top does not use), 3:4 like the gems plate.
+    'ev-tile-d': _e('26W_Audiobooks_01', (160, 1350, 616, 1958), folder='listener_experience', size=(913, 1974),
+                    widths=(456,), exclude=((0, 170), (880, 1180)), avoid=((0, 1700, 150, 1974),)),  # icons, headline text, Next button (x 40-155 at most)
     'ev-tile-e': _e('4.Echo-P_', (1300, 0, 1630, 330), widths=(330,)),
     'ev-spare': _e('2026_Wrapped_Static_Logo_Melon_Tease_Global_Clean_16x9_', (100, 0, 1700, 470), folder='miscimages',
                    size=(3840, 2160), widths=(800, 1600), exclude=(), avoid=((0, 470, 2400, 1100), (1100, 600, 3000, 2160))),  # arm, hand, melon
@@ -99,11 +100,11 @@ CROPS = {
     # the two plates marked swirl are cut from the iridescent story-card art, clear of every sw-* region.
     'ev3-remove': _e(GRILLZ_4X5, (0, 1000, 870, 2160), folder='miscimages', size=(2160, 2700), widths=(480, 640),
                      exclude=(), avoid=((880, 1040, 1360, 1700),)),  # logo disc
-    'ev3-privacy': _e(BEANIE_9X16, (100, 440, 1340, 853), folder='miscimages', size=(2160, 3840), widths=(640, 960),
+    'ev3-privacy': _e(BEANIE_9X16, (100, 600, 1340, 1013), folder='miscimages', size=(2160, 3840), widths=(640, 960),
                       exclude=(), avoid=((450, 1500, 1600, 2700), (1550, 640, 2160, 1500))),  # beanie mark, hand
-    'ev3-terms-a': _e('26W_MinsListened_05', (0, 170, 776, 430), folder='listener_experience', size=(777, 1680),
-                      widths=(480, 776), exclude=((0, 150), (700, 1680))),  # swirl: status icons above, number text below
-    'ev3-terms-b': _e(BEANIE_1X1, (0, 1180, 500, 1680), folder='miscimages', size=(2160, 2160), widths=(400, 500),
+    'ev3-terms-a': _e('26W_Audiobooks_01', (160, 1470, 890, 1713), folder='listener_experience', size=(913, 1974),
+                      widths=(480, 730), exclude=((0, 170), (880, 1180), (1740, 1974))),  # swirl: icons, headline text, Next button
+    'ev3-terms-b': _e(BEANIE_1X1, (0, 1260, 400, 1660), folder='miscimages', size=(2160, 2160), widths=(400,),
                       exclude=(), avoid=((504, 684, 1584, 1800),)),  # beanie mark
     'ev3-404-a': _e('2026_wrapped_ooh_melon_tease_global_nashville9001_', (0, 0, 225, 300), folder='miscimages',
                     size=(1056, 1120), widths=(225,), exclude=(), avoid=((250, 270, 690, 430),)),  # hand
@@ -130,6 +131,9 @@ ROUTE_ART = {
     '/404': ('ev3-404-a', 'ev3-404-b', 'ev3-404-c'),
 }
 GREEN_MAX = 0.015
+DARK_L = 40  # luma below this counts as dark
+DARK_MAX = 0.35  # Wave B crops: at most this share of dark pixels, so a plate never reads as an image that failed to load
+ROUTED = {n for names in ROUTE_ART.values() for n in names}
 
 
 def cap_for(name):
@@ -206,6 +210,17 @@ def green_share(im, lo=89, hi=113):
     return g.histogram()[255] / (q.width * q.height)
 
 
+def dark_share(im, lim=DARK_L):
+    """Share of pixels with luma below `lim` (quarter resolution)."""
+    h = im.resize((max(1, im.width // 4), max(1, im.height // 4))).convert('L').histogram()
+    return sum(h[:lim]) / sum(h)
+
+
+def assert_lit(name, im):
+    d = dark_share(im)
+    assert d <= DARK_MAX, f'{name}: {d:.0%} of pixels below L{DARK_L}, over {DARK_MAX:.0%} (a dead plate)'
+
+
 def crop(name):
     e = CROPS[name]
     bs = box_list(e)
@@ -221,6 +236,8 @@ def crop(name):
     g = green_share(out)
     print(f'{name}\tgreen share {g:.4%}\tolive share {green_share(out, 43, 88):.4%}')
     assert g <= GREEN_MAX, f'{name}: green share {g:.2%} over {GREEN_MAX:.1%}'
+    if name in ROUTED:
+        assert_lit(name, out)
     return out
 
 
@@ -383,6 +400,8 @@ def selfcheck():
     """In-memory controls: each assert must trip on its bad input and pass on a good one."""
     assert green_share(Image.new('RGB', (64, 64), (40, 200, 80))) > 0.9, 'green control not detected'
     assert green_share(Image.new('RGB', (64, 64), (120, 120, 120))) == 0, 'grey control flagged'
+    assert trips(lambda: assert_lit('ctl', Image.new('RGB', (64, 64), (8, 8, 8)))), 'dead plate control did not trip'
+    assert not trips(lambda: assert_lit('ctl', Image.new('RGB', (64, 64), (120, 120, 120)))), 'lit plate tripped the dark assert'
     assert trips(lambda: assert_clear('ctl', (0, 300, 100, 400), (LOCKUP,))), 'exclude band control did not trip'
     assert not trips(lambda: assert_clear('ctl', (0, 0, 100, 330), (LOCKUP,))), 'clean box tripped the exclude band'
     assert trips(lambda: assert_avoids('ctl', (0, 0, 100, 100), ((50, 50, 200, 200),))), 'avoid rect control did not trip'

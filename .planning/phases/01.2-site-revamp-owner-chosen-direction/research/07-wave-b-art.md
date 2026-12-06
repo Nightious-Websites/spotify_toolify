@@ -72,3 +72,16 @@ Notes for the page plans:
 ## Eye-check (contact sheets at 1000 and 390 wide, plus a recrop re-check)
 
 All seven viewed. No face, logo, wordmark, platform UI or text on any crop. `ev3-404-a` first showed a sliver of navy cloth in its bottom-right corner at box (0,0,250,333) and then (0,0,240,320); the box was cut to (0,0,225,300) and the corner is gone. `ev3-remove` was first widths (480, 720): the 720 WebP was 64,940 B, over the 60,000 cap, so the large width was set to 640 rather than loosening the cap. At 390 wide every crop stays legible and clean (gems sharp, fruit soft, swirls smooth with fine grain).
+
+## Wave B fix batch (plan 01.2-14, 2026-12-06): crops re-cut after the reviews
+
+Darkness guard added to `scripts/art-crops.py`: at most 35% of pixels below L40 for every crop a Wave B route renders (`ROUTE_ART`), with an in-memory self-check control. Measured before: `ev-tile-d` 65.5%, `ev3-terms-a` 58.2%, `ev3-terms-b` 43.4%, `ev3-privacy` 33.4%. All re-cut through the script, every other assert unchanged (green 0.0000%), eye-checked on a contact sheet.
+
+| name | source | box | widths | dark | olive | spill (saturation-weighted mean) |
+|---|---|---|---|---|---|---|
+| `ev3-terms-a` | listener_experience, `26W_Audiobooks_01` | (160, 1470, 890, 1713), 3:1, avoids icon rows, headline rows and the Next button | 480, 730 | 0.0% | 0.2% | #b5b1e5 (periwinkle, coral and mint) |
+| `ev-tile-d` | same card, lower swirl (a region `sw-iris-top` does not use) | (160, 1350, 616, 1958), 3:4 | 456 | 6.0% | 5.8% | #b494ac |
+| `ev3-privacy` | miscimages, Beanie Clean 9x16 | (100, 600, 1340, 1013): the whole candle flame, no frame cut | 640, 960 | 12.0% | 0.0% | #7a523c |
+| `ev3-terms-b` | miscimages, Beanie Clean 1x1 | (0, 1260, 400, 1660): candlestick base, warm metal | 400 | 26.8% | 0.0% | #875d48 |
+
+Per route (largest-width AVIF, budget 150,000 B): `/remove` 19+44+25 KB, `/privacy` 17+1+5 KB, `/terms` 11+4+6 KB, `/404` unchanged. The 404's `ev3-404-c` still shows the Grillz gems scene that `/remove` also shows (different crop, different page); left for the owner.

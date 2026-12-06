@@ -56,10 +56,10 @@
   },
   "ev-tile-d": {
     "widths": [
-      480
+      456
     ],
-    "width": 480,
-    "height": 240
+    "width": 456,
+    "height": 608
   },
   "ev-tile-e": {
     "widths": [
@@ -186,18 +186,17 @@
   "ev3-terms-a": {
     "widths": [
       480,
-      776
+      730
     ],
-    "width": 776,
-    "height": 260
+    "width": 730,
+    "height": 243
   },
   "ev3-terms-b": {
     "widths": [
-      400,
-      500
+      400
     ],
-    "width": 500,
-    "height": 500
+    "width": 400,
+    "height": 400
   },
   "ev3-404-a": {
     "widths": [
