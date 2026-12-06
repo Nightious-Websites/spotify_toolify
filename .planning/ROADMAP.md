@@ -158,7 +158,7 @@ Plans:
 
 **Requirements:** BRAND-01 (finder surfaces), FIND-01–06, SAFE-01–02, ABUSE-01, DATA-01, OPS-01, LEGAL-01 (finder), QUAL-01, QUAL-02. **UI hint:** yes.
 
-**Plans:** 13/22 plans executed in 10 waves (slice 1A; FIND-04 is 1B)
+**Plans:** 14/22 plans executed in 10 waves (slice 1A; FIND-04 is 1B)
 
 Plans:
 **Wave 1**
@@ -185,7 +185,7 @@ Plans:
 - [x] 02-21-PLAN.md — Editor draft (no contacts), long text, 320px and forced-colours hardening (wave 5)
 
 **Wave 6** *(blocked on Wave 5 completion)*
-- [ ] 02-10-PLAN.md — /finder evidence feed with filters, paging and quota states (wave 6)
+- [x] 02-10-PLAN.md — /finder evidence feed with filters, paging and quota states (wave 6)
 - [ ] 02-11-PLAN.md — Account deletion, data request, settings panels, retention cron jobs (wave 6)
 - [ ] 02-19-PLAN.md — Scoring edge-case tests and the scorer benchmark (wave 6)
 - [ ] 02-20-PLAN.md — Block, report and PII-free moderator alerts (wave 6)
