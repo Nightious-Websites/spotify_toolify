@@ -2,6 +2,13 @@
 import LegalPage from '../layouts/LegalPage.astro';
 import { privacySections } from '../config/legal-text';
 import { copy, routes } from '../config/site';
+
+// Both margin plates are gradient crops: split puts them either side of the panel below 64rem.
+const art = {
+  header: { name: 'ev3-privacy', family: 'toile', spill: 'spill-toile', tier: 'a', ratio: 'ar-3x1' },
+  left: { name: 'ev-step3', family: 'plate-pink', spill: 'spill-pink', tier: 'c', ratio: 'ar-4x3', swirl: true },
+  right: { name: 'ev-tile-e', family: 'plate-echo', spill: 'spill-echo', tier: 'c', ratio: 'ar-1x1', align: 'end', swirl: true },
+} as const;
 ---
 
-<LegalPage title={copy.privacy.title} path={routes.privacy} sections={privacySections} />
+<LegalPage title={copy.privacy.title} path={routes.privacy} sections={privacySections} art={art} split />

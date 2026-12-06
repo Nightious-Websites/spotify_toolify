@@ -2,6 +2,13 @@
 import LegalPage from '../layouts/LegalPage.astro';
 import { termsSections } from '../config/legal-text';
 import { copy, routes } from '../config/site';
+
+// The gradient header plate and the gradient margin plate never touch: the photo takes the left margin, the gradient the right.
+const art = {
+  header: { name: 'ev3-terms-a', family: 'plate-coral', spill: 'spill-coral', tier: 'a', ratio: 'ar-3x1', swirl: true },
+  left: { name: 'ev3-terms-b', family: 'candlestick', spill: 'spill-candlestick', tier: 'b', ratio: 'ar-1x1' },
+  right: { name: 'ev-tile-a', family: 'plate-creators', spill: 'spill-creators', tier: 'c', ratio: 'ar-2x1', align: 'end', swirl: true },
+} as const;
 ---
 
-<LegalPage title={copy.terms.title} path={routes.terms} sections={termsSections} />
+<LegalPage title={copy.terms.title} path={routes.terms} sections={termsSections} art={art} />
