@@ -108,5 +108,47 @@ module.exports = async (t) => {
 
   await page.goto(`${t.base}/finder/post`);
   t.check((await text(page, 'h1')) === 'Edit your post', 'after publishing, /finder/post is the edit form');
+  await edit(t, page);
   await page.context().close();
 };
+
+// Edit mode: server-rendered values, optional clues, Save, and the delete dialog by keyboard only.
+async function edit(t, page) {
+  const caption = await text(page, '.finder-head .caption');
+  t.check(/^Expires .+ Editing doesn't extend it\.$/.test(caption), `the expiry caption is shown, got "${caption}"`);
+  t.check((await page.inputValue('#post-own-cc')) === 'ES' && (await page.inputValue('#post-twin-city')) === 'Quinta do Teste', 'edit values are rendered by the server');
+  t.check(await page.isChecked('#post-share-email'), 'the share-email choice is rendered');
+  t.check((await page.locator('[data-turnstile]').count()) === 0, 'edit mode has no Turnstile');
+  t.check(!(await page.$eval('details[data-clues="own"]', (d) => d.open)), 'clues stay closed while empty');
+  await t.axe(page, 'editor edit');
+
+  await page.click('details[data-clues="own"] summary');
+  await page.fill('#post-own-genre', 'Dream pop');
+  t.check((await text(page, '[data-clues-count="own"]')) === '1 added', 'the "{n} added" caption follows the clues');
+  await page.click('[data-submit]');
+  await page.waitForFunction(() => document.querySelector('[data-finder-status]')?.textContent === 'Changes saved.', null, { timeout: 10000 });
+  t.check(await focused(page, '[data-submit]'), 'focus stays on Save after a save');
+  await page.reload();
+  t.check(await page.$eval('details[data-clues="own"]', (d) => d.open), 'clues open on edit when a value exists');
+  t.check((await page.inputValue('#post-own-genre')) === 'Dream pop', 'the saved clue is rendered');
+  t.check((await text(page, '[data-clues-count="own"]')) === '1 added', 'the caption is rendered with the count');
+
+  const dialog = '#dlg-delete-post';
+  const open = () => page.$eval(dialog, (d) => d.open);
+  await page.focus('[data-opens="dlg-delete-post"]');
+  await page.keyboard.press('Enter');
+  t.check(await open(), 'Enter on Delete my post opens the dialog');
+  t.check(await page.evaluate(() => document.activeElement?.textContent?.trim() === 'Keep my post'), 'initial focus is the safe action, Keep my post');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction((sel) => !document.querySelector(sel).open, dialog);
+  t.check(await focused(page, '[data-opens="dlg-delete-post"]'), 'Esc closes the dialog and focus returns to the trigger');
+  t.check((await page.locator('h1').textContent()) === 'Edit your post', 'dismissing deletes nothing');
+
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  t.check(await page.evaluate(() => document.activeElement?.value === 'confirm'), 'Tab reaches the confirm button');
+  await page.keyboard.press('Enter');
+  await page.waitForURL(/\/finder\?status=postDeleted$/, { timeout: 10000 });
+  await page.goto(`${t.base}/finder/post`);
+  t.check((await text(page, 'h1')) === 'Write your post', 'after deleting, /finder/post is the create form again');
+}
