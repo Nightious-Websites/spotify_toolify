@@ -15,4 +15,8 @@ bash scripts/check-brand.sh | grep -q '^BRAND OK' || { echo "FAIL: clean tree no
 # prefix-led camelCase identifier must turn it red
 printf 'export const %sMode = 1;\n' "sp""otlight" > src/a.ts
 bash scripts/check-brand.sh >/dev/null 2>&1 && { echo "FAIL: probe identifier not caught"; exit 1; }
+# fullwidth spelling (invisible to the ASCII rules) must raise a Rule D hit; spelled from halves, as in the guard
+fw=$(python3 -I -c 'import sys; print("".join(chr(ord(c) + 0xFEE0) for c in sys.argv[1]))' "sp""ot""ify")
+printf 'export const note = "%s";\n' "$fw" > src/a.ts
+grep -q '^FAIL: D ' < <(bash scripts/check-brand.sh 2>&1 || true) || { echo "FAIL: fullwidth spelling not caught by Rule D"; exit 1; }
 echo "PROBE OK"

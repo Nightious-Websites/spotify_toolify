@@ -4,7 +4,8 @@
 #   Rule A  every scanned source file except the two config files: no mark, no word starting with its prefix
 #   Rule B  the two config files: only the exact capitalised standalone word, no identifier or object key
 #   Rule C  built output in dist/client: file names and content
-# ASCII matching only: look-alike Unicode spellings are left to human review at phase end.
+#   Rule D  sources and built output: no line or path that only spells the mark after NFKC and case folding
+#           (fullwidth and other compatibility look-alikes; Rules A to C match ASCII only)
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
@@ -42,7 +43,7 @@ check_mark() { # rule path
 # ---- Scan set ----
 mapfile -d '' listed < <(git ls-files -z --cached --others --exclude-standard -- \
   src public migrations scripts test package.json wrangler.jsonc astro.config.mjs tsconfig.json \
-  vitest.config.ts README.md .dev.vars.example)
+  vitest.config.ts README.md .dev.vars.example | sort -z)
 files=()
 for f in "${listed[@]}"; do
   [ "$f" = scripts/check-brand.sh ] && continue
@@ -70,8 +71,9 @@ done
 
 # ---- Rule C: built client output only ----
 built=0
+outputs=()
 if [ -d dist/client ]; then
-  mapfile -d '' outputs < <(find dist/client -type f -print0)
+  mapfile -d '' outputs < <(find dist/client -type f -print0 | sort -z)
   for f in "${outputs[@]}"; do
     built=$((built + 1))
     base=${f##*/}
@@ -82,6 +84,31 @@ if [ -d dist/client ]; then
     report C "$f" < <(grep -InoiE "$mark" "$f" | grep -vE ":$cap\$" || true)
     report C "$f" < <(grep -InE "$glue$cap|$cap$glue|[A-Za-z0-9_]\\.$cap|$cap\\.[A-Za-z_]" "$f" || true)
   done
+fi
+
+# ---- Rule D: NFKC spellings in the scan set and built output (both sorted, so hits list in a stable order) ----
+d_hits=$(python3 -I - "$mark" "${files[@]}" "${outputs[@]}" <<'PY' || true
+import sys, unicodedata
+mark = sys.argv[1]
+norm = lambda t: unicodedata.normalize('NFKC', t).casefold()
+for path in sys.argv[2:]:
+    if mark in norm(path) and mark not in path.casefold():
+        print(f"FAIL: D {path} (path)")
+    try:
+        with open(path, 'rb') as fh:
+            data = fh.read()
+    except OSError:
+        continue
+    if b'\0' in data[:8192]:
+        continue
+    for n, line in enumerate(data.decode('utf-8', 'replace').splitlines(), 1):
+        if mark in norm(line) and mark not in line.casefold():
+            print(f"FAIL: D {path}:{n}")
+PY
+)
+if [ -n "$d_hits" ]; then
+  echo "$d_hits"
+  fails=$((fails + $(wc -l <<<"$d_hits")))
 fi
 
 if [ "$fails" -ne 0 ]; then
