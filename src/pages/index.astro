@@ -305,6 +305,7 @@ const stepPlates = [
       mask-image: linear-gradient(to bottom, transparent 26%, #000 60%, #000 76%, transparent);
     }
 
+    /* The var() fallbacks are the rest centres: keep them equal to the @property initial-values in the motion block. */
     .ch-hero::before {
       background:
         radial-gradient(ellipse 52% 34% at var(--hf-x1, 22%) var(--hf-y1, 76%), var(--hf-teal), transparent 72%),
@@ -1173,11 +1174,11 @@ const stepPlates = [
         @keyframes field-bloom {
           from {
             opacity: 0;
-            scale: 0.94;
+            scale: 0.98;
           }
         }
 
-        /* Every centre moves down only (away from the deck, CTA and note), colours unchanged. */
+        /* Every centre moves down only (away from the deck, CTA and note), colours unchanged. The from state is the rest centres above. */
         @keyframes field-breathe {
           to {
             --hf-x1: 30%;
@@ -1191,7 +1192,7 @@ const stepPlates = [
 
         .ch-hero::before {
           animation:
-            field-bloom 2.4s cubic-bezier(0.16, 1, 0.3, 1) both,
+            field-bloom 1.8s cubic-bezier(0.33, 1, 0.68, 1) both,
             field-breathe linear both;
           animation-timeline: auto, scroll(root);
           animation-range: normal, 0px 90vh;
@@ -1199,50 +1200,50 @@ const stepPlates = [
 
         /* Hero side plates lag the page a little as it scrolls away (depth). The plate box moves, never the cover, the h1 or any
            image: a translated image at scale 1 would bare the frame colour at its edge. At rest (scroll 0) both sit exactly where they were. */
-        @keyframes strip-lag-l {
+        @keyframes strip-lag {
           to {
-            translate: 0 2rem;
+            translate: 0 var(--lag);
           }
         }
 
-        @keyframes strip-lag-r {
-          to {
-            translate: 0 1.25rem;
-          }
+        .plate-left,
+        .plate-right {
+          animation: strip-lag linear both;
+          animation-timeline: scroll(root);
+          animation-range: 0px 100vh;
         }
 
         .plate-left {
-          animation: strip-lag-l linear both;
-          animation-timeline: scroll(root);
-          animation-range: 0px 100vh;
+          --lag: 5rem;
         }
 
         .plate-right {
-          animation: strip-lag-r linear both;
-          animation-timeline: scroll(root);
-          animation-range: 0px 100vh;
+          --lag: 3rem;
         }
 
         /* Swirl crops pan, swell and shift hue slightly inside their clipped frames. Centred in the viewport (cover 50%) the crop is
-           exactly the approved art. Overscan: translate stays at or below (scale - 1) / 2 at every pose. Hue stays within 12 degrees
-           either way (no crop reaches platform green); the bands carry no hue at all. */
+           exactly the approved art, and each pass eases into and out of that pose (ease-out into the centre, ease-in after it, so the
+           zoom never flips direction at a hard corner). Overscan: translate stays at or below (scale - 1) / 2 at every pose. Hue
+           stays within 8 degrees either way (measured: no crop reaches platform green); the bands carry no hue at all. */
         @keyframes swirl-pan {
           from {
-            translate: -4% 3%;
-            scale: 1.12;
-            filter: hue-rotate(-12deg);
+            translate: -7% 5%;
+            scale: 1.18;
+            filter: hue-rotate(-8deg);
+            animation-timing-function: cubic-bezier(0, 0, 0.58, 1);
           }
 
           50% {
             translate: 0 0;
             scale: 1;
             filter: hue-rotate(0deg);
+            animation-timing-function: cubic-bezier(0.42, 0, 1, 1);
           }
 
           to {
-            translate: 4% -3%;
-            scale: 1.12;
-            filter: hue-rotate(12deg);
+            translate: 7% -5%;
+            scale: 1.18;
+            filter: hue-rotate(8deg);
           }
         }
 
@@ -1250,49 +1251,51 @@ const stepPlates = [
         .opener-art :global(picture.field img) {
           animation: swirl-pan linear both;
           animation-timeline: view();
-          animation-range: cover 0% cover 100%;
         }
 
         /* The two bands move differently: pearl sweeps sideways over its whole pass, ember rises on a diagonal the other way
-           and starts later. Translate and scale only, no filter. */
+           and starts later. Translate and scale only, no filter. Same ease into and out of the centre pose. */
         @keyframes band-sweep {
           from {
-            translate: -5% 0;
-            scale: 1.14;
+            translate: -8% 0;
+            scale: 1.2;
+            animation-timing-function: cubic-bezier(0, 0, 0.58, 1);
           }
 
           50% {
             translate: 0 0;
             scale: 1;
+            animation-timing-function: cubic-bezier(0.42, 0, 1, 1);
           }
 
           to {
-            translate: 5% 0;
-            scale: 1.14;
+            translate: 8% 0;
+            scale: 1.2;
           }
         }
 
         @keyframes band-rise {
           from {
-            translate: 3% 4%;
-            scale: 1.1;
+            translate: 5% 6%;
+            scale: 1.16;
+            animation-timing-function: cubic-bezier(0, 0, 0.58, 1);
           }
 
           50% {
             translate: 0 0;
             scale: 1;
+            animation-timing-function: cubic-bezier(0.42, 0, 1, 1);
           }
 
           to {
-            translate: -3% -4%;
-            scale: 1.1;
+            translate: -5% -6%;
+            scale: 1.16;
           }
         }
 
         .ch-exhibit > :global(picture.field.band img) {
           animation: band-sweep linear both;
           animation-timeline: view();
-          animation-range: cover 0% cover 100%;
         }
 
         .ch-next > :global(picture.field.band img) {
@@ -1301,7 +1304,8 @@ const stepPlates = [
           animation-range: cover 25% cover 100%;
         }
 
-        /* Step and bento plates settle in (scale 1 or below: the stripes gate reads their image rects with motion on), done by entry 80%. */
+        /* Step and bento plates settle in (scale 1 or below: the stripes gate reads their image rects with motion on). The range runs on
+           into cover so the settle is still visible once the plate is on screen. */
         @keyframes settle {
           from {
             translate: 0 1.25rem;
@@ -1313,15 +1317,11 @@ const stepPlates = [
         .run > .plate {
           animation: settle cubic-bezier(0, 0, 0.58, 1) both;
           animation-timeline: view();
-          animation-range: entry 0% entry 80%;
+          animation-range: entry 20% cover 40%;
         }
 
-        /* Each story-card number rises into place on its own card's timeline. The card box never moves; 0.75rem is under the figure's
-           16px bottom margin and the scale shrinks, so the start pose never overlaps the line or the swirl. */
-        .tile.card {
-          view-timeline: --card block;
-        }
-
+        /* Each story-card number rises into place on its own timeline, finishing while the number is on screen. The card box never moves;
+           0.75rem is under the figure's 16px bottom margin and the scale shrinks, so the start pose never overlaps the line or the swirl. */
         @keyframes fig-rise {
           from {
             translate: 0 0.75rem;
@@ -1332,8 +1332,8 @@ const stepPlates = [
         .card .fig {
           transform-origin: left bottom;
           animation: fig-rise cubic-bezier(0, 0, 0.58, 1) both;
-          animation-timeline: --card;
-          animation-range: entry 15% entry 80%;
+          animation-timeline: view();
+          animation-range: entry 0% cover 35%;
         }
 
         @keyframes print-row {
