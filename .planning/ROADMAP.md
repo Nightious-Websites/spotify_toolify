@@ -161,28 +161,52 @@ Plans:
 **Plans:** 22 plans in 10 waves (slice 1A; FIND-04 is 1B)
 
 Plans:
+**Wave 1**
 - [ ] 02-16-PLAN.md — Worker rails: wrangler config, custom entry with cron, header mirror, viewer seam, finder constants, shared JSON helpers, vitest bindings (wave 1)
 - [ ] 02-17-PLAN.md — Finder copy deck in site.ts, brand Rule D, predeploy guards and typegen inputs (wave 1)
 - [ ] 02-05-PLAN.md — GeoNames cities seed, cities table and lookup endpoint; exact D1 rate counters (wave 1)
+
+**Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 02-01-PLAN.md — Tracer: emailed-code sign-in on Better Auth to /finder/settings; spike checks P1-P8, sign-in fixture, signed-in header parity (wave 2)
+
+**Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 02-02-PLAN.md — Mail transports (Qboxmail HTTP, Cloudflare Email, stub) with failover; OTP limits and global ceiling; cost model (wave 3)
 - [ ] 02-03-PLAN.md — Finder shell and nav, sign-in UI, rendered harness runner (wave 3)
 - [ ] 02-04-PLAN.md — Finder schema, post create/edit/delete/renew API with write limits (wave 3)
 - [ ] 02-06-PLAN.md — Finder privacy and terms drafts, DPIA draft, DATA-01 30-day backups, freeze re-pins (wave 3)
+
+**Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 02-09-PLAN.md — Post editor with city typeahead and shared dialogs (wave 4)
 - [ ] 02-18-PLAN.md — Shared live filter, ban-aware viewer, DAL grep gate (wave 4)
+
+**Wave 5** *(blocked on Wave 4 completion)*
 - [ ] 02-07-PLAN.md — Directional scoring, disclosure, signed cursor, quotas, preview data (wave 5)
 - [ ] 02-08-PLAN.md — Requests, accept/decline with contact snapshots, outbox and drain, inbox data (wave 5)
 - [ ] 02-21-PLAN.md — Editor draft (no contacts), long text, 320px and forced-colours hardening (wave 5)
+
+**Wave 6** *(blocked on Wave 5 completion)*
 - [ ] 02-10-PLAN.md — /finder evidence feed with filters, paging and quota states (wave 6)
 - [ ] 02-11-PLAN.md — Account deletion, data request, settings panels, retention cron jobs (wave 6)
 - [ ] 02-19-PLAN.md — Scoring edge-case tests and the scorer benchmark (wave 6)
 - [ ] 02-20-PLAN.md — Block, report and PII-free moderator alerts (wave 6)
+
+**Wave 7** *(blocked on Wave 6 completion)*
 - [ ] 02-12-PLAN.md — Moderator reports page, hide/restore/ban/dismiss, silent banned sign-in refusal (wave 7)
 - [ ] 02-22-PLAN.md — /finder signed-out Persuade preview, gate states, shared sprite and motion consolidation (wave 7)
+
+**Wave 8** *(blocked on Wave 7 completion)*
 - [ ] 02-13-PLAN.md — Request, report and block dialogs, requests inbox, pending badge (wave 8)
+
+**Wave 9** *(blocked on Wave 8 completion)*
 - [ ] 02-14-PLAN.md — Rendered gates: finder smoke, sentinel, glass suite, a11y sweep (wave 9)
+
+**Wave 10** *(blocked on Wave 9 completion)*
 - [ ] 02-15-PLAN.md — Phase close: all gates, Impeccable polish, QUAL-02 record, owner shot review (blocking) (wave 10)
+
+**Cross-cutting constraints:** <!-- gsd:generated -->
+- Four sub-nav chips with a two-digit pending badge wrap to two rows at 320px and stay 48px tall
+- The order is total: tier, then score descending, then published_at descending, then id
+- Each dialog scrolls inside itself at 320x568 with the keyboard open, and the page behind never scrolls
 
 ## Phase 3: Partner Network
 
