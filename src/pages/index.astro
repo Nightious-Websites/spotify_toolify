@@ -77,6 +77,9 @@ const stepPlates = [
     <div class="wrap">
       <div class="opener">
         <h2 id="how-heading">{how.heading}</h2>
+        <div class="opener-art" aria-hidden="true">
+          <Field name="sw-reverb" family="wave-reverb" class="op-art" sizes="28rem" />
+        </div>
       </div>
       <ol class="steps">
         {
@@ -145,7 +148,8 @@ const stepPlates = [
           <output class="sr-only" data-meter-say></output>
         </div>
 
-        <div class="tile tile-fact r-sixty">
+        <div class="tile tile-fact card card-ink card-top r-sixty">
+          <Field name="sw-ink" family="wave-ink" class="card-art" sizes="(min-width: 60rem) 31rem, 12rem" />
           <p class="fig">
             {trust.sixty.fig}
             <span class="unit">{' '}{trust.sixty.unit}</span>
@@ -153,7 +157,8 @@ const stepPlates = [
           <p class="line">{trust.sixty.line}</p>
         </div>
 
-        <div class="tile tile-fact tile-tint r-18">
+        <div class="tile tile-fact card card-iris card-bottom r-18">
+          <Field name="sw-iris-top" family="wave-iris" class="card-art" sizes="(min-width: 60rem) 24rem, 9rem" />
           <p class="fig">{trust.adultsFig}</p>
           <div class="lines">
             <p class="line">{trust.adults}</p>
@@ -172,8 +177,8 @@ const stepPlates = [
           <Field name="ev2-tile-e" family="melon" grain={false} class="ar-2x1" sizes="(min-width: 88rem) 30rem, (min-width: 64rem) 34vw, 88vw" />
         </div>
 
-        <div class="tile tile-fact r-zero">
-          <Field name="ev-tile-c" family="ashtray" grain={false} sizes="(min-width: 88rem) 15rem, (min-width: 64rem) 17vw, 44vw" />
+        <div class="tile tile-fact card card-amber card-top r-zero">
+          <Field name="sw-dusk" family="wave-dusk" class="card-art" sizes="(min-width: 64rem) 18rem, 11rem" />
           <div class="in">
             <p class="fig">
               {trust.zero.fig}
@@ -196,6 +201,9 @@ const stepPlates = [
     <div class="wrap">
       <div class="opener">
         <h2 id="exhibit-heading">{example.heading}</h2>
+        <div class="opener-art" aria-hidden="true">
+          <Field name="sw-echo" family="wave-echo" class="op-art" sizes="28rem" />
+        </div>
       </div>
 
       <div class="unit exhibit-case spill-candle">
@@ -278,9 +286,9 @@ const stepPlates = [
 
     .ch-hero {
       /* Hero field colours, sampled from the sw-ink and sw-iris-top swirls (teal, periwinkle, coral). Never hue 125-160. */
-      --hf-teal: rgb(76 196 204 / 0.5);
-      --hf-iris: rgb(138 138 240 / 0.52);
-      --hf-coral: rgb(244 148 140 / 0.3);
+      --hf-teal: rgb(76 196 204 / 0.6);
+      --hf-iris: rgb(138 138 240 / 0.6);
+      --hf-coral: rgb(244 148 140 / 0.34);
       position: relative;
       padding-top: clamp(2rem, 6vw, 4rem);
       text-align: center;
@@ -544,10 +552,36 @@ const stepPlates = [
       grid-area: d;
     }
 
+    /* From 60rem the opener joins the bento (quick 261205-q4k, F12 / O1 option A): .run dissolves (a plain div, no semantics lost) so
+       the 60 and 18+ story cards rise beside the h2 and span the opener and meter rows. .wrap stays the size container. */
+    @media (min-width: 60rem) {
+      .ch-fine .wrap {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-areas:
+          'op op sixty eighteen'
+          'meter meter sixty eighteen'
+          'quote quote quote quote'
+          'a a zero d';
+        gap: clamp(0.75rem, 1.8vw, 1.5rem);
+      }
+
+      .ch-fine .run {
+        display: contents;
+      }
+
+      .ch-fine .opener {
+        grid-area: op;
+        grid-template-columns: minmax(0, 1fr);
+        align-self: start;
+      }
+    }
+
     @media (min-width: 64rem) {
-      .run {
+      .ch-fine .wrap {
         grid-template-columns: repeat(5, minmax(0, 1fr));
         grid-template-areas:
+          'op op op sixty eighteen'
           'meter meter meter sixty eighteen'
           'quote quote quote quote quote'
           'a a zero d d';
@@ -555,6 +589,37 @@ const stepPlates = [
 
       .r-d :global(.ar-1x1) {
         aspect-ratio: 2 / 1;
+      }
+    }
+
+    /* Art-only opener cards (How, Exhibit): the second column of the opener from 60rem; hidden below, so phones stay stacked. */
+    .opener-art {
+      display: none;
+    }
+
+    @media (min-width: 60rem) {
+      .opener-art {
+        position: relative;
+        display: block;
+        justify-self: end;
+        inline-size: min(100%, 28rem);
+        block-size: clamp(11rem, 15vw, 15rem);
+        overflow: clip;
+        border: 1px solid var(--hairline-strong);
+        border-radius: var(--radius-card);
+      }
+
+      .opener-art::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
+        pointer-events: none;
+      }
+
+      .opener-art :global(picture.field) {
+        block-size: 100%;
       }
     }
 
@@ -566,14 +631,56 @@ const stepPlates = [
       flex-direction: column;
     }
 
-    .tile.r-sixty {
-      background: var(--acc);
-      border-color: transparent;
-      color: var(--on-acc);
+    /* Story cards (D-23): a dark card, a real swirl crop in flow at one edge (top or bottom, faded into the card by a mask), one huge
+       number in a colour sampled from that swirl. The swirl is never under text: it is its own block above or below the lines. */
+    .tile.card {
+      --card-pad: clamp(1rem, 2vw, 1.5rem);
+      position: relative;
+      overflow: clip;
+      background: var(--surface-2);
+      border-color: var(--hairline-strong);
     }
 
-    .tile.r-18 {
-      --tint: color-mix(in oklab, var(--violet) 20%, #0e0f13);
+    .card :global(picture.field.card-art) {
+      flex: none;
+      block-size: clamp(5.5rem, 8vw, 9rem);
+      margin-inline: calc(-1 * var(--card-pad));
+    }
+
+    /* The 60 and 18+ cards span the opener and meter rows from 60rem, so their swirl grows to about a third of the card. */
+    @media (min-width: 60rem) {
+      .r-sixty :global(picture.field.card-art),
+      .r-18 :global(picture.field.card-art) {
+        block-size: clamp(10rem, 16vw, 15rem);
+      }
+    }
+
+    .card-top :global(picture.field.card-art) {
+      margin-block: calc(-1 * var(--card-pad)) var(--space-md);
+      mask-image: linear-gradient(to bottom, #000 40%, transparent);
+    }
+
+    .card-bottom :global(picture.field.card-art) {
+      order: 3;
+      margin-block: var(--space-md) calc(-1 * var(--card-pad));
+      mask-image: linear-gradient(to top, #000 40%, transparent);
+    }
+
+    .card .fig {
+      color: var(--num);
+    }
+
+    /* Number colours sampled from each crop with PIL (median of its brightest swirl pixels). */
+    .card-ink {
+      --num: #51c4cc; /* sw-ink: teal */
+    }
+
+    .card-iris {
+      --num: #9a9bfd; /* sw-iris-top: periwinkle */
+    }
+
+    .card-amber {
+      --num: #fdcc6f; /* sw-dusk: amber */
     }
 
     .tile-fact .fig {
@@ -589,12 +696,13 @@ const stepPlates = [
 
     .tile-fact .line {
       font: 400 1.0625rem / 1.35 var(--font-text);
-      hyphens: auto;
+      hyphens: manual;
     }
 
     .r-sixty .line {
+      color: var(--heading);
       padding-block-start: var(--space-md);
-      border-block-start: 1px solid color-mix(in oklab, var(--on-acc) 30%, transparent);
+      border-block-start: 1px solid var(--hairline-strong);
     }
 
     .r-18 .lines {
@@ -611,27 +719,9 @@ const stepPlates = [
       border-block-start: 1px solid var(--hairline-strong);
     }
 
-    /* The photo tile: the picture fills the tile behind the text layer; the tile clips it to its radius. */
-    .tile.r-zero {
-      position: relative;
-      display: grid;
-      padding: 0;
-      overflow: clip;
-      background: #000;
-    }
-
-    .r-zero :global(picture.field) {
-      position: absolute;
-      inset: 0;
-    }
-
+    /* The 0 card: the text layer joins the card's flex column (the wrapper stays in the markup, with no box). */
     .r-zero .in {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: var(--space-md);
-      padding: clamp(1rem, 2vw, 1.5rem);
+      display: contents;
     }
 
     .r-zero .line {
@@ -819,10 +909,10 @@ const stepPlates = [
 
     @media (min-width: 52rem) {
       .ch-exhibit > :global(picture.field.band) {
-        inset-block: 36% auto;
-        block-size: clamp(16rem, 28vw, 24rem);
+        inset-block: 60% auto;
+        block-size: clamp(16rem, 31vw, 28rem);
         mask-image:
-          linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent),
+          linear-gradient(to bottom, transparent, #000 24%, #000 84%, transparent),
           linear-gradient(to right, transparent, #000 22%, #000 78%, transparent);
         mask-composite: intersect;
       }
@@ -988,6 +1078,7 @@ const stepPlates = [
 
     /* ---- Signup: the closing plate with the glass-2 form panel laid over its lower edge (UI-SPEC chapter 5). ---- */
     .ch-next {
+      padding-block-start: clamp(4.5rem, 8vw, 7rem);
       /* The ember band fills this padding, so the section foot is lit rather than empty void above the footer. */
       padding-block-end: clamp(8rem, 12vw, 10rem);
       text-align: center;
@@ -1012,7 +1103,7 @@ const stepPlates = [
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       max-inline-size: 64rem;
-      margin: clamp(2.5rem, 5vw, 4rem) auto 0;
+      margin: clamp(2rem, 3vw, 2.5rem) auto 0;
       text-align: start;
     }
 

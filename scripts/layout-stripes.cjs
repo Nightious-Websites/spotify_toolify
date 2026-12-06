@@ -15,16 +15,17 @@
 //               document, so both fit one 1440x900 window; ADJ_OK lists the declared pairs (red apples versus yellow nets).
 // Checks per page: at most 1 page-level art field; every full-bleed art has a palette; no two consecutive top-level sections that
 // both hold a full-bleed surface share a family or a palette (a section without one breaks the chain); at 960px and up every
-// opener h2 has art or a tile beside it; every art has a family; each image stem once; no same-family adjacency; at least N
+// opener h2 (outside .ch-next, whose opener is centred) has a visible picture.field or .tile starting at or right of its right edge
+// and overlapping it vertically (F12 / O1 option A: no opener beside an empty column); every art has a family; each image stem once; no same-family adjacency; at least N
 // families. Bands are reported only. Scanned at 320, 390, 960, 1440 and 2560.
 const B = require('./lib/browser.cjs');
 
-const WIDTHS = [320, 390, 1440, 2560];
+const WIDTHS = [320, 390, 960, 1440, 2560];
 const WINDOW_PX = 900;
 const GROUND = [8, 8, 11];
 const ADJ_OK = [['ev-step1', 'ev2-step3']];
 // Failure categories by message prefix; the self-check asserts the set of these.
-const CATS = ['page-level art fields', 'art without data-art-palette', 'adjacent full-bleed same family or palette', 'art without data-art-family', 'image shown twice', 'same family in one window', 'art families'];
+const CATS = ['page-level art fields', 'art without data-art-palette', 'adjacent full-bleed same family or palette', 'opener without art beside it', 'art without data-art-family', 'image shown twice', 'same family in one window', 'art families'];
 
 function scan(GROUND) {
   const vw = innerWidth, dh = document.documentElement.scrollHeight;
@@ -64,10 +65,16 @@ function scan(GROUND) {
       });
     }
   }
-  return { art: out, band, sections: tops.map((s, i) => `${i}:${name(s)}`) };
+  // Opener check (F12): a visible picture.field or .tile that starts at or right of the h2's right edge (1px tolerance) and overlaps it vertically.
+  const beside = [...document.querySelectorAll('picture.field, .tile')].map((c) => c.getBoundingClientRect()).filter((c) => c.width > 2 && c.height > 2);
+  const openers = [...document.querySelectorAll('.opener h2')].filter((h) => !h.closest('.ch-next')).map((h) => {
+    const r = h.getBoundingClientRect();
+    return { id: h.id || name(h), ok: beside.some((c) => c.left >= r.right - 1 && c.top < r.bottom && c.bottom > r.top) };
+  });
+  return { art: out, band, openers, vw, sections: tops.map((s, i) => `${i}:${name(s)}`) };
 }
 
-function judge({ art, band, sections }, minFamilies) {
+function judge({ art, band, sections, openers, vw }, minFamilies) {
   const res = [];
   const fields = [...new Set(art.filter((i) => i.full && i.page).map((i) => i.el))];
   res.push([fields.length <= 1, `page-level art fields ${fields.length} (at most 1${fields.length ? `: ${fields.join(', ')}` : ''})`]);
@@ -91,6 +98,11 @@ function judge({ art, band, sections }, minFamilies) {
   }
   res.push(...adjBad);
   if (!adjBad.length) res.push([true, 'no two adjacent full-bleed sections share a family or palette']);
+  if (vw >= 960) {
+    const lone = openers.filter((o) => !o.ok);
+    for (const o of lone) res.push([false, `opener without art beside it: #${o.id}`]);
+    if (!lone.length) res.push([true, `every opener h2 has art beside it (${openers.length})`]);
+  }
   const missing = art.filter((i) => i.missing);
   for (const m of missing) res.push([false, `art without data-art-family: ${m.el} (${m.stem})`]);
   if (!missing.length) res.push([true, 'every art has a data-art-family']);
@@ -136,6 +148,7 @@ section{height:300px}.raster{background-size:cover}
 <section class="raster" data-art-family="np" style="background-image:url(/a/nopal.webp)"></section>
 <section></section>
 <section class="sb"></section>
+<section><div class="opener"><h2 id="lone">Lonely opener</h2></div></section>
 <section><img class="tile" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></section>
 <section><div class="tile" data-art-family="d1" style="background:url(/a/dup-800.webp)"></div><div class="tile" data-art-family="d2" style="background:url(/a/dup-1600.webp)"></div></section>
 <section><div class="tile" data-art-family="same" style="background:url(/a/s-one.webp)"></div><div class="tile" data-art-family="same" style="background:url(/a/s-two.webp)"></div></section>`;
@@ -146,7 +159,7 @@ const SELF_GOOD = `<!doctype html><style>body{margin:0;background:#08080b}
 section{height:300px}.raster{background-size:cover}
 .gb::before{content:'';display:block;height:30px;background:linear-gradient(#123,#456)}
 .rail{height:56px;background:rgb(8 8 11 / .92)}
-.tile{width:200px;height:120px;display:inline-block}.far{margin-top:1500px}</style>
+.tile{width:200px;height:120px;display:inline-block}.far{margin-top:1500px}.op2{display:grid;grid-template-columns:1fr 1fr}</style>
 <div class="rail"></div>
 <section class="raster" data-art-family="gx" data-art-palette="px" style="background-image:url(/a/gx.webp)"></section>
 <section></section>
@@ -155,11 +168,13 @@ section{height:300px}.raster{background-size:cover}
 <section class="raster" data-art-family="gw" data-art-palette="pw" style="background-image:url(/a/gw.webp)"></section>
 <section><div class="tile" data-art-family="melon" style="background:url(/a/ev-step1-800.webp)"></div><div class="tile" data-art-family="melon" style="background:url(/a/ev2-step3-800.webp)"></div>
 <img class="tile" data-art-family="pink" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="><div class="tile" data-art-family="beanie" style="background:url(/a/x.webp)"></div></section>
-<section class="far"><div class="tile" data-art-family="pink" style="background:url(/a/p-two.webp)"></div></section>`;
+<section class="far"><div class="tile" data-art-family="pink" style="background:url(/a/p-two.webp)"></div></section>
+<section><div class="opener op2"><h2 id="paired">Paired opener</h2><div class="tile"></div></div></section>
+<section class="ch-next"><div class="opener"><h2 id="exempt">Centred opener</h2></div></section>`;
 
 async function selfCheck() {
   const browser = await B.launch();
-  const ctx = await B.context(browser, { viewport: { width: 800, height: 600 } });
+  const ctx = await B.context(browser, { viewport: { width: 1000, height: 700 } });
   const page = await ctx.newPage();
   const bad = [];
   const want = new Set(CATS.filter((c) => c !== 'page-level art fields'));
@@ -171,6 +186,7 @@ async function selfCheck() {
   const msgs = rb.map(([, m]) => m).join('\n');
   // The family, palette and CSS-band branches must each have produced their own adjacency message.
   for (const k of ['(family fa)', '(palette pc)', '(family band, palette band)']) if (!msgs.includes(k)) bad.push(`bad page: missing adjacency "${k}" in ${msgs}`);
+  if (!msgs.includes('opener without art beside it: #lone') || msgs.includes('#paired') || msgs.includes('#exempt')) bad.push(`bad page: opener branch wrong in ${msgs}`);
   if (!msgs.includes('art without data-art-palette: ')) bad.push(`bad page: missing the no-palette message in ${msgs}`);
   // Bands never fail on their own: the report row names all four, and no failure message names a band host alone.
   const rep = all.find(([, m]) => m.startsWith('report: '));

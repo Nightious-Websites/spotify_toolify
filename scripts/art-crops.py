@@ -60,9 +60,6 @@ CROPS = {
     'ev-tile-a': _e('V3_Creators_Purple_', (1180, 830, 1680, 1080), widths=(400, 500), exclude=((250, 825),)),  # two-line lockup
     'ev-tile-b': _e('PR_WrappedParty_QUIZ_', (0, 0, 720, 1440), folder='wrapped_party', size=(3840, 2160),
                     widths=(400, 560), exclude=(), avoid=((720, 280, 3110, 1880), (3560, 40, 3820, 290))),  # phones, logo
-    'ev-tile-c': _e('2026_Wrapped_Static_Logo_Ashtray_Tease_Global_Clean_1x1_653', (1580, 680, 2160, 1260),
-                    folder='miscimages', size=(2160, 2160), widths=(400, 580), exclude=(),
-                    avoid=((580, 520, 1570, 1520), (1150, 0, 2160, 610))),  # ashtray mark, sunglasses
     'ev-tile-d': _e('26W_Genre_04_LatinTrap_', (300, 160, 780, 400), folder='listener_experience', size=(913, 1974),
                     widths=(480,), exclude=((0, 158), (400, 1974))),  # track pill above, genre list below
     'ev-tile-e': _e('4.Echo-P_', (1300, 0, 1630, 330), widths=(330,)),
@@ -91,6 +88,7 @@ CROPS = {
                       widths=(480,), exclude=((0, 170), (740, 1974))),  # icons above, text rows below; card use only
     'sw-dusk': _e('Blue_2026Wrapped_', (480, 0, 1120, 330), widths=(480, 640)),  # TOP rows only: clear of the lockup band
     'sw-reverb': _e('1.Reverb-P_', (0, 0, 640, 330), widths=(480, 640)),  # TOP rows only: clear of the lockup band
+    'sw-echo': _e('4.Echo-P_', (1200, 0, 1840, 330), widths=(480, 640)),  # TOP rows only: Exhibit opener card (replaced ev-tile-d, flat and muddy on render)
     'sw-pearl': _e('3.Bass-P_', BOTTOM, widths=(1600,)),  # full-bleed band, 1920 source; BOTTOM clears the lockup band
     'sw-ember': _e('Pink_2026Wrapped_', BOTTOM, widths=(1600,)),  # full-bleed band, 1920 source
 }
@@ -98,9 +96,9 @@ CROPS = {
 # Per-file budgets in bytes (plan: LCP <= 200 KB at 1600w, everything else <= 120 KB).
 # PRODUCT.md bans the platform's green: the -R source variants carry it, so only -G / -P sources are used.
 LCP = 'ev-cover'
-HOME = ('ev-cover', 'ev2-tile-b', 'ev2-tile-a', 'ev-step1', 'ev-step2', 'ev2-step3', 'ev2-tile-e', 'ev-tile-c', 'ev2-tile-d',
-        'ev-exhibit', 'sw-pearl', 'sw-ember')
-BUDGET_HOME = 350_000  # sum of the largest-width AVIFs of the home crops (UI-SPEC gates Wave A)
+HOME = ('ev-cover', 'ev2-tile-b', 'ev2-tile-a', 'ev-step1', 'ev-step2', 'ev2-step3', 'ev2-tile-e', 'ev2-tile-d', 'ev-exhibit',
+        'sw-pearl', 'sw-ember', 'sw-ink', 'sw-iris-top', 'sw-dusk', 'sw-reverb', 'sw-echo')  # 16: ev-tile-c retired (D-23)
+BUDGET_HOME = 350_000  # sum of the largest-width AVIFs of the 16 home crops (UI-SPEC gates Wave A)
 BUDGET_LCP = 200_000
 BUDGET = 120_000
 GREEN_MAX = 0.015

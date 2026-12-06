@@ -54,14 +54,6 @@
     "width": 560,
     "height": 1120
   },
-  "ev-tile-c": {
-    "widths": [
-      400,
-      580
-    ],
-    "width": 580,
-    "height": 580
-  },
   "ev-tile-d": {
     "widths": [
       480
@@ -146,6 +138,14 @@
     "height": 330
   },
   "sw-reverb": {
+    "widths": [
+      480,
+      640
+    ],
+    "width": 640,
+    "height": 330
+  },
+  "sw-echo": {
     "widths": [
       480,
       640
