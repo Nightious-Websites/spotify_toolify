@@ -4,14 +4,14 @@ milestone: v1.0
 current_phase: 02
 current_phase_name: Free Audio Twin Finder
 status: executing
-stopped_at: Completed 02-16-PLAN.md
-last_updated: "2026-12-06T21:51:03.350Z"
-state_head: 65e8cf72d9f240866f54c15e18c8de8eee37a098
+stopped_at: Completed 02-17-PLAN.md
+last_updated: "2026-12-06T21:55:40.235Z"
+state_head: d8fcb014b4bad6737dfbd5fde1b9c29611bd6d5c
 progress:
   total_phases: 6
   completed_phases: 1
   total_plans: 50
-  completed_plans: 29
+  completed_plans: 30
 milestone_name: Toolify launch
 ---
 
@@ -27,7 +27,7 @@ See `.planning/PROJECT.md` for product decisions, `.planning/REQUIREMENTS.md` fo
 ## Current Position
 
 Phase: 02 (Free Audio Twin Finder) â€” EXECUTING
-Plan: 2 of 22
+Plan: 3 of 22
 Status: Ready to execute
 
 ## Next Action
@@ -136,8 +136,8 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 
 ## Session
 
-**Last session:** 2026-12-06T21:51:03.171Z
-**Stopped at:** Completed 02-16-PLAN.md
+**Last session:** 2026-12-06T21:55:40.101Z
+**Stopped at:** Completed 02-17-PLAN.md
 **Resume file:** None
 
 ## Accumulated Context
@@ -181,6 +181,7 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 | Phase 01.2 P14 | ~3h (two sessions, incl. gates and re-check) | 3 tasks | 40 files |
 | Phase 01.2 P15 | 35min | 3 tasks | 18 files |
 | Phase 02 P16 | 15 min | 2 tasks | 15 files |
+| Phase 02 P17 | 12 min | 3 tasks | 7 files |
 
 ## Decisions
 
@@ -234,3 +235,5 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 - [Phase 01.2]: Plan 15: only ev-tile-b pruned (the one crop no built page renders); og.png label is brand.tagline, not the dropped 'Audio Twin finder' string
 - [Phase 01.2]: Plan 15: DESIGN.md and design.json overwritten from the shipped build; spill-gems differs between /remove (#83a8c9) and /404 (#6f82a9), recorded and left
 - [Phase 02]: Plan 16: waitlist.ts imports jsonResponse aliased as json; secrets only named in a wrangler.jsonc comment, vitest bindings fake
+- [Phase 02]: 02-17: post.createdBody makes no expiry-email promise (D-14 amendment); flag for owner shot review
+- [Phase 02]: 02-17: typegen reads types from .dev.vars.example via wrangler types --env-file
