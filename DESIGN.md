@@ -1,94 +1,100 @@
 ---
 name: Toolify
-description: Audio Twin finder. A near-black story-slide stage lit by thermal-field art, heavy extended type and one lime action.
+description: A quiet gallery after dark. A cool void, framed plates throwing their own light, one ice action colour.
 colors:
-  accent: "#cdf070"
-  accent-hover: "#dcf596"
-  accent-active: "#b6d85c"
-  art-cyan: "#4cc4cc"
-  art-coral: "#f2928a"
-  art-lavender: "#a3a3f2"
-  ink: "#060606"
-  ink-deep: "#030303"
-  surface: "#141416"
-  on-accent: "#121212"
-  hairline: "#2e2e2e"
-  control-border: "#8c8c8c"
-  text: "#ffffff"
-  text-2: "#b3b3b3"
-  link: "#b4b4f5"
+  void: "#08080b"
+  case: "#121317"
+  case-low: "#0b0c0e"
+  raised: "#1a1c22"
+  lift: "#23262e"
+  hairline: "#1c1d22"
+  hairline-strong: "#2e3038"
+  glass-dense: "#15161b"
+  ice: "#a9cdf5"
+  ice-hover: "#c6defa"
+  ice-active: "#93bdec"
+  on-ice: "#0a0d12"
+  violet: "#6a79c6"
+  chapter-lilac: "#c3b4ff"
+  chapter-citron: "#dfe46a"
+  chapter-cyan: "#7fdde4"
+  chapter-coral: "#ff9a85"
+  card-teal: "#51c4cc"
+  card-periwinkle: "#9a9bfd"
+  card-amber: "#fdcc6f"
   danger: "#ff8f80"
+  text: "#eeeef2"
+  text-2: "#acafb9"
+  meta: "#8a8d99"
+  receipt-label: "#c9cbd3"
+  control-border: "#80838f"
 typography:
   display:
-    fontFamily: "Archivo Variable, system-ui, sans-serif"
-    fontSize: "clamp(2.25rem, 0.6rem + 9.4vw, 6rem)"
-    fontWeight: 900
-    lineHeight: 0.92
-    letterSpacing: "-0.03em"
-    fontVariation: "'wdth' 125"
-  numeral:
-    fontFamily: "Archivo Variable, system-ui, sans-serif"
-    fontSize: "clamp(7rem, 5rem + 8vw, 10rem)"
-    fontWeight: 900
-    lineHeight: 0.8
-    letterSpacing: "-0.04em"
-    fontFeature: "'tnum' 1"
-    fontVariation: "'wdth' 125"
+    fontFamily: "League Gothic, League Gothic Fallback, sans-serif"
+    fontSize: "clamp(3.5rem, 1rem + 8.4vw, 7rem)"
+    fontWeight: 400
+    lineHeight: 0.88
+    letterSpacing: "0.005em"
   headline:
-    fontFamily: "Archivo Variable, system-ui, sans-serif"
-    fontSize: "clamp(1.75rem, 1.2rem + 2.4vw, 3rem)"
-    fontWeight: 900
-    lineHeight: 1.05
-    letterSpacing: "-0.02em"
-    fontVariation: "'wdth' 125"
+    fontFamily: "League Gothic, League Gothic Fallback, sans-serif"
+    fontSize: "clamp(3rem, 1.8rem + 4.5vw, 6rem)"
+    fontWeight: 400
+    lineHeight: 0.9
+    letterSpacing: "0.005em"
+  figure:
+    fontFamily: "League Gothic, League Gothic Fallback, sans-serif"
+    fontSize: "clamp(4.5rem, 3rem + 4vw, 7rem)"
+    fontWeight: 400
+    lineHeight: 0.8
+    fontFeature: "tnum"
   title:
-    fontFamily: "Archivo Variable, system-ui, sans-serif"
-    fontSize: "clamp(1.375rem, 1.1rem + 0.9vw, 1.75rem)"
-    fontWeight: 900
-    lineHeight: 1.25
-    fontVariation: "'wdth' 125"
-  stage-statement:
-    fontFamily: "Archivo Variable, system-ui, sans-serif"
-    fontSize: "clamp(2rem, 1rem + 4.4vw, 4.5rem)"
-    fontWeight: 900
+    fontFamily: "League Gothic, League Gothic Fallback, sans-serif"
+    fontSize: "clamp(1.5rem, 1rem + 1.4vw, 2.25rem)"
+    fontWeight: 400
     lineHeight: 1
-    fontVariation: "'wdth' 125"
-  statement:
-    fontFamily: "Archivo Variable, system-ui, sans-serif"
-    fontSize: "clamp(1.0625rem, 0.9rem + 0.7vw, 1.375rem)"
-    fontWeight: 800
-    lineHeight: 1.3
-    fontVariation: "'wdth' 112"
-  body-lead:
-    fontFamily: "Figtree Variable, system-ui, sans-serif"
-    fontSize: "1.125rem"
+  wordmark:
+    fontFamily: "League Gothic, League Gothic Fallback, sans-serif"
+    fontSize: "1.75rem"
+    fontWeight: 400
+    lineHeight: 1
+    letterSpacing: "0.06em"
+  subhead:
+    fontFamily: "Source Serif 4 Variable, Source Serif 4 Fallback, Georgia, serif"
+    fontSize: "1.375rem"
+    fontWeight: 600
+    lineHeight: 1.25
+  deck:
+    fontFamily: "Source Serif 4 Variable, Source Serif 4 Fallback, Georgia, serif"
+    fontSize: "clamp(1.125rem, 1rem + 0.45vw, 1.375rem)"
     fontWeight: 400
     lineHeight: 1.5
   body:
-    fontFamily: "Figtree Variable, system-ui, sans-serif"
+    fontFamily: "Source Serif 4 Variable, Source Serif 4 Fallback, Georgia, serif"
+    fontSize: "1.0625rem"
+    fontWeight: 400
+    lineHeight: 1.5
+  ui:
+    fontFamily: "Inter Tight Variable, Inter Tight Fallback, system-ui, sans-serif"
     fontSize: "1rem"
+    fontWeight: 600
+    lineHeight: 1.2
+  caption:
+    fontFamily: "Inter Tight Variable, Inter Tight Fallback, system-ui, sans-serif"
+    fontSize: "0.875rem"
     fontWeight: 400
     lineHeight: 1.5
   label:
-    fontFamily: "Figtree Variable, system-ui, sans-serif"
-    fontSize: "0.875rem"
-    fontWeight: 700
+    fontFamily: "Inter Tight Variable, Inter Tight Fallback, system-ui, sans-serif"
+    fontSize: "0.75rem"
+    fontWeight: 500
     lineHeight: 1.4
-  caption:
-    fontFamily: "Figtree Variable, system-ui, sans-serif"
-    fontSize: "0.875rem"
-    fontWeight: 400
-    lineHeight: 1.5
-  button:
-    fontFamily: "Archivo Variable, system-ui, sans-serif"
-    fontSize: "1rem"
-    fontWeight: 800
-    lineHeight: 1.2
-    fontVariation: "'wdth' 112"
+    letterSpacing: "0.12em"
 rounded:
+  inner: "4px"
+  frame: "10px"
+  card: "12px"
+  sheet: "20px"
   pill: "999px"
-  card: "24px"
-  sheet: "28px"
 spacing:
   xs: "4px"
   sm: "8px"
@@ -97,296 +103,253 @@ spacing:
   xl: "32px"
   2xl: "48px"
   3xl: "64px"
+  pad: "clamp(1.25rem, 6vw, 5rem)"
+  chapter: "clamp(5.5rem, 11vw, 10rem)"
 components:
   button-primary:
-    backgroundColor: "{colors.accent}"
-    textColor: "{colors.on-accent}"
-    typography: "{typography.button}"
+    backgroundColor: "{colors.ice}"
+    textColor: "{colors.on-ice}"
+    typography: "{typography.ui}"
     rounded: "{rounded.pill}"
     padding: "8px 24px"
     height: "48px"
   button-primary-hover:
-    backgroundColor: "{colors.accent-hover}"
+    backgroundColor: "{colors.ice-hover}"
   button-primary-active:
-    backgroundColor: "{colors.accent-active}"
-  button-primary-large:
-    backgroundColor: "{colors.accent}"
-    textColor: "{colors.on-accent}"
-    rounded: "{rounded.pill}"
-    padding: "8px 32px"
-    height: "56px"
+    backgroundColor: "{colors.ice-active}"
   button-outline-danger:
     backgroundColor: "transparent"
     textColor: "{colors.danger}"
-    typography: "{typography.button}"
+    typography: "{typography.ui}"
     rounded: "{rounded.pill}"
     padding: "8px 24px"
     height: "48px"
   input:
-    backgroundColor: "{colors.surface}"
+    backgroundColor: "rgb(8 8 11 / 0.85)"
     textColor: "{colors.text}"
-    typography: "{typography.body}"
     rounded: "{rounded.pill}"
     padding: "8px 24px"
     height: "48px"
-  chip-nav:
-    backgroundColor: "{colors.ink}"
+  chip:
+    backgroundColor: "{colors.case}"
     textColor: "{colors.text}"
     rounded: "{rounded.pill}"
-    padding: "0 24px"
+    padding: "0 16px"
     height: "48px"
-  chip-on-art:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.text}"
-    typography: "{typography.label}"
-    rounded: "{rounded.pill}"
-    padding: "4px 16px"
-  chip-statement:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.text}"
-    typography: "{typography.statement}"
-    rounded: "{rounded.sheet}"
-    padding: "16px 24px"
-  stage-strip:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.art-cyan}"
-    typography: "{typography.stage-statement}"
-    rounded: "{rounded.sheet}"
-    padding: "16px 32px"
-  ticker-pill:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.text}"
-    rounded: "{rounded.pill}"
-    padding: "4px 4px 4px 24px"
-  status-chip:
-    backgroundColor: "transparent"
-    typography: "{typography.label}"
-    rounded: "{rounded.pill}"
-    padding: "4px 16px 4px 8px"
-  story-slide:
-    backgroundColor: "{colors.surface}"
-    rounded: "{rounded.sheet}"
-    padding: "136px 24px"
-  receipt-sheet:
-    backgroundColor: "{colors.surface}"
-    rounded: "{rounded.sheet}"
-    width: "520px"
-  signup-panel:
-    backgroundColor: "{colors.surface}"
-    rounded: "{rounded.sheet}"
-    padding: "32px"
-    width: "520px"
-  panel:
-    backgroundColor: "{colors.surface}"
+  chip-pressed:
+    backgroundColor: "{colors.lift}"
+  tile:
+    backgroundColor: "{colors.case}"
     rounded: "{rounded.card}"
-    padding: "32px"
+    padding: "clamp(1rem, 2vw, 1.5rem)"
+  story-card:
+    backgroundColor: "{colors.raised}"
+    rounded: "{rounded.card}"
+    padding: "clamp(1rem, 2vw, 1.5rem)"
+  plate:
+    backgroundColor: "{colors.case}"
+    rounded: "{rounded.frame}"
+    padding: "8px"
+  panel:
+    backgroundColor: "{colors.case}"
+    rounded: "{rounded.sheet}"
+    padding: "24px"
+  rail:
+    backgroundColor: "rgb(8 8 11 / 0.92)"
+    height: "60px"
 ---
 
 # Design System: Toolify
 
 ## Overview
 
-**Creative North Star: "The Recap Story Slide"**
+**Creative North Star: "The Gallery After Dark"**
 
-Every surface is a story slide from a year-end listening recap: a near-black stage, a liquid thermal field bleeding in from one or two edges, grain over everything, and one enormous statement in heavy extended type. The art never sits behind text; it owns the edges and fades to black before the copy starts. Text and controls live on solid black, so legibility never depends on which field colour is underneath.
+A cool near-black room with the lights down. The ground is a void with a whisper of static grain, and colour never paints that ground: it arrives only as light thrown by framed images. Each plate (a framed photograph or swirl crop) casts its own colour as spill below and beside its frame, so the page is lit piece by piece, the way a gallery wall is lit by its pictures. Everything that is not art is contained depth: case surfaces, tiles, story cards and three levels of glass that only appear where they blur something real.
 
-The darkness is "near-black plus glow": the ground sits almost at black, and the art lights it. Lifted panels catch a thin top light and throw long soft shadows, and each art colour spills its own light onto the ground beneath the object it belongs to. Density is low and the voice is loud. One display statement per view, one lime action, coloured statements for section headings, and white running text in a calm humanist body face. Empty space is filled with art and layout (field bands, a clue ticker, a horizon the receipt stands on), never with extra copy. The category default (split hero with a product mock on the right, then a row of icon cards) is rejected.
+Type is a three-voice poster system. League Gothic, always uppercase and always at its single weight, carries the masthead, chapter openers, the wordmark and the huge story numerals. Source Serif 4 carries reading text and serif accents (decks, italic hints, receipt values). Inter Tight carries every control, label and caption. There is exactly one action colour, ice, and it fills buttons and nothing else large. Chapters announce themselves with an accent rule, a numeral and the focus ring, never with a coloured band.
 
-Motion is "lively but calm". The page lands with a short load sequence and one ripple, then moves only while the visitor scrolls: fields drift inside their frames, statements wipe up, slides are dealt in, receipt rows print. Grain never moves.
-
-**Reference lock.** The aesthetic source is the `references/` folder only: the recap campaign art. Colour, type voice, imagery and mood come from there and nowhere else. Refero was used for layout anatomy only (the dark single-column signup card, the narrow receipt with row dividers, the stacked step cards) and never for style.
-
-**Reference brief.** Palette sampled from the reference numerals: lime, cyan, coral, lavender and butter (butter lives in the field crops and in one ripple-ring gradient, written as its hex; the `--art-butter` custom property has no CSS use yet). Type voice: a heavy extended grotesk (Archivo Variable at wdth 125, weight 800 to 900) with Figtree for body. Motifs: thermal field, grain, ripple rings with a thermal halo, leaning outline lockup, receipt sheet, story slide with a big numeral, black chips and stage strips on art.
-
-**Section-to-reference map (home page).**
-- Hero: a story slide. Field at the top and bottom edges, a vignette pulling the edges into the ground, black stage in the middle, leaning outline lockup, gradient ripple bands around the copy.
-- How it works: a phone line-up of story slides, fields bleeding in from top and bottom, one big centred numeral each, each slide spilling its colour onto the ground.
-- Clue ticker: two rows of example clue labels with their statuses riding a field band.
-- Example match: a receipt sheet with a field header, standing on a full-bleed horizon field band.
-- Privacy: a black stage strip holding the heading, then black statement chips, on a field band.
-- Signup: a glow-edged panel, with the glow field filling the left column on wide screens.
+The page is dark only. Motion is one calm, scroll-linked pass: plates settle, swirls pan and swell inside their frames, headings rise in; nothing loops, and all of it is absent under reduced motion. The system rejects a recap-story-slide look, a split hero over a row of icon cards, and stacked full-width colour stripes.
 
 **Key Characteristics:**
-- Near-black ground (#060606) with light static grain, and heavier grain on every field crop; dark theme only.
-- Thermal-field crops at section edges and on full-bleed bands, masked to black, never behind text.
-- Lifted panels with a 1px top highlight, a long soft drop shadow and art-coloured light spill beneath.
-- White uppercase extended display type, leaning forward, with a lime outline echo.
-- Giant art-coloured numerals and art-coloured section headings.
-- Black chips and stage strips sitting on art; one lime pill action.
-- Load sequence and one ripple on arrival; everything else scroll-linked; grain never moves.
+- Cool void ground (#08080b) with 4% static grain; colour enters only through plates, swirl bands and the hero field.
+- Plates throw their own colour as box-shadow light spill in three tiers (A strong, B mid, C faint).
+- League Gothic uppercase display, Source Serif 4 body, Inter Tight UI; no faked bold.
+- One ice action colour; chapter accents limited to rules, numerals, small marks and focus rings.
+- Three glass levels with dense fallbacks for reduced transparency, more contrast and missing `backdrop-filter`.
+- Scroll-linked motion only, opt-in behind `prefers-reduced-motion: no-preference` and an `animation-timeline` support check.
+- No text ever sits on art.
 
 ## Colors
 
-A near-black stage lit by four sampled art colours, with lime reserved for the action.
+A cool, desaturated night ramp with a single pale-blue action colour and a rotating set of chapter accents that never fill anything larger than a tile.
 
 ### Primary
-- **Recap Lime** (accent): the only action colour. Primary buttons, selection, caret, checkbox accent, the lockup's outline echo, step 1, "agrees" status, privacy check icons, the slide 1 light spill and the CTA hover glow. Hover lightens to Pale Lime (accent-hover), press deepens to Pressed Lime (accent-active). `--art-lime` carries the same value for art use.
+- **Ice** (`ice`): the one call-to-action colour. Fills primary buttons, the selection highlight, the caret, checkbox accent and links. Hover lightens to **Ice Hover**, press deepens to **Ice Active**; text on ice is **On Ice**, a blue-black.
 
 ### Secondary
-- **Thermal Cyan** (art-cyan): step 2 numeral, title and light spill, the privacy heading, the middle stop of one ripple-ring gradient. Also the focus ring colour (`--focus`), chosen because it holds 3:1 on black and on the field.
-- **Warm Coral** (art-coral): step 3 and its spill, the example heading, "differs" status, the light spill under the receipt, and one of the two gradient spills behind the signup glow edge.
+- **Chapter accents** (`chapter-lilac`, `chapter-citron`, `chapter-cyan`, `chapter-coral`, plus ice for the hero): one per home chapter (steps, fine print, Exhibit A, signup). Each colours only that chapter's opener rule (mixed 55% into the hairline), its numerals, small marks (the receipt "A", the differs note) and the focus ring, which follows the chapter accent.
+- **Violet** (`violet`): the spill colour of the hero's right plate.
 
 ### Tertiary
-- **Soft Lavender** (art-lavender): the updates heading, the second gradient spill behind the signup glow edge, and an end stop of both ripple-ring gradients. Links use a lighter lavender, **Link Lavender** (link), so they read as links and not as headings.
+- **Story-card numerals** (`card-teal`, `card-periwinkle`, `card-amber`): each sampled from the brightest pixels of the swirl crop on its own card, so the huge number reads as part of that art.
+- **Danger** (`danger`): warm coral-red for field errors, alert borders and the outlined danger button.
 
 ### Neutral
-- **Stage Black** (ink): page ground, chips on art, ticker pills, the privacy stage strip and statement chips, the receipt label chip. Also the theme colour, and the 22% veil over the privacy field.
-- **Deep Black** (ink-deep): the footer, one step below the stage.
-- **Lifted Graphite** (surface): lifted panels: story slides, the receipt sheet, the signup panel, inputs, the generic panel, the skip link. Barely cool, so a lifted panel separates from the ground by tone as well as by shadow.
-- **Lime Ink** (on-accent): text on lime (buttons, selection).
-- **Hairline** (hairline): 1px borders on panels, status chips and the "not shared" ticker status; dashed receipt row dividers; footer rule. Ticker pills use a white 10% hairline instead, so the strip edge reads over the field.
-- **Control Grey** (control-border): 2px input borders and the skip-link outline, at 3:1 on black.
-- **White** (text): running text and all display headings (`--heading`).
-- **Muted Grey** (text-2): captions, secondary copy, placeholders, receipt row labels, "not shared" status.
-- **Alarm Coral** (danger): validation errors, alert rule, the outline danger button. Lighter than Warm Coral so error text clears AA.
+- **Void** (`void`): the page ground, the rail at full opacity under reduced transparency, the footer (which equals the ground, so only a hairline marks it), the theme colour and the scrollbar track.
+- **Case / Case Low** (`case`, `case-low`): the display-case surface, usually as a 201-degree gradient from case to case-low behind tiles and plate frames.
+- **Raised / Lift** (`raised`, `lift`): story-card fill and tinted tiles; lift is the chip hover and pressed fill.
+- **Hairline / Hairline Strong** (`hairline`, `hairline-strong`): 1px borders on tiles, panels, the rail and footer; strong for story cards, tinted tiles and opener-art frames, and the scrollbar thumb.
+- **Text / Text 2 / Meta** (`text`, `text-2`, `meta`): headings and primary text; secondary copy, captions and labels; meta only on solid grounds (it fails on glass over bright art, so it is never used there).
+- **Receipt Label** (`receipt-label`): labels inside the glass receipt, lighter than text-2 to hold contrast over the pearl band.
+- **Control Border** (`control-border`): the 2px input border and the chip border (at least 3:1).
+- **Glass Dense** (`glass-dense`): the opaque fill every glass level falls back to.
+
+### Plate spill
+Each plate sets its own spill colour through a class, sampled from its crop: hero ice-blue #5a91c0, frost #9aa6b8 and violet; steps apple #c8452c, rose #c57c86, nets #cfba33; fine print knit #ba6a6f and charms #8a8fd0; Exhibit A candle #c98a5c; signup glass #d98a78; and per-page values on the remove, legal and 404 routes. The required default is #3a3a3a, because an undefined variable would cancel the whole shadow.
 
 ### Named Rules
-**The Lime Is The Action Rule.** Lime fills belong to the primary action. Lime also appears as art (outline echo, step 1, agrees status, check icons) but never as a second filled button style.
+**The Colour Through Plates Rule.** The ground stays void. Colour reaches the page as light from a plate, a swirl band, the hero field or a page glow, never as a painted section background.
 
-**The Art Colours Are Statements Rule.** Cyan, coral, lavender and lime colour headings, numerals, status, light spill and art only, never body copy. Each sits at 7:1 or better on the ink ground.
+**The One Ice Rule.** Ice is the only fill colour for an action. A chapter accent never fills a button, and every panel (the signup and forms panels included) resets the accent to ice, so consent and form controls are never coloured by a chapter.
 
-**The Art Lights The Ground Rule.** Coloured light comes from art and goes onto the ground: a slide spills its own numeral colour, the receipt spills coral, the signup edge spills coral and lavender. Spill is a `color-mix` shadow or a radial gradient, never a runtime blur, and never a colour the object does not already carry.
-
-**The No Platform Green Rule.** The third-party platform's green never appears, in tokens or in art. Source variants carrying it are excluded from the crop pipeline.
+**The No Green Rule.** Every spill, field and sampled colour keeps its hue outside 125 to 160 degrees, and swirl hue shifts stay within 8 degrees, so nothing reads as the platform green.
 
 ## Typography
 
-**Display Font:** Archivo Variable (with system-ui, sans-serif), width axis loaded and set to 125 for display, 112 for buttons and statements.
-**Body Font:** Figtree Variable (with system-ui, sans-serif).
+**Display Font:** League Gothic (with a metric-matched Arial Narrow fallback)
+**Body Font:** Source Serif 4 Variable (with a metric-matched Times New Roman fallback, then Georgia)
+**Label/UI Font:** Inter Tight Variable (with a metric-matched Arial fallback, then system-ui)
 
-**Character:** A heavy, wide grotesk that shouts like a recap slide, paired with a friendly humanist sans that explains quietly. Both are preloaded as woff2.
+**Character:** A condensed poster gothic shouting in uppercase over a calm literary serif, with a tight grotesque doing the quiet work of controls. All three are self-hosted and preloaded, with size-adjusted fallbacks so the swap never shifts layout.
 
 ### Hierarchy
-- **Display** (900, 2.25rem to 6rem fluid, 0.92): uppercase, the hero h1 lockup only, at most 13ch wide.
-- **Numeral** (900, 7rem to 10rem fluid, 0.8, tabular): the big step number on a story slide, in an art colour.
-- **Stage Statement** (900, 2rem to 4.5rem fluid, 1): a heading set in its own black stage strip on a field band (the privacy heading).
-- **Headline** (900, 1.75rem to 3rem fluid, 1.05, balanced): section headings, each in one art colour.
-- **Title** (900, 1.375rem to 1.75rem fluid, 1.25): story-slide titles, matching the slide's numeral colour. Plain h3 is 800 at 1.125rem.
-- **Statement** (800 at wdth 112, 1.0625rem to 1.375rem fluid, 1.3): privacy chips. Receipt values use the same voice at 1.125rem; ticker pills at 0.9375rem to 1.25rem fluid.
-- **Body Lead** (400, 1.125rem, 1.5): hero sub (36ch), section intros (32 to 40ch).
-- **Body** (400, 1rem, 1.5): running text, max 65ch.
-- **Label** (700, 0.875rem, 1.4): form labels, receipt row labels, chips, ticker statuses.
-- **Caption** (400, 0.875rem, 1.5, muted grey): helper text, notes, footer.
+- **Display** (League Gothic 400, `clamp(3.5rem, 1rem + 8.4vw, 7rem)`, 0.88): the single centred home masthead, capped at 8.5em wide.
+- **Headline** (League Gothic 400, `clamp(3rem, 1.8rem + 4.5vw, 6rem)`, 0.9): page h1s and chapter opener h2s. Breaks long words rather than widening the grid.
+- **Figure** (League Gothic 400, `clamp(4.5rem, 3rem + 4vw, 7rem)`, 0.8, tabular figures): story-card numbers and the meter score; the unit beside it is League Gothic at title size, tracked 0.06em.
+- **Title** (League Gothic 400, `clamp(1.5rem, 1rem + 1.4vw, 2.25rem)`, 1): bare h2s, mainly the legal section headings. The pull quote sits between title and headline (`clamp(2.25rem, 1.3rem + 3.2vw, 4rem)`, 0.92) with CSS-drawn curly quotes.
+- **Subhead** (Source Serif 4 600, 1.375rem, 1.25): step h3s.
+- **Deck** (Source Serif 4 400, `clamp(1.125rem, 1rem + 0.45vw, 1.375rem)`, 1.5, text-2): the hero and signup lede, about 40 characters wide.
+- **Body** (Source Serif 4 400, 1.0625rem, 1.5): running text; legal text at a 65ch measure. Italic serif marks hints, the meter's "of 4" and the receipt note.
+- **UI** (Inter Tight 600, 1rem, 1.2): buttons and form labels; links and chips at weight 500.
+- **Caption** (Inter Tight 400, 0.875rem, 1.5, text-2): plate captions, field hints, dates, the footer.
+- **Label** (Inter Tight 500, 0.75rem, 0.12em, uppercase, text-2): small headers inside tiles and the receipt, the hero note.
 
 ### Named Rules
-**The Width Is The Voice Rule.** Every heading, numeral, button and statement uses Archivo with the width axis widened (125 or 112). Archivo at normal width, or a system display face, is off-voice.
+**The Single Weight Rule.** League Gothic ships one weight and `font-synthesis-weight: none` forbids a faked bold. Hierarchy in display type comes from size alone.
 
-**The rem Only Rule.** All type sizes are rem or rem-based clamps so the OS text scale is respected.
+**The Em Measure Rule.** Display and serif measures are set in em, never ch (masthead 8.5em, deck 21.2em, pull quote 7.8em, signup opener 5.7em), so the font swap cannot re-wrap a line.
 
 ## Layout
 
-Single column, mobile first, centred container of 1120px plus gutters (16px, 24px from 768px, 32px from 1024px). Sections breathe at 64px vertical padding. The 8px-based spacing scale (4 to 64px) is the only spacing vocabulary. `main` clips horizontal overflow, so full-bleed bands and entrance offsets never add a horizontal scroll.
+Two frames. The home uses `.wrap`: a centred column up to 88rem with side padding `pad` (20px to 80px), and chapters spaced by `chapter` padding on top only. Neighbouring chapters differ by composition, never by a band. The other routes use a centred container (1120px plus gutters of 16, 24 or 32px at 768 and 1024).
 
-- The hero is full bleed and centred, with fluid top padding (8.5rem to 14rem) and a fluid foot that holds the bottom field. The bottom field runs off the hero through the whole 64px section gap and fades only in the last 1.5rem above the next heading; the vignette reaches just as far, so neither has a seam. The header floats over the hero as two black chips.
-- Story slides (at least 32rem tall) stack on mobile and become a three-column line-up from 900px, all sharing one 39rem floor (above the tallest copy) so the stagger (middle slide down 48px, last slide down 24px) reads as dealt, not ragged.
-- The clue ticker is a full-bleed band between sections: two rows wider than any viewport, row B offset 12rem, both fading out at 8% from each edge.
-- Content-and-object sections (example, signup) stack on mobile and become `1fr` plus a 520px column from 1024px with a 64px gap. From 1024px the example field becomes a full-bleed horizon band from 46% of the section down, and the signup's glow field fills the left column under the intro, bleeding off the viewport edge.
-- The privacy band is full bleed; the heading sits in a stage strip above the chips, the chips cap at 40rem and step across the band from 768px (even rows push right).
-- The receipt is a container query context: value and status stack below 420px and share a row above it.
-- Every stand-alone tap target is at least 48px; key actions are 56px.
+- **Hero:** centred masthead, deck, a CTA row (the ice pill plus a text link, stacked on phones), then a strip of three plates. Phones show only the centre cover plate. From 30rem a three-column strip bleeds to the viewport edges and clips, with the side plates (at most 24vw) peeking and set at staggered heights; from 60rem the strip sits inside the column.
+- **Steps:** a three-column grid from 48rem, sitting in a contained case panel lit by the chapter accent.
+- **Fine print:** a bento run. Two columns on phones; from 60rem the opener joins a four-column grid and the 60-day and 18+ story cards rise beside it; five columns from 64rem. The column is a size container and drops to one column at large text sizes.
+- **Exhibit A:** a 12-column unit from 52rem with the candle plate (columns 2 to 8) and the glass receipt (6 to 12) sharing one grid row, the receipt overlapping the plate's lower right.
+- **Plate pages** (remove, privacy, terms, 404): page head, header plate, panel, two margin plates. Below 64rem one column with the margin plates as a square 2-up row; from 64rem a 38.5rem centre track with a margin plate either side, both sticky, the right one staggered a step lower. The forms panel overlaps its header plate by 4rem.
+- **Rhythm:** the 4/8/16/24/32/48/64 scale. Every interactive target is at least 48px.
+
+**The 88 Percent Rule.** A contained box (plate, tile or panel) never exceeds about 88% of the viewport width: full width inside `pad` is 87.5% at 320px and 88% above. No negative margin widens a surface past the content box, except the hero strip, the legal panel running edge to edge below 48rem, and the three swirl moments.
 
 ## Elevation & Depth
 
-Depth is layered and lit. The field is the deepest layer, the near-black ground sits over it, and lifted objects stand on the ground. A lifted panel is Lifted Graphite with a 1px top highlight and a long soft drop shadow; when it belongs to an art colour it also spills that colour onto the ground beneath it. Black objects on art (chips, the stage strip) are Stage Black with the same highlight and a shorter drop. The hero carries a radial vignette (transparent to 60% black) that pulls the field's edges into the ground so the centre glows. Grain sits over everything at 5% opacity, static (heavier grain visibly lifts the ground); each field carries its own finer grain (overlay blend, 35% opacity) so downscaled crops keep the tooth of the source art.
+Depth comes from light, not lift. The ground is flat void; surfaces separate from it with case gradients, 1px hairlines, a 1px inner highlight on the top edge, and coloured spill thrown by plates. Nothing lifts or glows on hover.
 
 ### Shadow Vocabulary
-- **Highlight** (`--highlight`, `box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06)`): the top light on every lifted panel and black object on art: receipt, signup panel, stage strip, privacy chips.
-- **Lift** (`--shadow-lift`, `box-shadow: 0 32px 80px -28px rgb(0 0 0 / 0.95), 0 10px 24px -12px rgb(0 0 0 / 0.8)`): the long soft drop under story slides, the receipt, the signup panel and the stage strip.
-- **Slide spill** (`box-shadow: 0 48px 90px -48px color-mix(in oklab, <slide colour> 60%, transparent)`, under the lift): each story slide's art colour on the ground. Hover deepens it to `0 56px 110px -44px` at 80% over 300ms expo-out.
-- **Receipt spill** (`box-shadow: 0 60px 120px -60px color-mix(in oklab, coral 55%, transparent)`, between highlight and lift): coral light under the receipt.
-- **Edge spill** (two radial gradients, coral 38% at 30% 70% and lavender 32% at 75% 30%, on a layer inset -18% by -14%): the signup glow edge's colours thrown wide onto the ground.
-- **Chip drop** (`box-shadow: 0 16px 40px -14px rgb(0 0 0 / 0.85)`, with the highlight): privacy statement chips. The CTA on the band takes `0 12px 32px -12px rgb(0 0 0 / 0.7)`.
-- **Lime glow** (`box-shadow: 0 12px 32px -10px color-mix(in oklab, lime 55%, transparent)`): the primary button's hover.
-- **Ink halo** (`box-shadow: 0 0 0 6px` ink): under the focus ring of chips and the CTA on art, so the ring holds 3:1 over any field.
+- **Plate spill** (`0 1.5rem 3rem -1.5rem rgb(0 0 0 / .9), 0 2rem 4rem -1rem color-mix(spill 42%), 0 3.5rem 8rem -2rem color-mix(spill 20%), inset 0 1px 0 rgb(255 255 255 / .2)`): every plate. Tier A raises the two colour layers to 68% and 38%, tier B to 52% and 28%, tier C drops them to 34% and 10%. A top-edge rim (a 60% white overlay border masked to fade by 70%) catches light on the frame.
+- **Glass edge and drop** (`inset 0 1px 0 rgb(255 255 255 / .22), inset 0 -1px 0 color-mix(spill 45%), 0 2rem 4rem -2rem rgb(0 0 0 / .85), 0 3rem 6rem -3rem color-mix(spill 40%)`): glass levels 2 and 3, tinted by the spill of the art behind.
+- **Tile highlight** (`inset 0 1px 0 rgb(255 255 255 / .08)`, .12 on case panels and opener-art frames): tiles and contained cases.
+- **Focus halo** (`0 0 0 6px` void): under the focus ring on anything inside glass.
+
+### Glass
+- **Level 1, the rail:** void at 92%, `blur(10px)`, a bottom hairline, no sheen, radius or shadow.
+- **Level 2, the signup panel:** a faint 135-degree white sheen over ink at 84%, `blur(24px) saturate(1.1)` (16px under 40rem).
+- **Level 3, the receipt and forms panels:** sheen over ink at 90%, `blur(32px) saturate(1.1)` (20px under 40rem).
+- Levels 2 and 3 share a 14% white rim, the sheet radius and 24px padding (32px from 768px).
+- **Fallbacks:** without `backdrop-filter`, every level becomes glass-dense. Under reduced transparency or more contrast, levels 2 and 3 become glass-dense and the rail becomes solid void. Legal text uses a dense panel at 96% case with no blur.
+
+### Light fields
+- **Swirl bands:** two full-bleed swirl crops (pearl behind Exhibit A, ember under signup), feathered by masks so no rectangle shows, capped at 28rem tall, painted as siblings before the glass that sits over them.
+- **Hero field:** pure-CSS radial pools (teal, periwinkle, coral) rising under the plate strip, masked to fade into the void, with grain over them so the gradients dither instead of banding.
+- **Page glow:** one per plate page, a static radial pool of that page's own spill colour (26% and 15%) behind the head and header plate, up to 52rem tall. Pure CSS: never an LCP candidate, never moves.
 
 ### Named Rules
-**The Art Owns The Edges Rule.** Field crops sit at a container's top or bottom edge, fill a header, or fill a full-bleed band, and are masked to black (bands fade over 3rem or more at top and bottom) before any text begins. Text is never set directly on art; it sits on a black chip, a black stage strip or the black stage. Decorative strokes obey the same rule: the ripple bands are masked out over the copy.
+**The Glass Over Something Rule.** Glass is used only where it blurs real art or page content. The art is always a sibling painted earlier, never an ancestor, and no glass surface or its ancestors takes transform, opacity, filter or mask.
 
-**The Lifted Panel Rule.** A panel that lifts off the ground is Lifted Graphite with the highlight and the lift shadow; nothing lifts on hover. Hover answers with light (spill, glow), not with movement of the container.
+**The Spill Default Rule.** Every plate and glass surface sets its spill through a class. Never inline, and never leave it undefined.
 
 ## Shapes
 
-Soft and round. Every control, nav chip, ticker pill and status chip is a full pill (999px). Story slides, the receipt, the signup panel, the privacy stage strip and the privacy statement chips are sheets at 28px; the generic panel is 24px. The glow edge wraps its panel with a 3px field border at sheet radius plus 3px. Borders are 1px hairlines on panels and chips (story slides, the receipt and the signup panel are borderless and separate by shadow) and 2px on controls; receipt rows divide with 1px dashed hairlines like a printed slip. The hero lockup leans forward (`skewX(-9deg)`) and carries an offset outline copy of itself (stroke 0.025em, offset 0.045em by 0.06em) in lime that leans with it.
+A small radius scale tied to role: 4px for inner crops, swatches and alerts; 10px for plate frames; 12px for tiles, story cards and opener-art frames; 20px for panels, glass and case sheets; full pills for buttons, inputs, chips and the skip link. The rail is square. The one declared exception is a 2px drawn redaction bar in the receipt. Borders are 1px hairlines on surfaces and 2px on controls. Art is clipped (`overflow: clip`, never hidden, so scroll timelines still work) to fixed ratios: 4:5 cover, 3:4, 1:1, 4:3, 2:1, 3:1 and wide header crops.
 
 ## Components
 
 ### Buttons
-Big, round and confident.
-- **Shape:** full pill (999px), 48px minimum height, 56px for hero, band and form-submit actions.
-- **Primary:** lime fill, Lime Ink text, Archivo 800 at wdth 112, 8px by 24px padding (32px inline when large).
-- **Hover / Focus:** lighter lime, a 2px rise over 200ms on the expo-out curve, and the lime glow; press deepens the lime. Focus is the global 3px cyan ring at 2px offset.
-- **Outline danger:** transparent with a 2px Alarm Coral border and text; hover tints the fill 14% coral. Used for destructive account actions (removal).
+- **Shape:** full pill (999px), at least 48px tall, 8px by 24px padding, Inter Tight 600.
+- **Primary:** ice fill, on-ice text. Hover lightens to ice-hover and press deepens to ice-active, with a 200ms colour change only: no lift and no glow.
+- **Outlined danger:** transparent with a 2px danger border and danger text; hover adds a 14% danger wash.
+- **Text link:** the quiet second action beside a button, underlined ice, Inter Tight 500, 48px tall.
 
 ### Chips
-- **Nav chips:** solid ink pills on the hero field, 48px tall, white 700 text, underline on hover, ink-haloed focus ring. The wordmark chip sets the name in Archivo 900 at wdth 125.
-- **Chips on art:** ink pills holding a label over a field (the receipt header label).
-- **Statement chips:** ink sheets (28px) on the privacy band, a statement plus a lime check icon, with the highlight and chip drop; capped at 40rem.
-- **Ticker pills:** printed, not pressable. Flat ink pills with a white 10% hairline and no shadow, holding a clue label in Archivo 800 at wdth 112 and an outline status chip. They carry example clue labels and statuses only, never values, and the whole band is `aria-hidden`.
-- **Status chips:** outline pills in the receipt and ticker. Agrees is lime, differs is coral, not shared is muted grey with a hairline border; each pairs a 20px stroked SVG icon with a text word, so colour is never the only signal.
+- **Style:** 48px pills on the case surface with a 1px control-border outline, Inter Tight 500, a 14px status icon from the SVG sprite.
+- **State:** pressed (`aria-pressed`) and hover (real hover devices only) look the same: lift fill and a heading-coloured border. A chip lights its pip in the meter with a 2px ring in the chapter accent.
 
 ### Cards / Containers
-- **Story slide:** borderless Lifted Graphite sheet at 28px with the slide spill and lift shadows, content centred horizontally and vertically, at least 32rem tall (39rem from 900px). Two different field crops bleed in from the top and bottom edges, each filling a zone of 8rem (9rem from 900px) plus 8px and masked to the solid middle from 40%; the bottom crop is mirrored on both axes. Holds a giant numeral and a title in the same art colour, copy capped at 30ch. On hover the slide stays still, its spill deepens and its numeral tips (-6deg, 1.06 scale, 400ms expo-out).
-- **Receipt sheet:** Lifted Graphite sheet, max 520px, borderless, with the highlight, coral receipt spill and lift. Field header at least 9rem tall with an ink label chip, then dashed-divided rows of label, value and status chip. It stands on the horizon field band.
-- **Stage strip:** an ink sheet (28px, 16px by 32px padding) holding a stage-statement heading on a field band, with the highlight and lift, like a recap slide's title card.
-- **Glow-edged signup panel:** Lifted Graphite panel with the highlight and lift, inside a 3px field frame, with the edge spill behind it. Padding 24px, 32px from 768px; its submit button is full width.
-- **Panel:** Lifted Graphite fill, hairline border, 24px radius, for plain form pages.
+- **Tile:** case gradient, 1px hairline, 12px radius, top inner highlight, fluid 16 to 24px padding. The tinted variant uses raised or an accent mix with a strong hairline.
+- **Plate:** a framed image with its own light. An 8px frame tinted 30% toward its spill over the case gradient, a 10px frame radius, a 4px inner crop radius, spill shadows by tier and a lit top rim. Before the photo loads, the crop shows the spill colour dimmed. Optional caption in caption type, 12px below.
+- **Panel:** case, 1px hairline, 20px radius, 24px padding (32px from 768px). Variants: glass level 3 for forms, dense for legal reading.
 
 ### Inputs / Fields
-- **Style:** Lifted Graphite fill, 2px Control Grey border, full pill, 48px tall, 24px inline padding, Figtree body; label above in 700 caption size; muted placeholder; lime caret.
-- **Focus:** the global 3px cyan ring.
-- **Error:** border turns Alarm Coral; the message below is coral caption text with a masked circle-alert icon. Form-level alerts add a 4px coral inline-start rule.
-- **Checkbox:** native 20px box tinted lime via `accent-color`, inside a 48px label row.
+- **Style:** pill-shaped, at least 48px, ink at 85%, a 2px control-border outline, Inter Tight 400 1rem, text-2 placeholder, ice caret. Labels sit above in Inter Tight 600. Checkboxes are 20px with an ice accent, in a 48px row under a hairline.
+- **Focus:** the global 3px ring in the chapter accent at a 2px offset (ice inside panels), with the void halo inside glass.
+- **Error:** the border turns danger; the message below is danger caption text led by a masked circle-alert icon. A non-empty alert gets a 1px danger border and a 4px radius. Empty error slots take no space.
 
 ### Navigation
-Two black chips over the hero field: the wordmark at left, one link at right. On other pages the header sits in normal flow. The footer is deep black with a hairline top rule, caption-size notes first, then 48px text links in a wrapping row.
+- **Rail:** sticky glass level 1, at least 48px tall (60px from 48rem). The wordmark is League Gothic uppercase, 1.75rem, tracked 0.06em. It sits left on phones and centred from 48rem, with the single "Get updates" link at the right in Inter Tight 500 with a 35% underline that goes solid on hover.
+- **Footer:** sits on the void with only a top hairline. Inter Tight 0.875rem in text-2. The non-affiliation line comes first, then legal links as 48px targets, contact and copyright.
+- **Skip link:** the first element, shown on focus as a light pill above the rail.
 
-### Thermal Field (signature)
-A decorative `<picture>` crop, empty alt, AVIF first with WebP fallback at 800w and 1600w, object-fit cover, sized by its parent, with a grain overlay on top and `overflow: clip`. Full-bleed bands (hero, ticker, example horizon, privacy, signup column) request the 1600w plate up to 1100px wide, because cover crops them to a narrow slice there; on phones their `object-position` frames a contour edge rather than the soft middle. A pale band takes an ink veil (22% on the privacy band) so its palest art sits in the deep ground. Bands marked to drift scale to 1.14 and travel 3% by 5% inside their own frame as they cross the viewport. It is hidden in forced-colors mode.
+### Story Card
+A dark raised card with a real swirl crop in flow at its top or bottom edge, bled to the card edge and faded into it by a mask. One huge League Gothic number in a colour sampled from that swirl. The swirl is its own block and is never under text. On hover-capable devices the swirl image (not the card) swells 5% over 450ms.
 
-**The Imagery Rule.** Crops come only from logo-free texture regions of the recap campaign art in `references/`: no logo, wordmark, platform UI, faces or album art. They are produced by `scripts/art-crops.py`, which crops top (0 to 330) and bottom (680 to 1080) bands clear of the lockup band on the 1920 by 1080 sources, writes AVIF (crf 18, 4:4:4 chroma) and WebP, enforces budgets (LCP crop at most 200 KB, every other file at most 120 KB) and embeds provenance in every output. Only the -G and -P source variants are used, because PRODUCT.md bans the platform's green. Shipping these crops is an accepted pre-launch risk and a deploy blocker until they are licensed or replaced with original art.
+### Clue Meter and Pips
+A tinted tile with a label row, a League Gothic score with an italic serif "of 4", four 30px pips and four chips. Pip kinds are drawn, not coloured: agrees is a solid text-2 swatch, differs is half-filled meta with a meta rim, missing is a dashed heading-coloured outline. Each pip has a text label.
 
-### Ripple Rings (signature)
-Four concentric elliptical bands around the hero copy, stroked with two diagonal gradients (lavender, cyan, coral and butter, coral, lavender) at 14, 10, 8 and 6px non-scaling strokes, the whole set at 50% opacity. Each band carries a thermal halo: a static SVG `feGaussianBlur` (stdDeviation 9, merged twice) under the crisp stroke, like the reference ripples. A mask cuts a hole over the copy: a soft radial hole (46rem by 22rem) from 768px, and on phones a vertical band so only the arcs above and below the text show. On arrival they ripple once (0.94 to 1.04 to rest, 3.6s, stepped 0.25s per band), then swell to 1.18 scale as the hero scrolls away. Hidden in forced-colors mode.
+### Receipt
+A glass level 3 card laid over the lower right of the Exhibit A plate. It has a dashed header rule with a League Gothic "A" in the chapter accent, then rows of an uppercase label, a serif value with tabular figures and an icon-plus-word status. A drawn redaction bar and a dashed absent rule stand in for hidden values. Rows collapse to one column when the receipt itself is narrow.
+
+### Chapter Opener
+A 1px top rule (the chapter accent mixed 55% into the hairline), then the headline. From 60rem it is two columns with a framed art-only swirl card beside the heading.
 
 ### Motion
-Lively but calm. Everything is opt-in under `prefers-reduced-motion: no-preference`, and the global reduced-motion rule turns every animation and transition off as well.
-
-**The Load Once Rule.** The page lands with one short sequence: the lockup's lime echo slides out from under the letters to its offset (900ms, expo-out, after 200ms), and the rings ripple once and finish under 5s (WCAG 2.2.2), so no loop ever needs a pause control. An overshoot comes from keyframes, never from a bounce easing curve.
-
-**The Scroll Drives Rule.** After load, things move only while the visitor scrolls: every other animation uses `animation-timeline: view()` inside `@supports ((animation-timeline: view()) and (animation-range: entry))`, and start states never exist outside that block, so without support the page reads as it does at rest. The vocabulary: fields drift inside their frame; ticker rows travel 22% in opposite directions; section headings wipe up with a clip-path; slides are dealt in (rise 4rem, 3deg, staggered entry ranges); receipt rows print in from above; statement chips slide in from their band side (phones: all from the left); the stage strip and the signup panel rise whole (3rem, 0.96 scale), and the signup panel never animates while focus is inside the form.
-
-**The Still Grain Rule.** Grain never moves. Containers that hold view()-animated children use `overflow: clip`, never `hidden`, because a scroll container captures the timeline. No `will-change`, and no runtime blur filters beyond the static SVG ring halo.
-
-**Hover.** The element stays still and a child moves (a slide's numeral tips) while light answers (spill deepens); the lime CTA alone lifts 2px with the lime glow.
+Scroll-linked and opt-in. It runs only inside `prefers-reduced-motion: no-preference` and `@supports ((animation-timeline: view()) and (animation-range: entry))`, so start states never exist for anyone else.
+- **Hero:** the field blooms once on load (1.8s, opacity and a 0.98 scale) and its three centres drift downward over the first 90vh through registered properties. The side plates fan out and tilt 3 degrees over the first viewport. The deck, actions and note rise ahead of the page and soften to 15%. The h1, the cover and the centre plate never move.
+- **Entrances:** opener headings, the closing deck, the pull quote, steps (staggered), meter contents, card lines and receipt rows rise in on their own view timelines, finishing around cover 45 to 50%. Story numbers rise from a 0.82 scale. Form fields slide up 3rem into the signup glass (translate only, always usable). Pips fill from the inline start.
+- **Art:** swirl crops pan (±7% by ±5%, linear), swell (1.18 to 1.04 to 1.18) and hue-shift within ±8 degrees inside their clipped frames. The pearl band sweeps sideways and the ember band rises diagonally (no hue). From 60rem, step and bento plate images pan at a constant 1.12 scale. Bento plates and the exhibit plate settle up from 3rem and a 0.96 scale.
+- **Plate pages:** below 64rem only the margin plates settle and their swirls pan and swell without hue. From 64rem they are sticky and static. The h1, header plate, 404 strip, text, panels and glass never move.
+- **Reduced motion:** every animation stops and smooth scrolling turns off. Colour transitions stay.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** set text and controls on Stage Black (#060606), a black chip or a black stage strip, never directly on a field crop.
-- **Do** place field crops at a container's top or bottom edge or on a full-bleed band, and mask them to black before the copy.
-- **Do** lift panels with the highlight and the lift shadow, and spill only the art colour the object already carries.
-- **Do** fill empty space with art and layout (field bands, the ticker, a horizon), not new copy.
-- **Do** give each section heading one art colour (lime, cyan, coral, lavender) and use the same colour for a slide's numeral, title and spill.
-- **Do** use the lime pill for the primary action only, at 48px minimum and 56px for key actions.
-- **Do** set headings, numerals, buttons and statements in Archivo with the width axis widened (125 or 112).
-- **Do** pair every status colour with an icon and a word.
-- **Do** keep the 3px cyan focus ring, adding a 6px ink halo when the control sits on art.
-- **Do** put scroll motion inside the `view()` `@supports` block under `prefers-reduced-motion: no-preference`, and use `overflow: clip` on containers of animated children.
-- **Do** turn every field, ring and echo off in forced-colors mode and every animation off under reduced motion.
+- **Do** give every plate a spill class and a tier (A, B or C), and keep the #3a3a3a default in place.
+- **Do** keep text on solid, glass or void grounds only. Art sits above, below, beside or behind a panel, never under a text box.
+- **Do** reset the accent to ice on every panel, and keep chapter accents to rules, numerals, small marks and the focus ring.
+- **Do** put new motion inside the reduced-motion and `animation-timeline` guards, move children and pseudo-elements only, and let entrances finish by cover 50%.
+- **Do** keep targets at least 48px, the 3px focus ring with a 2px offset, the void halo on glass, and `scroll-padding-top: 5rem` under the sticky rail.
+- **Do** give forced colours real system colours: hide plates, grain and the hero field, border tiles, chips and panels in CanvasText, and draw the focus ring in Highlight.
+- **Do** tag every art wrapper with `data-art-family`, give full-bleed art a `data-art-palette`, show each image once per page, and never let two adjacent full-bleed sections share a family or palette.
+- **Do** set statuses as an icon plus a word, never colour alone, and keep the art decorative (`aria-hidden`, empty alt).
 
 ### Don't:
-- **Don't** use the third-party platform's green anywhere, or any source crop variant that carries it.
-- **Don't** take colour, type or mood from anywhere but `references/`; Refero informs layout anatomy only.
-- **Don't** crop art that contains a logo, wordmark, platform UI, face or album art, or ship a crop outside `scripts/art-crops.py` and its budgets.
-- **Don't** set body copy in an art colour.
-- **Don't** animate grain, loop any animation, or use a bounce easing curve.
-- **Don't** add `will-change` or a runtime blur filter; spill and glow are shadows and gradients.
-- **Don't** lift or zoom a container on hover.
-- **Don't** put real-looking values in the ticker; labels and statuses only.
-- **Don't** raise body grain above 5%; it lifts the ground off near-black.
-- **Don't** let a ripple band cross running text; mask it out over the copy.
-- **Don't** build a split hero with a product mock beside the copy, or a row of icon cards.
-- **Don't** add a light theme; the system is dark only.
-
-## Owner-pending (not a rule)
-- **Hero sticker.** The hero renders `hero.eyebrow` as a rotated lime pill sticker above the h1 (landing 700ms after 650ms with a keyframed overshoot). The craft floor bans eyebrows; the direction contract pins it and the owner approved it in earlier rounds; the keep-or-remove decision is pending. Until decided, it is not part of the system: no other surface may add a sticker, eyebrow or kicker.
+- **Don't** paint a section background or stack full-width colour bands. The page may have at most one page-level art field (it ships none), and the three swirl moments alternate with void chapters.
+- **Don't** fill a button or any surface larger than a tile with a chapter accent.
+- **Don't** use a hue between 125 and 160 degrees anywhere.
+- **Don't** animate a glass surface, a legal panel or their ancestors (no transform, opacity, filter or mask), any body text, the h1, the header plates or the hero cover.
+- **Don't** scale a plate image above 1 below 60rem, and don't loop or repeat any motion.
+- **Don't** use `var()` inside `backdrop-filter`. Write literal blur values, or the generated `-webkit-` copy breaks.
+- **Don't** fake a League Gothic bold or set display type in lowercase.
+- **Don't** use meta text on glass or over art. Use text-2 or receipt-label.
+- **Don't** add hover lift, glow or growing rings. Feedback is colour, plus the swirl image swell.

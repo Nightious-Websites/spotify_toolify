@@ -1,421 +1,566 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-05T01:59:10Z",
+  "generatedAt": "2026-12-06T14:34:12+00:00",
   "title": "Design System: Toolify",
   "extensions": {
     "colorMeta": {
-      "accent": {
-        "role": "primary",
-        "displayName": "Recap Lime",
-        "canonical": "#cdf070",
-        "tonalRamp": [
-          "oklch(15% 0.040 122)",
-          "oklch(26% 0.070 122)",
-          "oklch(38% 0.101 122)",
-          "oklch(49% 0.131 122)",
-          "oklch(61% 0.158 122)",
-          "oklch(72% 0.127 122)",
-          "oklch(84% 0.097 122)",
-          "oklch(95% 0.066 122)"
-        ]
-      },
-      "accent-hover": {
-        "role": "primary",
-        "displayName": "Pale Lime",
-        "canonical": "#dcf596",
-        "tonalRamp": [
-          "oklch(15% 0.031 121)",
-          "oklch(26% 0.054 121)",
-          "oklch(38% 0.077 121)",
-          "oklch(49% 0.101 121)",
-          "oklch(61% 0.121 121)",
-          "oklch(72% 0.098 121)",
-          "oklch(84% 0.074 121)",
-          "oklch(95% 0.051 121)"
-        ]
-      },
-      "accent-active": {
-        "role": "primary",
-        "displayName": "Pressed Lime",
-        "canonical": "#b6d85c",
-        "tonalRamp": [
-          "oklch(15% 0.039 123)",
-          "oklch(26% 0.068 123)",
-          "oklch(38% 0.098 123)",
-          "oklch(49% 0.128 123)",
-          "oklch(61% 0.154 123)",
-          "oklch(72% 0.124 123)",
-          "oklch(84% 0.094 123)",
-          "oklch(95% 0.065 123)"
-        ]
-      },
-      "art-cyan": {
-        "role": "secondary",
-        "displayName": "Thermal Cyan",
-        "canonical": "#4cc4cc",
-        "tonalRamp": [
-          "oklch(15% 0.026 201)",
-          "oklch(26% 0.047 201)",
-          "oklch(38% 0.067 201)",
-          "oklch(49% 0.087 201)",
-          "oklch(61% 0.105 201)",
-          "oklch(72% 0.084 201)",
-          "oklch(84% 0.064 201)",
-          "oklch(95% 0.044 201)"
-        ]
-      },
-      "art-coral": {
-        "role": "secondary",
-        "displayName": "Warm Coral",
-        "canonical": "#f2928a",
-        "tonalRamp": [
-          "oklch(15% 0.029 25)",
-          "oklch(26% 0.052 25)",
-          "oklch(38% 0.074 25)",
-          "oklch(49% 0.097 25)",
-          "oklch(61% 0.116 25)",
-          "oklch(72% 0.094 25)",
-          "oklch(84% 0.071 25)",
-          "oklch(95% 0.049 25)"
-        ]
-      },
-      "art-lavender": {
-        "role": "tertiary",
-        "displayName": "Soft Lavender",
-        "canonical": "#a3a3f2",
-        "tonalRamp": [
-          "oklch(15% 0.028 283)",
-          "oklch(26% 0.050 283)",
-          "oklch(38% 0.071 283)",
-          "oklch(49% 0.093 283)",
-          "oklch(61% 0.112 283)",
-          "oklch(72% 0.090 283)",
-          "oklch(84% 0.069 283)",
-          "oklch(95% 0.047 283)"
-        ]
-      },
-      "ink": {
+      "void": {
         "role": "neutral",
-        "displayName": "Stage Black",
-        "canonical": "#060606",
+        "displayName": "Void",
+        "canonical": "#08080b",
         "tonalRamp": [
-          "oklch(15% 0.000 90)",
-          "oklch(26% 0.000 90)",
-          "oklch(38% 0.000 90)",
-          "oklch(49% 0.000 90)",
-          "oklch(61% 0.000 90)",
-          "oklch(72% 0.000 90)",
-          "oklch(84% 0.000 90)",
-          "oklch(95% 0.000 90)"
+          "oklch(15% 0.005 285)",
+          "oklch(26% 0.007 285)",
+          "oklch(38% 0.007 285)",
+          "oklch(49% 0.007 285)",
+          "oklch(61% 0.007 285)",
+          "oklch(72% 0.007 285)",
+          "oklch(84% 0.005 285)",
+          "oklch(95% 0.002 285)"
         ]
       },
-      "ink-deep": {
+      "case": {
         "role": "neutral",
-        "displayName": "Deep Black",
-        "canonical": "#030303",
+        "displayName": "Case",
+        "canonical": "#121317",
         "tonalRamp": [
-          "oklch(15% 0.000 90)",
-          "oklch(26% 0.000 90)",
-          "oklch(38% 0.000 90)",
-          "oklch(49% 0.000 90)",
-          "oklch(61% 0.000 90)",
-          "oklch(72% 0.000 90)",
-          "oklch(84% 0.000 90)",
-          "oklch(95% 0.000 90)"
+          "oklch(15% 0.006 274)",
+          "oklch(26% 0.008 274)",
+          "oklch(38% 0.008 274)",
+          "oklch(49% 0.008 274)",
+          "oklch(61% 0.008 274)",
+          "oklch(72% 0.008 274)",
+          "oklch(84% 0.006 274)",
+          "oklch(95% 0.002 274)"
         ]
       },
-      "surface": {
+      "case-low": {
         "role": "neutral",
-        "displayName": "Lifted Graphite",
-        "canonical": "#141416",
+        "displayName": "Case Low",
+        "canonical": "#0b0c0e",
         "tonalRamp": [
-          "oklch(15% 0.004 285)",
-          "oklch(26% 0.004 285)",
-          "oklch(38% 0.004 285)",
-          "oklch(49% 0.004 285)",
-          "oklch(61% 0.004 285)",
-          "oklch(72% 0.004 285)",
-          "oklch(84% 0.004 285)",
-          "oklch(95% 0.004 285)"
+          "oklch(15% 0.003 264)",
+          "oklch(26% 0.005 264)",
+          "oklch(38% 0.005 264)",
+          "oklch(49% 0.005 264)",
+          "oklch(61% 0.005 264)",
+          "oklch(72% 0.005 264)",
+          "oklch(84% 0.003 264)",
+          "oklch(95% 0.001 264)"
+        ]
+      },
+      "raised": {
+        "role": "neutral",
+        "displayName": "Raised",
+        "canonical": "#1a1c22",
+        "tonalRamp": [
+          "oklch(15% 0.008 271)",
+          "oklch(26% 0.012 271)",
+          "oklch(38% 0.012 271)",
+          "oklch(49% 0.012 271)",
+          "oklch(61% 0.012 271)",
+          "oklch(72% 0.012 271)",
+          "oklch(84% 0.009 271)",
+          "oklch(95% 0.003 271)"
+        ]
+      },
+      "lift": {
+        "role": "neutral",
+        "displayName": "Lift",
+        "canonical": "#23262e",
+        "tonalRamp": [
+          "oklch(15% 0.011 269)",
+          "oklch(26% 0.016 269)",
+          "oklch(38% 0.016 269)",
+          "oklch(49% 0.016 269)",
+          "oklch(61% 0.016 269)",
+          "oklch(72% 0.016 269)",
+          "oklch(84% 0.011 269)",
+          "oklch(95% 0.004 269)"
         ]
       },
       "hairline": {
         "role": "neutral",
         "displayName": "Hairline",
-        "canonical": "#2e2e2e",
+        "canonical": "#1c1d22",
         "tonalRamp": [
-          "oklch(15% 0.000 90)",
-          "oklch(26% 0.000 90)",
-          "oklch(38% 0.000 90)",
-          "oklch(49% 0.000 90)",
-          "oklch(61% 0.000 90)",
-          "oklch(72% 0.000 90)",
-          "oklch(84% 0.000 90)",
-          "oklch(95% 0.000 90)"
+          "oklch(15% 0.007 277)",
+          "oklch(26% 0.010 277)",
+          "oklch(38% 0.010 277)",
+          "oklch(49% 0.010 277)",
+          "oklch(61% 0.010 277)",
+          "oklch(72% 0.010 277)",
+          "oklch(84% 0.007 277)",
+          "oklch(95% 0.002 277)"
         ]
       },
-      "control-border": {
+      "hairline-strong": {
         "role": "neutral",
-        "displayName": "Control Grey",
-        "canonical": "#8c8c8c",
+        "displayName": "Hairline Strong",
+        "canonical": "#2e3038",
         "tonalRamp": [
-          "oklch(15% 0.000 90)",
-          "oklch(26% 0.000 90)",
-          "oklch(38% 0.000 90)",
-          "oklch(49% 0.000 90)",
-          "oklch(61% 0.000 90)",
-          "oklch(72% 0.000 90)",
-          "oklch(84% 0.000 90)",
-          "oklch(95% 0.000 90)"
+          "oklch(15% 0.010 274)",
+          "oklch(26% 0.015 274)",
+          "oklch(38% 0.015 274)",
+          "oklch(49% 0.015 274)",
+          "oklch(61% 0.015 274)",
+          "oklch(72% 0.015 274)",
+          "oklch(84% 0.011 274)",
+          "oklch(95% 0.004 274)"
+        ]
+      },
+      "glass-dense": {
+        "role": "neutral",
+        "displayName": "Glass Dense",
+        "canonical": "#15161b",
+        "tonalRamp": [
+          "oklch(15% 0.007 277)",
+          "oklch(26% 0.010 277)",
+          "oklch(38% 0.010 277)",
+          "oklch(49% 0.010 277)",
+          "oklch(61% 0.010 277)",
+          "oklch(72% 0.010 277)",
+          "oklch(84% 0.007 277)",
+          "oklch(95% 0.003 277)"
+        ]
+      },
+      "ice": {
+        "role": "primary",
+        "displayName": "Ice",
+        "canonical": "#a9cdf5",
+        "tonalRamp": [
+          "oklch(15% 0.046 251)",
+          "oklch(26% 0.068 251)",
+          "oklch(38% 0.068 251)",
+          "oklch(49% 0.068 251)",
+          "oklch(61% 0.068 251)",
+          "oklch(72% 0.068 251)",
+          "oklch(84% 0.050 251)",
+          "oklch(95% 0.017 251)"
+        ]
+      },
+      "ice-hover": {
+        "role": "primary",
+        "displayName": "Ice Hover",
+        "canonical": "#c6defa",
+        "tonalRamp": [
+          "oklch(15% 0.032 252)",
+          "oklch(26% 0.046 252)",
+          "oklch(38% 0.046 252)",
+          "oklch(49% 0.046 252)",
+          "oklch(61% 0.046 252)",
+          "oklch(72% 0.046 252)",
+          "oklch(84% 0.034 252)",
+          "oklch(95% 0.012 252)"
+        ]
+      },
+      "ice-active": {
+        "role": "primary",
+        "displayName": "Ice Active",
+        "canonical": "#93bdec",
+        "tonalRamp": [
+          "oklch(15% 0.055 252)",
+          "oklch(26% 0.081 252)",
+          "oklch(38% 0.081 252)",
+          "oklch(49% 0.081 252)",
+          "oklch(61% 0.081 252)",
+          "oklch(72% 0.081 252)",
+          "oklch(84% 0.059 252)",
+          "oklch(95% 0.021 252)"
+        ]
+      },
+      "on-ice": {
+        "role": "primary",
+        "displayName": "On Ice",
+        "canonical": "#0a0d12",
+        "tonalRamp": [
+          "oklch(15% 0.008 261)",
+          "oklch(26% 0.012 261)",
+          "oklch(38% 0.012 261)",
+          "oklch(49% 0.012 261)",
+          "oklch(61% 0.012 261)",
+          "oklch(72% 0.012 261)",
+          "oklch(84% 0.009 261)",
+          "oklch(95% 0.003 261)"
+        ]
+      },
+      "violet": {
+        "role": "secondary",
+        "displayName": "Violet",
+        "canonical": "#6a79c6",
+        "tonalRamp": [
+          "oklch(15% 0.081 274)",
+          "oklch(26% 0.119 274)",
+          "oklch(38% 0.119 274)",
+          "oklch(49% 0.119 274)",
+          "oklch(61% 0.119 274)",
+          "oklch(72% 0.119 274)",
+          "oklch(84% 0.087 274)",
+          "oklch(95% 0.030 274)"
+        ]
+      },
+      "chapter-lilac": {
+        "role": "secondary",
+        "displayName": "Chapter Lilac",
+        "canonical": "#c3b4ff",
+        "tonalRamp": [
+          "oklch(15% 0.072 293)",
+          "oklch(26% 0.105 293)",
+          "oklch(38% 0.105 293)",
+          "oklch(49% 0.105 293)",
+          "oklch(61% 0.105 293)",
+          "oklch(72% 0.105 293)",
+          "oklch(84% 0.077 293)",
+          "oklch(95% 0.027 293)"
+        ]
+      },
+      "chapter-citron": {
+        "role": "secondary",
+        "displayName": "Chapter Citron",
+        "canonical": "#dfe46a",
+        "tonalRamp": [
+          "oklch(15% 0.099 111)",
+          "oklch(26% 0.145 111)",
+          "oklch(38% 0.145 111)",
+          "oklch(49% 0.145 111)",
+          "oklch(61% 0.145 111)",
+          "oklch(72% 0.145 111)",
+          "oklch(84% 0.106 111)",
+          "oklch(95% 0.037 111)"
+        ]
+      },
+      "chapter-cyan": {
+        "role": "secondary",
+        "displayName": "Chapter Cyan",
+        "canonical": "#7fdde4",
+        "tonalRamp": [
+          "oklch(15% 0.061 202)",
+          "oklch(26% 0.090 202)",
+          "oklch(38% 0.090 202)",
+          "oklch(49% 0.090 202)",
+          "oklch(61% 0.090 202)",
+          "oklch(72% 0.090 202)",
+          "oklch(84% 0.066 202)",
+          "oklch(95% 0.023 202)"
+        ]
+      },
+      "chapter-coral": {
+        "role": "secondary",
+        "displayName": "Chapter Coral",
+        "canonical": "#ff9a85",
+        "tonalRamp": [
+          "oklch(15% 0.085 33)",
+          "oklch(26% 0.126 33)",
+          "oklch(38% 0.126 33)",
+          "oklch(49% 0.126 33)",
+          "oklch(61% 0.126 33)",
+          "oklch(72% 0.126 33)",
+          "oklch(84% 0.092 33)",
+          "oklch(95% 0.032 33)"
+        ]
+      },
+      "card-teal": {
+        "role": "tertiary",
+        "displayName": "Card Teal",
+        "canonical": "#51c4cc",
+        "tonalRamp": [
+          "oklch(15% 0.070 202)",
+          "oklch(26% 0.103 202)",
+          "oklch(38% 0.103 202)",
+          "oklch(49% 0.103 202)",
+          "oklch(61% 0.103 202)",
+          "oklch(72% 0.103 202)",
+          "oklch(84% 0.076 202)",
+          "oklch(95% 0.026 202)"
+        ]
+      },
+      "card-periwinkle": {
+        "role": "tertiary",
+        "displayName": "Card Periwinkle",
+        "canonical": "#9a9bfd",
+        "tonalRamp": [
+          "oklch(15% 0.096 282)",
+          "oklch(26% 0.141 282)",
+          "oklch(38% 0.141 282)",
+          "oklch(49% 0.141 282)",
+          "oklch(61% 0.141 282)",
+          "oklch(72% 0.141 282)",
+          "oklch(84% 0.103 282)",
+          "oklch(95% 0.036 282)"
+        ]
+      },
+      "card-amber": {
+        "role": "tertiary",
+        "displayName": "Card Amber",
+        "canonical": "#fdcc6f",
+        "tonalRamp": [
+          "oklch(15% 0.084 82)",
+          "oklch(26% 0.124 82)",
+          "oklch(38% 0.124 82)",
+          "oklch(49% 0.124 82)",
+          "oklch(61% 0.124 82)",
+          "oklch(72% 0.124 82)",
+          "oklch(84% 0.091 82)",
+          "oklch(95% 0.031 82)"
+        ]
+      },
+      "danger": {
+        "role": "tertiary",
+        "displayName": "Danger",
+        "canonical": "#ff8f80",
+        "tonalRamp": [
+          "oklch(15% 0.094 29)",
+          "oklch(26% 0.138 29)",
+          "oklch(38% 0.138 29)",
+          "oklch(49% 0.138 29)",
+          "oklch(61% 0.138 29)",
+          "oklch(72% 0.138 29)",
+          "oklch(84% 0.101 29)",
+          "oklch(95% 0.035 29)"
         ]
       },
       "text": {
         "role": "neutral",
-        "displayName": "White",
-        "canonical": "#ffffff",
+        "displayName": "Text",
+        "canonical": "#eeeef2",
         "tonalRamp": [
-          "oklch(15% 0.000 90)",
-          "oklch(26% 0.000 90)",
-          "oklch(38% 0.000 90)",
-          "oklch(49% 0.000 90)",
-          "oklch(61% 0.000 90)",
-          "oklch(72% 0.000 90)",
-          "oklch(84% 0.000 90)",
-          "oklch(95% 0.000 90)"
+          "oklch(15% 0.004 286)",
+          "oklch(26% 0.005 286)",
+          "oklch(38% 0.005 286)",
+          "oklch(49% 0.005 286)",
+          "oklch(61% 0.005 286)",
+          "oklch(72% 0.005 286)",
+          "oklch(84% 0.004 286)",
+          "oklch(95% 0.001 286)"
         ]
       },
       "text-2": {
         "role": "neutral",
-        "displayName": "Muted Grey",
-        "canonical": "#b3b3b3",
+        "displayName": "Text 2",
+        "canonical": "#acafb9",
         "tonalRamp": [
-          "oklch(15% 0.000 90)",
-          "oklch(26% 0.000 90)",
-          "oklch(38% 0.000 90)",
-          "oklch(49% 0.000 90)",
-          "oklch(61% 0.000 90)",
-          "oklch(72% 0.000 90)",
-          "oklch(84% 0.000 90)",
-          "oklch(95% 0.000 90)"
+          "oklch(15% 0.010 273)",
+          "oklch(26% 0.015 273)",
+          "oklch(38% 0.015 273)",
+          "oklch(49% 0.015 273)",
+          "oklch(61% 0.015 273)",
+          "oklch(72% 0.015 273)",
+          "oklch(84% 0.011 273)",
+          "oklch(95% 0.004 273)"
         ]
       },
-      "link": {
-        "role": "tertiary",
-        "displayName": "Link Lavender",
-        "canonical": "#b4b4f5",
-        "tonalRamp": [
-          "oklch(15% 0.023 284)",
-          "oklch(26% 0.040 284)",
-          "oklch(38% 0.058 284)",
-          "oklch(49% 0.075 284)",
-          "oklch(61% 0.091 284)",
-          "oklch(72% 0.073 284)",
-          "oklch(84% 0.056 284)",
-          "oklch(95% 0.038 284)"
-        ]
-      },
-      "danger": {
-        "role": "error",
-        "displayName": "Alarm Coral",
-        "canonical": "#ff8f80",
-        "tonalRamp": [
-          "oklch(15% 0.035 29)",
-          "oklch(26% 0.061 29)",
-          "oklch(38% 0.087 29)",
-          "oklch(49% 0.113 29)",
-          "oklch(61% 0.136 29)",
-          "oklch(72% 0.110 29)",
-          "oklch(84% 0.084 29)",
-          "oklch(95% 0.058 29)"
-        ]
-      },
-      "on-accent": {
+      "meta": {
         "role": "neutral",
-        "displayName": "Lime Ink",
-        "canonical": "#121212",
+        "displayName": "Meta",
+        "canonical": "#8a8d99",
         "tonalRamp": [
-          "oklch(15% 0.000 90)",
-          "oklch(26% 0.000 90)",
-          "oklch(38% 0.000 90)",
-          "oklch(49% 0.000 90)",
-          "oklch(61% 0.000 90)",
-          "oklch(72% 0.000 90)",
-          "oklch(84% 0.000 90)",
-          "oklch(95% 0.000 90)"
+          "oklch(15% 0.012 275)",
+          "oklch(26% 0.018 275)",
+          "oklch(38% 0.018 275)",
+          "oklch(49% 0.018 275)",
+          "oklch(61% 0.018 275)",
+          "oklch(72% 0.018 275)",
+          "oklch(84% 0.013 275)",
+          "oklch(95% 0.005 275)"
+        ]
+      },
+      "receipt-label": {
+        "role": "neutral",
+        "displayName": "Receipt Label",
+        "canonical": "#c9cbd3",
+        "tonalRamp": [
+          "oklch(15% 0.008 275)",
+          "oklch(26% 0.011 275)",
+          "oklch(38% 0.011 275)",
+          "oklch(49% 0.011 275)",
+          "oklch(61% 0.011 275)",
+          "oklch(72% 0.011 275)",
+          "oklch(84% 0.008 275)",
+          "oklch(95% 0.003 275)"
+        ]
+      },
+      "control-border": {
+        "role": "neutral",
+        "displayName": "Control Border",
+        "canonical": "#80838f",
+        "tonalRamp": [
+          "oklch(15% 0.013 275)",
+          "oklch(26% 0.018 275)",
+          "oklch(38% 0.018 275)",
+          "oklch(49% 0.018 275)",
+          "oklch(61% 0.018 275)",
+          "oklch(72% 0.018 275)",
+          "oklch(84% 0.013 275)",
+          "oklch(95% 0.005 275)"
         ]
       }
     },
     "typographyMeta": {
       "display": {
-        "displayName": "Display",
-        "purpose": "Uppercase hero lockup h1 only, max 13ch, leaning skewX(-9deg), with a lime outline echo."
-      },
-      "numeral": {
-        "displayName": "Numeral",
-        "purpose": "Giant step number on a story slide, in an art colour."
+        "displayName": "Masthead",
+        "purpose": "The single centred home masthead, uppercase."
       },
       "headline": {
-        "displayName": "Headline",
-        "purpose": "Section headings, each in one art colour."
+        "displayName": "Opener",
+        "purpose": "Page h1s and chapter opener h2s, uppercase."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Story-card numbers and the meter score, tabular."
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Story-slide titles, matching the slide numeral colour."
+        "purpose": "Bare h2s, mainly legal section headings."
       },
-      "statement": {
-        "displayName": "Statement",
-        "purpose": "Privacy statement chips; receipt values and ticker pills use the same voice at their own sizes."
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "The rail wordmark, uppercase, tracked."
       },
-      "body-lead": {
-        "displayName": "Body Lead",
-        "purpose": "Hero sub and section intros, 32 to 40ch."
+      "subhead": {
+        "displayName": "Subhead",
+        "purpose": "Step h3s."
+      },
+      "deck": {
+        "displayName": "Deck",
+        "purpose": "Hero and signup lede, 21.2em measure."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Running text, max 65ch."
+        "purpose": "Running and legal text, 65ch measure."
       },
-      "label": {
-        "displayName": "Label",
-        "purpose": "Form labels, receipt row labels, chips."
+      "ui": {
+        "displayName": "UI",
+        "purpose": "Buttons and form labels."
       },
       "caption": {
         "displayName": "Caption",
-        "purpose": "Helper text, notes, footer, in muted grey."
+        "purpose": "Plate captions, hints, dates, footer."
       },
-      "button": {
-        "displayName": "Button",
-        "purpose": "Pill button labels."
-      },
-      "stage-statement": {
-        "displayName": "Stage Statement",
-        "purpose": "A heading in its own black stage strip on a field band (privacy heading)."
+      "label": {
+        "displayName": "Label",
+        "purpose": "Uppercase tracked labels inside tiles and the receipt."
       }
     },
     "shadows": [
       {
-        "name": "highlight",
-        "value": "inset 0 1px 0 rgb(255 255 255 / 0.06)",
-        "purpose": "--highlight. Top light on lifted panels and black objects on art."
+        "name": "plate-spill",
+        "value": "0 1.5rem 3rem -1.5rem rgb(0 0 0 / 0.9), 0 2rem 4rem -1rem color-mix(in oklab, var(--spill) var(--spill-1), transparent), 0 3.5rem 8rem -2rem color-mix(in oklab, var(--spill) var(--spill-2), transparent), inset 0 1px 0 rgb(255 255 255 / 0.2)",
+        "purpose": "Every plate. Default spill-1/spill-2 42%/20%; tier A 68%/38%, tier B 52%/28%, tier C 34%/10%."
       },
       {
-        "name": "shadow-lift",
-        "value": "0 32px 80px -28px rgb(0 0 0 / 0.95), 0 10px 24px -12px rgb(0 0 0 / 0.8)",
-        "purpose": "--shadow-lift. Long soft drop under slides, receipt, signup panel, stage strip."
+        "name": "glass-edge",
+        "value": "inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 0 color-mix(in oklab, var(--spill) 45%, transparent)",
+        "purpose": "Glass levels 2 and 3: lit top edge, spill-tinted bottom edge."
       },
       {
-        "name": "slide-spill",
-        "value": "0 48px 90px -48px color-mix(in oklab, var(--spill) 60%, transparent); hover 0 56px 110px -44px at 80%",
-        "purpose": "Each story slide spills its numeral colour onto the ground."
+        "name": "glass-drop",
+        "value": "0 2rem 4rem -2rem rgb(0 0 0 / 0.85), 0 3rem 6rem -3rem color-mix(in oklab, var(--spill) 40%, transparent)",
+        "purpose": "Glass levels 2 and 3: drop shadow tinted by the art behind."
       },
       {
-        "name": "receipt-spill",
-        "value": "0 60px 120px -60px color-mix(in oklab, var(--art-coral) 55%, transparent)",
-        "purpose": "Coral light under the receipt."
+        "name": "tile-highlight",
+        "value": "inset 0 1px 0 rgb(255 255 255 / 0.08)",
+        "purpose": "Tiles; 0.12 on case panels and opener-art frames."
       },
       {
-        "name": "edge-spill",
-        "value": "radial-gradient(closest-side at 30% 70%, coral 38%, transparent), radial-gradient(closest-side at 75% 30%, lavender 32%, transparent); inset -18% -14%",
-        "purpose": "Signup glow edge colours thrown onto the ground, no runtime blur."
+        "name": "focus-halo",
+        "value": "0 0 0 6px #08080b",
+        "purpose": "Under the focus ring on controls inside glass."
       },
       {
-        "name": "chip-drop",
-        "value": "0 16px 40px -14px rgb(0 0 0 / 0.85)",
-        "purpose": "Privacy statement chips (with highlight). Band CTA uses 0 12px 32px -12px rgb(0 0 0 / 0.7)."
+        "name": "pip-ring",
+        "value": "0 0 0 2px #0e0f12, 0 0 0 4px var(--acc)",
+        "purpose": "A chip lights its meter pip; fades in place, never grows."
+      }
+    ],
+    "glass": [
+      {
+        "name": "glass-1",
+        "value": "background rgb(8 8 11 / .92); backdrop-filter blur(10px)",
+        "purpose": "Sticky rail; no sheen, radius or shadow."
       },
       {
-        "name": "lime-glow",
-        "value": "0 12px 32px -10px color-mix(in oklab, var(--accent) 55%, transparent)",
-        "purpose": "Primary button hover."
+        "name": "glass-2",
+        "value": "background sheen over rgb(10 11 14 / .84); backdrop-filter blur(24px) saturate(1.1), 16px under 40rem",
+        "purpose": "Signup panel over the ember band."
       },
       {
-        "name": "ink-halo",
-        "value": "0 0 0 6px var(--ink)",
-        "purpose": "Under the focus ring of chips and the CTA on art."
+        "name": "glass-3",
+        "value": "background sheen over rgb(10 11 14 / .90); backdrop-filter blur(32px) saturate(1.1), 20px under 40rem",
+        "purpose": "Receipt and forms panels."
       },
       {
-        "name": "hero-vignette",
-        "value": "radial-gradient(ellipse 75% 60% at 50% 42%, transparent 55%, rgb(0 0 0 / 0.6))",
-        "purpose": "Pulls the hero field edges into the ground."
-      },
-      {
-        "name": "band-veil",
-        "value": "rgb(6 6 6 / 0.22)",
-        "purpose": "Ink veil over the pale privacy field."
-      },
-      {
-        "name": "ring-halo",
-        "value": "SVG feGaussianBlur stdDeviation 9, merged twice under SourceGraphic",
-        "purpose": "Static thermal halo under the ripple bands; the only blur filter."
-      },
-      {
-        "name": "grain",
-        "value": "SVG fractalNoise (baseFrequency 0.8, 2 octaves) at opacity 0.05 over body",
-        "purpose": "Static grain; 0.09 lifted the ground. Off in forced colors."
-      },
-      {
-        "name": "field-grain",
-        "value": "SVG fractalNoise (baseFrequency 0.9, 2 octaves) at opacity 0.35, mix-blend-mode overlay, on every field crop",
-        "purpose": "Keeps the source art tooth on downscaled crops; static."
+        "name": "glass-fallback",
+        "value": "#15161b (no backdrop-filter, reduced transparency, more contrast); rail solid #08080b under reduced transparency or more contrast",
+        "purpose": "Dense fills."
       }
     ],
     "motion": [
       {
-        "name": "ease-expo-out",
-        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "Load sequence, button lift, slide hover."
+        "name": "guard",
+        "value": "@media (prefers-reduced-motion: no-preference) and @supports ((animation-timeline: view()) and (animation-range: entry))",
+        "purpose": "All scroll-linked motion is opt-in; start states never exist outside it."
       },
       {
-        "name": "ease-ripple",
-        "value": "cubic-bezier(0.37, 0, 0.63, 1)",
-        "purpose": "Arrival ripple."
+        "name": "ease-out-settle",
+        "value": "cubic-bezier(0, 0, 0.58, 1)",
+        "purpose": "Plate settle, story-number rise, ease into a centre pose."
       },
       {
-        "name": "duration-state",
-        "value": "150ms",
-        "purpose": "Colour and border state changes."
+        "name": "ease-in-after-centre",
+        "value": "cubic-bezier(0.42, 0, 1, 1)",
+        "purpose": "Swell and band ease out of the centre pose."
       },
       {
-        "name": "duration-lift",
-        "value": "200ms",
-        "purpose": "Primary button 2px rise and glow."
+        "name": "hero-bloom",
+        "value": "1.8s cubic-bezier(0.33, 1, 0.68, 1), once",
+        "purpose": "The only time-based effect: hero field opacity 0 to 1, scale 0.98 to 1."
       },
       {
-        "name": "slide-hover",
-        "value": "300ms spill, 400ms numeral rotate -6deg scale 1.06",
-        "purpose": "Slide stays still; spill deepens, numeral tips."
+        "name": "swirl-swell",
+        "value": "transform 450ms cubic-bezier(0.16, 1, 0.3, 1), scale 1.05",
+        "purpose": "Pointer swell on swirl images, hover devices only."
       },
       {
-        "name": "echo-out",
-        "value": "900ms expo-out, delay 200ms, from translate 0 opacity 0",
-        "purpose": "Load: lockup echo slides out to its offset."
+        "name": "colour-feedback",
+        "value": "150ms to 250ms colour, border and box-shadow transitions",
+        "purpose": "Links, buttons, chips, pips; kept under reduced motion."
       },
       {
-        "name": "ripple",
-        "value": "3.6s once, scale 0.94 -> 1.04 -> 1, bands stepped 0.25s",
-        "purpose": "Arrival ripple, done under 5s (WCAG 2.2.2)."
+        "name": "entrance-range",
+        "value": "view(), entry 0% to cover 45% (up to cover 52%)",
+        "purpose": "Headings, steps, meter contents, card lines, receipt rows rise in by mid-screen."
       },
       {
-        "name": "scroll-linked",
-        "value": "animation-timeline: view() inside @supports ((animation-timeline: view()) and (animation-range: entry)), under prefers-reduced-motion: no-preference",
-        "purpose": "Rings swell to 1.18 on hero exit; field drift (scale 1.14, 3% 5%); ticker rows 22% opposite; heading clip-path wipe (entry 10-90%); slides deal in (4rem, 3deg; entry 0-80 / 10-95 / 25-100); receipt rows print in; chips slide from band side; stage strip and signup rise (3rem, 0.96), never while focus is inside."
+        "name": "swirl-pan",
+        "value": "translate -7% 5% to 7% -5%, hue -8deg to 8deg, linear over the view() cover range",
+        "purpose": "Card and opener swirls; no hue on bands or plate-page margins."
       }
     ],
     "breakpoints": [
       {
-        "name": "md",
-        "value": "768px"
+        "name": "strip",
+        "value": "30rem"
       },
       {
-        "name": "steps",
-        "value": "900px"
+        "name": "glass-blur-reduce",
+        "value": "40rem (max)"
       },
       {
-        "name": "lg",
-        "value": "1024px"
+        "name": "tablet",
+        "value": "48rem / 768px"
       },
       {
-        "name": "receipt-row",
-        "value": "420px (container query)"
+        "name": "exhibit",
+        "value": "52rem"
+      },
+      {
+        "name": "wide",
+        "value": "60rem"
+      },
+      {
+        "name": "plate-page",
+        "value": "64rem / 1024px"
       }
     ]
   },
@@ -424,186 +569,141 @@
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "The one lime action: finder CTA, form submit.",
+      "description": "The one ice call to action: a 48px pill, colour change only on hover and press.",
       "html": "<button class=\"ds-btn-primary\">Find your Audio Twin</button>",
-      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 8px 24px; background: var(--accent, #cdf070); color: var(--on-accent, #121212); border: 2px solid transparent; border-radius: 999px; font: 800 1rem/1.2 'Archivo Variable', system-ui, sans-serif; font-stretch: 112%; cursor: pointer; transition: background-color 150ms, box-shadow 200ms, translate 200ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-primary:hover { background: var(--accent-hover, #dcf596); translate: 0 -2px; box-shadow: 0 12px 32px -10px color-mix(in oklab, #cdf070 55%, transparent); } .ds-btn-primary:active { background: var(--accent-active, #b6d85c); } .ds-btn-primary:focus-visible { outline: 3px solid var(--focus, #4cc4cc); outline-offset: 2px; }"
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;justify-content:center;min-block-size:3rem;padding:8px 24px;border:2px solid transparent;border-radius:999px;background:#a9cdf5;color:#0a0d12;font:600 1rem/1.2 'Inter Tight Variable','Inter Tight',system-ui,sans-serif;cursor:pointer;transition:background-color .2s}.ds-btn-primary:hover{background:#c6defa}.ds-btn-primary:active{background:#93bdec}.ds-btn-primary:focus-visible{outline:3px solid #a9cdf5;outline-offset:2px}"
     },
     {
-      "name": "Outline Danger Button",
+      "name": "Outlined Danger Button",
       "kind": "button",
       "refersTo": "button-outline-danger",
-      "description": "Destructive account actions such as removal.",
+      "description": "Destructive action on the removal form.",
       "html": "<button class=\"ds-btn-danger\">Remove my data</button>",
-      "css": ".ds-btn-danger { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 8px 24px; background: transparent; color: var(--danger, #ff8f80); border: 2px solid var(--danger, #ff8f80); border-radius: 999px; font: 800 1rem/1.2 'Archivo Variable', system-ui, sans-serif; font-stretch: 112%; cursor: pointer; transition: background-color 150ms; } .ds-btn-danger:hover { background: color-mix(in oklab, #ff8f80 14%, transparent); } .ds-btn-danger:focus-visible { outline: 3px solid #4cc4cc; outline-offset: 2px; }"
+      "css": ".ds-btn-danger{display:inline-flex;align-items:center;justify-content:center;min-block-size:3rem;padding:8px 24px;border:2px solid #ff8f80;border-radius:999px;background:transparent;color:#ff8f80;font:600 1rem/1.2 'Inter Tight Variable','Inter Tight',system-ui,sans-serif;cursor:pointer;transition:background-color .2s}.ds-btn-danger:hover{background:color-mix(in oklab,#ff8f80 14%,transparent)}.ds-btn-danger:focus-visible{outline:3px solid #a9cdf5;outline-offset:2px}"
     },
     {
-      "name": "Email Input",
+      "name": "Text Field",
       "kind": "input",
       "refersTo": "input",
-      "description": "Pill text field with label above.",
-      "html": "<label class=\"ds-field\">Email<input class=\"ds-input\" type=\"email\" placeholder=\"you@example.com\"></label>",
-      "css": ".ds-field { display: block; color: #fff; font: 700 0.875rem/1.4 'Figtree Variable', system-ui, sans-serif; } .ds-input { display: block; width: 100%; min-height: 48px; margin-top: 8px; padding: 8px 24px; background: var(--surface, #141416); color: var(--text, #fff); border: 2px solid var(--control-border, #8c8c8c); border-radius: 999px; font: 400 1rem/1.5 'Figtree Variable', system-ui, sans-serif; caret-color: #cdf070; } .ds-input::placeholder { color: #b3b3b3; } .ds-input:focus-visible { outline: 3px solid #4cc4cc; outline-offset: 2px; } .ds-input[aria-invalid='true'] { border-color: #ff8f80; }"
+      "description": "Pill input with a 2px control border, label above, danger border when invalid.",
+      "html": "<label class=\"ds-label\">Email<input class=\"ds-input\" type=\"email\" placeholder=\"you@example.com\"></label>",
+      "css": ".ds-label{display:block;color:#eeeef2;font:600 1rem/1.4 'Inter Tight Variable','Inter Tight',system-ui,sans-serif}.ds-input{display:block;inline-size:100%;min-block-size:3rem;margin-block-start:8px;padding:8px 24px;background:rgb(8 8 11/.85);color:#eeeef2;caret-color:#a9cdf5;border:2px solid #80838f;border-radius:999px;font:400 1rem/1.5 'Inter Tight Variable','Inter Tight',system-ui,sans-serif}.ds-input::placeholder{color:#acafb9}.ds-input:focus-visible{outline:3px solid #a9cdf5;outline-offset:2px;box-shadow:0 0 0 6px #08080b}.ds-input[aria-invalid=true]{border-color:#ff8f80}"
     },
     {
-      "name": "Nav Chips",
+      "name": "Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "48px pressable pill in the clue meter; pressed and hover share one look.",
+      "html": "<button class=\"ds-chip\" aria-pressed=\"false\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 14 14\" aria-hidden=\"true\"><circle cx=\"7\" cy=\"7\" r=\"6\" fill=\"currentColor\"/></svg>Top genre</button><button class=\"ds-chip\" aria-pressed=\"true\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 14 14\" aria-hidden=\"true\"><circle cx=\"7\" cy=\"7\" r=\"6\" fill=\"currentColor\"/></svg>Minutes</button>",
+      "css": ".ds-chip{display:inline-flex;align-items:center;gap:8px;min-block-size:3rem;padding-inline:16px;margin:4px;background:#121317;color:#eeeef2;border:1px solid #80838f;border-radius:999px;font:500 1rem/1.2 'Inter Tight Variable','Inter Tight',system-ui,sans-serif;cursor:pointer;transition:border-color .2s,background-color .2s}.ds-chip[aria-pressed=true],.ds-chip:hover{background:#23262e;border-color:#eeeef2}.ds-chip:focus-visible{outline:3px solid #dfe46a;outline-offset:2px}"
+    },
+    {
+      "name": "Rail",
       "kind": "nav",
-      "refersTo": "chip-nav",
-      "description": "Wordmark and one link as black pills over the hero field.",
-      "html": "<nav class=\"ds-nav\"><a class=\"ds-chip ds-wordmark\" href=\"#\">Toolify</a><a class=\"ds-chip\" href=\"#\">Get updates</a></nav>",
-      "css": ".ds-nav { display: flex; justify-content: space-between; gap: 16px; padding: 16px; background: linear-gradient(120deg, #4cc4cc, #cdf070 35%, #f2928a 70%, #a3a3f2); } .ds-chip { display: inline-flex; align-items: center; min-height: 48px; padding-inline: 24px; background: #060606; color: #fff; border-radius: 999px; font: 700 1rem/1.5 'Figtree Variable', system-ui, sans-serif; text-decoration: none; } .ds-chip:hover { text-decoration: underline; text-underline-offset: 0.2em; } .ds-chip:focus-visible { outline: 3px solid #4cc4cc; outline-offset: 0; box-shadow: 0 0 0 6px #060606; } .ds-wordmark { font: 900 1.125rem/1.5 'Archivo Variable', system-ui, sans-serif; font-stretch: 125%; letter-spacing: -0.02em; }"
+      "refersTo": "rail",
+      "description": "Sticky glass level 1: League Gothic wordmark, one link.",
+      "html": "<header class=\"ds-rail\"><a class=\"ds-wordmark\" href=\"#\">Toolify</a><a class=\"ds-rail-link\" href=\"#\">Get updates</a></header>",
+      "css": ".ds-rail{display:flex;align-items:center;justify-content:space-between;gap:16px;min-block-size:3.75rem;padding-inline:20px;background:rgb(8 8 11/.92);backdrop-filter:blur(10px);border-block-end:1px solid #1c1d22}.ds-wordmark{display:inline-flex;align-items:center;min-block-size:3rem;font:400 1.75rem/1 'League Gothic',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#eeeef2;text-decoration:none}.ds-rail-link{display:inline-flex;align-items:center;min-block-size:3rem;font:500 1rem/1.4 'Inter Tight Variable','Inter Tight',system-ui,sans-serif;color:#eeeef2;text-underline-offset:.22em;text-decoration-color:color-mix(in oklab,currentColor 35%,transparent)}.ds-rail-link:hover{text-decoration-color:currentColor}.ds-rail a:focus-visible{outline:3px solid #a9cdf5;outline-offset:2px;box-shadow:0 0 0 6px #08080b}"
     },
     {
-      "name": "Status Chips",
-      "kind": "chip",
-      "refersTo": "status-chip",
-      "description": "Receipt status: icon plus word, colour never alone.",
-      "html": "<div class=\"ds-status-row\"><span class=\"ds-status ds-agrees\"><svg viewBox=\"0 0 20 20\"><path d=\"M4 10.5l4 4 8-9\"/></svg>Agrees</span><span class=\"ds-status ds-differs\"><svg viewBox=\"0 0 20 20\"><path d=\"M5 5l10 10M15 5L5 15\"/></svg>Differs</span><span class=\"ds-status ds-missing\"><svg viewBox=\"0 0 20 20\"><path d=\"M5 10h10\"/></svg>Not shared</span></div>",
-      "css": ".ds-status-row { display: flex; gap: 8px; flex-wrap: wrap; padding: 16px; background: #141416; } .ds-status { display: inline-flex; align-items: center; gap: 4px; padding: 4px 16px 4px 8px; border: 1px solid #2e2e2e; border-radius: 999px; font: 700 0.875rem/1.4 'Figtree Variable', system-ui, sans-serif; } .ds-status svg { width: 20px; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; } .ds-agrees { color: #cdf070; border-color: currentColor; } .ds-differs { color: #f2928a; border-color: currentColor; } .ds-missing { color: #b3b3b3; }"
-    },
-    {
-      "name": "Story Slide",
-      "kind": "card",
-      "refersTo": "story-slide",
-      "description": "Borderless lifted graphite step slide with its colour spilling onto the ground; fields bleed in top and bottom; hover tips the numeral.",
-      "html": "<div class=\"ds-slide\"><div class=\"ds-slide-field ds-slide-field--top\"></div><div class=\"ds-slide-field ds-slide-field--bottom\"></div><span class=\"ds-slide-num\">1</span><div class=\"ds-slide-copy\"><h3 class=\"ds-slide-title\">Post your clues</h3><p class=\"ds-slide-body\">Copy the fields from your recap.</p></div></div>",
-      "css": ".ds-slide { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; max-width: 340px; min-height: 32rem; padding: calc(8rem + 8px) 24px; overflow: hidden; background: #141416; border-radius: 28px; box-shadow: 0 48px 90px -48px color-mix(in oklab, #cdf070 60%, transparent), 0 32px 80px -28px rgb(0 0 0 / 0.95), 0 10px 24px -12px rgb(0 0 0 / 0.8); transition: box-shadow 300ms cubic-bezier(0.16, 1, 0.3, 1); color: #fff; text-align: center; } .ds-slide-field { position: absolute; inset-inline: 0; z-index: -1; height: calc(8rem + 24px); mask-image: linear-gradient(to bottom, #000 40%, transparent); } .ds-slide-field--top { top: 0; background: linear-gradient(120deg, #4cc4cc, #cdf070 35%, #f2928a 70%, #a3a3f2); } .ds-slide-field--bottom { bottom: 0; scale: -1 -1; background: linear-gradient(120deg, #a3a3f2, #f2928a 40%, #f8c068); } .ds-slide-num { font: 900 7rem/0.8 'Archivo Variable', system-ui, sans-serif; font-stretch: 125%; letter-spacing: -0.04em; color: #cdf070; } .ds-slide-copy { display: grid; gap: 8px; max-width: 30ch; } .ds-slide-title { margin: 0; font: 900 1.375rem/1.25 'Archivo Variable', system-ui, sans-serif; font-stretch: 125%; color: #cdf070; } .ds-slide-body { margin: 0; color: #b3b3b3; font: 400 1rem/1.5 'Figtree Variable', system-ui, sans-serif; } .ds-slide:hover { box-shadow: 0 56px 110px -44px color-mix(in oklab, #cdf070 80%, transparent), 0 32px 80px -28px rgb(0 0 0 / 0.95), 0 10px 24px -12px rgb(0 0 0 / 0.8); } .ds-slide-num { transition: rotate 400ms cubic-bezier(0.16, 1, 0.3, 1), scale 400ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-slide:hover .ds-slide-num { rotate: -6deg; scale: 1.06; }"
-    },
-    {
-      "name": "Receipt Sheet",
+      "name": "Plate",
       "kind": "custom",
-      "refersTo": "receipt-sheet",
-      "description": "Example match: lifted graphite sheet with coral spill, field header with ink label chip, dashed-divided rows.",
-      "html": "<div class=\"ds-receipt\"><div class=\"ds-receipt-head\"><span class=\"ds-receipt-label\">Example match</span></div><dl class=\"ds-receipt-rows\"><div class=\"ds-receipt-row\"><dt>Top genre</dt><dd>Bedroom pop</dd></div><div class=\"ds-receipt-row\"><dt>Listening age</dt><dd>27</dd></div></dl></div>",
-      "css": ".ds-receipt { max-width: 520px; overflow: clip; background: #141416; border-radius: 28px; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 60px 120px -60px color-mix(in oklab, #f2928a 55%, transparent), 0 32px 80px -28px rgb(0 0 0 / 0.95), 0 10px 24px -12px rgb(0 0 0 / 0.8); color: #fff; } .ds-receipt-head { display: flex; align-items: flex-end; min-height: 9rem; padding: 24px; background: linear-gradient(120deg, #4cc4cc, #cdf070 35%, #f2928a 70%, #a3a3f2); } .ds-receipt-label { padding: 4px 16px; background: #060606; border-radius: 999px; font: 700 0.875rem/1.4 'Figtree Variable', system-ui, sans-serif; } .ds-receipt-rows { margin: 0; padding: 8px 24px 24px; } .ds-receipt-row { display: grid; row-gap: 4px; padding-block: 16px; } .ds-receipt-row + .ds-receipt-row { border-top: 1px dashed #2e2e2e; } .ds-receipt-row dt { color: #b3b3b3; font: 700 0.875rem/1.4 'Figtree Variable', system-ui, sans-serif; } .ds-receipt-row dd { margin: 0; font: 800 1.125rem/1.3 'Archivo Variable', system-ui, sans-serif; font-stretch: 112%; }"
+      "refersTo": "plate",
+      "description": "A framed image throwing its own colour as light spill (tier A shown).",
+      "html": "<figure class=\"ds-plate\"><div class=\"ds-plate-art\"></div><figcaption class=\"ds-plate-cap\">An example match, not a real person.</figcaption></figure>",
+      "css": ".ds-plate{--spill:#c98a5c;position:relative;inline-size:14rem;margin:1rem 1rem 5rem;padding:8px;border-radius:10px;background:linear-gradient(201deg,color-mix(in oklab,var(--spill) 30%,#121317) 14%,#0b0c0e);box-shadow:0 1.5rem 3rem -1.5rem rgb(0 0 0/.9),0 2rem 4rem -1rem color-mix(in oklab,var(--spill) 68%,transparent),0 3.5rem 8rem -2rem color-mix(in oklab,var(--spill) 38%,transparent),inset 0 1px 0 rgb(255 255 255/.2)}.ds-plate-art{aspect-ratio:1;border-radius:4px;background:radial-gradient(circle at 40% 35%,#f2c08a,#c98a5c 40%,#3a2418)}.ds-plate-cap{margin:12px 0 0;font:400 .875rem/1.5 'Inter Tight Variable','Inter Tight',system-ui,sans-serif;color:#acafb9}"
     },
     {
-      "name": "Glow-Edged Signup Panel",
+      "name": "Story Card",
       "kind": "card",
-      "refersTo": "signup-panel",
-      "description": "Lifted graphite panel in a 3px field frame, coral and lavender gradient spill behind.",
-      "html": "<div class=\"ds-glow\"><div class=\"ds-glow-panel\"><p>Get updates when the finder opens.</p></div></div>",
-      "css": ".ds-glow { position: relative; isolation: isolate; max-width: 520px; padding: 3px; border-radius: 31px; background: linear-gradient(120deg, #4cc4cc, #cdf070 35%, #f2928a 70%, #a3a3f2); } .ds-glow::before { content: ''; position: absolute; inset: -18% -14%; z-index: -1; background: radial-gradient(closest-side at 30% 70%, color-mix(in oklab, #f2928a 38%, transparent), transparent), radial-gradient(closest-side at 75% 30%, color-mix(in oklab, #a3a3f2 32%, transparent), transparent); pointer-events: none; } .ds-glow-panel { padding: 32px; background: #141416; border-radius: 28px; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 32px 80px -28px rgb(0 0 0 / 0.95), 0 10px 24px -12px rgb(0 0 0 / 0.8); color: #fff; font: 400 1rem/1.5 'Figtree Variable', system-ui, sans-serif; }"
+      "refersTo": "story-card",
+      "description": "Raised card, swirl crop faded in at one edge, one huge number in the swirl's colour.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-card-swirl\"></div><p class=\"ds-fig\">60 <span>days</span></p><p class=\"ds-line\">Then every listening card is deleted.</p></div>",
+      "css": ".ds-card{inline-size:16rem;overflow:clip;padding:1.25rem;background:#1a1c22;border:1px solid #2e3038;border-radius:12px;box-shadow:inset 0 1px 0 rgb(255 255 255/.08)}.ds-card-swirl{block-size:6rem;margin:-1.25rem -1.25rem 16px;background:conic-gradient(from 200deg at 40% 60%,#51c4cc,#8a8af0,#f4948c,#51c4cc);mask-image:linear-gradient(to bottom,#000 40%,transparent);transition:transform 450ms cubic-bezier(.16,1,.3,1)}.ds-card:hover .ds-card-swirl{transform:scale(1.05)}.ds-fig{margin:0 0 16px;font:400 5rem/.8 'League Gothic',sans-serif;color:#51c4cc;font-variant-numeric:tabular-nums}.ds-fig span{font-size:2rem;letter-spacing:.06em;text-transform:uppercase}.ds-line{margin:0;font:400 1.0625rem/1.35 'Source Serif 4 Variable','Source Serif 4',Georgia,serif;color:#eeeef2}"
     },
     {
-      "name": "Stage Strip",
-      "kind": "custom",
-      "refersTo": "stage-strip",
-      "description": "A heading in a black title card on a field band.",
-      "html": "<div class=\"ds-band\"><h2 class=\"ds-stage\">Clues only, never the account</h2></div>",
-      "css": ".ds-band { padding: 32px 16px; background: linear-gradient(120deg, #4cc4cc, #cdf070 35%, #f2928a 70%, #a3a3f2); } .ds-stage { display: inline-block; margin: 0; padding: 16px 32px; background: #060606; border-radius: 28px; color: #4cc4cc; font: 900 clamp(2rem, 1rem + 4.4vw, 4.5rem)/1 'Archivo Variable', system-ui, sans-serif; font-stretch: 125%; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 32px 80px -28px rgb(0 0 0 / 0.95), 0 10px 24px -12px rgb(0 0 0 / 0.8); }"
-    },
-    {
-      "name": "Ticker Pill",
-      "kind": "chip",
-      "refersTo": "ticker-pill",
-      "description": "Printed, not pressable: flat ink pill with a clue label and status, no values.",
-      "html": "<div class=\"ds-tick\"><span class=\"ds-tick-pill\">Top genre<span class=\"ds-tick-status\">Agrees</span></span></div>",
-      "css": ".ds-tick { padding: 24px 16px; background: linear-gradient(120deg, #a3a3f2, #f2928a 40%, #f8c068); } .ds-tick-pill { display: inline-flex; align-items: center; gap: 16px; padding: 4px 4px 4px 24px; background: #060606; color: #fff; border: 1px solid rgb(255 255 255 / 0.1); border-radius: 999px; font: 800 1.125rem/1.3 'Archivo Variable', system-ui, sans-serif; font-stretch: 112%; white-space: nowrap; } .ds-tick-status { padding: 4px 16px 4px 8px; color: #cdf070; border: 1px solid currentColor; border-radius: 999px; font: 700 0.875rem/1.4 'Figtree Variable', system-ui, sans-serif; }"
+      "name": "Glass Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Glass level 3 over art: sheen over 90% ink, 32px blur, spill-tinted rim and drop.",
+      "html": "<div class=\"ds-glass-stage\"><div class=\"ds-glass\"><p class=\"ds-glass-label\">Example match</p><p class=\"ds-glass-val\">Same top artist</p></div></div>",
+      "css": ".ds-glass-stage{padding:2rem;background:radial-gradient(ellipse at 30% 40%,#c98a5c,transparent 60%),radial-gradient(ellipse at 75% 60%,#8a8fd0,transparent 55%),#08080b}.ds-glass{--spill:#c98a5c;padding:24px;border:1px solid rgb(255 255 255/.14);border-radius:20px;background:linear-gradient(135deg in oklab,rgb(255 255 255/.08),rgb(255 255 255/.02)),rgb(10 11 14/.9);backdrop-filter:blur(32px) saturate(1.1);box-shadow:inset 0 1px 0 rgb(255 255 255/.22),inset 0 -1px 0 color-mix(in oklab,var(--spill) 45%,transparent),0 2rem 4rem -2rem rgb(0 0 0/.85),0 3rem 6rem -3rem color-mix(in oklab,var(--spill) 40%,transparent)}.ds-glass-label{margin:0;font:500 .75rem/1.4 'Inter Tight Variable','Inter Tight',system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#c9cbd3}.ds-glass-val{margin:8px 0 0;font:400 1.5rem/1.15 'Source Serif 4 Variable','Source Serif 4',Georgia,serif;color:#eeeef2}"
     }
   ],
   "narrative": {
-    "northStar": "The Recap Story Slide",
-    "overview": "The darkness is \"near-black plus glow\": the ground sits almost at black, and the art lights it. Lifted panels catch a thin top light and throw long soft shadows, and each art colour spills its own light onto the ground beneath the object it belongs to. Density is low and the voice is loud. One display statement per view, one lime action, coloured statements for section headings, and white running text in a calm humanist body face. Empty space is filled with art and layout (field bands, a clue ticker, a horizon the receipt stands on), never with extra copy. The category default (split hero with a product mock on the right, then a row of icon cards) is rejected.\n\nMotion is \"lively but calm\". The page lands with a short load sequence and one ripple, then moves only while the visitor scrolls: fields drift inside their frames, statements wipe up, slides are dealt in, receipt rows print. Grain never moves.",
+    "northStar": "The Gallery After Dark",
+    "overview": "**Creative North Star: \"The Gallery After Dark\"**\n\nA cool near-black room with the lights down. The ground is a void with a whisper of static grain, and colour never paints that ground: it arrives only as light thrown by framed images. Each plate (a framed photograph or swirl crop) casts its own colour as spill below and beside its frame, so the page is lit piece by piece, the way a gallery wall is lit by its pictures. Everything that is not art is contained depth: case surfaces, tiles, story cards and three levels of glass that only appear where they blur something real.\n\nType is a three-voice poster system. League Gothic, always uppercase and always at its single weight, carries the masthead, chapter openers, the wordmark and the huge story numerals. Source Serif 4 carries reading text and serif accents (decks, italic hints, receipt values). Inter Tight carries every control, label and caption. There is exactly one action colour, ice, and it fills buttons and nothing else large. Chapters announce themselves with an accent rule, a numeral and the focus ring, never with a coloured band.\n\nThe page is dark only. Motion is one calm, scroll-linked pass: plates settle, swirls pan and swell inside their frames, headings rise in; nothing loops, and all of it is absent under reduced motion. The system rejects a recap-story-slide look, a split hero over a row of icon cards, and stacked full-width colour stripes.",
     "keyCharacteristics": [
-      "Near-black ground (#060606) with light static grain, and heavier grain on every field crop; dark theme only.",
-      "Thermal-field crops at section edges and on full-bleed bands, masked to black, never behind text.",
-      "Lifted panels with a 1px top highlight, a long soft drop shadow and art-coloured light spill beneath.",
-      "White uppercase extended display type, leaning forward, with a lime outline echo.",
-      "Giant art-coloured numerals and art-coloured section headings.",
-      "Black chips and stage strips sitting on art; one lime pill action.",
-      "Load sequence and one ripple on arrival; everything else scroll-linked; grain never moves."
+      "Cool void ground (#08080b) with 4% static grain; colour enters only through plates, swirl bands and the hero field.",
+      "Plates throw their own colour as box-shadow light spill in three tiers (A strong, B mid, C faint).",
+      "League Gothic uppercase display, Source Serif 4 body, Inter Tight UI; no faked bold.",
+      "One ice action colour; chapter accents limited to rules, numerals, small marks and focus rings.",
+      "Three glass levels with dense fallbacks for reduced transparency, more contrast and missing `backdrop-filter`.",
+      "Scroll-linked motion only, opt-in behind `prefers-reduced-motion: no-preference` and an `animation-timeline` support check.",
+      "No text ever sits on art."
     ],
     "rules": [
       {
-        "name": "The Lime Is The Action Rule",
-        "body": "Lime fills belong to the primary action. Lime also appears as art (outline echo, step 1, agrees status, check icons) but never as a second filled button style.",
+        "name": "The Colour Through Plates Rule",
+        "body": "The ground stays void. Colour reaches the page as light from a plate, a swirl band, the hero field or a page glow, never as a painted section background.",
         "section": "colors"
       },
       {
-        "name": "The Art Colours Are Statements Rule",
-        "body": "Cyan, coral, lavender and lime colour headings, numerals, status, light spill and art only, never body copy. Each sits at 7:1 or better on the ink ground.",
+        "name": "The One Ice Rule",
+        "body": "Ice is the only fill colour for an action. A chapter accent never fills a button, and every panel (the signup and forms panels included) resets the accent to ice, so consent and form controls are never coloured by a chapter.",
         "section": "colors"
       },
       {
-        "name": "The Art Lights The Ground Rule",
-        "body": "Coloured light comes from art and goes onto the ground: a slide spills its own numeral colour, the receipt spills coral, the signup edge spills coral and lavender. Spill is a `color-mix` shadow or a radial gradient, never a runtime blur, and never a colour the object does not already carry.",
+        "name": "The No Green Rule",
+        "body": "Every spill, field and sampled colour keeps its hue outside 125 to 160 degrees, and swirl hue shifts stay within 8 degrees, so nothing reads as the platform green.",
         "section": "colors"
       },
       {
-        "name": "The No Platform Green Rule",
-        "body": "The third-party platform's green never appears, in tokens or in art. Source variants carrying it are excluded from the crop pipeline.",
-        "section": "colors"
-      },
-      {
-        "name": "The Width Is The Voice Rule",
-        "body": "Every heading, numeral, button and statement uses Archivo with the width axis widened (125 or 112). Archivo at normal width, or a system display face, is off-voice.",
+        "name": "The Single Weight Rule",
+        "body": "League Gothic ships one weight and `font-synthesis-weight: none` forbids a faked bold. Hierarchy in display type comes from size alone.",
         "section": "typography"
       },
       {
-        "name": "The rem Only Rule",
-        "body": "All type sizes are rem or rem-based clamps so the OS text scale is respected.",
+        "name": "The Em Measure Rule",
+        "body": "Display and serif measures are set in em, never ch (masthead 8.5em, deck 21.2em, pull quote 7.8em, signup opener 5.7em), so the font swap cannot re-wrap a line.",
         "section": "typography"
       },
       {
-        "name": "The Art Owns The Edges Rule",
-        "body": "Field crops sit at a container's top or bottom edge, fill a header, or fill a full-bleed band, and are masked to black (bands fade over 3rem or more at top and bottom) before any text begins. Text is never set directly on art; it sits on a black chip, a black stage strip or the black stage. Decorative strokes obey the same rule: the ripple bands are masked out over the copy.",
+        "name": "The 88 Percent Rule",
+        "body": "A contained box (plate, tile or panel) never exceeds about 88% of the viewport width: full width inside `pad` is 87.5% at 320px and 88% above. No negative margin widens a surface past the content box, except the hero strip, the legal panel running edge to edge below 48rem, and the three swirl moments.",
+        "section": "layout"
+      },
+      {
+        "name": "The Glass Over Something Rule",
+        "body": "Glass is used only where it blurs real art or page content. The art is always a sibling painted earlier, never an ancestor, and no glass surface or its ancestors takes transform, opacity, filter or mask.",
         "section": "elevation"
       },
       {
-        "name": "The Lifted Panel Rule",
-        "body": "A panel that lifts off the ground is Lifted Graphite with the highlight and the lift shadow; nothing lifts on hover. Hover answers with light (spill, glow), not with movement of the container.",
+        "name": "The Spill Default Rule",
+        "body": "Every plate and glass surface sets its spill through a class. Never inline, and never leave it undefined.",
         "section": "elevation"
-      },
-      {
-        "name": "The Imagery Rule",
-        "body": "Crops come only from logo-free texture regions of the recap campaign art in `references/`: no logo, wordmark, platform UI, faces or album art. They are produced by `scripts/art-crops.py`, which crops top (0 to 330) and bottom (680 to 1080) bands clear of the lockup band on the 1920 by 1080 sources, writes AVIF (crf 18, 4:4:4 chroma) and WebP, enforces budgets (LCP crop at most 200 KB, every other file at most 120 KB) and embeds provenance in every output. Only the -G and -P source variants are used, because PRODUCT.md bans the platform's green. Shipping these crops is an accepted pre-launch risk and a deploy blocker until they are licensed or replaced with original art.",
-        "section": "components"
-      },
-      {
-        "name": "The Load Once Rule",
-        "body": "The page lands with one short sequence: the lockup's lime echo slides out from under the letters to its offset (900ms, expo-out, after 200ms), and the rings ripple once and finish under 5s (WCAG 2.2.2), so no loop ever needs a pause control. An overshoot comes from keyframes, never from a bounce easing curve.",
-        "section": "components"
-      },
-      {
-        "name": "The Scroll Drives Rule",
-        "body": "After load, things move only while the visitor scrolls: every other animation uses `animation-timeline: view()` inside `@supports ((animation-timeline: view()) and (animation-range: entry))`, and start states never exist outside that block, so without support the page reads as it does at rest. The vocabulary: fields drift inside their frame; ticker rows travel 22% in opposite directions; section headings wipe up with a clip-path; slides are dealt in (rise 4rem, 3deg, staggered entry ranges); receipt rows print in from above; statement chips slide in from their band side (phones: all from the left); the stage strip and the signup panel rise whole (3rem, 0.96 scale), and the signup panel never animates while focus is inside the form.",
-        "section": "components"
-      },
-      {
-        "name": "The Still Grain Rule",
-        "body": "Grain never moves. Containers that hold view()-animated children use `overflow: clip`, never `hidden`, because a scroll container captures the timeline. No `will-change`, and no runtime blur filters beyond the static SVG ring halo.",
-        "section": "components"
       }
     ],
     "dos": [
-      "Do set text and controls on Stage Black (#060606), a black chip or a black stage strip, never directly on a field crop.",
-      "Do place field crops at a container's top or bottom edge or on a full-bleed band, and mask them to black before the copy.",
-      "Do lift panels with the highlight and the lift shadow, and spill only the art colour the object already carries.",
-      "Do fill empty space with art and layout (field bands, the ticker, a horizon), not new copy.",
-      "Do give each section heading one art colour (lime, cyan, coral, lavender) and use the same colour for a slide's numeral, title and spill.",
-      "Do use the lime pill for the primary action only, at 48px minimum and 56px for key actions.",
-      "Do set headings, numerals, buttons and statements in Archivo with the width axis widened (125 or 112).",
-      "Do pair every status colour with an icon and a word.",
-      "Do keep the 3px cyan focus ring, adding a 6px ink halo when the control sits on art.",
-      "Do put scroll motion inside the `view()` `@supports` block under `prefers-reduced-motion: no-preference`, and use `overflow: clip` on containers of animated children.",
-      "Do turn every field, ring and echo off in forced-colors mode and every animation off under reduced motion."
+      "**Do** give every plate a spill class and a tier (A, B or C), and keep the #3a3a3a default in place.",
+      "**Do** keep text on solid, glass or void grounds only. Art sits above, below, beside or behind a panel, never under a text box.",
+      "**Do** reset the accent to ice on every panel, and keep chapter accents to rules, numerals, small marks and the focus ring.",
+      "**Do** put new motion inside the reduced-motion and `animation-timeline` guards, move children and pseudo-elements only, and let entrances finish by cover 50%.",
+      "**Do** keep targets at least 48px, the 3px focus ring with a 2px offset, the void halo on glass, and `scroll-padding-top: 5rem` under the sticky rail.",
+      "**Do** give forced colours real system colours: hide plates, grain and the hero field, border tiles, chips and panels in CanvasText, and draw the focus ring in Highlight.",
+      "**Do** tag every art wrapper with `data-art-family`, give full-bleed art a `data-art-palette`, show each image once per page, and never let two adjacent full-bleed sections share a family or palette.",
+      "**Do** set statuses as an icon plus a word, never colour alone, and keep the art decorative (`aria-hidden`, empty alt)."
     ],
     "donts": [
-      "Don't use the third-party platform's green anywhere, or any source crop variant that carries it.",
-      "Don't take colour, type or mood from anywhere but `references/`; Refero informs layout anatomy only.",
-      "Don't crop art that contains a logo, wordmark, platform UI, face or album art, or ship a crop outside `scripts/art-crops.py` and its budgets.",
-      "Don't set body copy in an art colour.",
-      "Don't animate grain, loop any animation, or use a bounce easing curve.",
-      "Don't add `will-change` or a runtime blur filter; spill and glow are shadows and gradients.",
-      "Don't lift or zoom a container on hover.",
-      "Don't put real-looking values in the ticker; labels and statuses only.",
-      "Don't raise body grain above 5%; it lifts the ground off near-black.",
-      "Don't let a ripple band cross running text; mask it out over the copy.",
-      "Don't build a split hero with a product mock beside the copy, or a row of icon cards.",
-      "Don't add a light theme; the system is dark only."
-    ],
-    "ownerPending": [
-      "**Hero sticker.** The hero renders `hero.eyebrow` as a rotated lime pill sticker above the h1 (landing 700ms after 650ms with a keyframed overshoot). The craft floor bans eyebrows; the direction contract pins it and the owner approved it in earlier rounds; the keep-or-remove decision is pending. Until decided, it is not part of the system: no other surface may add a sticker, eyebrow or kicker."
+      "**Don't** paint a section background or stack full-width colour bands. The page may have at most one page-level art field (it ships none), and the three swirl moments alternate with void chapters.",
+      "**Don't** fill a button or any surface larger than a tile with a chapter accent.",
+      "**Don't** use a hue between 125 and 160 degrees anywhere.",
+      "**Don't** animate a glass surface, a legal panel or their ancestors (no transform, opacity, filter or mask), any body text, the h1, the header plates or the hero cover.",
+      "**Don't** scale a plate image above 1 below 60rem, and don't loop or repeat any motion.",
+      "**Don't** use `var()` inside `backdrop-filter`. Write literal blur values, or the generated `-webkit-` copy breaks.",
+      "**Don't** fake a League Gothic bold or set display type in lowercase.",
+      "**Don't** use meta text on glass or over art. Use text-2 or receipt-label.",
+      "**Don't** add hover lift, glow or growing rings. Feedback is colour, plus the swirl image swell."
     ]
   }
 }
