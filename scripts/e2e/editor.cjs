@@ -72,6 +72,38 @@ async function draft(t, page, url) {
   }
 }
 
+// QUAL-01 on the create form: no sideways scroll at 320x568 and at 400% zoom (a 1280x1024 window zoomed to 400% is a 320x256 CSS
+// viewport), an 80-character city stays inside its panel, and axe is clean with forced colours and reduced motion.
+async function harden(t, cookie) {
+  for (const [width, height, label] of [[320, 568, '320x568'], [320, 256, '400% zoom']]) {
+    const page = await t.page({ cookie, viewport: { width, height } });
+    await page.goto(`${t.base}/finder/post`);
+    t.check(await noSideways(page), `create form: no horizontal scroll at ${label}`);
+    const panel = () => page.$eval('#post-own-city', (el) => el.closest('.panel').getBoundingClientRect().width);
+    const before = await panel();
+    await page.fill('#post-own-city', 'Wm'.repeat(40)); // 80 characters, no break opportunity
+    await page.press('#post-own-city', 'Tab');
+    await page.click('details[data-clues="own"] summary');
+    await page.fill('#post-own-genre', 'Gm'.repeat(40));
+    t.check((await panel()) === before, `an 80-character city does not widen the panel at ${label}`);
+    t.check(await noSideways(page), `80-character values: no horizontal scroll at ${label}`);
+    await page.fill('#post-own-city', '');
+    await page.click('[data-submit]');
+    await page.waitForSelector('[data-error-summary] a');
+    t.check(await noSideways(page), `error summary: no horizontal scroll at ${label}`);
+    await page.context().close();
+  }
+  const page = await t.page({ cookie, viewport: VIEWPORT, forcedColors: 'active', reducedMotion: 'reduce' });
+  await page.goto(`${t.base}/finder/post`);
+  t.check(await page.evaluate(() => matchMedia('(forced-colors: active)').matches && matchMedia('(prefers-reduced-motion: reduce)').matches), 'forced colours and reduced motion are on');
+  await t.axe(page, 'editor create, forced colours', { forcedColors: 'active' });
+  await page.click('details[data-clues="own"] summary');
+  await page.click('[data-submit]');
+  await page.waitForSelector('[data-error-summary] a');
+  await t.axe(page, 'editor create errors, forced colours', { forcedColors: 'active' });
+  await page.context().close();
+}
+
 async function typeahead(t, page, copy) {
   let requests = 0;
   page.on('request', (r) => r.url().includes('/api/finder/cities') && requests++);
@@ -146,6 +178,7 @@ module.exports = async (t) => {
   t.check((await page.locator('[data-turnstile]').count()) === 1, 'create mode has the Turnstile slot');
   await t.axe(page, 'editor create');
 
+  await harden(t, cookie);
   await draft(t, page, `${t.base}/finder/post`);
   await summary(t, page);
   await typeahead(t, page, copy);
@@ -164,12 +197,12 @@ module.exports = async (t) => {
 
   await page.goto(`${t.base}/finder/post`);
   t.check((await text(page, 'h1')) === 'Edit your post', 'after publishing, /finder/post is the edit form');
-  await edit(t, page);
+  await edit(t, page, cookie);
   await page.context().close();
 };
 
 // Edit mode: server-rendered values, optional clues, Save, and the delete dialog by keyboard only.
-async function edit(t, page) {
+async function edit(t, page, cookie) {
   const caption = await text(page, '.finder-head .caption');
   t.check(/^Expires .+ Editing doesn't extend it\.$/.test(caption), `the expiry caption is shown, got "${caption}"`);
   t.check((await page.inputValue('#post-own-cc')) === 'ES' && (await page.inputValue('#post-twin-city')) === 'Quinta do Teste', 'edit values are rendered by the server');
@@ -177,6 +210,10 @@ async function edit(t, page) {
   t.check((await page.locator('[data-turnstile]').count()) === 0, 'edit mode has no Turnstile');
   t.check(!(await page.$eval('details[data-clues="own"]', (d) => d.open)), 'clues stay closed while empty');
   await t.axe(page, 'editor edit');
+  const forced = await t.page({ cookie, viewport: VIEWPORT, forcedColors: 'active', reducedMotion: 'reduce' });
+  await forced.goto(`${t.base}/finder/post`);
+  await t.axe(forced, 'editor edit, forced colours', { forcedColors: 'active' });
+  await forced.context().close();
 
   await page.click('details[data-clues="own"] summary');
   await page.fill('#post-own-genre', 'Dream pop');
@@ -200,6 +237,8 @@ async function edit(t, page) {
   t.check(await focused(page, '[data-opens="dlg-delete-post"]'), 'Esc closes the dialog and focus returns to the trigger');
   t.check((await page.locator('h1').textContent()) === 'Edit your post', 'dismissing deletes nothing');
 
+  await dialogOverflow(t, page, dialog);
+
   await page.keyboard.press('Enter');
   await page.keyboard.press('Tab');
   t.check(await page.evaluate(() => document.activeElement?.value === 'confirm'), 'Tab reaches the confirm button');
@@ -207,4 +246,32 @@ async function edit(t, page) {
   await page.waitForURL(/\/finder\?status=postDeleted$/, { timeout: 10000 });
   await page.goto(`${t.base}/finder/post`);
   t.check((await text(page, 'h1')) === 'Write your post', 'after deleting, /finder/post is the create form again');
+}
+
+// The delete dialog at 320x568 and at 400% zoom: it fits the viewport, scrolls inside itself, and the page behind stays where it was.
+async function dialogOverflow(t, page, dialog) {
+  for (const [height, label] of [[568, '320x568'], [256, '400% zoom']]) {
+    await page.setViewportSize({ width: 320, height });
+    t.check(await noSideways(page), `edit form: no horizontal scroll at ${label}`);
+    await page.focus('[data-opens="dlg-delete-post"]');
+    await page.keyboard.press('Enter');
+    await sleep(500); // smooth scrolling from the focus and the open transition settle first
+    const scrollBefore = await page.evaluate(() => scrollY);
+    const d = await page.$eval(dialog, (el) => ({ fits: el.getBoundingClientRect().height <= innerHeight, wide: el.getBoundingClientRect().width <= innerWidth, scrolls: el.scrollHeight > el.clientHeight, overflowY: getComputedStyle(el).overflowY }));
+    t.check(d.fits && d.wide, `the delete dialog fits the viewport at ${label}`);
+    if (height === 256) t.check(d.scrolls && d.overflowY === 'auto', `the delete dialog scrolls inside itself at ${label}`);
+    const box = await page.locator(dialog).boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.wheel(0, 2000);
+    await sleep(300);
+    // Only a dialog that overflows is a scroll container with something to scroll, so only then does overscroll-behavior hold the page.
+    // A dialog that fits lets the wheel chain to the page (Chromium); that is recorded for 02-15, which owns the shared dialog.
+    if (d.scrolls) {
+      t.check((await page.evaluate(() => scrollY)) === scrollBefore, `the page behind the dialog does not scroll at ${label}`);
+      t.check((await page.$eval(dialog, (el) => el.scrollTop)) > 0, `the wheel scrolled the dialog itself at ${label}`);
+    }
+    await page.keyboard.press('Escape');
+    await page.waitForFunction((sel) => !document.querySelector(sel).open, dialog);
+  }
+  await page.setViewportSize(VIEWPORT);
 }

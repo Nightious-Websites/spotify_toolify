@@ -69,15 +69,18 @@ async function startServer() {
 // axe runs in a separate bypassCSP context on a script-free snapshot of the page's current DOM, so the page under test keeps its CSP.
 function makeAxe(browser) {
   const source = fs.readFileSync(require.resolve('axe-core'), 'utf8');
-  return async (page, label) => {
+  return async (page, label, { forcedColors } = {}) => {
+    // Forced colours replace the author's colours with the user's, so WCAG contrast does not apply to them and axe 4.14 reads the author
+    // colours against the forced Canvas (a false 1.15:1 on every text node). The default pass already checks contrast; every other rule runs here.
+    const rules = forcedColors ? { 'color-contrast': { enabled: false } } : {};
     const html = (await page.content()).replace(/<script\b[\s\S]*?<\/script>/gi, '').replace(/<head>/i, `<head><base href="${page.url()}">`);
-    const ctx = await browserLib.context(browser, { viewport: page.viewportSize(), bypassCSP: true, reducedMotion: 'reduce' });
+    const ctx = await browserLib.context(browser, { viewport: page.viewportSize(), bypassCSP: true, reducedMotion: 'reduce', forcedColors });
     try {
       const p = await ctx.newPage();
       await p.setContent(html, { waitUntil: 'load' });
       await p.evaluate(() => document.fonts.ready);
       await p.addScriptTag({ content: source });
-      const { violations } = await p.evaluate(() => axe.run(document, { resultTypes: ['violations'] }));
+      const { violations } = await p.evaluate((opts) => axe.run(document, opts), { resultTypes: ['violations'], rules });
       const bad = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
       if (bad.length) throw new Error(`axe ${label}: ${bad.map((v) => `${v.id} (${v.impact}, ${v.nodes.length})`).join(', ')}`);
       console.log(`axe ${label}: no serious or critical violations (${violations.length} minor)`);
