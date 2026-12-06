@@ -2,9 +2,9 @@ import { env } from 'cloudflare:workers';
 import { vi } from 'vitest';
 import { auth } from '../../src/lib/auth';
 import { handleAuth, type AuthDeps } from '../../src/lib/auth-gate';
+import { normalizeCity } from '../../src/lib/cities';
 import { stubSent } from '../../src/lib/mail';
 
-// 02-04 adds post and city fixtures here.
 export const ORIGIN = 'https://toolify.services';
 
 export async function truncate(db: D1Database, tables: string[]) {
@@ -78,3 +78,45 @@ export async function sessionCookieFor(email: string, deps: AuthDeps = authDeps(
   if (res.status !== 200) throw new Error(`verify answered ${res.status}`);
   return res.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
 }
+
+// Post fixtures (02-04). Direct inserts: a fully valid post, overrides are column names.
+const HOUR = 3_600_000;
+export async function createPost(
+  db: D1Database,
+  userId: string,
+  over: Record<string, unknown> = {},
+  contacts: { share_email?: number; instagram?: string | null; discord?: string | null; other?: string | null } = {},
+) {
+  const now = Date.now();
+  const row: Record<string, unknown> = {
+    id: crypto.randomUUID(),
+    user_id: userId,
+    season: '2026',
+    clue_schema_version: 1,
+    handle: 'Amber Heron 07',
+    created_at: new Date(now - 2 * HOUR).toISOString(),
+    published_at: new Date(now - HOUR).toISOString(),
+    expires_at: new Date(now + 30 * 24 * HOUR).toISOString(),
+    own_cc: 'ES', own_geoname_id: 3128760, own_city_text: 'Barcelona', own_city_norm: 'barcelona', own_lat: 41.38879, own_lon: 2.15899,
+    twin_cc: 'PT', twin_geoname_id: 2267057, twin_city_text: 'Lisbon', twin_city_norm: 'lisbon', twin_lat: 38.71667, twin_lon: -9.13333,
+    ...over,
+  };
+  const c = { share_email: 1, instagram: null, discord: null, other: null, ...contacts };
+  const keys = Object.keys(row);
+  await db.batch([
+    db.prepare(`INSERT INTO posts (${keys.join(', ')}) VALUES (${keys.map(() => '?').join(', ')})`).bind(...keys.map((k) => row[k])),
+    db.prepare('INSERT INTO post_contacts (post_id, share_email, instagram, discord, other) VALUES (?, ?, ?, ?, ?)').bind(row.id, c.share_email, c.instagram, c.discord, c.other),
+  ]);
+  return row.id as string;
+}
+
+export const blockPair = (db: D1Database, blockerId: string, blockedId: string) =>
+  db.prepare('INSERT INTO blocks (blocker_id, blocked_id, created_at) VALUES (?, ?, ?)').bind(blockerId, blockedId, new Date().toISOString()).run();
+
+export const banUser = (db: D1Database, userId: string) =>
+  db.prepare('INSERT INTO account_state (user_id, banned_at, last_seen_day) VALUES (?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET banned_at = excluded.banned_at')
+    .bind(userId, new Date().toISOString(), new Date().toISOString().slice(0, 10)).run();
+
+export const insertCity = (db: D1Database, c: { id: number; cc: string; name: string; region?: string | null; lat?: number; lon?: number; population?: number }) =>
+  db.prepare('INSERT INTO cities (geoname_id, cc, name, name_norm, region, lat, lon, population) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(c.id, c.cc, c.name, normalizeCity(c.name), c.region ?? null, c.lat ?? 0, c.lon ?? 0, c.population ?? 0).run();
