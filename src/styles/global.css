@@ -316,7 +316,7 @@ a:hover {
 .panel.glass-3 {
   position: relative;
   z-index: 2;
-  margin-block-start: calc(-1 * var(--space-3xl));
+  margin-block-start: calc(-1 * var(--overlap, var(--space-3xl)));
 }
 
 /* Legal panel (Read mode): near-opaque, no blur, never any art behind the text. */
@@ -528,10 +528,39 @@ a:hover {
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas: 'head' 'header' 'panel' 'margins';
   gap: var(--space-xl);
+  /* The forms panel's visible overlap with its header plate: 4rem on top of the row gap, which would otherwise eat half of it. */
+  --overlap: calc(var(--space-3xl) + var(--space-xl));
+  /* Above the page glow below. */
+  position: relative;
+  z-index: 1;
 }
 
+/* Page glow (D-03: one per Wave B page): a static, quiet pool of the page's own plate colour behind the head and header plate. The
+   section's spill class sets --spill; pure CSS, so it is never an LCP candidate; it does not move, so it sits outside the motion budget. */
+.section:has(> .plate-page) {
+  position: relative;
+}
+
+.section:has(> .plate-page)::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: min(100%, 52rem);
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 46% 40% at 30% 26%, color-mix(in oklab, var(--spill, transparent) 26%, transparent), transparent 72%),
+    radial-gradient(ellipse 40% 34% at 74% 46%, color-mix(in oklab, var(--spill, transparent) 15%, transparent), transparent 72%);
+}
+
+/* Below 64rem the split page (/privacy) raises its left plate beside the page head; the right plate closes the page under the panel. */
 .plate-page.is-split {
-  grid-template-areas: 'head' 'header' 'ml' 'panel' 'mr';
+  grid-template-columns: minmax(0, 1fr) 38%;
+  grid-template-areas: 'head ml' 'header header' 'panel panel' '. mr';
+}
+
+.plate-page.is-404 {
+  --overlap: var(--space-3xl);
 }
 
 .page-head {
@@ -576,13 +605,26 @@ a:hover {
 
 .is-split .margin-left {
   grid-area: ml;
-  inline-size: 50%;
 }
 
 .is-split .margin-right {
   grid-area: mr;
-  inline-size: 50%;
-  justify-self: end;
+}
+
+/* Margin plates below 64rem are squares, so a pair never shows mismatched ratios (the two-class selector beats the .ar-* frame rule). */
+@media (width < 64rem) {
+  .plate-page :is(.margin-left, .margin-right) > .field {
+    aspect-ratio: 1;
+  }
+}
+
+/* Below 48rem the reading panel runs edge to edge: the measure at 390 goes from about 34 to about 40 characters. */
+@media (width < 48rem) {
+  .panel-dense {
+    margin-inline: calc(-1 * var(--pad));
+    border-inline: 0;
+    border-radius: 0;
+  }
 }
 
 .margin-left,
@@ -613,14 +655,24 @@ a:hover {
   .margin-left,
   .is-split .margin-left {
     grid-area: ml;
-    inline-size: auto;
   }
 
   .margin-right,
   .is-split .margin-right {
     grid-area: mr;
-    inline-size: auto;
-    justify-self: stretch;
+  }
+
+  /* The margin plates travel with the reader, so a long read never leaves black flanks. Both stick at the top: Chrome bounds a sticky grid
+     item by the whole grid, so a bottom inset would lift the right plate over the header plate at scroll 0. The right plate starts a step
+     lower, so the pair stays staggered. */
+  .plate-page :is(.margin-left, .margin-right) {
+    position: sticky;
+    inset-block-start: calc(60px + var(--space-xl));
+  }
+
+  .plate-page .margin-right {
+    align-self: start;
+    margin-block-start: var(--space-3xl);
   }
 }
 
@@ -959,6 +1011,12 @@ input[type='checkbox'] {
   border-radius: var(--radius-inner);
 }
 
+/* A programmatically focused alert shows one ring, not the ring around its own border. */
+[role='alert']:focus-visible {
+  border-color: transparent;
+  outline-offset: -1px;
+}
+
 /* Error icon from a mask so it follows the text colour; the message itself is the real signal. */
 [data-error-for]:not(:empty),
 [role='alert']:not(:empty) {
@@ -977,14 +1035,8 @@ input[type='checkbox'] {
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='7.5'/%3E%3Cpath d='M10 6v5M10 13.5v.01'/%3E%3C/svg%3E") center / 20px no-repeat;
 }
 
-/* The reserved bot-check slot (65px, keeps CLS at 0): a quiet dashed hairline marks reserved space, so it no longer reads as an empty input (N1).
-   An outline, not a border: the slot's box (and the widget's 65px) must not change. */
-[data-turnstile] {
-  background: transparent;
-  outline: 1px dashed var(--hairline-strong);
-  outline-offset: -1px;
-  border-radius: var(--radius-card);
-}
+/* The bot-check slot keeps its 65px reserve (turnstile-slot, CLS 0) with no outline: an interaction-only widget usually renders nothing, so
+   an outlined box read as a missing field. */
 
 /* With scripting off the bot check cannot run, so the form gives way to the noscript message. */
 @media (scripting: none) {
@@ -995,7 +1047,8 @@ input[type='checkbox'] {
 
 /* Scroll-linked motion shared by the home and the Wave B plate pages (D-24). Opt-in: with reduced motion, or without scroll-driven
    animation, nothing is offset, hidden or running. Only text headings, plates and the crops inside them move: a glass surface, a legal
-   panel and their ancestors never animate, and no body text does. The home composes these keyframes in src/pages/index.astro. */
+   panel and their ancestors never animate, and no body text does. On the plate pages only the margin plates settle and the margin swirls
+   pan and swell; the h1, the header plate, the 404 strip, text, panels and glass never move. The home composes these keyframes in src/pages/index.astro. */
 @media (prefers-reduced-motion: no-preference) {
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
     @keyframes enter {
@@ -1025,6 +1078,17 @@ input[type='checkbox'] {
       }
     }
 
+    /* The margin swirls are small images, but the contract gives them no hue shift on the plate pages. */
+    @keyframes swirl-pan-flat {
+      from {
+        translate: -7% 5%;
+      }
+
+      to {
+        translate: 7% -5%;
+      }
+    }
+
     @keyframes swirl-swell {
       from {
         scale: 1.18;
@@ -1041,21 +1105,16 @@ input[type='checkbox'] {
       }
     }
 
-    /* Plate pages: the h1 rises in and unmasks, each plate settles, and the gradient (swirl) crops pan. */
-    .page-head h1 {
-      animation: enter linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 45%;
-    }
-
-    .plate-page .plate {
+    /* Plate pages: the margin plates settle, and the swirl crops inside them pan and swell (no hue shift). The header plate is the likely
+       LCP element and sits in the first viewport, so it never moves. */
+    .plate-page :is(.margin-left, .margin-right) {
       animation: settle cubic-bezier(0, 0, 0.58, 1) both;
       animation-timeline: view();
       animation-range: entry 5% cover 45%;
     }
 
-    .plate-page .is-swirl picture.field img {
-      animation: swirl-pan linear both, swirl-swell linear both;
+    .plate-page :is(.margin-left, .margin-right).is-swirl picture.field img {
+      animation: swirl-pan-flat linear both, swirl-swell linear both;
       animation-timeline: view(), view();
     }
   }
@@ -1097,6 +1156,15 @@ input[type='checkbox'] {
 
   /* Photo plates (and their captions) are hidden; the text tiles keep a system-colour border. */
   .plate {
+    display: none;
+  }
+
+  /* With the plates hidden there is nothing to overlap: the panel would otherwise cover the heading above it. */
+  .panel.glass-3 {
+    --overlap: 0px;
+  }
+
+  .section:has(> .plate-page)::before {
     display: none;
   }
 

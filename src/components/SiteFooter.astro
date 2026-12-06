@@ -68,8 +68,10 @@ const links = [
     text-decoration-color: currentColor;
   }
 
+  /* Inline padding grows the hit area to 48px without moving a line (vertical padding on an inline box does not change the line box). */
   .contact {
     overflow-wrap: anywhere;
+    padding-block: 1rem;
   }
 
   @media (min-width: 60rem) {

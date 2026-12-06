@@ -14,7 +14,7 @@ const strip = [
 ---
 
 <Base title={`${notFound.h1} | ${brand.name}`} description={brand.description} path="/404" noindex>
-  <section class="ch-hero section">
+  <section class="ch-hero section spill-fruit">
     <div class="wrap plate-page is-404">
       <header class="page-head is-centred">
         <h1>{notFound.h1}</h1>
@@ -22,7 +22,7 @@ const strip = [
       <div class="strip-404">
         {
           strip.map((p) => (
-            <figure class:list={['plate', `plate-${p.tier}`, p.spill, { 'is-swirl': 'swirl' in p }]}>
+            <figure class:list={['plate', `plate-${p.tier}`, p.spill, { 'is-swirl': 'swirl' in p }]} aria-hidden="true">
               <Field
                 name={p.name}
                 family={p.family}
@@ -67,11 +67,22 @@ const strip = [
   .strip-404 {
     grid-area: strip;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    align-items: end;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr);
+    align-items: start;
     gap: 12px;
     inline-size: min(100%, 30rem);
     justify-self: center;
+  }
+
+  /* Only the centre plate goes under the glass: it drops below the two photos, which end clear of the panel. */
+  .strip-404 > .is-swirl {
+    margin-block-start: var(--space-2xl);
+  }
+
+  /* The head rule matches the centre column the other routes use. */
+  .is-404 .page-head {
+    justify-self: center;
+    inline-size: min(100%, 48rem);
   }
 
   .panel {

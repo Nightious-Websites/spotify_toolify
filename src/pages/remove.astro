@@ -13,31 +13,31 @@ const { remove } = copy;
   path={routes.remove}
   noindex
 >
-  <section class="ch-hero section">
+  <section class="ch-hero section spill-melon">
     <div class="wrap plate-page">
       <header class="page-head">
         <h1>{remove.title}</h1>
         <p>{remove.intro}</p>
       </header>
-      <figure class="plate plate-a spill-melon header-plate">
+      <figure class="plate plate-a spill-melon header-plate" aria-hidden="true">
         <Field
           name="ev-spare"
           family="melon"
           grain={false}
           class="ar-remove-head"
           load="eager"
-          sizes="(min-width: 64rem) 38rem, 88vw"
+          sizes="(min-width: 64rem) 64rem, 88vw"
         />
       </figure>
       <div class="panel glass-3 spill-melon">
         <RemoveForm />
       </div>
       <div class="margins">
-        <figure class="plate plate-b spill-gems margin-left">
+        <figure class="plate plate-b spill-gems margin-left" aria-hidden="true">
           <Field name="ev3-remove" family="gems" grain={false} class="ar-3x4" sizes="(min-width: 64rem) 22vw, 44vw" />
         </figure>
-        <figure class="plate plate-c spill-iris margin-right align-end is-swirl">
-          <Field name="ev-tile-d" family="swirl" class="ar-2x1" sizes="(min-width: 64rem) 22vw, 44vw" />
+        <figure class="plate plate-c spill-iris margin-right is-swirl" aria-hidden="true">
+          <Field name="ev-tile-d" family="swirl" class="ar-3x4" sizes="(min-width: 64rem) 22vw, 44vw" />
         </figure>
       </div>
     </div>
@@ -55,12 +55,21 @@ const { remove } = copy;
   }
 
   .spill-iris {
-    --spill: #4c409f;
+    --spill: #b494ac;
   }
 
   /* The header crop is 1600x470; the class lands on Field's <picture>, so it cannot be scoped. */
   .header-plate :global(.ar-remove-head) {
     aspect-ratio: 1600 / 470;
+  }
+
+  /* From 64rem the header plate runs the full 64rem band (the panel stays in the centre track); it stays in the first viewport. */
+  @media (min-width: 64rem) {
+    .header-plate {
+      grid-column: 1 / -1;
+      justify-self: center;
+      inline-size: 100%;
+    }
   }
 
   .panel {

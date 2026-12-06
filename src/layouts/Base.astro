@@ -30,7 +30,7 @@ const ogImage = brand.url + brand.ogImage;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={pageUrl} />
+    {!noindex && <link rel="canonical" href={pageUrl} />}
     <meta name="theme-color" content={brand.themeColor} />
     <meta name="color-scheme" content="dark" />
     {noindex && <meta name="robots" content="noindex" />}
