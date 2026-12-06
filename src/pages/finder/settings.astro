@@ -1,0 +1,6 @@
+---
+export const prerender = false;
+
+// Signed-out branch only; 02-01 adds the signed-in content.
+if (!Astro.locals.viewer) return Astro.redirect('/finder/sign-in?next=%2Ffinder%2Fsettings', 302);
+---

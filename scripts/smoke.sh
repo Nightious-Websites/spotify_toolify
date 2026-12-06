@@ -64,7 +64,10 @@ npx astro build >/dev/null
 # HI-01 regression: an author display on the form body must not defeat `hidden` (success state).
 grep -Eq '\[data-form-body\]\[hidden\]\{display:none' dist/client/_astro/*.css || fail "built CSS lacks the [data-form-body][hidden] display:none rule"
 # LO-05: the deployed config must send /api/* to the Worker before the asset router can answer 404.html.
-grep -q '"run_worker_first":\["/api/\*"\]' dist/server/wrangler.json || fail "built wrangler config lacks run_worker_first for /api/*"
+grep -q '"run_worker_first":\["/api/\*","/finder","/finder/\*","/admin/\*"\]' dist/server/wrangler.json || fail "built wrangler config lacks the four run_worker_first patterns"
+grep -q '"\*/5 \* \* \* \*"' dist/server/wrangler.json || fail "built wrangler config lacks the */5 cron"
+grep -q '"17 3 \* \* \*"' dist/server/wrangler.json || fail "built wrangler config lacks the 17 3 cron"
+grep -q 'scheduled' dist/server/entry.mjs || fail "built entry.mjs has no scheduled handler"
 BRAND=$(bash scripts/check-brand.sh) || fail "check-brand.sh: $BRAND"
 case "$BRAND" in "BRAND OK"*) ;; *) fail "check-brand.sh did not print BRAND OK: $BRAND" ;; esac
 [ "$(bash scripts/check-brand-probe.sh)" = "PROBE OK" ] || fail "brand mutation probe did not print PROBE OK"
@@ -209,6 +212,31 @@ done
 [ "$STATUS" = 429 ] || fail "11th request status $STATUS, expected 429"
 [ "$BODY_OUT" = '{"ok":false,"code":"rate_limited"}' ] || fail "11th request body: $BODY_OUT"
 [ "$(row_count)" = 0 ] || fail "row stored despite a hostname mismatch"
+
+# ---- Section: finder rails (plan 02-16) ----
+RAILS_HDR=$(curl -s -D - -o /dev/null -w 'status:%{http_code}\n' "$BASE/finder/settings" | tr -d '\r')
+grep -q '^status:302$' <<<"$RAILS_HDR" || fail "GET /finder/settings is not 302: $RAILS_HDR"
+grep -Eqi '^location: .*/finder/sign-in\?next=%2Ffinder%2Fsettings$' <<<"$RAILS_HDR" || fail "finder redirect location wrong: $RAILS_HDR"
+# Every header named in public/_headers must be on the SSR response with the identical value (parsed, never re-typed).
+python3 -I - "$RAILS_HDR" <<'PY' || exit 1
+import sys, re
+got = {}
+for line in sys.argv[1].splitlines():
+    if ":" in line:
+        k, v = line.split(":", 1)
+        got[k.strip().lower()] = v.strip()
+want = {}
+for line in open("public/_headers", encoding="utf-8"):
+    if line.startswith("  ") and ":" in line:
+        k, v = line.strip().split(":", 1)
+        want[k.strip().lower()] = v.strip()
+if len(want) != 5: sys.exit(f"FAIL: expected 5 headers in public/_headers, parsed {len(want)}")
+bad = [k for k, v in want.items() if got.get(k) != v]
+if bad: sys.exit("FAIL: SSR headers differ from public/_headers: " + ", ".join(bad))
+cc = got.get("cache-control", "")
+if "private" not in cc or "no-store" not in cc: sys.exit("FAIL: finder cache-control is " + cc)
+PY
+echo "FINDER RAILS OK"
 
 # ---- Section: a later plan appends privacy/terms checks here ----
 # ---- Section: plan 06 appends the brand and build-output checks here ----
