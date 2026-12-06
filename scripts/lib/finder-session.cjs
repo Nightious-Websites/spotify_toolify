@@ -55,7 +55,7 @@ async function signIn({ base, logPath, email }) {
   return { cookie: token.split(';')[0] };
 }
 
-module.exports = { signIn };
+module.exports = { signIn, codeFromLog };
 
 if (require.main === module) {
   const arg = (name) => process.argv[process.argv.indexOf(`--${name}`) + 1];

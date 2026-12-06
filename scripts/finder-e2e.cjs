@@ -1,0 +1,139 @@
+'use strict';
+// Rendered harness runner for the finder: one local server, the real OTP sign-in fixture, an axe helper, and every scripts/e2e/*.cjs flow.
+// Local only: wrangler dev with Turnstile test keys, local D1, the stub mail transport. No login, no deploy.
+//   node scripts/finder-e2e.cjs [--base URL] [--only name,name]     (build first: `npx astro build`)
+// A flow file exports `async (t) => {}`; t = { base, logPath, browser, signIn, page, axe, check }. Prints `FLOW OK <name>`, then `FINDER E2E OK`.
+const fs = require('node:fs');
+const net = require('node:net');
+const os = require('node:os');
+const path = require('node:path');
+const { spawn, spawnSync } = require('node:child_process');
+const browserLib = require('./lib/browser.cjs');
+const session = require('./lib/finder-session.cjs');
+
+const root = path.join(__dirname, '..');
+const SITE_SECRET = '1x0000000000000000000000000000000AA'; // Cloudflare's always-pass Turnstile test secret
+const arg = (name) => {
+  const i = process.argv.indexOf(`--${name}`);
+  return i < 0 ? null : process.argv[i + 1];
+};
+
+const freePort = () =>
+  new Promise((resolve) => {
+    const s = net.createServer().listen(0, '127.0.0.1', () => {
+      const { port } = s.address();
+      s.close(() => resolve(port));
+    });
+  });
+
+const wrangler = (args) => {
+  const r = spawnSync('npx', ['wrangler', ...args], { cwd: root, encoding: 'utf8' });
+  if (r.status !== 0) throw new Error(`wrangler ${args.join(' ')} failed:\n${r.stdout}\n${r.stderr}`);
+  return r.stdout;
+};
+
+// Same setup as scripts/smoke.sh start_server (same test vars), but the local D1 is kept: migrations are idempotent.
+async function startServer() {
+  wrangler(['d1', 'migrations', 'apply', 'DB', '--local']);
+  const seed = path.join(root, '.wrangler/seed/cities.sql');
+  if (fs.existsSync(seed)) {
+    const rows = JSON.parse(wrangler(['d1', 'execute', 'DB', '--local', '--json', '--command', 'SELECT count(*) AS c FROM cities']));
+    if (!rows[0].results[0].c) wrangler(['d1', 'execute', 'DB', '--local', '--file', seed]);
+  }
+  const port = await freePort();
+  const logPath = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'finder-e2e-')), 'wrangler.log');
+  const out = fs.openSync(logPath, 'w');
+  const vars = {
+    TURNSTILE_SECRET_KEY: SITE_SECRET,
+    TURNSTILE_HOSTNAMES: 'example.com',
+    BETTER_AUTH_URL: `http://127.0.0.1:${port}`,
+    BETTER_AUTH_SECRET: 'test-only-fake-secret-0123456789abcdefghij',
+    CURSOR_HMAC_KEY: 'test-only-fake-cursor-key',
+    TOMBSTONE_HMAC_KEY: 'test-only-fake-tombstone-key',
+    MAIL_PRIMARY: 'stub',
+    MAIL_FALLBACK: 'stub',
+  };
+  const args = ['wrangler', 'dev', '--port', String(port), ...Object.entries(vars).flatMap(([k, v]) => ['--var', `${k}:${v}`])];
+  // detached = its own process group (like setsid), so the whole tree is stopped by group.
+  const child = spawn('npx', args, { cwd: root, detached: true, stdio: ['ignore', out, out] });
+  const base = `http://127.0.0.1:${port}`;
+  for (let i = 0; i < 90; i++) {
+    if (await fetch(`${base}/`).then((r) => r.ok, () => false)) return { base, logPath, stop: () => process.kill(-child.pid) };
+    await new Promise((r) => setTimeout(r, 1000));
+  }
+  process.kill(-child.pid);
+  throw new Error(`server did not start on ${base}; see ${logPath}`);
+}
+
+// axe runs in a separate bypassCSP context on a script-free snapshot of the page's current DOM, so the page under test keeps its CSP.
+function makeAxe(browser) {
+  const source = fs.readFileSync(require.resolve('axe-core'), 'utf8');
+  return async (page, label) => {
+    const html = (await page.content()).replace(/<script\b[\s\S]*?<\/script>/gi, '').replace(/<head>/i, `<head><base href="${page.url()}">`);
+    const ctx = await browserLib.context(browser, { viewport: page.viewportSize(), bypassCSP: true, reducedMotion: 'reduce' });
+    try {
+      const p = await ctx.newPage();
+      await p.setContent(html, { waitUntil: 'load' });
+      await p.evaluate(() => document.fonts.ready);
+      await p.addScriptTag({ content: source });
+      const { violations } = await p.evaluate(() => axe.run(document, { resultTypes: ['violations'] }));
+      const bad = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+      if (bad.length) throw new Error(`axe ${label}: ${bad.map((v) => `${v.id} (${v.impact}, ${v.nodes.length})`).join(', ')}`);
+      console.log(`axe ${label}: no serious or critical violations (${violations.length} minor)`);
+    } finally {
+      await ctx.close();
+    }
+  };
+}
+
+async function main() {
+  const only = arg('only')?.split(',').filter(Boolean);
+  const dir = path.join(__dirname, 'e2e');
+  const flows = fs
+    .readdirSync(dir)
+    .filter((f) => f.endsWith('.cjs'))
+    .map((f) => f.slice(0, -4))
+    .sort()
+    .filter((n) => !only || only.includes(n));
+  if (!flows.length) throw new Error(`no flow matched ${only?.join(',') ?? '*'}`);
+
+  const server = arg('base') ? { base: arg('base').replace(/\/$/, ''), logPath: arg('log'), stop() {} } : await startServer();
+  if (!server.logPath) throw new Error('--base needs --log FILE (the server log the stub mail transport writes to)');
+  const browser = await browserLib.launch();
+  const { base, logPath } = server;
+  const t = {
+    base,
+    logPath,
+    browser,
+    // The real OTP sign-in; returns the `name=value` session cookie.
+    signIn: async (email) => (await session.signIn({ base, logPath, email })).cookie,
+    // A page in its own context; `cookie` is a `name=value` string from signIn.
+    async page({ cookie, viewport, reducedMotion, forcedColors } = {}) {
+      const ctx = await browserLib.context(browser, { viewport, reducedMotion, forcedColors });
+      if (cookie) {
+        const i = cookie.indexOf('=');
+        await ctx.addCookies([{ name: cookie.slice(0, i), value: cookie.slice(i + 1), url: base }]);
+      }
+      return ctx.newPage();
+    },
+    axe: makeAxe(browser),
+    check(cond, message) {
+      if (!cond) throw new Error(message);
+    },
+  };
+  try {
+    for (const name of flows) {
+      await require(path.join(dir, `${name}.cjs`))(t);
+      console.log(`FLOW OK ${name}`);
+    }
+    console.log('FINDER E2E OK');
+  } finally {
+    await browser.close();
+    server.stop();
+  }
+}
+
+main().catch((e) => {
+  console.error(`FINDER E2E FAIL: ${e.message}`);
+  process.exit(1);
+});

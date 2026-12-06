@@ -1,0 +1,167 @@
+---
+// Sign-in form (UI-SPEC section 2): the email step swaps for the code step inside this one panel. Behaviour: src/scripts/finder/signin.ts.
+import TurnstileField from '../TurnstileField.astro';
+import { copy } from '../../config/site';
+
+const { signIn } = copy.finder;
+const { errors } = copy;
+---
+
+<form method="post" novalidate data-finder-form="sign-in" class="signin">
+  <div class="step" data-step-email>
+    <div class="field">
+      <label for="signin-email">{signIn.emailLabel}</label>
+      <input
+        id="signin-email"
+        name="email"
+        type="email"
+        autocomplete="email"
+        inputmode="email"
+        autocapitalize="off"
+        spellcheck="false"
+        maxlength="254"
+        aria-invalid="false"
+        aria-describedby="signin-email-helper"
+        required
+      />
+      <p id="signin-email-helper" class="caption">{signIn.emailHelper}</p>
+      <p id="signin-email-error" data-error-for="email"></p>
+    </div>
+
+    <div class="field">
+      <label for="signin-age">
+        <input id="signin-age" name="age" type="checkbox" aria-invalid="false" aria-describedby="signin-age-note" required />
+        <span>{signIn.age}</span>
+      </label>
+      <p id="signin-age-note" class="caption">
+        {signIn.ageNote.map((s) => (typeof s === 'string' ? s : <a href={s.href}>{s.text}</a>))}
+      </p>
+      <p id="signin-age-error" data-error-for="age"></p>
+    </div>
+
+    <div role="alert" tabindex="-1" data-alert></div>
+    <button class="btn btn-primary" type="submit" data-send>{signIn.send}</button>
+  </div>
+
+  <div class="step" data-step-code hidden>
+    <p class="intro" data-code-intro></p>
+    <div class="field">
+      <label for="signin-code">{signIn.codeLabel}</label>
+      <p id="signin-code-hint" class="caption">{signIn.codeHint}</p>
+      <input
+        id="signin-code"
+        class="code"
+        name="otp"
+        type="text"
+        inputmode="numeric"
+        autocomplete="one-time-code"
+        pattern="\d{6}"
+        maxlength="6"
+        autocapitalize="off"
+        spellcheck="false"
+        aria-invalid="false"
+        aria-describedby="signin-code-hint"
+        required
+      />
+      <p id="signin-code-error" data-error-for="otp"></p>
+    </div>
+    <div role="alert" tabindex="-1" data-alert></div>
+    <button class="btn btn-primary" type="submit" data-verify>{signIn.verify}</button>
+    <div class="links">
+      <button class="textlink linkbtn" type="button" data-resend>{signIn.resend}</button>
+      <p id="signin-resend-wait" class="caption" data-resend-wait hidden>{signIn.resendWait}</p>
+      <button class="textlink linkbtn" type="button" data-change>{signIn.change}</button>
+    </div>
+  </div>
+
+  {/* Outside both steps, so a step swap never moves or re-creates the widget. Below the buttons: an interaction-only widget usually
+       renders nothing, and its 65px reserve (CLS 0) must not sit mid-form. */}
+  <TurnstileField />
+  <noscript><p>{errors.noscript}</p></noscript>
+</form>
+
+<script>
+  import '../../scripts/finder/signin.ts';
+</script>
+
+<style>
+  .signin {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+  }
+
+  .step {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+  }
+
+  /* An author display beats the UA [hidden] rule. */
+  .step[hidden],
+  [data-resend-wait][hidden] {
+    display: none;
+  }
+
+  /* Alerts stay in the tree (inserts are announced) but take no gap while empty. */
+  [role='alert']:empty {
+    margin-block-start: calc(-1 * var(--space-lg));
+  }
+
+  /* The address wraps anywhere, so a 254-character one never widens the panel. */
+  .intro {
+    overflow-wrap: anywhere;
+  }
+
+  /* One input, never six boxes. Letter-spacing sits on the digits; the start padding is raised by the same amount so they centre. */
+  .code {
+    max-inline-size: 16rem;
+    padding-inline-start: calc(var(--space-lg) + 0.35em);
+    font: 600 var(--fs-body) / 1.5 var(--font-ui);
+    letter-spacing: 0.35em;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--space-lg);
+  }
+
+  .links .caption {
+    flex-basis: 100%;
+    order: 1;
+  }
+
+  /* Text links that are buttons: 48px target from .textlink, underline like running links. */
+  .linkbtn {
+    padding: 0;
+    background: none;
+    border: 0;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+    cursor: pointer;
+  }
+
+  .linkbtn[aria-disabled='true'] {
+    color: var(--text-2);
+    text-decoration: none;
+    cursor: not-allowed;
+  }
+
+  @media (forced-colors: active) {
+    .linkbtn[aria-disabled='true'] {
+      color: GrayText;
+    }
+  }
+
+  /* With scripting off the bot check cannot run, so the form gives way to the noscript message. */
+  @media (scripting: none) {
+    .step {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,42 @@
+---
+// Finder shell (D-13): Base, the signed-in sub-nav, the page's single polite status region and the client copy block.
+import Base from './Base.astro';
+import '../styles/finder.css';
+import { copy } from '../config/site';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  noindex?: boolean;
+  /** Pending requests for the nav badge (computed by the page; 0 or undefined hides it). */
+  pending?: number;
+  /** Extra strings the page's client script needs (busy labels and so on). */
+  clientCopy?: Record<string, string>;
+  /** Server-rendered text for the status region (a fixed copy string, never request input). */
+  status?: string;
+}
+
+const { title, description, path, noindex = true, pending, clientCopy = {}, status } = Astro.props;
+
+// Strings only: the client reads them with textContent. `<` is escaped so the block can never close its own script tag.
+const strings = Object.fromEntries(
+  Object.entries({
+    ...copy.errors,
+    ...copy.finder.errors,
+    ...copy.finder.status,
+    summaryOne: copy.finder.post.summaryHeading(1),
+    summaryMany: copy.finder.post.summaryHeading(2).replace('2', '{n}'),
+    ...clientCopy,
+  }).filter(([, v]) => typeof v === 'string'),
+);
+const data = JSON.stringify(strings).replace(/</g, '\\u003c');
+---
+
+<Base title={title} description={description} path={path} noindex={noindex}>
+  <div class="wrap">
+    <div role="status" aria-label={copy.finder.status.regionLabel} class="finder-status" data-finder-status>{status}</div>
+  </div>
+  <slot />
+  <script type="application/json" data-finder-copy set:html={data} />
+</Base>

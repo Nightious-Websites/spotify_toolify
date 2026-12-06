@@ -1,0 +1,108 @@
+---
+// /finder/sign-in (UI-SPEC section 2): the /remove plate-page frame around the two-step email-code form.
+import FinderLayout from '../../layouts/FinderLayout.astro';
+import Field from '../../components/Field.astro';
+import SignInForm from '../../components/finder/SignInForm.astro';
+import { OTP_EXPIRES_SECONDS } from '../../config/finder';
+import { brand, copy, routes } from '../../config/site';
+import { safeNext } from '../../lib/next-path';
+
+export const prerender = false;
+
+// A signed-in visitor never sees the form; `next` is honoured only as an internal path (safeNext, T-02-15).
+if (Astro.locals.viewer) return Astro.redirect(safeNext(Astro.url.searchParams.get('next')), 302);
+
+const { signIn } = copy.finder;
+// Status text is chosen by key, never echoed from the URL (T-02-16).
+const params = Astro.url.searchParams;
+const status = params.get('status') === 'signedOut' ? signIn.signedOut : params.get('reason') === 'ended' ? signIn.sessionEnded : undefined;
+
+// codeIntro is a function in the deck; the client gets the two halves around the address.
+const MARK = '\u0001';
+const [introPre = '', introPost = ''] = signIn.codeIntro(MARK, Math.round(OTP_EXPIRES_SECONDS / 60)).split(MARK);
+const clientCopy = {
+  sending: signIn.sending,
+  verifying: signIn.verifying,
+  codeH1: signIn.codeH1,
+  codeTitle: `${signIn.codeH1} | ${brand.name}`,
+  introPre,
+  introPost,
+};
+---
+
+<FinderLayout title={signIn.title} description={signIn.intro} path={routes.signIn} status={status} clientCopy={clientCopy}>
+  <section class="ch-hero section spill-candle">
+    <div class="wrap plate-page">
+      <header class="page-head">
+        <h1 tabindex="-1">{signIn.h1}</h1>
+        <p>{signIn.intro}</p>
+      </header>
+      <figure class="plate plate-a spill-candle header-plate" aria-hidden="true">
+        <Field
+          name="ev-exhibit"
+          family="candle"
+          grain={false}
+          class="ar-signin-head"
+          load="eager"
+          sizes="(min-width: 64rem) 64rem, (min-width: 48rem) 88vw, 136vw"
+        />
+      </figure>
+      <div class="panel glass-3 spill-candle">
+        <SignInForm />
+      </div>
+      <div class="margins">
+        <figure class="plate plate-b spill-disco margin-left" aria-hidden="true">
+          <Field name="ev2-tile-a" family="disco" grain={false} class="ar-3x4" sizes="(min-width: 64rem) 22vw, 44vw" />
+        </figure>
+        <figure class="plate plate-c spill-echo margin-right is-swirl" aria-hidden="true">
+          <Field name="sw-echo" family="swirl" class="ar-3x4" sizes="(min-width: 64rem) 22vw, 44vw" />
+        </figure>
+      </div>
+    </div>
+  </section>
+</FinderLayout>
+
+<style>
+  /* One class per crop, sampled from the crop (hue outside 125-160). */
+  .spill-candle {
+    --spill: #c98a5c;
+  }
+
+  .spill-disco {
+    --spill: #6a79c6;
+  }
+
+  /* Sampled from sw-echo-640: mean of its saturated pixels, hue 176. */
+  .spill-echo {
+    --spill: #678280;
+  }
+
+  /* The header crop is a 900x900 square; the class lands on Field's <picture>, so it cannot be scoped. A 3:1 band keeps the flame in frame. */
+  .header-plate :global(.ar-signin-head) {
+    aspect-ratio: 3 / 1;
+    --art-pos: 50% 30%;
+  }
+
+  /* Phones: a taller frame, so 4rem of glass over it still leaves the plate readable and the button above the fold. */
+  @media (width < 48rem) {
+    .header-plate :global(.ar-signin-head) {
+      aspect-ratio: 1.8 / 1;
+    }
+  }
+
+  /* From 64rem the header plate runs the full 64rem band (the panel stays in the centre track). */
+  @media (min-width: 64rem) {
+    .header-plate {
+      grid-column: 1 / -1;
+      justify-self: center;
+      inline-size: 100%;
+    }
+  }
+
+  .panel {
+    align-self: start;
+    justify-self: center;
+    inline-size: 100%;
+    max-inline-size: var(--panel);
+  }
+</style>
