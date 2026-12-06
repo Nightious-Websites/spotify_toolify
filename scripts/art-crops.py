@@ -44,6 +44,10 @@ def _e(prefix, box, folder='other', kind='single', size=(1920, 1080), widths=(80
 
 
 GRILLZ = '2026_Wrapped_Static_Logo_Grillz_Tease_Global_Clean_16x9_'
+GRILLZ_4X5 = GRILLZ.replace('16x9', '4x5')
+GRILLZ_1X1 = GRILLZ.replace('16x9', '1x1')
+BEANIE_9X16 = '2026_Wrapped_Static_Logo_Beanie_Tease_Global_Clean_9x16_'
+BEANIE_1X1 = BEANIE_9X16.replace('9x16', '1x1')
 
 
 # name -> entry. The 01.2 Dark editorial set plus five Wave B spares and the q4k swirl crops (ev-close retired, D-14 opened).
@@ -91,6 +95,21 @@ CROPS = {
     'sw-echo': _e('4.Echo-P_', (1200, 0, 1840, 330), widths=(480, 640)),  # TOP rows only: Exhibit opener card (replaced ev-tile-d, flat and muddy on render)
     'sw-pearl': _e('3.Bass-P_', BOTTOM, widths=(1600,)),  # full-bleed band, 1920 source; BOTTOM clears the lockup band
     'sw-ember': _e('Pink_2026Wrapped_', BOTTOM, widths=(1600,)),  # full-bleed band, 1920 source
+    # Wave B (plan 10, research/07): /remove, /privacy, /terms and 404. Photos where the pool has one;
+    # the two plates marked swirl are cut from the iridescent story-card art, clear of every sw-* region.
+    'ev3-remove': _e(GRILLZ_4X5, (0, 1000, 870, 2160), folder='miscimages', size=(2160, 2700), widths=(480, 640),
+                     exclude=(), avoid=((880, 1040, 1360, 1700),)),  # logo disc
+    'ev3-privacy': _e(BEANIE_9X16, (100, 440, 1340, 853), folder='miscimages', size=(2160, 3840), widths=(640, 960),
+                      exclude=(), avoid=((450, 1500, 1600, 2700), (1550, 640, 2160, 1500))),  # beanie mark, hand
+    'ev3-terms-a': _e('26W_MinsListened_05', (0, 170, 776, 430), folder='listener_experience', size=(777, 1680),
+                      widths=(480, 776), exclude=((0, 150), (700, 1680))),  # swirl: status icons above, number text below
+    'ev3-terms-b': _e(BEANIE_1X1, (0, 1180, 500, 1680), folder='miscimages', size=(2160, 2160), widths=(400, 500),
+                      exclude=(), avoid=((504, 684, 1584, 1800),)),  # beanie mark
+    'ev3-404-a': _e('2026_wrapped_ooh_melon_tease_global_nashville9001_', (0, 0, 225, 300), folder='miscimages',
+                    size=(1056, 1120), widths=(225,), exclude=(), avoid=((250, 270, 690, 430),)),  # hand
+    'ev3-404-b': _e('2.Beat-P_', (520, 0, 850, 330), widths=(330,)),  # swirl: TOP rows only, clear of the lockup band
+    'ev3-404-c': _e(GRILLZ_1X1, (0, 1180, 700, 1900), folder='miscimages', size=(2160, 2160), widths=(480, 640),
+                    exclude=(), avoid=((810, 720, 1390, 1390), (0, 1900, 2160, 2160))),  # logo disc, skin
 }
 
 # Per-file budgets in bytes (plan: LCP <= 200 KB at 1600w, everything else <= 120 KB).
@@ -101,7 +120,20 @@ HOME = ('ev-cover', 'ev2-tile-b', 'ev2-tile-a', 'ev-step1', 'ev-step2', 'ev2-ste
 BUDGET_HOME = 350_000  # sum of the largest-width AVIFs of the 16 home crops (UI-SPEC gates Wave A)
 BUDGET_LCP = 200_000
 BUDGET = 120_000
+BUDGET_EV3 = 60_000  # per file, Wave B crops (UI-SPEC Wave B)
+BUDGET_ROUTE = 150_000  # per route: sum of the largest-width AVIFs it renders, reused ev- crops included
+# Wave B routes -> the crops each renders (research/07-wave-b-art.md).
+ROUTE_ART = {
+    '/remove': ('ev-spare', 'ev3-remove', 'ev-tile-d'),
+    '/privacy': ('ev3-privacy', 'ev-step3', 'ev-tile-e'),
+    '/terms': ('ev3-terms-a', 'ev-tile-a', 'ev3-terms-b'),
+    '/404': ('ev3-404-a', 'ev3-404-b', 'ev3-404-c'),
+}
 GREEN_MAX = 0.015
+
+
+def cap_for(name):
+    return BUDGET_LCP if name == LCP else BUDGET_EV3 if name.startswith('ev3-') else BUDGET
 
 
 def source(entry):
@@ -248,7 +280,7 @@ def export(name, im):
             subprocess.run([LAUNCHER, 'embed-prompt', f'{base}.{ext}', '--prompt', origin],
                            check=True, stdout=subprocess.DEVNULL)
             size = os.path.getsize(f'{base}.{ext}')
-            cap = BUDGET_LCP if name == LCP else BUDGET
+            cap = cap_for(name)
             assert size <= cap, f'{base}.{ext} is {size} B, over {cap}'
             print(f'{os.path.relpath(base, ROOT)}.{ext}\t{r.width}x{r.height}\t{size // 1024} KB')
             if ext == 'avif' and w == max(e['widths']):
@@ -264,6 +296,19 @@ def home_sum():
     """Bytes of the largest-width AVIF of every HOME entry that exists on disk, and that entry count."""
     paths = [largest_avif(n) for n in HOME if n in CROPS]
     return sum(os.path.getsize(p) for p in paths if os.path.exists(p)), len(paths)
+
+
+def route_fails(routes=None, size=None):
+    """Per-route largest-AVIF sums over BUDGET_ROUTE, and route entries with no CROPS entry."""
+    routes = ROUTE_ART if routes is None else routes
+    size = size or (lambda n: os.path.getsize(largest_avif(n)) if os.path.exists(largest_avif(n)) else 0)
+    fails = []
+    for r, names in routes.items():
+        fails += [f'route {r}: {n} has no CROPS entry' for n in names if n not in CROPS]
+        total = sum(size(n) for n in names if n in CROPS)
+        if total > BUDGET_ROUTE:
+            fails.append(f'route {r} largest-AVIF sum {total} B over {BUDGET_ROUTE}')
+    return fails
 
 
 def orphans(out=OUT):
@@ -289,7 +334,7 @@ def check():
                 if not os.path.exists(f):
                     fails.append(f'{rel}: missing')
                     continue
-                cap = BUDGET_LCP if name == LCP else BUDGET
+                cap = cap_for(name)
                 if os.path.getsize(f) > cap:
                     fails.append(f'{rel}: {os.path.getsize(f)} B over {cap}')
                 if not os.path.exists(f + '.json'):
@@ -302,6 +347,7 @@ def check():
     total, _ = home_sum()
     if total > BUDGET_HOME:
         fails.append(f'home largest-AVIF sum {total} B over {BUDGET_HOME}')
+    fails += route_fails()
     if not os.path.exists(MANIFEST) or open(MANIFEST).read() != manifest_text():
         fails.append('art-manifest.json differs from the computed manifest (run --manifest)')
     if fails:
@@ -345,6 +391,11 @@ def selfcheck():
     hole.putpixel((10, 10), (0, 0, 0, 0))
     assert trips(lambda: assert_opaque('ctl', hole, (0, 0, 64, 64))), 'transparent pixel control did not trip'
     assert not trips(lambda: assert_opaque('ctl', hole, (20, 20, 64, 64))), 'opaque box tripped the opacity assert'
+    assert route_fails({'/ctl': ('ev-cover',)}, size=lambda n: BUDGET_ROUTE + 1) == [
+        f'route /ctl largest-AVIF sum {BUDGET_ROUTE + 1} B over {BUDGET_ROUTE}'], 'over-budget route control did not trip'
+    assert route_fails({'/ctl': ('ev-cover',)}, size=lambda n: BUDGET_ROUTE) == [], 'in-budget route tripped'
+    assert route_fails({'/ctl': ('zz-none',)}, size=lambda n: 0) == ['route /ctl: zz-none has no CROPS entry'], \
+        'unknown route crop control did not trip'
     with tempfile.TemporaryDirectory() as tmp:
         first = next(iter(CROPS))
         w = CROPS[first]['widths'][0]
@@ -386,6 +437,10 @@ def main():
     total, _ = home_sum()
     print(f'home largest-width AVIF sum: {total // 1024} KB')
     assert total <= BUDGET_HOME, f'home largest-AVIF sum {total} B over {BUDGET_HOME}'
+    for r, names in ROUTE_ART.items():
+        print(f'route {r}\t' + ' + '.join(f'{n} {os.path.getsize(largest_avif(n)) // 1024} KB' for n in names
+                                          if os.path.exists(largest_avif(n))))
+    assert not (f := route_fails()), f
     write_manifest()
 
 
