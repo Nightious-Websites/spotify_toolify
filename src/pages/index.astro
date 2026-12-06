@@ -1129,7 +1129,7 @@ const stepPlates = [
     }
 
     /* ---- Motion (D-24, fluid): mostly scroll-linked, so it moves only while the visitor scrolls. The one time-based effect is the hero
-       field's 2.4 s load bloom. Opt-in: with reduced motion, or without scroll-driven animation, nothing is offset, hidden or running.
+       field's 1.8 s load bloom. Opt-in: with reduced motion, or without scroll-driven animation, nothing is offset, hidden or running.
        Only children and pseudo-elements move; a glass surface and its ancestors never animate (a transform, opacity or filter on
        them would break the backdrop). ---- */
     @media (prefers-reduced-motion: no-preference) {
@@ -1221,17 +1221,37 @@ const stepPlates = [
           --lag: 3rem;
         }
 
-        /* Swirl crops pan, swell and shift hue slightly inside their clipped frames. Centred in the viewport (cover 50%) the crop is
-           exactly the approved art, and each pass eases into and out of that pose (ease-out into the centre, ease-in after it, so the
-           zoom never flips direction at a hard corner). Overscan: translate stays at or below (scale - 1) / 2 at every pose. Hue
+        /* Swirl crops pan, swell and shift hue slightly inside their clipped frames. The pan is linear so the swirl keeps moving while the
+           card is in view; only the zoom eases (into 1.04 at cover 50%, so it never flips direction at a hard corner). Centred, the crop
+           is the approved art at 1.04x. Overscan: translate stays at or below (scale - 1) / 2 at every pose. Hue
            stays within 8 degrees either way (measured: no crop reaches platform green); the bands carry no hue at all. */
         @keyframes swirl-pan {
           from {
             translate: -7% 5%;
-            scale: 1.18;
             filter: hue-rotate(-8deg);
+          }
+
+          to {
+            translate: 7% -5%;
+            filter: hue-rotate(8deg);
+          }
+        }
+
+        @keyframes swirl-swell {
+          from {
+            scale: 1.18;
             animation-timing-function: cubic-bezier(0, 0, 0.58, 1);
           }
+
+          50% {
+            scale: 1.04;
+            animation-timing-function: cubic-bezier(0.42, 0, 1, 1);
+          }
+
+          to {
+            scale: 1.18;
+          }
+        }
 
           50% {
             translate: 0 0;
@@ -1249,8 +1269,8 @@ const stepPlates = [
 
         .card :global(picture.field img),
         .opener-art :global(picture.field img) {
-          animation: swirl-pan linear both;
-          animation-timeline: view();
+          animation: swirl-pan linear both, swirl-swell linear both;
+          animation-timeline: view(), view();
         }
 
         /* The two bands move differently: pearl sweeps sideways over its whole pass, ember rises on a diagonal the other way
