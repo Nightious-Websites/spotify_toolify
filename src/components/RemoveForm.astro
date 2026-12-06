@@ -26,11 +26,13 @@ const { remove, errors } = copy;
       <p id="email-error" data-error-for="email"></p>
     </div>
 
-    <TurnstileField />
     <FormStatus />
     <button class="btn btn-outline-danger" type="submit" data-label-loading={remove.submitLoading}>
       {remove.submit}
     </button>
+    {/* Below the button: an interaction-only widget usually renders nothing, so its 65px reserve (CLS 0) must not sit mid-form as a hole;
+         a challenge that does appear then pushes down only what follows the button. form.ts finds the slot by [data-turnstile]. */}
+    <TurnstileField />
   </div>
 
   <!-- Same markup whatever the server did, so a hit and a miss look identical (D-05). -->

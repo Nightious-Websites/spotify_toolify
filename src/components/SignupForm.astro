@@ -38,11 +38,13 @@ const { updates, errors } = copy;
       <p id="consent-error" data-error-for="consent"></p>
     </div>
 
-    <TurnstileField />
     <FormStatus />
     <button class="btn btn-primary" type="submit" data-label-loading={updates.submitLoading}>
       {updates.submit}
     </button>
+    {/* Below the button: an interaction-only widget usually renders nothing, so its 65px reserve (CLS 0) must not sit mid-form as a hole;
+         a challenge that does appear then pushes down only what follows the button. form.ts finds the slot by [data-turnstile]. */}
+    <TurnstileField />
   </div>
 
   <div data-success role="status" hidden>

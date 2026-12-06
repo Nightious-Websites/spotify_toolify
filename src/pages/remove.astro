@@ -26,7 +26,7 @@ const { remove } = copy;
           grain={false}
           class="ar-remove-head"
           load="eager"
-          sizes="(min-width: 64rem) 64rem, 88vw"
+          sizes="(min-width: 64rem) 64rem, (min-width: 48rem) 88vw, 136vw"
         />
       </figure>
       <div class="panel glass-3 spill-melon">
@@ -61,6 +61,13 @@ const { remove } = copy;
   /* The header crop is 1600x470; the class lands on Field's <picture>, so it cannot be scoped. */
   .header-plate :global(.ar-remove-head) {
     aspect-ratio: 1600 / 470;
+  }
+
+  /* Phones: a taller frame (the sides of the crop go), so 4rem of glass over it still leaves the plate readable and the button above the fold. */
+  @media (width < 48rem) {
+    .header-plate :global(.ar-remove-head) {
+      aspect-ratio: 2.2 / 1;
+    }
   }
 
   /* From 64rem the header plate runs the full 64rem band (the panel stays in the centre track); it stays in the first viewport. */

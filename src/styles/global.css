@@ -611,6 +611,15 @@ a:hover {
   grid-area: mr;
 }
 
+/* Below 26rem the head takes the full row (the dates in the caption break inside a 140px column); the left plate follows the header plate
+   and the right one still closes the page under the panel, so the two gradient plates stay apart. */
+@media (width < 26rem) {
+  .plate-page.is-split {
+    grid-template-columns: minmax(0, 1fr) 38%;
+    grid-template-areas: 'head head' 'header header' 'ml .' 'panel panel' '. mr';
+  }
+}
+
 /* Margin plates below 64rem are squares, so a pair never shows mismatched ratios (the two-class selector beats the .ar-* frame rule). */
 @media (width < 64rem) {
   .plate-page :is(.margin-left, .margin-right) > .field {
@@ -1047,8 +1056,8 @@ input[type='checkbox'] {
 
 /* Scroll-linked motion shared by the home and the Wave B plate pages (D-24). Opt-in: with reduced motion, or without scroll-driven
    animation, nothing is offset, hidden or running. Only text headings, plates and the crops inside them move: a glass surface, a legal
-   panel and their ancestors never animate, and no body text does. On the plate pages only the margin plates settle and the margin swirls
-   pan and swell; the h1, the header plate, the 404 strip, text, panels and glass never move. The home composes these keyframes in src/pages/index.astro. */
+   panel and their ancestors never animate, and no body text does. On the plate pages only the margin plates below 64rem settle and their
+   swirls pan and swell (from 64rem they are sticky and static); the h1, the header plate, the 404 strip, text, panels and glass never move. The home composes these keyframes in src/pages/index.astro. */
 @media (prefers-reduced-motion: no-preference) {
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
     @keyframes enter {
@@ -1105,17 +1114,21 @@ input[type='checkbox'] {
       }
     }
 
-    /* Plate pages: the margin plates settle, and the swirl crops inside them pan and swell (no hue shift). The header plate is the likely
-       LCP element and sits in the first viewport, so it never moves. */
-    .plate-page :is(.margin-left, .margin-right) {
-      animation: settle cubic-bezier(0, 0, 0.58, 1) both;
-      animation-timeline: view();
-      animation-range: entry 5% cover 45%;
-    }
+    /* Plate pages, below 64rem: the margin plates settle, and the swirl crops inside them pan and swell (no hue shift). The header plate is
+       the likely LCP element and sits in the first viewport, so it never moves; neither does the /privacy left plate beside the page head.
+       From 64rem the margin plates are sticky and travel with the reader instead: a view() timeline on a stuck element would finish its
+       range early and park the swirl at its end pose for the rest of the read, so they carry no animation there. */
+    @media (width < 64rem) {
+      .plate-page :is(.margin-left, .margin-right):not(.is-split .margin-left) {
+        animation: settle cubic-bezier(0, 0, 0.58, 1) both;
+        animation-timeline: view();
+        animation-range: entry 5% cover 45%;
+      }
 
-    .plate-page :is(.margin-left, .margin-right).is-swirl picture.field img {
-      animation: swirl-pan-flat linear both, swirl-swell linear both;
-      animation-timeline: view(), view();
+      .plate-page :is(.margin-left, .margin-right):not(.is-split .margin-left).is-swirl picture.field img {
+        animation: swirl-pan-flat linear both, swirl-swell linear both;
+        animation-timeline: view(), view();
+      }
     }
   }
 }
