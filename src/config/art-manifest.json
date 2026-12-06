@@ -76,14 +76,6 @@
     "width": 330,
     "height": 330
   },
-  "ev-close": {
-    "widths": [
-      800,
-      1320
-    ],
-    "width": 1320,
-    "height": 610
-  },
   "ev-spare": {
     "widths": [
       800,
@@ -129,5 +121,50 @@
     ],
     "width": 420,
     "height": 420
+  },
+  "sw-ink": {
+    "widths": [
+      480,
+      776
+    ],
+    "width": 776,
+    "height": 372
+  },
+  "sw-iris-top": {
+    "widths": [
+      480
+    ],
+    "width": 480,
+    "height": 300
+  },
+  "sw-dusk": {
+    "widths": [
+      480,
+      640
+    ],
+    "width": 640,
+    "height": 330
+  },
+  "sw-reverb": {
+    "widths": [
+      480,
+      640
+    ],
+    "width": 640,
+    "height": 330
+  },
+  "sw-pearl": {
+    "widths": [
+      1600
+    ],
+    "width": 1600,
+    "height": 333
+  },
+  "sw-ember": {
+    "widths": [
+      1600
+    ],
+    "width": 1600,
+    "height": 333
   }
 }

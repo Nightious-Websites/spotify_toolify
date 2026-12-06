@@ -46,7 +46,7 @@ def _e(prefix, box, folder='other', kind='single', size=(1920, 1080), widths=(80
 GRILLZ = '2026_Wrapped_Static_Logo_Grillz_Tease_Global_Clean_16x9_'
 
 
-# name -> entry. The 01.2 Dark editorial set (12 crops, 12 source files, 9 families) plus five Wave B spares.
+# name -> entry. The 01.2 Dark editorial set plus five Wave B spares and the q4k swirl crops (ev-close retired, D-14 opened).
 CROPS = {
     'ev-cover': _e(GRILLZ, (560, 430, 1580, 1705), folder='miscimages', size=(3840, 2160), widths=(600, 1020),
                    exclude=(), avoid=((1580, 780, 2260, 1440),)),  # avoid = the logo disc and its bezel
@@ -66,7 +66,6 @@ CROPS = {
     'ev-tile-d': _e('26W_Genre_04_LatinTrap_', (300, 160, 780, 400), folder='listener_experience', size=(913, 1974),
                     widths=(480,), exclude=((0, 158), (400, 1974))),  # track pill above, genre list below
     'ev-tile-e': _e('4.Echo-P_', (1300, 0, 1630, 330), widths=(330,)),
-    'ev-close': _e('2.Beat-P_', ((300, 0, 1620, 330), (300, 680, 1620, 1080)), kind='stack', widths=(800, 1320)),
     'ev-spare': _e('2026_Wrapped_Static_Logo_Melon_Tease_Global_Clean_16x9_', (100, 0, 1700, 470), folder='miscimages',
                    size=(3840, 2160), widths=(800, 1600), exclude=(), avoid=((0, 470, 2400, 1100), (1100, 600, 3000, 2160))),  # arm, hand, melon
     # sketch 002 critiques (research/05, ev2 section): real-subject photos replace five look-alike gradients.
@@ -85,14 +84,23 @@ CROPS = {
     'ev2-tile-e': _e('2026_Wrapped_Static_Logo_Melon_Tease_Global_Clean_4x5_', (0, 790, 420, 1210), folder='miscimages',
                      size=(2160, 2700), widths=(420,), exclude=(),
                      avoid=((430, 700, 1500, 1200), (600, 870, 1560, 1800))),  # hand and forearm, melon mark
+    # D-14 opened (quick 261205-q4k): iridescent swirl crops from the Wrapped campaign art, alongside the photo crops.
+    'sw-ink': _e('26W_MinsListened_01', (0, 1300, 776, 1672), folder='listener_experience', size=(777, 1680),
+                 widths=(480, 776), exclude=((0, 150), (480, 1300))),  # status icons, then the Nice / number / label text
+    'sw-iris-top': _e('26W_Audiobooks_01', (0, 170, 912, 740), folder='listener_experience', size=(913, 1974),
+                      widths=(480,), exclude=((0, 170), (740, 1974))),  # icons above, text rows below; card use only
+    'sw-dusk': _e('Blue_2026Wrapped_', (480, 0, 1120, 330), widths=(480, 640)),  # TOP rows only: clear of the lockup band
+    'sw-reverb': _e('1.Reverb-P_', (0, 0, 640, 330), widths=(480, 640)),  # TOP rows only: clear of the lockup band
+    'sw-pearl': _e('3.Bass-P_', BOTTOM, widths=(1600,)),  # full-bleed band, 1920 source; BOTTOM clears the lockup band
+    'sw-ember': _e('Pink_2026Wrapped_', BOTTOM, widths=(1600,)),  # full-bleed band, 1920 source
 }
 
 # Per-file budgets in bytes (plan: LCP <= 200 KB at 1600w, everything else <= 120 KB).
 # PRODUCT.md bans the platform's green: the -R source variants carry it, so only -G / -P sources are used.
 LCP = 'ev-cover'
 HOME = ('ev-cover', 'ev2-tile-b', 'ev2-tile-a', 'ev-step1', 'ev-step2', 'ev2-step3', 'ev2-tile-e', 'ev-tile-c', 'ev2-tile-d',
-        'ev-exhibit', 'ev-close')
-BUDGET_HOME = 350_000  # sum of the largest-width AVIFs of the 11 home crops (UI-SPEC gates Wave A)
+        'ev-exhibit', 'sw-pearl', 'sw-ember')
+BUDGET_HOME = 350_000  # sum of the largest-width AVIFs of the home crops (UI-SPEC gates Wave A)
 BUDGET_LCP = 200_000
 BUDGET = 120_000
 GREEN_MAX = 0.015

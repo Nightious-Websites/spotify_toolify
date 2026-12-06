@@ -26,7 +26,7 @@ const stepPlates = [
     </symbol>
   </svg>
 
-  <section class="ch ch-hero" aria-labelledby="hero-h1">
+  <section class="ch ch-hero" aria-labelledby="hero-h1" data-art-palette="aurora">
     <div class="wrap">
       <h1 class="masthead" id="hero-h1">{hero.h1}</h1>
       <p class="deck">{hero.sub}</p>
@@ -191,6 +191,8 @@ const stepPlates = [
   </section>
 
   <section id="exhibit" class="ch ch-exhibit" aria-labelledby="exhibit-heading">
+    <!-- A feathered swirl field centred behind the plate and the glass receipt (a sibling painted first, never an ancestor of the glass). -->
+    <Field name="sw-pearl" family="wave-pearl" palette="pearl" class="band band-mid" sizes="100vw" />
     <div class="wrap">
       <div class="opener">
         <h2 id="exhibit-heading">{example.heading}</h2>
@@ -240,6 +242,8 @@ const stepPlates = [
   </section>
 
   <section id="updates" class="ch ch-next" aria-labelledby="updates-heading">
+    <!-- A swirl band anchored to the section foot, behind the lower part of the signup glass. -->
+    <Field name="sw-ember" family="wave-ember" palette="ember" class="band band-foot" sizes="100vw" />
     <div class="wrap">
       <div class="opener">
         <h2 id="updates-heading">{updates.heading}</h2>
@@ -247,10 +251,6 @@ const stepPlates = [
       <p class="deck">{updates.sub}</p>
 
       <div class="close-unit">
-        <div class="plate plate-b spill-close">
-          <Field name="ev-close" family="plate-beat" load="lazy" sizes="(min-width: 60rem) 64rem, 88vw" />
-        </div>
-
         <div id="signup-panel" class="signup-panel glass-2 spill-close">
           <SignupForm />
         </div>
@@ -277,8 +277,42 @@ const stepPlates = [
     }
 
     .ch-hero {
+      /* Hero field colours, sampled from the sw-ink and sw-iris-top swirls (teal, periwinkle, coral). Never hue 125-160. */
+      --hf-teal: rgb(76 196 204 / 0.5);
+      --hf-iris: rgb(138 138 240 / 0.52);
+      --hf-coral: rgb(244 148 140 / 0.3);
+      position: relative;
       padding-top: clamp(2rem, 6vw, 4rem);
       text-align: center;
+    }
+
+    /* The hero field (D-02 amended): pure CSS, so it is never an LCP candidate. Colour rises under the plate strip, like the
+       top swirl of a story card, and fades back to the void above and below. It sits behind .wrap by DOM order. */
+    .ch-hero::before,
+    .ch-hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      mask-image: linear-gradient(to bottom, transparent 26%, #000 60%, #000 76%, transparent);
+    }
+
+    .ch-hero::before {
+      background:
+        radial-gradient(ellipse 52% 34% at 22% 76%, var(--hf-teal), transparent 72%),
+        radial-gradient(ellipse 50% 36% at 70% 72%, var(--hf-iris), transparent 72%),
+        radial-gradient(ellipse 36% 24% at 48% 90%, var(--hf-coral), transparent 70%);
+    }
+
+    /* Grain over the field (the same noise as Field's), so the soft gradients dither instead of banding. */
+    .ch-hero::after {
+      opacity: 0.35;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .ch-hero .wrap {
+      position: relative;
     }
 
     .deck {
@@ -752,14 +786,54 @@ const stepPlates = [
       margin-block-start: clamp(3rem, 6vw, 4rem);
     }
 
+    /* The Exhibit case panel is gone (quick 261205-q4k): the plate and the glass receipt sit straight on the swirl band, which
+       resolves N2 (nested boxes) and the warm panel cast. .exhibit-case stays as a class hook only. */
+    .ch-exhibit,
+    .ch-next {
+      position: relative;
+    }
+
+    .ch-exhibit .wrap,
+    .ch-next .wrap {
+      position: relative;
+    }
+
+    /* Swirl bands (D-02 amended): full-bleed rasters behind the content, feathered by a mask so no rectangle shows against the
+       void. Siblings of the glass painted earlier in DOM order, never its ancestor. Capped at 28rem (the 1600w source is 333px
+       tall at 1600). The picture.field selector out-specifies Field's scoped .field rule. */
+    .ch-exhibit > :global(picture.field.band),
+    .ch-next > :global(picture.field.band) {
+      position: absolute;
+      inset-inline: 0;
+      pointer-events: none;
+    }
+
+    /* Exhibit: a centred field, feathered at both ends and both sides, behind the plate and receipt (not a bottom stripe). */
+    .ch-exhibit > :global(picture.field.band) {
+      /* Phones: the plate and receipt stack, so the field pools under the receipt's foot, where the glass leaves its sides and base clear. */
+      inset-block-end: -5rem;
+      block-size: 28rem;
+      --art-pos: 50% 40%;
+      mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
+    }
+
     @media (min-width: 52rem) {
-      .exhibit-case {
-        padding: clamp(1.5rem, 3vw, 2.5rem);
-        background: linear-gradient(201deg, color-mix(in oklab, var(--spill) 14%, var(--surface-3)), var(--surface-2) 70%);
-        border: 1px solid var(--hairline-strong);
-        border-radius: var(--radius-sheet);
-        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
+      .ch-exhibit > :global(picture.field.band) {
+        inset-block: 36% auto;
+        block-size: clamp(16rem, 28vw, 24rem);
+        mask-image:
+          linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent),
+          linear-gradient(to right, transparent, #000 22%, #000 78%, transparent);
+        mask-composite: intersect;
       }
+    }
+
+    /* Signup: anchored to the section foot and full width, so it reads as light pooling under the form. */
+    .ch-next > :global(picture.field.band) {
+      inset-block-end: 0;
+      block-size: 28rem;
+      --art-pos: 40% 60%;
+      mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent);
     }
 
     /* Plate and receipt are siblings in one grid area, so the glass backdrop is the plate; neither contains the other. */
@@ -914,7 +988,8 @@ const stepPlates = [
 
     /* ---- Signup: the closing plate with the glass-2 form panel laid over its lower edge (UI-SPEC chapter 5). ---- */
     .ch-next {
-      padding-block-end: clamp(5rem, 9vw, 8rem);
+      /* The ember band fills this padding, so the section foot is lit rather than empty void above the footer. */
+      padding-block-end: clamp(8rem, 12vw, 10rem);
       text-align: center;
     }
 
@@ -928,8 +1003,9 @@ const stepPlates = [
       max-inline-size: 5.7em; /* 16ch of League Gothic; em so the font swap cannot re-wrap (D-05) */
     }
 
+    /* The glass tints toward the ember band behind it. */
     .spill-close {
-      --spill: #8d9bc5;
+      --spill: #d98a78;
     }
 
     .close-unit {
@@ -940,37 +1016,12 @@ const stepPlates = [
       text-align: start;
     }
 
-    .close-unit .plate {
-      grid-area: 1 / 1;
-    }
-
-    /* Phones: a 14rem band cropped toward the left third of the plate. */
-    .close-unit :global(picture.field) {
-      --art-pos: 35% 50%;
-      block-size: 14rem;
-    }
-
-    /* The panel is a sibling of the plate, never inside it, so the blur has a backdrop to work on. */
+    /* The panel sits in normal flow over the ember band, a sibling painted after it, so the blur has a backdrop to work on. */
     .signup-panel {
-      grid-area: 2 / 1;
       justify-self: center;
       position: relative;
       z-index: 2;
-      inline-size: min(100% - 24px, 36rem);
-      margin-block-start: -4rem;
-    }
-
-    @media (min-width: 60rem) {
-      .close-unit :global(picture.field) {
-        aspect-ratio: 1320 / 610;
-        block-size: auto;
-      }
-
-      .signup-panel {
-        inline-size: min(100%, 36rem);
-        /* -12rem: the declared overlap, 192px of the plate under the panel. */
-        margin-block-start: -12rem;
-      }
+      inline-size: min(100%, 36rem);
     }
 
     /* ---- Motion: the one authored moment. The four receipt rows print in once as the receipt enters the viewport.
@@ -1026,6 +1077,12 @@ const stepPlates = [
         box-shadow: none;
         outline: 2px solid Highlight;
         outline-offset: 2px;
+      }
+
+      /* The hero field is decorative colour; system colours replace it. */
+      .ch-hero::before,
+      .ch-hero::after {
+        display: none;
       }
 
       /* These out-specify the global .plate hide, so hide them here too (the receipt then needs no offset). */

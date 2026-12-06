@@ -6,6 +6,8 @@ interface Props {
   name: keyof typeof manifest;
   /** Art family (data-art-family): the anti-stripe gate counts distinct families per page. */
   family: string;
+  /** data-art-palette: the coarse colourway, read by the anti-stripe gate for full-bleed neighbours. */
+  palette?: string;
   /** false on framed photo plates: the plate carries its own rim, so the crop skips the grain overlay. */
   grain?: boolean;
   class?: string;
@@ -13,12 +15,12 @@ interface Props {
   /** high: the LCP image (eager + fetchpriority high). eager: above the fold, normal priority. */
   load?: 'high' | 'eager' | 'lazy';
 }
-const { name, family, grain = true, class: cls, sizes = '100vw', load = 'lazy' } = Astro.props;
+const { name, family, palette, grain = true, class: cls, sizes = '100vw', load = 'lazy' } = Astro.props;
 const m = manifest[name];
 const set = (ext: string) => m.widths.map((w) => `/art/${name}-${w}.${ext} ${w}w`).join(', ');
 ---
 
-<picture class:list={['field', { 'no-grain': !grain }, cls]} data-art-family={family}>
+<picture class:list={['field', { 'no-grain': !grain }, cls]} data-art-family={family} data-art-palette={palette}>
   <source type="image/avif" srcset={set('avif')} sizes={sizes} />
   <img
     src={`/art/${name}-${Math.max(...m.widths)}.webp`}
