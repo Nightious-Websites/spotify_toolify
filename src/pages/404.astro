@@ -1,23 +1,83 @@
 ---
 import Base from '../layouts/Base.astro';
+import Field from '../components/Field.astro';
 import { brand, copy, routes } from '../config/site';
 
 const { notFound } = copy;
+
+// Three plates in one row (3:4, 1:1, 3:4). The centre one is the swirl, so the gradient plate sits between two photos.
+const strip = [
+  { name: 'ev3-404-a', family: 'fruit', spill: 'spill-fruit', tier: 'c', ratio: 'ar-3x4' },
+  { name: 'ev3-404-b', family: 'blob', spill: 'spill-blob', tier: 'a', ratio: 'ar-1x1', swirl: true },
+  { name: 'ev3-404-c', family: 'gems', spill: 'spill-gems', tier: 'b', ratio: 'ar-3x4' },
+] as const;
 ---
 
 <Base title={`${notFound.h1} | ${brand.name}`} description={brand.description} path="/404" noindex>
-  <section class="container section">
-    <div class="not-found stack">
-      <h1>{notFound.h1}</h1>
-      <p>{notFound.body}</p>
-      <p><a class="btn btn-primary" href={routes.home}>{notFound.cta}</a></p>
+  <section class="ch-hero section">
+    <div class="wrap plate-page is-404">
+      <header class="page-head is-centred">
+        <h1>{notFound.h1}</h1>
+      </header>
+      <div class="strip-404">
+        {
+          strip.map((p) => (
+            <figure class:list={['plate', `plate-${p.tier}`, p.spill, { 'is-swirl': 'swirl' in p }]}>
+              <Field
+                name={p.name}
+                family={p.family}
+                grain={false}
+                class={p.ratio}
+                load="eager"
+                sizes="(min-width: 64rem) 10rem, 28vw"
+              />
+            </figure>
+          ))
+        }
+      </div>
+      <div class="panel glass-3 spill-blob stack">
+        <p>{notFound.body}</p>
+        <p><a class="btn btn-primary" href={routes.home}>{notFound.cta}</a></p>
+      </div>
     </div>
   </section>
 </Base>
 
 <style>
-  .not-found {
-    max-inline-size: var(--measure);
+  /* One class per crop (sampled from the crop, hue outside 125-160). */
+  .spill-fruit {
+    --spill: #db8b36;
+  }
+
+  .spill-blob {
+    --spill: #eac774;
+  }
+
+  .spill-gems {
+    --spill: #6f82a9;
+  }
+
+  /* One column at every width: the strip and the panel are centred, the head sits above. */
+  .plate-page.is-404 {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'head' 'strip' 'panel';
     gap: var(--space-lg);
+  }
+
+  .strip-404 {
+    grid-area: strip;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: end;
+    gap: 12px;
+    inline-size: min(100%, 30rem);
+    justify-self: center;
+  }
+
+  .panel {
+    justify-self: center;
+    inline-size: 100%;
+    max-inline-size: var(--panel);
+    text-align: center;
   }
 </style>
