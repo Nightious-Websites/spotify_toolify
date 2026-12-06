@@ -4,14 +4,14 @@ milestone: v1.0
 current_phase: 02
 current_phase_name: Free Audio Twin Finder
 status: executing
-stopped_at: Completed 02-01-PLAN.md
-last_updated: "2026-12-06T22:08:49.960Z"
-state_head: 528ca7752a0710210523a7b27b8fd53b3682db6b
+stopped_at: Completed 02-02-PLAN.md
+last_updated: "2026-12-06T22:15:50.091Z"
+state_head: 97de75b3e1711bb4ea6614434eec09719528c101
 progress:
   total_phases: 6
   completed_phases: 1
   total_plans: 50
-  completed_plans: 32
+  completed_plans: 33
 milestone_name: Toolify launch
 ---
 
@@ -27,7 +27,7 @@ See `.planning/PROJECT.md` for product decisions, `.planning/REQUIREMENTS.md` fo
 ## Current Position
 
 Phase: 02 (Free Audio Twin Finder) â€” EXECUTING
-Plan: 5 of 22
+Plan: 6 of 22
 Status: Ready to execute
 
 ## Next Action
@@ -136,8 +136,8 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 
 ## Session
 
-**Last session:** 2026-12-06T22:08:49.807Z
-**Stopped at:** Completed 02-01-PLAN.md
+**Last session:** 2026-12-06T22:15:49.942Z
+**Stopped at:** Completed 02-02-PLAN.md
 **Resume file:** None
 
 ## Accumulated Context
@@ -184,6 +184,7 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 | Phase 02 P17 | 12 min | 3 tasks | 7 files |
 | Phase 02 P05 | 40 min | 3 tasks | 11 files |
 | Phase 02 P01 | 8 min | 2 tasks | 14 files |
+| Phase 02 P02 | 9 min | 2 tasks | 8 files |
 
 ## Decisions
 
@@ -243,3 +244,5 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 - [Phase 02]: 02-05: GeoNames cities15000 seeded as 34,267 rows into ignored .wrangler/seed/cities.sql; zip sha256 a5ba7224...3cea recorded in SUMMARY
 - [Phase 02]: 02-01: Better Auth spike P1-P8 all passed on workerd and D1; D-01 fallback not taken
 - [Phase 02]: 02-01: sign-out accepts only an empty or {} JSON body or a form post; allowlist is three routes
+- [Phase 02]: 02-02: mail provider stays an owner choice; MAIL_PRIMARY and MAIL_FALLBACK remain stub, qbox and cf adapters tested against mocks only
+- [Phase 02]: 02-02: OTP burst keys and hour counters are HMAC digests; global send ceiling counted before Turnstile (plan order), move after if bots drain it

@@ -158,7 +158,7 @@ Plans:
 
 **Requirements:** BRAND-01 (finder surfaces), FIND-01–06, SAFE-01–02, ABUSE-01, DATA-01, OPS-01, LEGAL-01 (finder), QUAL-01, QUAL-02. **UI hint:** yes.
 
-**Plans:** 4/22 plans executed in 10 waves (slice 1A; FIND-04 is 1B)
+**Plans:** 5/22 plans executed in 10 waves (slice 1A; FIND-04 is 1B)
 
 Plans:
 **Wave 1**
@@ -170,7 +170,7 @@ Plans:
 - [x] 02-01-PLAN.md — Tracer: emailed-code sign-in on Better Auth to /finder/settings; spike checks P1-P8, sign-in fixture, signed-in header parity (wave 2)
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 02-02-PLAN.md — Mail transports (Qboxmail HTTP, Cloudflare Email, stub) with failover; OTP limits and global ceiling; cost model (wave 3)
+- [x] 02-02-PLAN.md — Mail transports (Qboxmail HTTP, Cloudflare Email, stub) with failover; OTP limits and global ceiling; cost model (wave 3)
 - [ ] 02-03-PLAN.md — Finder shell and nav, sign-in UI, rendered harness runner (wave 3)
 - [ ] 02-04-PLAN.md — Finder schema, post create/edit/delete/renew API with write limits (wave 3)
 - [ ] 02-06-PLAN.md — Finder privacy and terms drafts, DPIA draft, DATA-01 30-day backups, freeze re-pins (wave 3)
