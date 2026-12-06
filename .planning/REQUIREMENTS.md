@@ -24,7 +24,7 @@ Status: revised 2026-12-03 after the plan review (`.planning/research/2026-12-03
   - New posts are delayed before they appear.
   - Gated routes are `noindex`, with per-IP WAF limits and no bulk export.
   - Partner APIs expose no list endpoint and are capped per key.
-- [ ] DATA-01 (new): Each post expires 60 days after creation and is hard-deleted 30 days later. Posts carry `season` and `clue_schema_version`, and matching never crosses seasons. A deleted account leaves only the locked 30-day abuse tombstone, and backups age out within 7 days.
+- [ ] DATA-01 (new): Each post expires 60 days after creation and is hard-deleted 30 days later. Posts carry `season` and `clue_schema_version`, and matching never crosses seasons. A deleted account leaves only the locked 30-day abuse tombstone, and backups age out within 30 days (D1 Time Travel on Workers Paid; D-07).
 - [ ] OPS-01 (new): Email and cost capacity:
   - OTP sign-in with long sessions.
   - The Supabase auth email limit is raised above the expected peak hour, with an overflow provider ready.
