@@ -158,7 +158,7 @@ Plans:
 
 **Requirements:** BRAND-01 (finder surfaces), FIND-01–06, SAFE-01–02, ABUSE-01, DATA-01, OPS-01, LEGAL-01 (finder), QUAL-01, QUAL-02. **UI hint:** yes.
 
-**Plans:** 12/22 plans executed in 10 waves (slice 1A; FIND-04 is 1B)
+**Plans:** 13/22 plans executed in 10 waves (slice 1A; FIND-04 is 1B)
 
 Plans:
 **Wave 1**
@@ -182,7 +182,7 @@ Plans:
 **Wave 5** *(blocked on Wave 4 completion)*
 - [x] 02-07-PLAN.md — Directional scoring, disclosure, signed cursor, quotas, preview data (wave 5)
 - [x] 02-08-PLAN.md — Requests, accept/decline with contact snapshots, outbox and drain, inbox data (wave 5)
-- [ ] 02-21-PLAN.md — Editor draft (no contacts), long text, 320px and forced-colours hardening (wave 5)
+- [x] 02-21-PLAN.md — Editor draft (no contacts), long text, 320px and forced-colours hardening (wave 5)
 
 **Wave 6** *(blocked on Wave 5 completion)*
 - [ ] 02-10-PLAN.md — /finder evidence feed with filters, paging and quota states (wave 6)

@@ -4,14 +4,14 @@ milestone: v1.0
 current_phase: 02
 current_phase_name: Free Audio Twin Finder
 status: executing
-stopped_at: Completed 02-08-PLAN.md
-last_updated: "2026-12-06T23:21:33.381Z"
-state_head: 983767fba7caa0bb62bbc763d7a31c0123b32d0d
+stopped_at: Completed 02-21-PLAN.md
+last_updated: "2026-12-06T23:32:38.251Z"
+state_head: c57f1fddb712c885a0f4aefab0647607330710c2
 progress:
   total_phases: 6
   completed_phases: 1
   total_plans: 50
-  completed_plans: 40
+  completed_plans: 41
 milestone_name: Toolify launch
 ---
 
@@ -27,7 +27,7 @@ See `.planning/PROJECT.md` for product decisions, `.planning/REQUIREMENTS.md` fo
 ## Current Position
 
 Phase: 02 (Free Audio Twin Finder) â€” EXECUTING
-Plan: 13 of 22
+Plan: 14 of 22
 Status: Ready to execute
 
 ## Next Action
@@ -136,8 +136,8 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 
 ## Session
 
-**Last session:** 2026-12-06T23:21:33.210Z
-**Stopped at:** Completed 02-08-PLAN.md
+**Last session:** 2026-12-06T23:32:38.094Z
+**Stopped at:** Completed 02-21-PLAN.md
 **Resume file:** None
 
 ## Accumulated Context
@@ -192,6 +192,7 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 | Phase 02 P09 | 8 min | 2 tasks | 13 files |
 | Phase 02 P07 | 25 min | 2 tasks | 11 files |
 | Phase 02 P08 | 15 min | 2 tasks | 6 files |
+| Phase 02 P21 | 25 min | 2 tasks | 4 files |
 
 ## Decisions
 
@@ -264,3 +265,5 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 - [Phase 02]: Artists agree-value shows only shared names; reverse counts are { agrees, comparable, differs, missing }
 - [Phase 02]: 02-08: accept also requires the recipient to hold an unexpired, unhidden post with contacts and a non-banned sender (inside the conditional UPDATE), so an exchange is never one-way
 - [Phase 02]: 02-08: every request refusal about the target is request_unavailable (404); inbox and pendingCount drop banned and blocked people; declined rows are state only
+- [Phase 02]: 02-21: draft restore is event-free (no dispatched change); Clear draft empties allowlisted fields and key
+- [Phase 02]: 02-21: forced-colours axe pass disables color-contrast only (axe 4.14 false positives); normal pass still checks contrast
