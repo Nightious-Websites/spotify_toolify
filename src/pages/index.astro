@@ -295,7 +295,7 @@ const stepPlates = [
     }
 
     /* The hero field (D-02 amended): pure CSS, so it is never an LCP candidate. Colour rises under the plate strip, like the
-       top swirl of a story card, and fades back to the void above and below. It sits behind .wrap by DOM order. */
+       top swirl of a story card, and fades back to the void above and below. It sits behind .wrap, which is lifted with z-index. */
     .ch-hero::before,
     .ch-hero::after {
       content: '';
@@ -321,6 +321,7 @@ const stepPlates = [
 
     .ch-hero .wrap {
       position: relative;
+      z-index: 1; /* above the field and its grain (::after paints after .wrap in tree order otherwise) */
     }
 
     .deck {
@@ -1179,6 +1180,11 @@ const stepPlates = [
         box-shadow: none;
         outline: 2px solid Highlight;
         outline-offset: 2px;
+      }
+
+      /* Art-only opener cards lose their picture here (Field hides it), so drop the empty frame too. */
+      .opener-art {
+        display: none;
       }
 
       /* The hero field is decorative colour; system colours replace it. */
