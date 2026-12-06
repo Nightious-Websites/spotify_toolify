@@ -127,6 +127,7 @@ ROUTE_ART = {
     '/privacy': ('ev3-privacy', 'ev-step3', 'ev-tile-e'),
     '/terms': ('ev3-terms-a', 'ev-tile-a', 'ev3-terms-b'),
     '/404': ('ev3-404-a', 'ev3-404-b', 'ev3-404-c'),
+    '/finder/sign-in': ('ev-exhibit', 'ev2-tile-a', 'sw-echo'),  # 02-03: all three are existing CROPS entries
 }
 GREEN_MAX = 0.015
 DARK_L = 40  # luma below this counts as dark

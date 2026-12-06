@@ -110,9 +110,53 @@ async function signIn(t, email, keyboard) {
   return page;
 }
 
+const decode = (s) => s.replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/&quot;/g, '"');
+
+// Raw-body structure of the signed-out page (D-12, D-13): read from the response, not the live DOM, so nothing a script adds can hide a defect.
+async function structure(t) {
+  const res = await fetch(`${t.base}/finder/sign-in`);
+  const html = await res.text();
+  t.check(res.status === 200, `signed-out /finder/sign-in answers 200, got ${res.status}`);
+  t.check((html.match(/<h1[\s>]/g) ?? []).length === 1, 'exactly one h1');
+  const footer = /<footer\b[\s\S]*?<\/footer>/.exec(html)?.[0] ?? '';
+  t.check(footer.includes('Not affiliated with or endorsed by'), 'the footer carries the non-affiliation line');
+  t.check(/<meta name="robots" content="noindex"/.test(html), 'noindex meta is present');
+  t.check((html.match(/api\.js\?render=explicit/g) ?? []).length === 1, 'exactly one Turnstile api.js script');
+  t.check(/<form\b[^>]*data-finder-form="sign-in"/.test(html), 'form[data-finder-form="sign-in"] is present');
+  t.check(!/\sdata-form[\s=>]/.test(html), 'no data-form attribute (the waitlist hook)');
+  t.check(!/\sstyle=/i.test(html), 'no inline style attribute');
+  const inline = [...html.matchAll(/<script\b([^>]*)>/gi)].filter(([, a]) => !/\bsrc=/.test(a) && !/type="application\/json"/.test(a));
+  t.check(inline.length === 0, `no inline script besides application/json data blocks (found ${inline.length})`);
+  t.check(!/<form\b[^>]*\sdata-form[\s=>]/.test(html) && !html.includes('scripts/form'), 'the waitlist form script is not on the page');
+  // The status text is fixed copy chosen by key; a hostile value is never echoed.
+  const status = async (q) => decode(/data-finder-status[^>]*>([^<]*)</.exec(await (await fetch(`${t.base}/finder/sign-in${q}`)).text())?.[1] ?? '');
+  t.check((await status('?status=signedOut')) === "You're signed out.", 'status=signedOut shows the signed-out text');
+  t.check((await status('?reason=ended')) === 'You were signed out. Sign in again to carry on.', 'reason=ended shows the session-ended text');
+  t.check((await status('?status=%3Cb%3Ex%3C%2Fb%3E')) === '', 'an unknown status value shows nothing');
+}
+
+// A signed-in request never sees the form: 302 to safeNext(next), and never to another origin.
+async function redirects(t, cookie) {
+  const where = async (q) => {
+    const res = await fetch(`${t.base}/finder/sign-in${q}`, { redirect: 'manual', headers: { cookie } });
+    const loc = new URL(res.headers.get('location') ?? 'x:', t.base);
+    return { status: res.status, origin: loc.origin, to: loc.pathname + loc.search };
+  };
+  const dflt = await where('');
+  t.check(dflt.status === 302 && dflt.origin === t.base, 'signed in: /finder/sign-in is a same-origin 302');
+  t.check(dflt.to === '/finder' || dflt.to === '/finder/post', `default destination is /finder or /finder/post, got ${dflt.to}`);
+  t.check((await where('?next=%2Ffinder%2Frequests')).to === '/finder/requests', 'next=/finder/requests is honoured');
+  for (const bad of ['%2F%2Fevil.example', 'https%3A%2F%2Fevil.example', '%2F%5Cevil.example', 'javascript%3Aalert(1)']) {
+    const r = await where(`?next=${bad}`);
+    t.check(r.status === 302 && r.origin === t.base && r.to === dflt.to, `next=${decodeURIComponent(bad)} lands on the default, got ${r.origin}${r.to}`);
+  }
+}
+
 module.exports = async (t) => {
+  await structure(t);
   const mouse = await signIn(t, 'signin-mouse@example.com', false);
   await mouse.context().close();
   const keys = await signIn(t, 'signin-keys@example.com', true);
   await keys.context().close();
+  await redirects(t, await t.signIn('signin-redirect@example.com'));
 };

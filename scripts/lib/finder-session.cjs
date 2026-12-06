@@ -6,10 +6,10 @@ const fs = require('node:fs');
 const TURNSTILE_TEST_TOKEN = 'XXXX.DUMMY.TOKEN.XXXX';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function post(base, path, body) {
+async function post(base, path, body, ip) {
   const res = await fetch(base + path, {
     method: 'POST',
-    headers: { 'content-type': 'application/json', origin: base },
+    headers: { 'content-type': 'application/json', origin: base, ...(ip ? { 'cf-connecting-ip': ip } : {}) },
     body: JSON.stringify(body),
   });
   return res;
@@ -34,13 +34,14 @@ function codeFromLog(logPath, email) {
   return null;
 }
 
-async function signIn({ base, logPath, email }) {
+// `ip` (optional) is sent as cf-connecting-ip so a harness that signs in several times does not share one per-IP burst bucket.
+async function signIn({ base, logPath, email, ip }) {
   const sent = await post(base, '/api/auth/email-otp/send-verification-otp', {
     email,
     type: 'sign-in',
     ageConfirmed: true,
     'cf-turnstile-response': TURNSTILE_TEST_TOKEN,
-  });
+  }, ip);
   if (sent.status !== 200) throw new Error(`send answered ${sent.status}`);
   let otp = null;
   for (let i = 0; i < 60 && !otp; i++) {
@@ -48,7 +49,7 @@ async function signIn({ base, logPath, email }) {
     if (!otp) await sleep(250);
   }
   if (!otp) throw new Error('no MAIL_STUB line within 15 s');
-  const res = await post(base, '/api/auth/sign-in/email-otp', { email, otp, ageConfirmed: true });
+  const res = await post(base, '/api/auth/sign-in/email-otp', { email, otp, ageConfirmed: true }, ip);
   if (res.status !== 200) throw new Error(`verify answered ${res.status}`);
   const token = res.headers.getSetCookie().find((c) => /session_token=/.test(c.split(';')[0]));
   if (!token) throw new Error('no session cookie in the verify answer');
