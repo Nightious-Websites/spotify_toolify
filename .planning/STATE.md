@@ -4,14 +4,14 @@ milestone: v1.0
 current_phase: "01.2"
 current_phase_name: "Site revamp: owner-chosen direction"
 status: executing
-stopped_at: Completed 01.2-12-PLAN.md
-last_updated: "2026-12-06T05:30:04.520Z"
-state_head: ec7f65acf7bb4c8a5ca7ed9eb71c945dff57a47f
+stopped_at: Completed 01.2-13-PLAN.md
+last_updated: "2026-12-06T05:58:10.024Z"
+state_head: 8bf73d2b4ae59f3feaffc81ffa5fd794785cd81c
 progress:
   total_phases: 6
   completed_phases: 1
   total_plans: 28
-  completed_plans: 25
+  completed_plans: 26
 milestone_name: Toolify launch
 ---
 
@@ -27,7 +27,7 @@ See `.planning/PROJECT.md` for product decisions, `.planning/REQUIREMENTS.md` fo
 ## Current Position
 
 Phase: 01.2 (Site revamp: owner-chosen direction) â€” EXECUTING
-Plan: 13 of 15
+Plan: 14 of 15
 Status: Plan 12 done (/remove and 404 on the plate page with glass-3 panels; full wave B suite green on /remove, /privacy, /terms, /no-such-page; home Wave A suite green). Next: Plan 13. Plan 11 done (`.plate-page` frame, `.panel-dense`, `.panel.glass-3` overlap, /privacy and /terms with three plates each, shared scroll motion keyframes in global.css, Field styles in global.css). Next: Plan 12, /remove on the plate page
 
 ## Next Action
@@ -128,8 +128,8 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 
 ## Session
 
-**Last session:** 2026-12-06T05:30:04.409Z
-**Stopped at:** Completed 01.2-12-PLAN.md
+**Last session:** 2026-12-06T05:58:09.901Z
+**Stopped at:** Completed 01.2-13-PLAN.md
 **Resume file:** None
 
 ## Accumulated Context
@@ -169,6 +169,7 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 | Phase 01.2 P10 | 55min | 3 tasks | 52 files |
 | Phase 01.2 P11 | 70min | 2 tasks | 6 files |
 | Phase 01.2 P12 | 40min | 2 tasks | 4 files |
+| Phase 01.2 P13 | ~25min | 2 tasks | 0 files |
 
 ## Decisions
 
@@ -214,3 +215,4 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 - [Phase 01.2]: Plan 10: ev3-remove large width 640 (720 WebP exceeded the 60 KB cap); per-route 150 KB budget enforced by ROUTE_ART in art-crops.py
 - [Phase 01.2]: Plan 11: legal pages use a 38.5rem centre track (65ch plus panel padding) with 1fr margin tracks, same as the 12-column grid at 1440; Field styles live in global.css so the shared component sheet is not split out (home CLS stays exactly 0)
 - [Phase 01.2]: Plan 12: a swirl header plate declares data-art-palette (Plate.palette) because the swell scales it past 90% of a narrow viewport; 404 centre plate is the swirl between two photos
+- [Phase 01.2]: 01.2-13: legal pages keep calm D-24 motion (margin plates settle, margin swirls pan; text, panels, glass, h1, header plates static); build.format 'file' deferred; privacy in-page nav owner-only
