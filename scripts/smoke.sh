@@ -21,7 +21,10 @@ start_server() {
   local port=$1; shift
   : > "$LOG"
   setsid npx wrangler dev --port "$port" \
-    --var "TURNSTILE_SECRET_KEY:$TEST_SECRET" --var "TURNSTILE_HOSTNAMES:example.com" "$@" \
+    --var "TURNSTILE_SECRET_KEY:$TEST_SECRET" --var "TURNSTILE_HOSTNAMES:example.com" \
+    --var "BETTER_AUTH_URL:http://127.0.0.1:$port" --var "BETTER_AUTH_SECRET:test-only-fake-secret-0123456789abcdefghij" \
+    --var "CURSOR_HMAC_KEY:test-only-fake-cursor-key" --var "TOMBSTONE_HMAC_KEY:test-only-fake-tombstone-key" \
+    --var "MAIL_PRIMARY:stub" --var "MAIL_FALLBACK:stub" "$@" \
     >"$LOG" 2>&1 &
   SERVER_PID=$!
   for _ in $(seq 1 60); do
@@ -56,6 +59,27 @@ post_json() {
   grep -qi '^x-content-type-options:[[:space:]]*nosniff' <<<"$HEADERS_OUT" || fail "POST $1 response lacks nosniff"
 }
 ALL_HEADERS=""
+
+# assert_headers_match "RESPONSE HEADERS" LABEL: every header named in public/_headers is present with the identical value
+# (parsed from the file, never re-typed).
+assert_headers_match() {
+  python3 -I - "$1" "$2" <<'PY' || exit 1
+import sys
+got = {}
+for line in sys.argv[1].splitlines():
+    if ":" in line:
+        k, v = line.split(":", 1)
+        got[k.strip().lower()] = v.strip()
+want = {}
+for line in open("public/_headers", encoding="utf-8"):
+    if line.startswith("  ") and ":" in line:
+        k, v = line.strip().split(":", 1)
+        want[k.strip().lower()] = v.strip()
+if len(want) != 5: sys.exit(f"FAIL: expected 5 headers in public/_headers, parsed {len(want)}")
+bad = [k for k, v in want.items() if got.get(k) != v]
+if bad: sys.exit(f"FAIL: {sys.argv[2]} headers differ from public/_headers: " + ", ".join(bad))
+PY
+}
 
 # ---- Section: setup (clean local state, schema, build) ----
 rm -rf .wrangler/state
@@ -217,26 +241,54 @@ done
 RAILS_HDR=$(curl -s -D - -o /dev/null -w 'status:%{http_code}\n' "$BASE/finder/settings" | tr -d '\r')
 grep -q '^status:302$' <<<"$RAILS_HDR" || fail "GET /finder/settings is not 302: $RAILS_HDR"
 grep -Eqi '^location: .*/finder/sign-in\?next=%2Ffinder%2Fsettings$' <<<"$RAILS_HDR" || fail "finder redirect location wrong: $RAILS_HDR"
-# Every header named in public/_headers must be on the SSR response with the identical value (parsed, never re-typed).
-python3 -I - "$RAILS_HDR" <<'PY' || exit 1
-import sys, re
-got = {}
-for line in sys.argv[1].splitlines():
-    if ":" in line:
-        k, v = line.split(":", 1)
-        got[k.strip().lower()] = v.strip()
-want = {}
-for line in open("public/_headers", encoding="utf-8"):
-    if line.startswith("  ") and ":" in line:
-        k, v = line.strip().split(":", 1)
-        want[k.strip().lower()] = v.strip()
-if len(want) != 5: sys.exit(f"FAIL: expected 5 headers in public/_headers, parsed {len(want)}")
-bad = [k for k, v in want.items() if got.get(k) != v]
-if bad: sys.exit("FAIL: SSR headers differ from public/_headers: " + ", ".join(bad))
-cc = got.get("cache-control", "")
-if "private" not in cc or "no-store" not in cc: sys.exit("FAIL: finder cache-control is " + cc)
-PY
+assert_headers_match "$RAILS_HDR" "finder redirect"
+grep -Eqi '^cache-control:.*private' <<<"$RAILS_HDR" && grep -Eqi '^cache-control:.*no-store' <<<"$RAILS_HDR" || fail "finder cache-control is not private, no-store: $RAILS_HDR"
 echo "FINDER RAILS OK"
+
+# ---- Section: finder tracer (plan 02-01) ----
+# A fresh server: the earlier sections left one with a rejecting hostname list and a used rate limit.
+stop_server
+PORT=$(free_port)
+start_server "$PORT"
+BASE="http://127.0.0.1:$PORT"
+SESSION=$(node scripts/lib/finder-session.cjs --base "$BASE" --log "$LOG" --email tracer@example.com) || fail "finder-session sign-in failed: $SESSION"
+COOKIE=${SESSION#cookie=}
+[ "$COOKIE" != "$SESSION" ] && [ -n "$COOKIE" ] || fail "finder-session printed no cookie: $SESSION"
+SETTINGS=$(curl -s -D /tmp/smoke-settings.$$ -w '\n%{http_code}' -H "cookie: $COOKIE" "$BASE/finder/settings")
+[ "${SETTINGS##*$'\n'}" = 200 ] || fail "signed-in GET /finder/settings status ${SETTINGS##*$'\n'}"
+grep -q 'tracer@example.com' <<<"$SETTINGS" || fail "settings page does not name the signed-in address"
+SETTINGS_HDR=$(tr -d '\r' </tmp/smoke-settings.$$); rm -f /tmp/smoke-settings.$$
+OUT=$(curl -s -D - -o /dev/null -w 'status:%{http_code}\n' "$BASE/finder/settings" | tr -d '\r')
+grep -q '^status:302$' <<<"$OUT" || fail "signed-out GET /finder/settings is not 302: $OUT"
+grep -Eqi '^location: .*/finder/sign-in\?next=%2Ffinder%2Fsettings$' <<<"$OUT" || fail "signed-out redirect location wrong: $OUT"
+echo "FINDER TRACER OK"
+
+# ---- Section: finder headers (plan 02-01) ----
+assert_headers_match "$SETTINGS_HDR" "signed-in /finder/settings"
+grep -Eqi '^cache-control:.*private' <<<"$SETTINGS_HDR" && grep -Eqi '^cache-control:.*no-store' <<<"$SETTINGS_HDR" || fail "signed-in settings cache-control is not private, no-store"
+grep -qi '^content-type: text/html; charset=utf-8$' <<<"$SETTINGS_HDR" || fail "signed-in settings content-type is not text/html; charset=utf-8"
+# An auth route that is not on the allowlist is a 404 with the same headers.
+UNLISTED=$(curl -s -D - -o /dev/null -w 'status:%{http_code}\n' -X POST -H 'content-type: application/json' -H "origin: $BASE" \
+  --data '{}' "$BASE/api/auth/email-otp/check-verification-otp" | tr -d '\r')
+grep -q '^status:404$' <<<"$UNLISTED" || fail "unlisted auth route is not 404: $UNLISTED"
+assert_headers_match "$UNLISTED" "unlisted auth route"
+# Form sign-out: 303 back to the sign-in page, session cookie cleared.
+OUT=$(curl -s -D - -o /dev/null -w 'status:%{http_code}\n' -X POST -H 'content-type: application/x-www-form-urlencoded' \
+  -H "origin: $BASE" -H "cookie: $COOKIE" --data '' "$BASE/api/auth/sign-out" | tr -d '\r')
+grep -q '^status:303$' <<<"$OUT" || fail "form sign-out is not 303: $OUT"
+grep -Eqi '^location: .*/finder/sign-in\?status=signedOut$' <<<"$OUT" || fail "sign-out location wrong: $OUT"
+grep -Eqi '^set-cookie: [^=]*session_token=;.*(max-age=0|expires=)' <<<"$OUT" || fail "sign-out did not clear the session cookie: $OUT"
+AFTER=$(curl -s -o /dev/null -w '%{http_code}' -H "cookie: $COOKIE" "$BASE/finder/settings")
+[ "$AFTER" = 302 ] || fail "old session cookie still works after sign-out ($AFTER)"
+# P4: bundle tripwire, gzip size of the deployable Worker (a dry run: no login, nothing uploaded).
+DRY_DIR=$(mktemp -d)
+DRY=$(npx wrangler deploy --dry-run --config dist/server/wrangler.json --outdir "$DRY_DIR" 2>&1) || { echo "$DRY" >&2; fail "wrangler deploy --dry-run failed"; }
+rm -rf "$DRY_DIR"
+GZIP_KIB=$(sed -nE 's/.*gzip: ([0-9.]+) KiB.*/\1/p' <<<"$DRY" | tail -1)
+[ -n "$GZIP_KIB" ] || { echo "$DRY" >&2; fail "could not read the gzip size from the dry run"; }
+awk -v k="$GZIP_KIB" 'BEGIN { exit !(k <= 1500) }' || fail "Worker bundle is $GZIP_KIB KiB gzip, over the 1500 KiB tripwire"
+echo "worker bundle: $GZIP_KIB KiB gzip (tripwire 1500)"
+echo "FINDER HEADERS OK"
 
 # ---- Section: a later plan appends privacy/terms checks here ----
 # ---- Section: plan 06 appends the brand and build-output checks here ----

@@ -1,6 +1,36 @@
 ---
+import Base from '../../layouts/Base.astro';
+import { brand, copy, routes } from '../../config/site';
+
 export const prerender = false;
 
-// Signed-out branch only; 02-01 adds the signed-in content.
-if (!Astro.locals.viewer) return Astro.redirect('/finder/sign-in?next=%2Ffinder%2Fsettings', 302);
+const viewer = Astro.locals.viewer;
+if (!viewer) return Astro.redirect(`${routes.signIn}?next=%2Ffinder%2Fsettings`, 302);
+
+const { settings } = copy.finder;
+const confirmedOn = viewer.ageConfirmedAt
+  ? new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(viewer.ageConfirmedAt))
+  : null;
 ---
+
+<Base title={settings.title} description={brand.description} path={routes.settings} noindex>
+  <section class="section">
+    <div class="wrap">
+      <h1>{settings.h1}</h1>
+      <div class="panel">
+        <h2>{settings.accountH}</h2>
+        <p>{settings.signedInAs(viewer.email)}</p>
+        {confirmedOn && <p>{settings.confirmed(confirmedOn)}</p>}
+        <form method="post" action="/api/auth/sign-out">
+          <button class="btn btn-primary" type="submit">{settings.signOut}</button>
+        </form>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .panel > form {
+    margin-block-start: var(--space-lg);
+  }
+</style>
