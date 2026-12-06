@@ -2,3 +2,10 @@
 # Copied to the gitignored .dev.vars by `npm run typegen`. Never put a real secret here.
 TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
 TURNSTILE_HOSTNAMES=example.com
+# Finder secrets (D-17): obviously fake local values. Real ones go in with `wrangler secret put` after the owner logs in.
+BETTER_AUTH_SECRET=fake-better-auth-secret-local-only-0000000000
+CURSOR_HMAC_KEY=fake-cursor-hmac-key-local-only
+TOMBSTONE_HMAC_KEY=fake-tombstone-hmac-key-local-only
+QBOX_SEND_TOKEN=fake-qbox-send-token-local-only
+DISCORD_WEBHOOK_URL=
+MODERATOR_EMAILS=mod@example.com

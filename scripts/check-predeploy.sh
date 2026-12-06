@@ -18,5 +18,17 @@ check "unfilled {CONTROLLER} (set the legal entity in src/config/site.ts)" '{CON
 check "unfilled {GOVERNING_LAW}" '{GOVERNING_LAW}' "$DIST"
 check "draft-for-counsel note still shipped" 'Needs counsel review' "$DIST"
 check "Turnstile test site key in deploy config" '1x00000000000000000000AA' wrangler.jsonc "$DIST"
+# D-03: mail capacity is a config switch the owner flips. wrangler.jsonc allows comments, so read the var with grep.
+var() { grep -oE "\"$1\"[[:space:]]*:[[:space:]]*\"[^\"]*\"" wrangler.jsonc | head -1 | sed -E 's/.*:[[:space:]]*"([^"]*)"$/\1/'; }
+for k in MAIL_PRIMARY MAIL_FALLBACK; do
+  v=$(var "$k")
+  if [ -z "$v" ] || [ "$v" = stub ]; then
+    echo "FAIL: MAIL_PRIMARY check: $k is '${v:-missing}' in wrangler.jsonc (set a real sender at launch)" >&2; fail=1
+  fi
+done
+case "$(var BETTER_AUTH_URL)" in
+  https://toolify.services*) ;;
+  *) echo "FAIL: BETTER_AUTH_URL in wrangler.jsonc must start with https://toolify.services (got '$(var BETTER_AUTH_URL)')" >&2; fail=1 ;;
+esac
 [ $fail -eq 0 ] || exit 1
 echo "PREDEPLOY OK"

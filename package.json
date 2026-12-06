@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "typegen": "test -f .dev.vars || cp .dev.vars.example .dev.vars; wrangler types",
+    "typegen": "test -f .dev.vars || cp .dev.vars.example .dev.vars; wrangler types --env-file .dev.vars.example",
     "check": "npm run typegen && astro check",
     "test": "vitest run",
     "db:local": "wrangler d1 migrations apply DB --local",
