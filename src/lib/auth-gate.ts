@@ -1,6 +1,6 @@
 import { OTP_SENDS_PER_EMAIL_HOUR, OTP_SENDS_PER_IP_HOUR, OTP_VERIFY_FAILS_PER_EMAIL_HOUR } from '../config/finder';
 import { routes } from '../config/site';
-import { tombstoneHash } from './dal/account';
+import { canonicalEmail, tombstoneHash } from './dal/account';
 import { jsonResponse, readBody } from './http';
 import { burst, count, counterKey, hit, windowStart } from './limits';
 import { verifyTurnstile } from './turnstile';
@@ -43,15 +43,19 @@ function forward(request: Request, body?: unknown): Request {
 // What Better Auth answers to a normal send (the test captures the real handler's answer and requires these bytes), so a banned address looks the same.
 const sendOk = () => new Response('{"success":true}', { status: 200, headers: { 'content-type': 'application/json' } });
 
+const LOWER = 'lower(u.email)';
+// The stored address with any +tag removed from its local part: the same key canonicalEmail gives the request address (IN-03).
+const PLUS = `instr(${LOWER}, '+')`;
+const STORED_KEY = `CASE WHEN ${PLUS} > 1 AND ${PLUS} < instr(${LOWER}, '@') THEN substr(${LOWER}, 1, ${PLUS} - 1) || substr(${LOWER}, instr(${LOWER}, '@')) ELSE ${LOWER} END`;
 // A banned account, or a deleted one whose tombstone carries the ban. Nothing about the answer may differ from a normal send (T-02-61).
 // shortcut: response time still differs (no mail is queued); equalise with a fixed delay only if timing probing is seen.
 const isBanned = async (db: D1Database, hmacKey: string, email: string) =>
   !!(await db
     .prepare(
-      `SELECT 1 AS x WHERE EXISTS (SELECT 1 FROM "user" u JOIN account_state s ON s.user_id = u.id WHERE lower(u.email) = ?1 AND s.banned_at IS NOT NULL)
+      `SELECT 1 AS x WHERE EXISTS (SELECT 1 FROM account_state s JOIN "user" u ON u.id = s.user_id WHERE s.banned_at IS NOT NULL AND ${STORED_KEY} = ?1)
          OR EXISTS (SELECT 1 FROM tombstone WHERE email_hmac = ?2 AND banned = 1)`,
     )
-    .bind(email, await tombstoneHash(hmacKey, email))
+    .bind(canonicalEmail(email), await tombstoneHash(hmacKey, email))
     .first());
 
 export async function handleAuth(request: Request, deps: AuthDeps): Promise<Response> {
@@ -86,7 +90,7 @@ export async function handleAuth(request: Request, deps: AuthDeps): Promise<Resp
     if (!human) return refuse('turnstile_failed', 403);
 
     if (route === 'send') {
-      const sendKey = await counterKey(deps.hmacKey, 'otpsend', email);
+      const sendKey = await counterKey(deps.hmacKey, 'otpsend', canonicalEmail(email));
       if (!(await burst(deps.otpEmail, sendKey))) return refuse('rate_limited', 429); // 60 s resend cooldown
       if (!(await hit(deps.db, sendKey, hour, OTP_SENDS_PER_EMAIL_HOUR))) return refuse('rate_limited', 429);
       if (!(await hit(deps.db, ipDigest, hour, OTP_SENDS_PER_IP_HOUR))) return refuse('rate_limited', 429);
@@ -101,7 +105,7 @@ export async function handleAuth(request: Request, deps: AuthDeps): Promise<Resp
     }
     // Per-email lock on top of Better Auth's per-code attempts (RESEARCH Pitfall 4).
     // shortcut: check then count is not atomic, so parallel guesses can overshoot the lock by the burst size; the per-code cap still holds.
-    const failKey = await counterKey(deps.hmacKey, 'otpfail', email);
+    const failKey = await counterKey(deps.hmacKey, 'otpfail', canonicalEmail(email));
     if ((await count(deps.db, failKey, hour)) >= OTP_VERIFY_FAILS_PER_EMAIL_HOUR) return refuse('rate_limited', 429);
     const res = await deps.authHandler(forward(request, { email, otp: body.otp }));
     if (!res.ok && FAILED_CODES.has(await errorCode(res))) await hit(deps.db, failKey, hour, OTP_VERIFY_FAILS_PER_EMAIL_HOUR);

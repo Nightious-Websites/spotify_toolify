@@ -2,7 +2,7 @@ import { env } from 'cloudflare:workers';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { handleAuth } from '../src/lib/auth-gate';
 import { OTP_SENDS_PER_EMAIL_HOUR, OTP_SENDS_PER_IP_HOUR, OTP_VERIFY_FAILS_PER_EMAIL_HOUR } from '../src/config/finder';
-import { tombstoneHash } from '../src/lib/dal/account';
+import { canonicalEmail, tombstoneHash } from '../src/lib/dal/account';
 import { stubSent } from '../src/lib/mail';
 import { authDeps, authPost, banUser, createUser, openLimiter, ORIGIN, SEND, sendBody, siteverifyOk, truncate, VERIFY, verifyBody } from './helpers/seed';
 
@@ -369,5 +369,52 @@ describe('Turnstile comes before the per-address counters and the ban check', ()
     expect(await counters()).toBe(0);
     siteverifyOk();
     expect((await handleAuth(authPost(VERIFY, verifyBody('victim@example.com', '000000')), deps)).status).toBe(400); // not rate_limited
+  });
+});
+
+// IN-03: one mailbox is one key for the counters, the ban and the tombstone; the address a code is delivered to is never rewritten.
+describe('plus-tag canonicalisation', () => {
+  it('canonicalEmail lower-cases, folds and drops +tag on every domain, and leaves tag-free addresses alone', () => {
+    expect(canonicalEmail('A+one@Gmail.com')).toBe('a@gmail.com');
+    expect(canonicalEmail('a+x+y@example.org')).toBe('a@example.org');
+    expect(canonicalEmail('ｂ+t@example.com')).toBe('b@example.com');
+    expect(canonicalEmail('a@example.com')).toBe('a@example.com');
+    expect(canonicalEmail('+a@example.com')).toBe('+a@example.com'); // an empty local part would collide every such address
+    expect(canonicalEmail('a.b@gmail.com')).not.toBe(canonicalEmail('ab@gmail.com')); // dots are not folded
+  });
+
+  it('the same mailbox with different tags shares the send limits and the verify lock', async () => {
+    siteverifyOk();
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const deps = authDeps({ authHandler: handler });
+    for (let i = 0; i < OTP_SENDS_PER_EMAIL_HOUR; i++) expect((await handleAuth(authPost(SEND, sendBody(`tag+${i}@example.com`), { 'cf-connecting-ip': '203.0.113.5' }), deps)).status).toBe(200);
+    expect((await handleAuth(authPost(SEND, sendBody('TAG+other@example.com'), { 'cf-connecting-ip': '203.0.113.6' }), deps)).status).toBe(429);
+    expect((await handleAuth(authPost(SEND, sendBody('tag@example.com'), { 'cf-connecting-ip': '203.0.113.6' }), deps)).status).toBe(429);
+
+    const wrong = vi.fn(async () => Response.json({ code: 'INVALID_OTP' }, { status: 400 }));
+    const bad = authDeps({ authHandler: wrong });
+    for (let i = 0; i < OTP_VERIFY_FAILS_PER_EMAIL_HOUR; i++) await handleAuth(authPost(VERIFY, verifyBody(`lock+${i}@example.com`, '000000')), bad);
+    expect((await handleAuth(authPost(VERIFY, verifyBody('lock+z@example.com', '000000')), bad)).status).toBe(429);
+  });
+
+  it('a ban on one tag, the bare address or a tombstone holds for every tag, and Better Auth is never reached', async () => {
+    siteverifyOk();
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await truncate(env.DB, ['tombstone', 'account_state', 'user']);
+    await banUser(env.DB, await createUser(env.DB, { email: 'abuse+first@example.com' }));
+    await env.DB.prepare('INSERT INTO tombstone (email_hmac, banned, created_at) VALUES (?, 1, ?)').bind(await tombstoneHash(env.TOMBSTONE_HMAC_KEY, 'gone+x@example.com'), new Date().toISOString()).run();
+    for (const who of ['abuse+second@example.com', 'ABUSE@example.com', 'abuse+first@example.com', 'gone@example.com', 'gone+y@example.com']) {
+      expect((await handleAuth(authPost(SEND, sendBody(who)), authDeps({ authHandler: handler }))).status).toBe(200);
+    }
+    expect(handler).not.toHaveBeenCalled();
+    // an unrelated address, and a different local part that merely starts the same, still send
+    await handleAuth(authPost(SEND, sendBody('abusive+x@example.com')), authDeps({ authHandler: handler }));
+    expect(handler).toHaveBeenCalledOnce();
+  });
+
+  it('the address Better Auth gets (the delivery address) keeps its +tag', async () => {
+    siteverifyOk();
+    const res = await handleAuth(authPost(SEND, sendBody('Tag+Kept@Example.com')), authDeps({ authHandler: handler }));
+    expect(JSON.parse(((await res.json()) as { body: string }).body)).toEqual({ email: 'tag+kept@example.com', type: 'sign-in' });
   });
 });

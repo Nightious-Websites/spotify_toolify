@@ -34,7 +34,7 @@ async function resolveTarget(db: D1Database, viewerId: string, target: Target, n
 export type ReportResult = { ok: true; id: string } | { ok: false; code: 'invalid' | 'not_found' };
 
 /**
- * Stores a report. `reported_email_hmac` is `tombstoneHash`: HMAC-SHA256 over `tomb:` plus the reported user's normalised address, the value
+ * Stores a report. `reported_email_hmac` is `tombstoneHash`: HMAC-SHA256 over `tomb:` plus the reported user's canonical address (no +tag), the value
  * 02-11 writes as that user's tombstone, so a ban holds and the plain address is never kept here. Details are trimmed, empty becomes null.
  */
 export async function createReport(

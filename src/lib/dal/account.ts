@@ -2,12 +2,22 @@ import { hit, windowStart } from '../limits';
 import { enqueue } from '../outbox';
 import { normalizeEmail } from '../waitlist';
 
-/** HMAC-SHA256 hex of `tomb:` + the NFKC-normalised address (the scheme `reported_email_hmac` uses): the only thing a deleted account leaves. */
+/**
+ * The address as a KEY: NFKC, lower-cased, and with any `+tag` removed from the local part, for every domain, so one mailbox is one key
+ * (IN-03). For counter, ban and tombstone keys only. Never the address a code is delivered to, and never the stored account address.
+ */
+export function canonicalEmail(email: string): string {
+  const a = normalizeEmail(email.normalize('NFKC')) ?? email.normalize('NFKC').trim().toLowerCase();
+  const at = a.indexOf('@');
+  const plus = a.indexOf('+');
+  return plus > 0 && plus < at ? a.slice(0, plus) + a.slice(at) : a;
+}
+
+/** HMAC-SHA256 hex of `tomb:` + the canonical address (the scheme `reported_email_hmac` uses): the only thing a deleted account leaves. */
 export async function tombstoneHash(key: string, email: string): Promise<string> {
   const enc = new TextEncoder();
   const k = await crypto.subtle.importKey('raw', enc.encode(key), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-  const address = normalizeEmail(email.normalize('NFKC')) ?? email.normalize('NFKC').trim().toLowerCase();
-  const mac = new Uint8Array(await crypto.subtle.sign('HMAC', k, enc.encode(`tomb:${address}`)));
+  const mac = new Uint8Array(await crypto.subtle.sign('HMAC', k, enc.encode(`tomb:${canonicalEmail(email)}`)));
   return Array.from(mac, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
