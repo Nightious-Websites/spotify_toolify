@@ -4,14 +4,14 @@ milestone: v1.0
 current_phase: 02
 current_phase_name: Free Audio Twin Finder
 status: executing
-stopped_at: Completed 02-13-PLAN.md
-last_updated: "2026-12-07T00:59:05.873Z"
-state_head: 11224e854dc3e2f8f6f82d2f8e062ac487ef31b2
+stopped_at: Completed 02-14-PLAN.md
+last_updated: "2026-12-07T02:46:07.688Z"
+state_head: 946f495b60271c0ec9d688d13fe85f3ee1ca1cb3
 progress:
   total_phases: 6
   completed_phases: 1
   total_plans: 50
-  completed_plans: 48
+  completed_plans: 49
 milestone_name: Toolify launch
 ---
 
@@ -27,7 +27,7 @@ See `.planning/PROJECT.md` for product decisions, `.planning/REQUIREMENTS.md` fo
 ## Current Position
 
 Phase: 02 (Free Audio Twin Finder) â€” EXECUTING
-Plan: 21 of 22
+Plan: 22 of 22
 Status: Ready to execute
 
 ## Next Action
@@ -136,8 +136,8 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 
 ## Session
 
-**Last session:** 2026-12-07T00:59:05.657Z
-**Stopped at:** Completed 02-13-PLAN.md
+**Last session:** 2026-12-07T02:46:07.470Z
+**Stopped at:** Completed 02-14-PLAN.md
 **Resume file:** None
 
 ## Accumulated Context
@@ -200,6 +200,7 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 | Phase 02 P12 | 62 min | 3 tasks | 17 files |
 | Phase 02 P22 | 45 min | 2 tasks | 6 files |
 | Phase 02 P13 | 17 min | 3 tasks | 15 files |
+| Phase 02 P14 | 130 min | 3 tasks | 16 files |
 
 ## Decisions
 
@@ -284,3 +285,6 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 - [Phase 02]: 02-12: moderation_audit keeps no id or address of a deleted account (replaced by the keyed hash) and is purged at AUDIT_DAYS = TOMBSTONE_DAYS (30); open reports about live users have no time limit
 - [Phase 02]: 02-22: preview ember band is 20rem (not the home's 28rem) so the deck above the gate panel stays on void; concealed-card swirls carry data-art-palette for the stripes gate
 - [Phase 02]: 02-13: inbox cards come from cardsByPostId (feed scoring, no daily card quota); ?status= picks the Accepted or Declined tab after a plain-form decide; Report and Block stay on every inbox row except declined
+- [Phase 02]: Sentinel probe reads the viewer's own served bytes with positive controls; signed-in glass pass runs on a throwaway D1 with the cookie as an env prefix
+- [Phase 02]: a11y layout-shift ceiling is 0.0005 not 0 (deterministic 9.8e-6 italic font-swap shift on the signed-in gate; root fix flagged for 02-15)
+- [Phase 02]: 02-21 dialog scroll chaining is not fixable in CSS (guide CSS already applied; root overflow lock forbidden by the guide): flagged for 02-15 as a dialogs.ts wheel/touchmove guard
