@@ -83,7 +83,7 @@ const RESOLUTION = { hide: 'hidden', restore: 'restored', ban: 'banned', dismiss
  * both succeed; the dedupe key keeps it to one mail. Upgrade with a guarded UPDATE if the moderator team grows.
  */
 export async function actOnReport(db: D1Database, moderatorEmail: string, reportId: string, action: Action, now: Date): Promise<ActResult> {
-  if (!(['hide'] as Action[]).includes(action)) return { ok: false, code: 'invalid' }; // tracer: restore, ban and dismiss land with 02-12 task 2
+  if (!isAction(action)) return { ok: false, code: 'invalid' };
   const r = await db
     .prepare(
       `SELECT r.reporter_id, r.reported_user_id, r.reported_email_hmac, r.reason, r.resolved_at, ${POST_ID} AS post_id, p.hidden_at
@@ -99,6 +99,23 @@ export async function actOnReport(db: D1Database, moderatorEmail: string, report
   const effect: D1PreparedStatement[] = [];
   if (action === 'hide') effect.push(db.prepare('UPDATE posts SET hidden_at = COALESCE(hidden_at, ?1) WHERE id = ?2').bind(at, r.post_id));
   if (action === 'restore') effect.push(db.prepare('UPDATE posts SET hidden_at = NULL WHERE id = ?').bind(r.post_id));
+  if (action === 'ban' && r.reported_user_id) {
+    // Banned at once: the state row, no session left to use, and the post out of every feed. A ban keeps its first date.
+    effect.push(
+      db
+        .prepare('INSERT INTO account_state (user_id, banned_at, last_seen_day) VALUES (?1, ?2, ?3) ON CONFLICT(user_id) DO UPDATE SET banned_at = COALESCE(banned_at, excluded.banned_at)')
+        .bind(r.reported_user_id, at, at.slice(0, 10)),
+      db.prepare('DELETE FROM session WHERE userId = ?').bind(r.reported_user_id),
+      db.prepare('UPDATE posts SET hidden_at = COALESCE(hidden_at, ?1) WHERE user_id = ?2').bind(at, r.reported_user_id),
+    );
+  } else if (action === 'ban' && r.reported_email_hmac) {
+    // The account is already deleted: the ban holds through its tombstone for the tombstone window.
+    effect.push(
+      db
+        .prepare('INSERT INTO tombstone (email_hmac, banned, created_at) VALUES (?1, 1, ?2) ON CONFLICT(email_hmac) DO UPDATE SET banned = 1, created_at = excluded.created_at')
+        .bind(r.reported_email_hmac, at),
+    );
+  }
   await db.batch([
     ...effect,
     db

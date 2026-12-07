@@ -1,5 +1,6 @@
 import { OTP_SENDS_PER_EMAIL_HOUR, OTP_SENDS_PER_IP_HOUR, OTP_VERIFY_FAILS_PER_EMAIL_HOUR } from '../config/finder';
 import { routes } from '../config/site';
+import { tombstoneHash } from './dal/account';
 import { jsonResponse, readBody } from './http';
 import { burst, count, counterKey, hit, windowStart } from './limits';
 import { verifyTurnstile } from './turnstile';
@@ -39,6 +40,20 @@ function forward(request: Request, body?: unknown): Request {
   return new Request(request.url, { method: 'POST', headers, body: body === undefined ? null : JSON.stringify(body) });
 }
 
+// What Better Auth answers to a normal send (the test captures the real handler's answer and requires these bytes), so a banned address looks the same.
+const sendOk = () => new Response('{"success":true}', { status: 200, headers: { 'content-type': 'application/json' } });
+
+// A banned account, or a deleted one whose tombstone carries the ban. Nothing about the answer may differ from a normal send (T-02-61).
+// shortcut: response time still differs (no Turnstile call, no mail); equalise with a fixed delay only if timing probing is seen.
+const isBanned = async (db: D1Database, hmacKey: string, email: string) =>
+  !!(await db
+    .prepare(
+      `SELECT 1 AS x WHERE EXISTS (SELECT 1 FROM "user" u JOIN account_state s ON s.user_id = u.id WHERE lower(u.email) = ?1 AND s.banned_at IS NOT NULL)
+         OR EXISTS (SELECT 1 FROM tombstone WHERE email_hmac = ?2 AND banned = 1)`,
+    )
+    .bind(email, await tombstoneHash(hmacKey, email))
+    .first());
+
 export async function handleAuth(request: Request, deps: AuthDeps): Promise<Response> {
   try {
     const route = ROUTES[`${request.method} ${new URL(request.url).pathname}`];
@@ -69,6 +84,11 @@ export async function handleAuth(request: Request, deps: AuthDeps): Promise<Resp
       // shortcut: counted before Turnstile, as planned, so failed checks also spend it;
       // move it after verifyTurnstile if bots start draining the ceiling.
       if (!(await hit(deps.db, 'otp:global', hour, deps.globalHourlyMax))) return refuse('send_busy', 503);
+      // After the limits (a ban does not exempt the address from them) and before Turnstile; the address never reaches the log.
+      if (await isBanned(deps.db, deps.hmacKey, email)) {
+        console.warn('auth:banned-send');
+        return sendOk();
+      }
       const human = await verifyTurnstile({
         token: body['cf-turnstile-response'],
         secret: deps.secret,

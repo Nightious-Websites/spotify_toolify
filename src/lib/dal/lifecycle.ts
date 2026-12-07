@@ -1,6 +1,6 @@
 // The daily retention jobs (D-06, DATA-01). Each takes (env, now), uses bound parameters and returns the rows it removed: counts only, never an identifier.
 // Every window comes from src/config/finder.ts, the same numbers the privacy text quotes (src/config/legal-text.ts).
-import { CARD_VIEW_DAYS, HARD_DELETE_DAYS, INACTIVITY_DAYS, OUTBOX_SENT_DAYS, RATE_COUNTER_DAYS, TOMBSTONE_DAYS } from '../../config/finder';
+import { AUDIT_DAYS, CARD_VIEW_DAYS, HARD_DELETE_DAYS, INACTIVITY_DAYS, OUTBOX_SENT_DAYS, RATE_COUNTER_DAYS, TOMBSTONE_DAYS } from '../../config/finder';
 import { deleteAccount } from './account';
 
 const DAY = 86_400_000;
@@ -78,7 +78,8 @@ export async function purgeReports(env: Env, now: Date): Promise<number> {
   return meta.changes;
 }
 
-/** Moderation audit rows are not kept past AUDIT_DAYS. */
-export async function purgeAudit(_env: Env, _now: Date): Promise<number> {
-  return 0; // RED stub
+/** Moderation audit rows are not kept past AUDIT_DAYS (the tombstone window: no other window was set, see config/finder.ts). */
+export async function purgeAudit(env: Env, now: Date): Promise<number> {
+  const { meta } = await env.DB.prepare('DELETE FROM moderation_audit WHERE created_at <= ?').bind(before(now, AUDIT_DAYS).toISOString()).run();
+  return meta.changes;
 }

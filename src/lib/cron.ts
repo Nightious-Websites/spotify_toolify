@@ -1,4 +1,4 @@
-import { deleteInactive, hardDeleteExpired, purgeEphemera, purgeReports, purgeTombstones } from './dal/lifecycle';
+import { deleteInactive, hardDeleteExpired, purgeAudit, purgeEphemera, purgeReports, purgeTombstones } from './dal/lifecycle';
 import { drainOutbox } from './outbox';
 
 export type Job = { name: string; run(env: Env, now: Date): Promise<void> };
@@ -16,6 +16,7 @@ export const JOBS: Record<string, Job[]> = {
     counted('hardDeleteExpired', hardDeleteExpired),
     counted('purgeTombstones', purgeTombstones),
     counted('purgeReports', purgeReports),
+    counted('purgeAudit', purgeAudit),
     counted('deleteInactive', deleteInactive),
     counted('purgeEphemera', purgeEphemera),
   ],

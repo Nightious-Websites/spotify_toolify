@@ -14,7 +14,7 @@ export async function tombstoneHash(key: string, email: string): Promise<string>
 /**
  * Erases an account in one atomic batch: the tombstone (keyed hash plus the banned flag) is written and the user row deleted, and the
  * ON DELETE CASCADE keys remove every session, account, post, contact, connection, block, card view and state row; reports, outbox and
- * data-request rows keep their SET NULL keys (reports are also scrubbed of free text, see the batch). Pending sign-in codes (verification rows hold the address) go in the same batch.
+ * data-request rows keep their SET NULL keys (reports are also scrubbed of free text, and the audit trail of the user id, see the batch). Pending sign-in codes (verification rows hold the address) go in the same batch.
  * A missing user is already deleted, so a repeat succeeds.
  */
 export async function deleteAccount(db: D1Database, userId: string, key: string, now: Date): Promise<{ ok: true }> {
@@ -24,6 +24,7 @@ export async function deleteAccount(db: D1Database, userId: string, key: string,
     .first<{ email: string; banned_at: string | null }>();
   if (!u) return { ok: true };
   const hash = await tombstoneHash(key, u.email);
+  const address = u.email.normalize('NFKC').trim().toLowerCase(); // how moderator addresses are stored (actOnReport)
   await db.batch([
     db
       .prepare(
@@ -34,6 +35,10 @@ export async function deleteAccount(db: D1Database, userId: string, key: string,
     // Reports keep only a reason and the keyed hash: free text and links go before the user row's SET NULL keys fire. purgeReports removes the rest.
     db.prepare('UPDATE reports SET details = NULL, reporter_id = NULL, moderator_email = NULL WHERE reported_user_id = ?').bind(userId),
     db.prepare('UPDATE reports SET details = NULL WHERE reporter_id = ?').bind(userId),
+    // The audit trail keeps no user id and no moderator address of a deleted account, only the keyed hash. purgeAudit removes the rows at AUDIT_DAYS.
+    db.prepare('UPDATE moderation_audit SET target_user_id = ?1 WHERE target_user_id = ?2').bind(hash, userId),
+    db.prepare('UPDATE moderation_audit SET moderator_email = ?1 WHERE moderator_email = ?2').bind(hash, address),
+    db.prepare('UPDATE reports SET moderator_email = ?1 WHERE moderator_email = ?2').bind(hash, address),
     db.prepare('DELETE FROM "user" WHERE id = ?').bind(userId),
   ]);
   return { ok: true };
