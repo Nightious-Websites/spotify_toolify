@@ -2,7 +2,7 @@
 // Rendered harness runner for the finder: one local server, the real OTP sign-in fixture, an axe helper, and every scripts/e2e/*.cjs flow.
 // Local only: wrangler dev with Turnstile test keys, local D1, the stub mail transport. No login, no deploy.
 //   node scripts/finder-e2e.cjs [--base URL] [--only name,name]     (build first: `npx astro build`)
-// A flow file exports `async (t) => {}`; t = { base, logPath, browser, persist, signIn, page, axe, check }. Prints `FLOW OK <name>`, then `FINDER E2E OK`.
+// A flow file exports `async (t) => {}`; t = { base, logPath, browser, persist, signIn, page, axe, check }. The a11y flow always runs last. Prints `FLOW OK <name>`, then `FINDER E2E OK`.
 const fs = require('node:fs');
 const net = require('node:net');
 const os = require('node:os');
@@ -69,7 +69,7 @@ async function startServer() {
 // axe runs in a separate bypassCSP context on a script-free snapshot of the page's current DOM, so the page under test keeps its CSP.
 function makeAxe(browser) {
   const source = fs.readFileSync(require.resolve('axe-core'), 'utf8');
-  return async (page, label, { forcedColors } = {}) => {
+  return async (page, label, { forcedColors, media } = {}) => {
     // Forced colours replace the author's colours with the user's, so WCAG contrast does not apply to them and axe 4.14 reads the author
     // colours against the forced Canvas (a false 1.15:1 on every text node). The default pass already checks contrast; every other rule runs here.
     const rules = forcedColors ? { 'color-contrast': { enabled: false } } : {};
@@ -77,8 +77,11 @@ function makeAxe(browser) {
     const ctx = await browserLib.context(browser, { viewport: page.viewportSize(), bypassCSP: true, reducedMotion: 'reduce', forcedColors });
     try {
       const p = await ctx.newPage();
+      // `media`: CDP-emulated features (prefers-contrast, prefers-reduced-transparency) that a Playwright context cannot set; proven applied below.
+      if (media) await browserLib.emulateMedia(p, media);
       await p.setContent(html, { waitUntil: 'load' });
       await p.evaluate(() => document.fonts.ready);
+      for (const m of media ?? []) if (!(await p.evaluate((q) => matchMedia(q).matches, `(${m.name}: ${m.value})`))) throw new Error(`axe ${label}: (${m.name}: ${m.value}) was not applied`);
       await p.addScriptTag({ content: source });
       const { violations } = await p.evaluate((opts) => axe.run(document, opts), { resultTypes: ['violations'], rules });
       const bad = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
@@ -97,7 +100,8 @@ async function main() {
     .readdirSync(dir)
     .filter((f) => f.endsWith('.cjs'))
     .map((f) => f.slice(0, -4))
-    .sort()
+    // a11y seeds every finder state (including a pending report), so it runs last: the other flows assert on the first rows they see.
+    .sort((a, b) => (a === 'a11y') - (b === 'a11y') || (a < b ? -1 : a > b ? 1 : 0))
     .filter((n) => !only || only.includes(n));
   if (!flows.length) throw new Error(`no flow matched ${only?.join(',') ?? '*'}`);
 

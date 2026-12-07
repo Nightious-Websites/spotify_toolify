@@ -1,0 +1,162 @@
+'use strict';
+// Route-by-state accessibility sweep (02-14; QUAL-01, QUAL-02). Seeds every finder state once (scripts/lib/e2e-seed.cjs statesScenario), then for
+// each route and state:
+//   - at 390x844 and 1280x900: axe with zero serious or critical issues, plain and with forced colours and with prefers-contrast: more plus
+//     prefers-reduced-transparency: reduce emulated (the CDP features a Playwright context cannot set);
+//   - at 390x844 and 1280x900: every focusable control is at least 48x48 CSS px unless it is an inline text link inside a sentence (WCAG 2.5.8),
+//     Tab reaches every control and each shows a focus indicator (outline or box-shadow differs from unfocused);
+//   - under prefers-reduced-motion: reduce, document.getAnimations() is empty after load;
+//   - at 320, 390, 768, 1024, 1280, 1440, 1920 and 2560: no horizontal overflow and a cumulative layout shift of at most CLS_MAX.
+// Prints `A11Y <route> <state> ok` per route and state; the runner prints `FLOW OK a11y`. Runs last (see finder-e2e.cjs).
+const { statesScenario } = require('../lib/e2e-seed.cjs');
+
+const VIEWPORTS = [{ width: 390, height: 844 }, { width: 1280, height: 900 }];
+// Not exactly 0: the signed-in gate's italic `.locked` line wraps differently in the fallback face than in Source Serif 4 Italic (not preloaded),
+// a deterministic 9.8e-6 shift of three icons below the fold that disappears once the face loads. 0.0005 is 200 times under any visible shift
+// (an image without a size gives more than 0.01), so a real regression still fails. Flagged for 02-15 to remove at the root.
+const CLS_MAX = 0.0005;
+const WIDTHS = [320, 390, 768, 1024, 1280, 1440, 1920, 2560];
+const CONTRAST = [{ name: 'prefers-contrast', value: 'more' }, { name: 'prefers-reduced-transparency', value: 'reduce' }];
+
+// In the page: the visible, enabled, focusable controls. (The filter is repeated inside each evaluate: a page.evaluate body cannot share code with
+// the script, and the page's CSP forbids building a function from a string.)
+const FOCUSABLE = 'a[href], button, input:not([type="hidden"]), select, textarea, summary, [tabindex]:not([tabindex="-1"])';
+
+// Targets under 48x48 that are not exempt. A checkbox or radio is measured by its label (the control itself is a 20px glyph inside a 48px row).
+function undersized(selector) {
+  const out = [];
+  for (const e of [...document.querySelectorAll(selector)].filter((x) => !x.disabled && x.checkVisibility({ visibilityProperty: true }))) {
+    if (e.classList.contains('skip-link')) continue; // off-screen until focused, sized by its own focus rule
+    const wrapped = /^(checkbox|radio)$/.test(e.type) ? e.labels?.[0] ?? e.closest('label') : null;
+    const r = (wrapped ?? e).getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) continue;
+    if (r.width >= 47.5 && r.height >= 47.5) continue;
+    const inlineLink = e.tagName === 'A' && getComputedStyle(e).display === 'inline' && e.parentElement.textContent.trim().length > e.textContent.trim().length;
+    if (inlineLink) continue;
+    out.push(`${e.tagName.toLowerCase()}${e.className ? `.${String(e.className).split(' ')[0]}` : ''} "${(e.textContent || e.getAttribute('aria-label') || e.name || '').trim().slice(0, 24)}" ${Math.round(r.width)}x${Math.round(r.height)}`);
+  }
+  return out;
+}
+
+async function sweepTab(t, page, where) {
+  await page.evaluate(
+    (sel) => {
+      const sig = (e) => {
+        const cs = getComputedStyle(e);
+        return `${cs.outlineStyle}|${cs.outlineWidth}|${cs.outlineColor}|${cs.boxShadow}`;
+      };
+      const els = [...document.querySelectorAll(sel)].filter((e) => !e.disabled && !e.closest('[inert]') && e.checkVisibility({ visibilityProperty: true }) && e.getBoundingClientRect().width > 0 && e.getBoundingClientRect().height > 0);
+      window.__a11y = { els, sig, seen: new Set(), bad: [] };
+      window.__a11y.before = window.__a11y.els.map(sig);
+    },
+    FOCUSABLE,
+  );
+  const total = await page.evaluate(() => window.__a11y.els.length);
+  for (let i = 0; i < total + 4; i++) {
+    await page.keyboard.press('Tab');
+    await page.evaluate(() => {
+      const a = window.__a11y;
+      const i = a.els.indexOf(document.activeElement);
+      if (i < 0) return;
+      a.seen.add(i);
+      if (a.sig(document.activeElement) === a.before[i]) a.bad.push(`${document.activeElement.tagName.toLowerCase()}.${String(document.activeElement.className).split(' ')[0]} "${document.activeElement.textContent.trim().slice(0, 24)}"`);
+    });
+  }
+  const r = await page.evaluate(() => {
+    const a = window.__a11y;
+    // Tab visits one radio per group (arrow keys move inside it), so a group counts as reached when any member was.
+    const reached = (e, i) => a.seen.has(i) || (e.type === 'radio' && e.name && a.els.some((o, j) => o.type === 'radio' && o.name === e.name && a.seen.has(j)));
+    return { missed: a.els.filter((e, i) => !reached(e, i)).map((e) => `${e.tagName.toLowerCase()}.${String(e.className).split(' ')[0]} "${e.textContent.trim().slice(0, 24)}"`), bad: [...new Set(a.bad)] };
+  });
+  t.check(r.missed.length === 0, `${where}: Tab never reaches ${r.missed.join(', ')}`);
+  t.check(r.bad.length === 0, `${where}: no visible focus indicator on ${r.bad.join(', ')}`);
+  return total;
+}
+
+const watchShifts = (page) =>
+  page.addInitScript(() => {
+    window.__cls = 0;
+    new PerformanceObserver((l) => {
+      for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value;
+    }).observe({ type: 'layout-shift', buffered: true });
+  });
+
+async function load(t, state, viewport, opts = {}) {
+  const page = await t.page({ cookie: state.cookie, viewport, ...opts });
+  if (opts.shifts) await watchShifts(page);
+  const res = await page.goto(t.base + state.path, { waitUntil: 'load' });
+  t.check(res.status() === 200, `${state.route} ${state.name}: ${state.path} answered ${res.status()}`);
+  await page.evaluate(() => document.fonts.ready);
+  return page;
+}
+
+async function sweepState(t, state) {
+  const where = `${state.route} ${state.name}`;
+  for (const viewport of VIEWPORTS) {
+    const at = `${where} ${viewport.width}x${viewport.height}`;
+    const page = await load(t, state, viewport);
+    const small = await page.evaluate(undersized, FOCUSABLE);
+    t.check(small.length === 0, `${at}: targets under 48x48: ${small.join('; ')}`);
+    await sweepTab(t, page, at);
+    await t.axe(page, at);
+    await t.axe(page, `${at} forced colours`, { forcedColors: 'active' });
+    await t.axe(page, `${at} contrast more, reduced transparency`, { media: CONTRAST });
+    await page.context().close();
+
+    const still = await load(t, state, viewport, { reducedMotion: 'reduce' });
+    await still.waitForTimeout(600);
+    const running = await still.evaluate(() => document.getAnimations().map((a) => a.animationName ?? a.transitionProperty ?? a.id ?? 'animation'));
+    t.check(running.length === 0, `${at}: reduced motion, ${running.length} animation(s) running after load (${running.slice(0, 3)})`);
+    await still.context().close();
+  }
+
+  for (const width of WIDTHS) {
+    const at = `${where} ${width}px`;
+    const measure = async () => {
+      const page = await load(t, state, { width, height: width < 768 ? 844 : 900 }, { shifts: true });
+      await page.waitForTimeout(800);
+      // `sideways` is the page scrolling; `clipped` is text or a control poking past the viewport edge (the root clips overflow, so the first
+      // alone would miss it).
+      const r = await page.evaluate(() => (document.getAnimations().forEach((a) => a.cancel()), {
+        // (animations cancelled first: a scroll-driven reveal holds an entry transform on text that is below the fold)
+        cls: window.__cls,
+        sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+        clipped: [...document.querySelectorAll('main h1, main h2, main h3, main p, main dt, main dd, main a[href], main button, main input, main select, main textarea, main summary')]
+          .filter((e) => e.checkVisibility() && !e.closest('.sr-only, dialog') && e.getBoundingClientRect().width > 0)
+          .filter((e) => e.getBoundingClientRect().left < -1 || e.getBoundingClientRect().right > innerWidth + 1)
+          .map((e) => `${e.tagName.toLowerCase()}.${String(e.className).split(' ')[0]} "${e.textContent.trim().slice(0, 20)}"`),
+      }));
+      await page.context().close();
+      return r;
+    };
+    let r = await measure();
+    if (r.cls > CLS_MAX) r = await measure(); // one re-measure: layout shift under load is a known flake
+    t.check(!r.sideways, `${at}: scrolls sideways`);
+    t.check(r.clipped.length === 0, `${at}: reaches past the viewport edge: ${r.clipped.slice(0, 4).join('; ')}`);
+    t.check(r.cls <= CLS_MAX, `${at}: layout shift ${r.cls}, expected at most ${CLS_MAX}`);
+  }
+  console.log(`A11Y ${state.route} ${state.name} ok`);
+}
+
+module.exports = async function a11y(t) {
+  const s = await statesScenario(t);
+  const v = s.viewer_cookie;
+  // Signed out with posts, then every signed-in state of every route.
+  const states = [
+    ['/finder', 'preview', undefined],
+    ['/finder', 'gate no post', s.nopost_cookie],
+    ['/finder', 'gate expired', s.expired_cookie],
+    ['/finder', 'feed', v],
+    ['/finder/sign-in', 'signed out', undefined],
+    ['/finder/post', 'create', s.nopost_cookie],
+    ['/finder/post', 'edit', v],
+    ['/finder/requests', 'pending', v],
+    ['/finder/requests?state=accepted', 'accepted', v],
+    ['/finder/requests?state=declined', 'declined', v],
+    ['/finder/settings', 'settings', v],
+    ['/admin/reports', 'pending reports', s.mod_cookie],
+    ['/admin/reports?state=resolved', 'resolved reports', s.mod_cookie],
+  ].map(([path, name, cookie]) => ({ route: path.split('?')[0], path, name, cookie }));
+  // A11Y_ONLY=<substring of "route name"> narrows the sweep while fixing one state; unset, every state runs.
+  for (const state of states.filter((x) => !process.env.A11Y_ONLY || `${x.route} ${x.name}`.includes(process.env.A11Y_ONLY))) await sweepState(t, state);
+};
