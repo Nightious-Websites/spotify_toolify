@@ -158,7 +158,7 @@ Plans:
 
 **Requirements:** BRAND-01 (finder surfaces), FIND-01–06, SAFE-01–02, ABUSE-01, DATA-01, OPS-01, LEGAL-01 (finder), QUAL-01, QUAL-02. **UI hint:** yes.
 
-**Plans:** 17/22 plans executed in 10 waves (slice 1A; FIND-04 is 1B)
+**Plans:** 18/22 plans executed in 10 waves (slice 1A; FIND-04 is 1B)
 
 Plans:
 **Wave 1**
@@ -191,7 +191,7 @@ Plans:
 - [x] 02-20-PLAN.md — Block, report and PII-free moderator alerts (wave 6)
 
 **Wave 7** *(blocked on Wave 6 completion)*
-- [ ] 02-12-PLAN.md — Moderator reports page, hide/restore/ban/dismiss, silent banned sign-in refusal (wave 7)
+- [x] 02-12-PLAN.md — Moderator reports page, hide/restore/ban/dismiss, silent banned sign-in refusal (wave 7)
 - [ ] 02-22-PLAN.md — /finder signed-out Persuade preview, gate states, shared sprite and motion consolidation (wave 7)
 
 **Wave 8** *(blocked on Wave 7 completion)*

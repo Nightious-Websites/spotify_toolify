@@ -4,14 +4,14 @@ milestone: v1.0
 current_phase: 02
 current_phase_name: Free Audio Twin Finder
 status: executing
-stopped_at: Completed 02-20-PLAN.md
-last_updated: "2026-12-07T00:03:34.427Z"
-state_head: 0c84cb13d09403fa2808132491b2702232d3795c
+stopped_at: Completed 02-12-PLAN.md
+last_updated: "2026-12-07T00:16:48.105Z"
+state_head: 6358fd6123d91a702d34514ea09553bf64a61b48
 progress:
   total_phases: 6
   completed_phases: 1
   total_plans: 50
-  completed_plans: 45
+  completed_plans: 46
 milestone_name: Toolify launch
 ---
 
@@ -27,7 +27,7 @@ See `.planning/PROJECT.md` for product decisions, `.planning/REQUIREMENTS.md` fo
 ## Current Position
 
 Phase: 02 (Free Audio Twin Finder) â€” EXECUTING
-Plan: 18 of 22
+Plan: 19 of 22
 Status: Ready to execute
 
 ## Next Action
@@ -136,8 +136,8 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 
 ## Session
 
-**Last session:** 2026-12-07T00:03:34.244Z
-**Stopped at:** Completed 02-20-PLAN.md
+**Last session:** 2026-12-07T00:16:47.945Z
+**Stopped at:** Completed 02-12-PLAN.md
 **Resume file:** None
 
 ## Accumulated Context
@@ -197,6 +197,7 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 | Phase 02 P11 | 15 min | 3 tasks | 11 files |
 | Phase 02 P19 | 8 min | 2 tasks | 3 files |
 | Phase 02 P20 | 25 min | 2 tasks | 9 files |
+| Phase 02 P12 | 62 min | 3 tasks | 17 files |
 
 ## Decisions
 
@@ -277,3 +278,5 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 - [Phase 02]: 02-19: city radius compare adds a 1 mm tolerance so a point exactly on 60 km agrees (float haversine gave 60.00000000000007)
 - [Phase 02]: 02-20: reports are scrubbed of free text and links in deleteAccount's batch and purged by purgeReports at the tombstone window (30 days from filing or resolution); open reports about live users wait for a moderator
 - [Phase 02]: 02-20: reported_email_hmac reuses tombstoneHash; block by connection id twice answers 404, by post id 200
+- [Phase 02]: 02-12: /admin/reports and its endpoint answer non-moderators with the built site 404 asset (404 status) and an empty 404, because Astro.rewrite cannot reach a prerendered page in the Worker
+- [Phase 02]: 02-12: moderation_audit keeps no id or address of a deleted account (replaced by the keyed hash) and is purged at AUDIT_DAYS = TOMBSTONE_DAYS (30); open reports about live users have no time limit
