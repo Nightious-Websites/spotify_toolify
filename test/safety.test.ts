@@ -2,10 +2,11 @@ import { env } from 'cloudflare:workers';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { REPORTS_PER_DAY } from '../src/config/finder';
 import { alertModerators, discordPayload } from '../src/lib/alerts';
-import { tombstoneHash } from '../src/lib/dal/account';
+import { deleteAccount, tombstoneHash } from '../src/lib/dal/account';
+import { purgeReports } from '../src/lib/dal/lifecycle';
 import { createRequest, decideRequest } from '../src/lib/dal/connections';
 import { getFeed } from '../src/lib/dal/feed';
-import { blockUser } from '../src/lib/dal/safety';
+import { blockUser, createReport } from '../src/lib/dal/safety';
 import { stubSent } from '../src/lib/mail';
 import { drainOutbox } from '../src/lib/outbox';
 import { handleBlock, type BlockDeps } from '../src/pages/api/finder/block';
@@ -272,5 +273,71 @@ describe('POST /api/finder/block', () => {
     const res = await handleBlock(post('/api/finder/block', { postId: bPost }), blocking(a, { reportWrite: { limit: async () => ({ success: false }) } }));
     expect([res.status, ((await res.json()) as any).code]).toEqual([429, 'rate_limited']);
     expect(await count('blocks')).toBe(0);
+  });
+});
+
+describe('reports and account deletion (privacy text: a deleted account leaves one keyed hash and nothing else)', () => {
+  const file = async (reporter: Viewer, postId: string, details: string) => {
+    const made = await createReport(env.DB, reporter.id, { postId, reason: 'harassment', details }, env.TOMBSTONE_HMAC_KEY, NOW);
+    if (!made.ok) throw new Error(made.code);
+    await env.DB.prepare(`UPDATE reports SET moderator_email = 'mod@example.com', resolution = 'dismissed', resolved_at = ? WHERE id = ?`).bind(NOW.toISOString(), made.id).run();
+    return made.id;
+  };
+  const row = (id: string) => env.DB.prepare('SELECT * FROM reports WHERE id = ?').bind(id).first<Record<string, any>>();
+
+  it('deleting a reporter clears their free text and link on the reports they filed, and keeps reason and keyed hash', async () => {
+    const [me, them, other] = [await newViewer(), await newViewer(), await newViewer()];
+    const theirPost = await createPost(env.DB, them.id);
+    const mine = await file(me, theirPost, 'my private words');
+    const control = await file(other, theirPost, 'someone else words');
+    await deleteAccount(env.DB, me.id, env.TOMBSTONE_HMAC_KEY, NOW);
+
+    expect(await row(mine)).toMatchObject({ reporter_id: null, details: null, reason: 'harassment', reported_user_id: them.id, reported_email_hmac: await tombstoneHash(env.TOMBSTONE_HMAC_KEY, them.email) });
+    expect(await row(control)).toMatchObject({ reporter_id: other.id, details: 'someone else words' }); // untouched
+  });
+
+  it('deleting the reported user leaves only reason, keyed hash and dates: no reporter, details, post, user or moderator', async () => {
+    const [me, them] = [await newViewer(), await newViewer()];
+    const theirPost = await createPost(env.DB, them.id);
+    const id = await file(me, theirPost, 'about them: Birch Owl');
+    await deleteAccount(env.DB, them.id, env.TOMBSTONE_HMAC_KEY, NOW);
+
+    expect(await row(id)).toEqual({
+      id,
+      reporter_id: null,
+      reported_user_id: null,
+      post_id: null,
+      reported_email_hmac: await tombstoneHash(env.TOMBSTONE_HMAC_KEY, them.email),
+      reason: 'harassment',
+      details: null,
+      created_at: NOW.toISOString(),
+      resolved_at: NOW.toISOString(),
+      resolution: 'dismissed',
+      moderator_email: null,
+    });
+  });
+});
+
+describe('purgeReports', () => {
+  const DAY = 86_400_000;
+  const at = (days: number, ms = 0) => new Date(NOW.getTime() - days * DAY + ms).toISOString();
+  const add = (id: string, o: { reported?: string | null; created: string; resolved?: string | null }) =>
+    env.DB.prepare(`INSERT INTO reports (id, reported_user_id, reason, created_at, resolved_at) VALUES (?, ?, 'spam', ?, ?)`).bind(id, o.reported ?? null, o.created, o.resolved ?? null).run();
+  const left = async () => (await env.DB.prepare('SELECT id FROM reports ORDER BY id').all<{ id: string }>()).results.map((r) => r.id);
+
+  it('removes reports about a deleted account at the tombstone window (30 days) and keeps younger ones', async () => {
+    await add('orphan-30d', { created: at(30) });
+    await add('orphan-29d', { created: at(30, 1000) });
+    expect(await purgeReports(env, NOW)).toBe(1);
+    expect(await left()).toEqual(['orphan-29d']);
+  });
+
+  it('removes resolved reports 30 days after they were resolved, however old they are, and never an open report about a live user', async () => {
+    const live = await newViewer();
+    await add('resolved-old', { reported: live.id, created: at(200), resolved: at(30) });
+    await add('resolved-recent', { reported: live.id, created: at(200), resolved: at(30, 1000) });
+    await add('open-live', { reported: live.id, created: at(200) });
+    expect(await purgeReports(env, NOW)).toBe(1);
+    expect(await left()).toEqual(['open-live', 'resolved-recent']);
   });
 });

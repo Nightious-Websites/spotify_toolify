@@ -64,3 +64,8 @@ export async function purgeEphemera(env: Env, now: Date): Promise<number> {
   ]);
   return results.reduce((n, r) => n + r.meta.changes, 0);
 }
+
+// RED stub: replaced by the real purge in the GREEN commit.
+export async function purgeReports(_env: Env, _now: Date): Promise<number> {
+  return 0;
+}
