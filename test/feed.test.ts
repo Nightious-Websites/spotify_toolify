@@ -1,7 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { CARD_VIEWS_PER_DAY, FILTERS_PER_HOUR } from '../src/config/finder';
-import { getFeed, getFinderState } from '../src/lib/dal/feed';
+import { cardsByPostId, getFeed, getFinderState } from '../src/lib/dal/feed';
 import { getPreview } from '../src/lib/dal/preview';
 import { windowStart } from '../src/lib/limits';
 import { blockPair, bulkPosts, clearBulk, createPost, createUser, truncate } from './helpers/seed';
@@ -39,6 +39,40 @@ describe('getFinderState', () => {
     await createPost(env.DB, u);
     expect(await getFinderState(env.DB, u, NOW)).toBe('feed');
     expect(await getFinderState(env.DB, u, new Date(NOW.getTime() + 61 * 24 * HOUR))).toBe('expired');
+  });
+});
+
+// IN-05: the gate holds in the DAL, so a caller that skips getFinderState cannot serve data to a hidden or lapsed viewer.
+describe('the gate is enforced inside getFeed and cardsByPostId', () => {
+  const theirs = async () => cand('mutual', LISBON, BARCELONA);
+
+  it.each([
+    ['live and hidden', {}],
+    ['still pending and hidden', { published_at: new Date(NOW.getTime() + HOUR).toISOString() }],
+  ])('a viewer whose own post is %s gets no cards and no state "feed"', async (_name, over) => {
+    const viewer = await newUser();
+    await createPost(env.DB, viewer, { handle: 'Viewer', hidden_at: NOW.toISOString(), ...over });
+    const post = await theirs();
+    expect(await getFeed(env.DB, viewer, {}, NOW, keys)).toEqual({ cards: [], nextCursor: null, quota: 'ok' });
+    expect(await cardsByPostId(env.DB, viewer, [post], NOW)).toEqual(new Map());
+    expect(await getFinderState(env.DB, viewer, NOW)).toBe('gate');
+  });
+
+  it('a viewer whose post is pending, not hidden, still passes; so does a live one', async () => {
+    const pending = await newUser();
+    await createPost(env.DB, pending, { handle: 'Pending', published_at: new Date(NOW.getTime() + HOUR).toISOString() });
+    const post = await theirs();
+    expect(await getFinderState(env.DB, pending, NOW)).toBe('feed');
+    expect([...(await cardsByPostId(env.DB, pending, [post], NOW)).keys()]).toEqual([post]);
+    expect((await getFeed(env.DB, await viewerPost(), {}, NOW, keys)).cards.length).toBeGreaterThan(0);
+  });
+
+  it('an expired viewer post gets nothing either', async () => {
+    const viewer = await newUser();
+    await createPost(env.DB, viewer, { handle: 'Old', expires_at: new Date(NOW.getTime() - HOUR).toISOString() });
+    const post = await theirs();
+    expect((await getFeed(env.DB, viewer, {}, NOW, keys)).cards).toEqual([]);
+    expect(await cardsByPostId(env.DB, viewer, [post], NOW)).toEqual(new Map());
   });
 });
 

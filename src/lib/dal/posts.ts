@@ -59,7 +59,8 @@ export async function getOwnPost(db: D1Database, viewerId: string, now: Date): P
     expiresOn: r.expires_at.slice(0, 10),
     live: r.published_at <= at && !expired && r.hidden_at === null,
     expired,
-    publishesInMinutes: Math.max(0, Math.ceil((Date.parse(r.published_at) - now.getTime()) / 60_000)),
+    // A hidden post is never about to publish, so 'pending' cannot be used to get past the gate (IN-05).
+    publishesInMinutes: r.hidden_at === null ? Math.max(0, Math.ceil((Date.parse(r.published_at) - now.getTime()) / 60_000)) : 0,
     own: sideFromRow(r, 'own'),
     twin: sideFromRow(r, 'twin'),
     contacts: { shareEmail: r.share_email === 1, instagram: r.instagram, discord: r.discord, other: r.other },

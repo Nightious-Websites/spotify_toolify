@@ -4,7 +4,7 @@ import { toCard, type CardView, type Candidate, type DisplaySide } from '../disc
 import { compareRanked, scoreCandidate, type ScoreSide } from '../score';
 import { liveWhere, livePreviewWhere } from './live';
 import { admitCards, admitFilter, flagRepeatOffender } from '../quota';
-import { getOwnPost } from './posts';
+import { getOwnPost, type OwnerPost } from './posts';
 
 // Scoring columns of a side, plus the display columns of the candidate's own side (names it may show when a clue agrees).
 const SCORE_COLS = ['cc', 'geoname_id', 'city_norm', 'lat', 'lon', 'age', 'sign', 'listens', 'listens_other', 'joined_month', 'joined_year', 'artists', 'genre_norm', 'song_norm'];
@@ -26,12 +26,15 @@ const candidate = (r: Row): Candidate => ({
   twin: scoreSide(r, 'twin'),
 });
 
+/** The one gate rule (D-09, IN-05): an unexpired post that is live or about to publish. Hidden, expired and missing posts do not pass. */
+const mayBrowse = (p: OwnerPost | null): p is OwnerPost => !!p && !p.expired && (p.live || p.publishesInMinutes > 0);
+
 /** 'gate' without a post, 'expired' once it lapsed, else 'feed' (a pending post counts; a moderator-hidden one does not). */
 export async function getFinderState(db: D1Database, viewerId: string, now: Date): Promise<'gate' | 'expired' | 'feed'> {
   const p = await getOwnPost(db, viewerId, now);
   if (!p) return 'gate';
   if (p.expired) return 'expired';
-  return p.live || p.publishesInMinutes > 0 ? 'feed' : 'gate';
+  return mayBrowse(p) ? 'feed' : 'gate';
 }
 
 export type FeedOpts = { tier?: 'city' | 'country'; mutualOnly?: boolean; cursor?: string };
@@ -40,7 +43,7 @@ export type FeedPage = { cards: CardView[]; nextCursor: string | null; quota: 'o
 /** One page of ranked, redacted cards. The page never carries a total, and `keys.cursor` is CURSOR_HMAC_KEY. */
 export async function getFeed(db: D1Database, viewerId: string, opts: FeedOpts, now: Date, keys: { cursor: string }): Promise<FeedPage> {
   const own = await getOwnPost(db, viewerId, now);
-  if (!own || own.expired) return { cards: [], nextCursor: null, quota: 'ok' }; // a viewer without a live post never gets data
+  if (!mayBrowse(own)) return { cards: [], nextCursor: null, quota: 'ok' }; // a viewer without a live post never gets data, whoever calls
 
   // The signature also covers the viewer, so a cursor is only good for the session that was given it.
   const cursorKey = `${keys.cursor}:${viewerId}`;
@@ -87,12 +90,12 @@ export async function getFeed(db: D1Database, viewerId: string, opts: FeedOpts, 
 
 /**
  * Evidence cards for specific live posts (inbox rows), keyed by post id. Not ranked, not paged and not counted against the daily card
- * quota: the viewer already chose to talk to these people. Empty when the viewer has no unexpired post of their own.
+ * quota: the viewer already chose to talk to these people. Empty unless the viewer has an unexpired, unhidden post of their own.
  */
 export async function cardsByPostId(db: D1Database, viewerId: string, postIds: string[], now: Date): Promise<Map<string, CardView>> {
   const out = new Map<string, CardView>();
   const own = await getOwnPost(db, viewerId, now);
-  if (!postIds.length || !own || own.expired) return out;
+  if (!postIds.length || !mayBrowse(own)) return out;
   const w = livePreviewWhere('p', now);
   // D1 allows 100 bound parameters a statement and each chunk also carries the live binds, so a long inbox is read in chunks (WR-07).
   const statements = [];
