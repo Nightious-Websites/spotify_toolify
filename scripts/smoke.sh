@@ -95,6 +95,7 @@ grep -q 'scheduled' dist/server/entry.mjs || fail "built entry.mjs has no schedu
 BRAND=$(bash scripts/check-brand.sh) || fail "check-brand.sh: $BRAND"
 case "$BRAND" in "BRAND OK"*) ;; *) fail "check-brand.sh did not print BRAND OK: $BRAND" ;; esac
 [ "$(bash scripts/check-brand-probe.sh)" = "PROBE OK" ] || fail "brand mutation probe did not print PROBE OK"
+[ "$(bash scripts/check-predeploy-probe.sh)" = "PROBE OK" ] || fail "predeploy auth-origin probe did not print PROBE OK"
 
 PORT=$(free_port)
 start_server "$PORT"

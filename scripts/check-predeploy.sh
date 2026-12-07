@@ -26,9 +26,8 @@ for k in MAIL_PRIMARY MAIL_FALLBACK; do
     echo "FAIL: MAIL_PRIMARY check: $k is '${v:-missing}' in wrangler.jsonc (set a real sender at launch)" >&2; fail=1
   fi
 done
-case "$(var BETTER_AUTH_URL)" in
-  https://toolify.services*) ;;
-  *) echo "FAIL: BETTER_AUTH_URL in wrangler.jsonc must start with https://toolify.services (got '$(var BETTER_AUTH_URL)')" >&2; fail=1 ;;
-esac
+# Exact origin, not a prefix: `https://toolify.services.evil.test` and `https://toolify.services@evil.test` both start with it.
+EXPECTED_ORIGIN=https://toolify.services
+[ "$(var BETTER_AUTH_URL)" = "$EXPECTED_ORIGIN" ] || { echo "FAIL: BETTER_AUTH_URL in wrangler.jsonc must be exactly $EXPECTED_ORIGIN (got '$(var BETTER_AUTH_URL)')" >&2; fail=1; }
 [ $fail -eq 0 ] || exit 1
 echo "PREDEPLOY OK"
