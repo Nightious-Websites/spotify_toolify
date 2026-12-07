@@ -73,6 +73,8 @@ function collect({ sel, forced }) {
       const p = n.parentElement;
       const cs = getComputedStyle(p);
       if (cs.visibility !== 'visible' || cs.display === 'none') return;
+      // A closed <details> keeps real boxes for its content (content-visibility: hidden) but paints none, so those boxes overlap whatever sits below.
+      if (!p.checkVisibility()) return;
       // Visually hidden text (.sr-only: a 1px clipped box) paints no glyph, so there is no pixel to judge.
       const pb = p.getBoundingClientRect();
       if (p.closest('.sr-only') || pb.width < 2 || pb.height < 2) return;
@@ -87,7 +89,7 @@ function collect({ sel, forced }) {
     });
     [...s.querySelectorAll('svg.icon')].forEach((svg, ord) => {
       const q = svg.getBoundingClientRect();
-      if (q.width < 2 || q.height < 2 || getComputedStyle(svg).visibility !== 'visible') return;
+      if (q.width < 2 || q.height < 2 || getComputedStyle(svg).visibility !== 'visible' || !svg.checkVisibility()) return;
       const d = svg.querySelector('path,circle,rect,line,polyline,polygon') || svg;
       const cs = getComputedStyle(d);
       // Forced colours repaint currentColor with the forced `color`, while getComputedStyle(fill) keeps the authored value.
@@ -338,7 +340,7 @@ function writeReport(rows, wave) {
   fs.mkdirSync(dir, { recursive: true });
   const head = '| route | viewport | pass | surface | role | colour | worst pixel | ratio | target | result |\n|---|---|---|---|---|---|---|---|---|---|\n';
   const body = rows.map((r) => `| ${[r.route, r.viewport, r.pass, r.surface, r.role, r.colour, r.worst, r.ratio, r.target, r.ok ? 'PASS' : 'FAIL'].join(' | ')} |`).join('\n');
-  const f = path.join(dir, `contrast-${wave.toLowerCase()}.md`);
+  const f = path.join(dir, `contrast-${wave.toLowerCase()}${process.env.FINDER_COOKIE ? '-signed-in' : ''}.md`); // the signed-in finder pass keeps its own report
   fs.writeFileSync(f, `# Glass contrast, wave ${wave}\n\n${head}${body}\n`);
   return f;
 }

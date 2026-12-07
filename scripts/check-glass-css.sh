@@ -10,6 +10,10 @@
 #   10 every V3 vocabulary class (UI-SPEC "Class vocabulary") is defined in the built CSS; scoped selectors count
 #   11 no executable inline <script>, no on*= handler, no javascript: URL on the five pages (CSP script-src 'self')
 #   12 no brightness() inside any backdrop-filter in the built CSS (glass is an ink tint, never a dimmed backdrop)
+#   13 every finder vocabulary class (FINDER_VOCAB below) is defined in the built CSS, checked like rule 10
+#   14 no backdrop-filter on a dialog, .evidence or an inbox row (built CSS, and no glass-* class on those elements in src)
+#   15 no brightness() anywhere in the finder CSS (src/styles/finder.css, finder components, finder and admin pages)
+#   16 a dialog sets `display` only under dialog[open] / :modal (a bare `dialog { display }` would override the closed state)
 # Env: DIST (default dist/client), PHASE_BASE (default 76b54d2, this phase's base).
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
@@ -86,6 +90,75 @@ PY
 done
 # 12
 if grep -Eq 'backdrop-filter:[^;{}]*brightness' <<<"$css"; then fail 12 "brightness() inside backdrop-filter"; fi
+
+# 13 FINDER_VOCAB: the classes the finder pages and components style (02-14). The plan's expected set was `finder-nav evidence is-mutual redact
+# badge concealed filters contacts`; there is no `.contacts` (the contact block is `.theirs`), and `.is-inbox` is a markup hook with no rule, so
+# neither is listed. The rest are the real names, plus the shell and dialog classes the gates below rely on.
+FINDER_VOCAB="finder-nav finder-status finder-page finder-col finder-head finder-case evidence is-mutual redact badge concealed filters direction linkbtn finder-dialog confirm theirs shares segments rows reports"
+for c in $FINDER_VOCAB; do
+  grep -Eq "\.$c([^a-zA-Z0-9_-]|\$)" <<<"$css" || fail 13 "finder class .$c is in FINDER_VOCAB but not defined in the built CSS"
+done
+# 14, 16: read the built CSS rule by rule (innermost blocks; the selector is the text since the last brace).
+python3 -I - "$DIST" <<'PY' || fails=$((fails + 1))
+import glob, re, sys
+css = "".join(open(f, encoding="utf-8").read() for f in sorted(glob.glob(sys.argv[1] + "/_astro/*.css")))
+rules, sel, body, depth, buf = [], "", "", 0, ""
+i = 0
+stack = []
+for ch in css:
+    if ch == "{":
+        stack.append(buf.strip()); buf = ""
+    elif ch == "}":
+        if buf.strip(): rules.append((stack[-1], buf.strip()))
+        stack.pop(); buf = ""
+    elif ch == ";" and not stack:
+        buf = ""
+    else:
+        buf += ch
+errs = []
+def compounds(selector):
+    # Last compound of each top-level selector in the list; commas, spaces and combinators inside (), [] do not split.
+    out, depth, cur, lists = [], 0, "", []
+    for ch in selector + ",":
+        if ch in "([": depth += 1
+        elif ch in ")]": depth -= 1
+        if depth == 0 and ch == ",": lists.append(cur.strip()); cur = ""
+        else: cur += ch
+    for part in lists:
+        last, depth, cur = "", 0, ""
+        for ch in part + " ":
+            if ch in "([": depth += 1
+            elif ch in ")]": depth -= 1
+            if depth == 0 and ch in " >+~":
+                if cur: last = cur
+                cur = ""
+            else: cur += ch
+        out.append(last)
+    return out
+for selector, body in rules:
+    if selector.startswith("@"): continue
+    has_bf = re.search(r"(^|;)(-webkit-)?backdrop-filter:", ";" + body)
+    sets_display = re.search(r"(^|;)display:", ";" + body)
+    for c in compounds(selector):
+        pseudo_el = "::" in c
+        if has_bf and (re.match(r"dialog\b", c) or re.search(r"\.evidence\b|\.is-inbox\b|\.inbox\b|\.rows\b", c)):
+            errs.append(f"14 backdrop-filter on {c}")
+        if sets_display and re.match(r"dialog\b", c) and not pseudo_el and not re.search(r"\[open\]|:modal|:open", c):
+            errs.append(f"16 display set on {c} outside dialog[open]")
+import os
+for root in ("src/components/finder", "src/pages/finder", "src/pages/admin"):
+    for f in glob.glob(root + "/*.astro"):
+        for tag in re.findall(r"<[a-z][^>]*>", open(f, encoding="utf-8").read(), re.S):
+            if re.search(r"glass-[0-9]", tag) and (tag.startswith("<dialog") or re.search(r"\b(evidence|is-inbox|inbox)\b", tag)):
+                errs.append(f"14 glass class on a dialog, evidence or inbox element in {f}: {tag[:60]}")
+if errs:
+    print("\n".join("FAIL: " + e for e in sorted(set(errs))), file=sys.stderr)
+    sys.exit(1)
+PY
+# 15
+if hits=$(grep -rnE 'brightness\(' src/styles/finder.css src/components/finder src/pages/finder src/pages/admin src/layouts/FinderLayout.astro); then
+  fail 15 "brightness() in finder CSS: $(head -n1 <<<"$hits")"
+fi
 
 if [ "$fails" -ne 0 ]; then
   echo "FAIL: $fails rule hit(s)" >&2

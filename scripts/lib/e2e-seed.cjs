@@ -87,10 +87,8 @@ async function seedPosts(t, specs) {
 /** Runs SQL against the same local D1 (a quota fixture, for instance). */
 const execSql = (t, sql) => wrangler([...t.persist, '--command', sql]);
 
-module.exports = { seedPosts, execSql };
 
-// CLI for scripts/smoke.sh (02-14): node scripts/lib/e2e-seed.cjs --base URL --log FILE --scenario sentinel
-// Seeds against the default .wrangler/state (what a plain `wrangler dev` serves) and prints key=value lines.
+// The smoke sentinel scenario (scripts/smoke.sh, 02-14).
 const SENTINEL = 'ZQSENTINEL7781';
 
 // A viewer with a live post; a candidate whose genre and song both conflict with the viewer's (so every byte the viewer is served must hide
@@ -118,18 +116,76 @@ async function sentinelScenario(t) {
   };
 }
 
+
+// Every finder state in one database (02-14, used by the a11y sweep and the glass suite): a viewer with a post and a feed of a mutual, a
+// one-way and a country-only card; an inbox with a pending incoming, a pending outgoing, an accepted, a declined and a gone (expired post) row;
+// a signed-in user without a post; one with an expired post; a moderator with a pending report. Countries BE and AT are used by no other flow,
+// so the feed order other flows assert is untouched. Returns the session cookies.
+async function statesScenario(t) {
+  const em = (n) => `states-${n}@example.com`;
+  const day = 86_400_000;
+  const past = { published_at: new Date(Date.now() - 40 * day).toISOString(), expires_at: new Date(Date.now() - day).toISOString() };
+  const person = (n, handle, own, twin, more) => ({ email: em(n), handle, own: { cc: 'AT', ...own }, twin: { cc: 'BE', ...twin }, ...more });
+  const seeded = await seedPosts(t, [
+    { email: em('viewer'), signIn: true, handle: 'Quiet Heron 482', own: { cc: 'BE', city: 'Brussels', genre: 'jazz' }, twin: { cc: 'AT', city: 'Vienna', genre: 'pop' }, shareEmail: true, instagram: 'viewer_insta' },
+    person('mutual', 'Amber Piano 101', { city: 'Vienna', genre: 'pop' }, { city: 'Brussels', genre: 'jazz' }),
+    person('oneway', 'Blue Lute 202', { city: 'Vienna' }, { city: 'Antwerp' }),
+    person('country', 'Coral Oboe 303', { city: 'Graz' }, { city: 'Antwerp' }),
+    person('in-pending', 'Reed Wren 733', { city: 'Vienna' }, { city: 'Brussels' }),
+    person('out-pending', 'Cedar Finch 611', { city: 'Linz' }, { city: 'Ghent' }),
+    person('accepted', 'Wick Dove 318', { city: 'Vienna' }, { city: 'Brussels' }, { shareEmail: true, instagram: null, discord: 'wick#1234' }),
+    person('declined', 'Pine Crow 214', { city: 'Salzburg' }, { city: 'Ghent' }),
+    { ...person('expired', 'Moss Lark 512', { city: 'Vienna' }, { city: 'Brussels' }), signIn: true, post: past },
+  ]);
+  const id = (n) => seeded[em(n)].id;
+  const at = new Date().toISOString();
+  let k = 0;
+  const conn = (from, to, state, note, contacts = []) => {
+    const [lo, hi] = id(from) < id(to) ? [id(from), id(to)] : [id(to), id(from)];
+    const cid = `seed-conn-${Date.now()}-${k++}`;
+    return [
+      `INSERT INTO connections (id, user_lo, user_hi, sender_id, recipient_id, state, note, created_at, decided_at) VALUES (${q(cid)}, ${q(lo)}, ${q(hi)}, ${q(id(from))}, ${q(id(to))}, ${q(state)}, ${q(note)}, ${q(at)}, ${state === 'pending' ? 'NULL' : q(at)});`,
+      ...contacts.map(([side, kind, value]) => `INSERT INTO connection_contacts (connection_id, side, kind, value) VALUES (${q(cid)}, ${q(side)}, ${q(kind)}, ${q(value)});`),
+    ];
+  };
+  execSql(t, [
+    ...conn('in-pending', 'viewer', 'pending', 'Hello from Vienna.'),
+    ...conn('viewer', 'out-pending', 'pending', null),
+    ...conn('accepted', 'viewer', 'accepted', 'Hi there.', [['sender', 'email', 'wick@example.com'], ['sender', 'discord', 'wick#1234'], ['recipient', 'email', em('viewer')], ['recipient', 'instagram', 'viewer_insta']]),
+    ...conn('declined', 'viewer', 'declined', null),
+    ...conn('expired', 'viewer', 'pending', 'You may have seen my post.'),
+  ].join(' '));
+
+  const viewer = seeded[em('viewer')].cookie;
+  const mod = await t.signIn('mod@example.com');
+  // A pending report for the moderator page (reporter: the viewer; subject: the mutual card).
+  const filed = await fetch(`${t.base}/api/finder/report`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', origin: t.base, cookie: viewer },
+    body: JSON.stringify({ postId: seeded[em('mutual')].postId, reason: 'spam', details: 'Seeded by the states scenario.' }),
+  });
+  if (filed.status !== 201) throw new Error(`report answered ${filed.status}`);
+  return { viewer_cookie: viewer, nopost_cookie: await t.signIn(em('nopost')), expired_cookie: seeded[em('expired')].cookie, mod_cookie: mod };
+}
+
+module.exports = { seedPosts, execSql, statesScenario };
+
+// CLI (02-14): node scripts/lib/e2e-seed.cjs --base URL --log FILE --scenario sentinel|states [--persist-to DIR]
+// Prints key=value lines; without --persist-to it seeds .wrangler/state, which a plain `wrangler dev` serves.
 if (require.main === module) {
   const session = require('./finder-session.cjs');
   const arg = (name) => process.argv[process.argv.indexOf(`--${name}`) + 1];
   const base = arg('base');
   const logPath = arg('log');
   let n = 100; // client IPs distinct from the runner's, so the per-IP sign-in burst limiter never throttles
-  const t = { persist: [], signIn: async (email) => (await session.signIn({ base, logPath, email, ip: `198.51.100.${++n}` })).cookie };
-  if (arg('scenario') !== 'sentinel') {
-    console.error('e2e-seed: --scenario sentinel is the only scenario');
+  const persist = process.argv.includes('--persist-to') ? ['--persist-to', arg('persist-to')] : [];
+  const t = { base, persist, signIn: async (email) => (await session.signIn({ base, logPath, email, ip: `198.51.100.${++n}` })).cookie };
+  const run = { sentinel: sentinelScenario, states: statesScenario }[arg('scenario')];
+  if (!run) {
+    console.error('e2e-seed: --scenario sentinel or states');
     process.exit(2);
   }
-  sentinelScenario(t).then(
+  run(t).then(
     (out) => Object.entries(out).forEach(([k, v]) => console.log(`${k}=${v}`)),
     (e) => {
       console.error(`e2e-seed: ${e.message}`);

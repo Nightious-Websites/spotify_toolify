@@ -64,12 +64,22 @@ async function launch() {
   return chromium.launch({ executablePath: chromiumPath() });
 }
 
-function context(browser, { viewport, reducedMotion, bypassCSP, forcedColors } = {}) {
+// `cookie` (`name=value`, or FINDER_COOKIE in the environment) is added for `base` (or FINDER_BASE) so a render script can load a signed-in
+// finder page; the glass suite sets both only for its signed-in pass. Nothing else changes for callers that pass neither.
+async function context(browser, { viewport, reducedMotion, bypassCSP, forcedColors, cookie, base } = {}) {
   const o = { viewport: viewport || { width: 1280, height: 900 } };
   if (reducedMotion) o.reducedMotion = reducedMotion;
   if (bypassCSP) o.bypassCSP = true;
   if (forcedColors) o.forcedColors = forcedColors;
-  return browser.newContext(o);
+  const ctx = await browser.newContext(o);
+  const pair = cookie || process.env.FINDER_COOKIE;
+  if (pair) {
+    const url = base || process.env.FINDER_BASE;
+    if (!url) throw new Error('a finder cookie needs a base URL (the base option or FINDER_BASE)');
+    const i = pair.indexOf('=');
+    await ctx.addCookies([{ name: pair.slice(0, i), value: pair.slice(i + 1), url }]);
+  }
+  return ctx;
 }
 
 // Playwright's context cannot emulate prefers-reduced-transparency or prefers-contrast; CDP can. Replaces the page's
