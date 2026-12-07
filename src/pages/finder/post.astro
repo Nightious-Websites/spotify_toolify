@@ -254,7 +254,7 @@ const clientCopy = {
   }
 
   /* Chevron from a mask so it follows the text colour (and forced colours); it never takes a click.
-     The box spans the select (below its --space-sm top margin) and the mask centres the 20px chevron, so no offset is needed. */
+     The box spans the select (its top margin collapses through .sel, so the two boxes coincide) and the mask centres the 20px chevron. */
   .post :global(.sel) {
     position: relative;
     display: block;
@@ -263,7 +263,7 @@ const clientCopy = {
   .post :global(.sel)::after {
     content: '';
     position: absolute;
-    inset-block: var(--space-sm) 0;
+    inset-block: 0;
     inset-inline-end: var(--space-lg);
     inline-size: 20px;
     background: var(--heading);
