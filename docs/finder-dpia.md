@@ -15,6 +15,7 @@ In scope: sign-in by emailed code, posts, requests, blocks, reports, moderation,
 | Data | Where | Purpose | Retention |
 | --- | --- | --- | --- |
 | Email address, 18+ confirmation time (server-stamped) | Better Auth user table | Sign-in, safety | Until account deletion, or 365 days without use |
+| Post draft: the location and clue fields only, never contacts or the email address | The browser's `localStorage` on the user's own device (`toolify:finder:draft:v1`); never sent to us | Resume an unfinished post | Until the post is published or deleted, the user discards it, or the user signs out or deletes the account (cleared when the sign-in page is next opened) |
 | Sign-in session, one cookie `toolify.session_token` | Better Auth session table | Keep the user signed in | 90 days, removed at sign-out and at expiry |
 | One-time sign-in codes | Better Auth verification table | Sign-in | 10 minutes, removed at expiry |
 | Post: own clues, twin clues, generated handle, dates | `posts` | The finder | Visible 60 days, hard-deleted 30 days later |
@@ -68,3 +69,4 @@ A determined person can still guess who a poster is from agreeing clues, and a u
 5. Named moderators: set the allowlist and train them on the report reasons.
 6. Counsel review of the privacy notice, terms and this DPIA, then set `legal.reviewed` to true and re-pin `LEGAL_SHA256` in `scripts/check-glass-css.sh`.
 7. Confirm the Workers Paid plan, so D1 Time Travel gives the 30-day backup window the notice states.
+8. Privacy notice: it does not yet mention the on-device post draft (`localStorage`, cleared on sign-out and account deletion) or that a sender's contact copy is made when a request is sent (and deleted on decline or lapse). `src/config/legal-text.ts` is frozen for counsel; both belong in the next reviewed text.

@@ -2,7 +2,7 @@
 // shared confirm dialog). The body is the flat shape of 02-04 and server errors reuse its field names, so each lands in its own slot.
 // Client checks mirror parsePostInput as a convenience only; the server is authoritative (T-02-47). Text is set through textContent only.
 import { bindDialogs } from './dialogs';
-import { announce, clearErrors, errorKey, errorSummary, mountTurnstile, postJson, readCopy, setBusy, showErrors, type Reply } from './forms';
+import { announce, clearErrors, DRAFT_KEY, dropDraft, errorKey, errorSummary, mountTurnstile, postJson, readCopy, setBusy, showErrors, type Reply } from './forms';
 
 const ENDPOINT = '/api/finder/post';
 const SIDES = ['own', 'twin'] as const;
@@ -10,15 +10,7 @@ const SIDE_FIELDS = ['cc', 'city', 'age', 'sign', 'listens', 'listens_other', 'j
 // The optional clues counted by "{n} added" (the joined pair counts once). Same rule as ClueFields.astro.
 const CLUES = ['age', 'sign', 'listens', 'joined_month', 'artists', 'genre', 'song'];
 // Draft (R-09): the location and clue fields only. An explicit allowlist, so contacts, the email and the Turnstile token can never reach storage (T-02-45).
-const DRAFT_KEY = 'toolify:finder:draft:v1';
 const DRAFT_FIELDS = SIDES.flatMap((p) => [...SIDE_FIELDS, 'geoname_id'].map((f) => `${p}_${f}`));
-const dropDraft = () => {
-  try {
-    localStorage.removeItem(DRAFT_KEY);
-  } catch {
-    // storage blocked: there is no draft to drop
-  }
-};
 
 const form = document.querySelector<HTMLFormElement>('form[data-finder-form="post"]');
 if (form) init(form);

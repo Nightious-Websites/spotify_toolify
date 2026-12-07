@@ -1,7 +1,7 @@
 // /finder/settings: the busy label on sign-out (the form still posts natively) and account deletion through the shared confirm dialog.
 // Text is set through textContent only. The data-request form is a plain post and needs nothing here.
 import { bindDialogs } from './dialogs';
-import { errorKey, postJson, readCopy, setBusy } from './forms';
+import { dropDraft, errorKey, postJson, readCopy, setBusy } from './forms';
 
 const copy = readCopy();
 
@@ -17,6 +17,7 @@ bindDialogs(document, {
     if (value !== 'confirm') return;
     const reply = await postJson('/api/finder/account', { confirm: true });
     if (reply.body?.ok) {
+      dropDraft(); // the deleted account's unfinished post must not stay readable on this device (WR-08)
       location.assign('/finder/sign-in?status=deleted');
       return;
     }

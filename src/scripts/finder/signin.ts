@@ -1,7 +1,7 @@
 // Sign-in, two steps in one panel (form[data-finder-form="sign-in"]). The email and the code live only in the form fields:
 // no web storage, no URL. The final redirect is the server's (safeNext), so this file never decides where to land.
 import { OTP_RESEND_SECONDS } from '../../config/finder';
-import { announce, clearErrors, errorKey, mountTurnstile, postJson, readCopy, setBusy, showErrors, type Reply } from './forms';
+import { announce, clearErrors, dropDraft, errorKey, mountTurnstile, postJson, readCopy, setBusy, showErrors, type Reply } from './forms';
 
 // Same rule as the server: one @, a dot after it.
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -12,6 +12,9 @@ const SLOT: Record<string, string> = { emailInvalid: 'email', ageRequired: 'age'
 
 const form = document.querySelector<HTMLFormElement>('form[data-finder-form="sign-in"]');
 if (form) init(form);
+
+// The sign-out post (303) and the account-deletion redirect both land here with ?status=: the success that clears the editor draft (WR-08).
+if (['signedOut', 'deleted'].includes(new URLSearchParams(location.search).get('status') ?? '')) dropDraft();
 
 function init(form: HTMLFormElement) {
   const copy = readCopy();

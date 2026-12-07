@@ -1,5 +1,15 @@
 // Shared client helpers for every finder form (hook: form[data-finder-form]). Never imports src/scripts/form.ts (the waitlist hook).
-// Messages are always set as text, never HTML. Nothing here reads or writes web storage.
+// Messages are always set as text, never HTML. The only web storage touched here is dropDraft, which removes the post draft.
+
+/** The editor's unfinished-post draft (R-09). Sign-out and account deletion drop it too, so it never outlives the person on a shared device (WR-08). */
+export const DRAFT_KEY = 'toolify:finder:draft:v1';
+export const dropDraft = () => {
+  try {
+    localStorage.removeItem(DRAFT_KEY);
+  } catch {
+    // storage blocked: there is no draft to drop
+  }
+};
 
 export type Copy = Record<string, string>;
 export type Reply = { status: number; body: Record<string, unknown> | null };
