@@ -175,7 +175,8 @@ const reasons = Object.entries(rp.reasons);
     accent-color: var(--accent);
   }
 
-  /* A textarea is a 12px-radius box, not a pill: min 6rem, vertical resize only. */
+  /* A textarea is a 12px-radius box, not a pill: min 6rem, vertical resize only.
+     Body size like every control, but weight 400: what is typed here is content (a note to a person), not a control label. */
   textarea {
     display: block;
     inline-size: 100%;
@@ -186,7 +187,7 @@ const reasons = Object.entries(rp.reasons);
     color: var(--heading);
     border: 2px solid var(--control-border);
     border-radius: var(--radius-inner);
-    font: 400 1rem / 1.5 var(--font-ui);
+    font: 400 var(--fs-body) / 1.5 var(--font-ui);
     resize: vertical;
   }
 
