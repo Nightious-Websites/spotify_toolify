@@ -525,7 +525,8 @@ const title = !viewer ? preview.title : own ? feed.title : `${h1} | ${brand.name
     flex: none;
     inline-size: 0.875rem;
     block-size: 0.875rem;
-    margin-block-start: 0.4em;
+    /* Alignment, not spacing: centres the icon on the first line of its (possibly wrapping) label. */
+    margin-block-start: calc((1lh - 0.875rem) / 2);
   }
 
   .direction {

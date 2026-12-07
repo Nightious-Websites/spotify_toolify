@@ -92,6 +92,7 @@ Declared scale (multiples of 4): **4, 8, 16, 24, 32, 48, 64**, the standard proj
 | 24px badge minimum, 30px pip, 48px minimum target, 65px Turnstile reserve | component dimensions; 48px is every interactive target (WCAG 2.5.8 needs 24px) |
 | 1-2px rims, hairlines, control borders; 2px redaction bar radius | rims and the one declared drawn-bar exception |
 | Effect parameters and `scroll-padding-top: 5rem` | paint effects and scroll offset, not spacing |
+| `calc((1lh - 0.875rem) / 2)` on the preview legend icons | first-line centring derived from the line height; alignment, not spacing |
 
 Breakpoints reused: 30rem, 40rem (glass phone blur), 48rem (three-up, sub-nav single row), 60rem (opener art beside heading, editor two panels), 64rem (plate pages, feed three columns).
 
