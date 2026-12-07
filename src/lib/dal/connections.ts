@@ -62,8 +62,8 @@ export async function createRequest(db: D1Database, viewerId: string, postId: st
 
 /**
  * Recipient accepts or declines. One conditional UPDATE decides (recipient and still pending), so concurrent calls have
- * exactly one winner. Accept also needs a live post with contacts to share (else the exchange would not be symmetric)
- * and a sender who is not banned.
+ * exactly one winner. Accept also needs a live post with contacts to share (else the exchange would not be symmetric),
+ * a sender who is not banned and a sender copy that still exists (a deleted post or a lapse drops it, WR-06).
  */
 export async function decideRequest(db: D1Database, viewerId: string, connectionId: string, action: 'accept' | 'decline', now: Date): Promise<DecideResult> {
   const state = action === 'accept' ? 'accepted' : 'declined';
@@ -74,11 +74,16 @@ export async function decideRequest(db: D1Database, viewerId: string, connection
       `UPDATE connections SET state = ?1, decided_at = ?2 WHERE id = ?3 AND recipient_id = ?4 AND state = 'pending'` +
         (accept
           ? ` AND EXISTS (SELECT 1 FROM posts p JOIN post_contacts c ON c.post_id = p.id WHERE p.user_id = ?4 AND p.season = ?5 AND p.expires_at > ?2 AND p.hidden_at IS NULL)
-              AND NOT EXISTS (SELECT 1 FROM account_state s WHERE s.user_id = connections.sender_id AND s.banned_at IS NOT NULL)`
+              AND NOT EXISTS (SELECT 1 FROM account_state s WHERE s.user_id = connections.sender_id AND s.banned_at IS NOT NULL)
+              AND EXISTS (SELECT 1 FROM connection_contacts k WHERE k.connection_id = connections.id AND k.side = 'sender')`
           : ''),
     )
     .bind(...[state, at, connectionId, viewerId, ...(accept ? [SEASON] : [])]);
-  const [res] = await db.batch(accept ? [update, snapshot(db, connectionId, 'recipient', viewerId, at, 'accepted', at)] : [update]);
+  // A decline drops the sender's request-time copy in the same batch, only when this call won the decision (WR-06).
+  const dropSender = db
+    .prepare(`DELETE FROM connection_contacts WHERE connection_id = ?1 AND EXISTS (SELECT 1 FROM connections WHERE id = ?1 AND state = 'declined' AND decided_at = ?2)`)
+    .bind(connectionId, at);
+  const [res] = await db.batch(accept ? [update, snapshot(db, connectionId, 'recipient', viewerId, at, 'accepted', at)] : [update, dropSender]);
   return res!.meta.changes === 1 ? { ok: true, state } : { ok: false, code: 'action_failed' };
 }
 

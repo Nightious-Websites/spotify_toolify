@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { REQUESTS_PER_DAY } from '../src/config/finder';
 import { connectionStates, contactsFor, createRequest, decideRequest, getInbox, pendingCount } from '../src/lib/dal/connections';
 import { cardsByPostId } from '../src/lib/dal/feed';
+import { deletePost } from '../src/lib/dal/posts';
 import { hit, windowStart } from '../src/lib/limits';
 import { handleDecide } from '../src/pages/api/finder/decide';
 import { handleRequest } from '../src/pages/api/finder/request';
@@ -85,6 +86,59 @@ describe('connect tracer', () => {
     const id = (await createRequest(env.DB, a.id, bPost, null, NOW).then((r) => (r.ok ? r.id : '')))!;
     await banUser(env.DB, a.id);
     expect(await decideRequest(env.DB, b.id, id, 'accept', NOW)).toEqual({ ok: false, code: 'action_failed' });
+  });
+});
+
+// WR-06: the sender's contacts are copied when the request is made, so the copy must go as soon as the request can no longer be accepted.
+describe('the sender copy does not outlive the request', () => {
+  const senderRows = async (id: string) => (await env.DB.prepare("SELECT count(*) AS n FROM connection_contacts WHERE connection_id = ? AND side = 'sender'").bind(id).first<{ n: number }>())!.n;
+
+  it('a decline deletes it in the same batch; an accept that lost to a decline leaves nothing', async () => {
+    const { a, b, bPost } = await pair();
+    const id = await idOf(createRequest(env.DB, a.id, bPost, null, NOW));
+    expect(await senderRows(id)).toBe(2);
+    expect(await decideRequest(env.DB, b.id, id, 'decline', NOW)).toEqual({ ok: true, state: 'declined' });
+    expect(await senderRows(id)).toBe(0);
+    expect(await decideRequest(env.DB, b.id, id, 'accept', NOW)).toEqual({ ok: false, code: 'action_failed' });
+    expect(await senderRows(id)).toBe(0);
+  });
+
+  it('a decline that lost the race (already accepted) deletes nothing', async () => {
+    const { a, b, bPost } = await pair();
+    const id = await idOf(createRequest(env.DB, a.id, bPost, null, NOW));
+    await decideRequest(env.DB, b.id, id, 'accept', NOW);
+    expect(await decideRequest(env.DB, b.id, id, 'decline', NOW)).toEqual({ ok: false, code: 'action_failed' });
+    expect(await senderRows(id)).toBe(2);
+    expect((await contactsFor(env.DB, b.id, id)).map((c) => c.value)).toEqual([a.email, 'a_insta']);
+  });
+
+  it('deleting the recipient post drops it, and a later post cannot accept a request with no copy', async () => {
+    const { a, b, bPost } = await pair();
+    const id = await idOf(createRequest(env.DB, a.id, bPost, null, NOW));
+    expect(await deletePost(env.DB, b.id, NOW)).toBe(true);
+    expect(await senderRows(id)).toBe(0);
+    await createPost(env.DB, b.id, { handle: 'Birch Owl 03' }, { share_email: 1 });
+    expect(await decideRequest(env.DB, b.id, id, 'accept', NOW)).toEqual({ ok: false, code: 'action_failed' });
+  });
+
+  it('deleting the sender post drops it too; an accepted connection keeps both copies', async () => {
+    const { a, b, bPost } = await pair();
+    const pending = await idOf(createRequest(env.DB, a.id, bPost, null, NOW));
+    const c = await newViewer();
+    const cPost = await createPost(env.DB, c.id, { handle: 'Cedar Elk 03' }, { share_email: 1 });
+    const accepted = await idOf(createRequest(env.DB, a.id, cPost, null, NOW));
+    await decideRequest(env.DB, c.id, accepted, 'accept', NOW);
+    expect(await deletePost(env.DB, a.id, NOW)).toBe(true);
+    expect(await senderRows(pending)).toBe(0);
+    expect(await senderRows(accepted)).toBe(2);
+    expect(await decideRequest(env.DB, b.id, pending, 'accept', NOW)).toEqual({ ok: false, code: 'action_failed' });
+  });
+
+  it('a delete that deletes no post (none, or already expired) leaves every copy', async () => {
+    const { a, b, bPost } = await pair();
+    const id = await idOf(createRequest(env.DB, a.id, bPost, null, NOW));
+    expect(await deletePost(env.DB, b.id, new Date(NOW.getTime() + 90 * 86_400_000))).toBe(false);
+    expect(await senderRows(id)).toBe(2);
   });
 });
 

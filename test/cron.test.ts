@@ -151,6 +151,29 @@ describe('purgeEphemera', () => {
   });
 });
 
+describe('purgeEphemera: the sender copy of a request nobody can accept (WR-06)', () => {
+  it('purges pending copies older than a post life or whose recipient has no live post, and keeps the rest', async () => {
+    await truncate(env.DB, ['connection_contacts', 'connections', 'post_contacts', 'posts']);
+    const [sender, live, lapsed, old] = await Promise.all(['s', 'l', 'x', 'o'].map((k) => createUser(env.DB, { email: `${k}-copy@example.com` })));
+    await createPost(env.DB, live!, {}, { share_email: 1 });
+    await createPost(env.DB, lapsed!, { expires_at: ago(1) }, { share_email: 1 });
+    await createPost(env.DB, old!, {}, { share_email: 1 });
+    const conn = (id: string, recipient: string, state: string, createdDaysAgo: number, lo: string, hi: string) =>
+      env.DB.prepare(`INSERT INTO connections (id, user_lo, user_hi, sender_id, recipient_id, state, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)`).bind(id, lo, hi, sender!, recipient, state, ago(createdDaysAgo));
+    const pair = (r: string) => (sender! < r ? [sender!, r] : [r, sender!]) as [string, string];
+    await env.DB.batch([
+      conn('fresh', live!, 'pending', 1, ...pair(live!)),
+      conn('lapsed', lapsed!, 'pending', 1, ...pair(lapsed!)),
+      conn('stale', old!, 'pending', 61, ...pair(old!)),
+      ...['fresh', 'lapsed', 'stale'].map((id) => env.DB.prepare(`INSERT INTO connection_contacts (connection_id, side, kind, value) VALUES (?, 'sender', 'instagram', 'x')`).bind(id)),
+    ]);
+    await purgeEphemera(env, NOW);
+    const left = (await env.DB.prepare('SELECT connection_id AS k FROM connection_contacts').all<{ k: string }>()).results.map((r) => r.k);
+    expect(left).toEqual(['fresh']);
+    expect((await env.DB.prepare('SELECT count(*) AS n FROM connections').first<{ n: number }>())!.n).toBe(3); // the requests stay, only the copy goes
+  });
+});
+
 describe('scheduled crons', () => {
   const fire = async (cron: string) => {
     const c = createScheduledController({ scheduledTime: NOW.getTime(), cron });

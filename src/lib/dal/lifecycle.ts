@@ -1,6 +1,6 @@
 // The daily retention jobs (D-06, DATA-01). Each takes (env, now), uses bound parameters and returns the rows it removed: counts only, never an identifier.
 // Every window comes from src/config/finder.ts, the same numbers the privacy text quotes (src/config/legal-text.ts).
-import { AUDIT_DAYS, CARD_VIEW_DAYS, HARD_DELETE_DAYS, INACTIVITY_DAYS, OUTBOX_SENT_DAYS, RATE_COUNTER_DAYS, TOMBSTONE_DAYS } from '../../config/finder';
+import { AUDIT_DAYS, CARD_VIEW_DAYS, HARD_DELETE_DAYS, INACTIVITY_DAYS, OUTBOX_SENT_DAYS, POST_TTL_DAYS, RATE_COUNTER_DAYS, TOMBSTONE_DAYS } from '../../config/finder';
 import { deleteAccount } from './account';
 
 const DAY = 86_400_000;
@@ -48,7 +48,7 @@ export async function deleteInactive(env: Env, now: Date): Promise<number> {
   return deleted;
 }
 
-/** Counters, card views, sent mail, and sessions and verifications past their expiry. shortcut: unbounded deletes, add a LIMIT loop if a day's counters ever outgrow one statement. */
+/** Counters, card views, sent mail, sessions and verifications past their expiry, and the sender's contact copy of a pending request nobody can accept any more (older than a post's life, or the recipient has no unexpired post). shortcut: unbounded deletes, add a LIMIT loop if a day's counters ever outgrow one statement. */
 export async function purgeEphemera(env: Env, now: Date): Promise<number> {
   const db = env.DB;
   const window = before(now, RATE_COUNTER_DAYS).toISOString().slice(0, 19) + 'Z'; // the counter windows' own format (limits.ts windowStart)
@@ -61,6 +61,13 @@ export async function purgeEphemera(env: Env, now: Date): Promise<number> {
     db.prepare('DELETE FROM email_outbox WHERE sent_at IS NOT NULL AND sent_at <= ?').bind(sent),
     db.prepare('DELETE FROM session WHERE expiresAt < ?').bind(at),
     db.prepare('DELETE FROM verification WHERE expiresAt < ?').bind(at),
+    db
+      .prepare(
+        `DELETE FROM connection_contacts WHERE side = 'sender' AND connection_id IN (
+           SELECT c.id FROM connections c WHERE c.state = 'pending' AND (c.created_at <= ?1
+             OR NOT EXISTS (SELECT 1 FROM posts p WHERE p.user_id = c.recipient_id AND p.expires_at > ?2)))`,
+      )
+      .bind(before(now, POST_TTL_DAYS).toISOString(), at),
   ]);
   return results.reduce((n, r) => n + r.meta.changes, 0);
 }

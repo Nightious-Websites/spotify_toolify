@@ -20,7 +20,7 @@ In scope: sign-in by emailed code, posts, requests, blocks, reports, moderation,
 | Post: own clues, twin clues, generated handle, dates | `posts` | The finder | Visible 60 days, hard-deleted 30 days later |
 | Contact choices for a post (email flag, Instagram, Discord, other) | `post_contacts` | Contact after acceptance | With the post |
 | Requests and short notes | `connections` | Connect two people | Until either account is deleted |
-| Contact snapshot taken on acceptance | `connection_contacts` | Contact after acceptance | With the connection |
+| Contact snapshots: the sender's copy is taken when the request is sent, the recipient's when they accept | `connection_contacts` | Contact after acceptance | The sender's copy is deleted on a decline, when either person deletes their post, and by the daily job once the recipient has no live post or the request is older than a post's life (60 days); both copies of an accepted request stay with the connection |
 | Blocks | `blocks` | Safety | Until either account is deleted |
 | Reports (reason, details, reporter, reported account or keyed email hash) | `reports` | Moderation | Until the reporter or reported account is deleted, then the link is cleared |
 | Moderation audit rows (moderator email, action) | `moderation_audit` | Accountability | Kept while moderation runs; reviewed by the owner |
@@ -36,7 +36,7 @@ In scope: sign-in by emailed code, posts, requests, blocks, reports, moderation,
 ## 3. Necessity and proportionality
 
 - Evidence only: a card shows a clue's value only when it agrees with the viewer's clue, and says "differs" or "not shared" otherwise. We never claim anyone is who they say they are.
-- Contacts are held separately from the post and revealed only to the other person after acceptance, as a snapshot.
+- Contacts are held separately from the post and revealed only to the other person after acceptance, as a snapshot. The sender's copy is made when the request is sent and is deleted as soon as the request can no longer be accepted, so a declined or lapsed request leaves no contact details behind. A copy is a point in time: a sender who edits a contact out of their post after sending does not change a request that is already pending.
 - No precise location is shown; city clues use a list of places, and matching uses a radius.
 - Short retention: 60 days visible, 30 days to hard delete, 12 months of inactivity, 30 days for the tombstone.
 - The 18+ confirmation is recorded, not checked. The notice and terms say so, and under-18 is a report reason.

@@ -111,8 +111,21 @@ export async function updatePost(db: D1Database, viewerId: string, input: PostIn
   return { ok: post!.meta.changes === 1 };
 }
 
-/** Deletes the viewer's live post; its contacts cascade. Connections do not reference posts, so they stay. */
+/**
+ * Deletes the viewer's live post; its contacts cascade. Connections do not reference posts, so they stay. The viewer's pending requests
+ * (sent or received) lose the request-time contact copy in the same batch, so nothing is disclosed from a post that is gone (WR-06).
+ */
 export async function deletePost(db: D1Database, viewerId: string, now: Date): Promise<boolean> {
-  const r = await db.prepare(`DELETE FROM posts WHERE user_id = ?1 AND season = ?2 AND ${notExpired(3)}`).bind(viewerId, SEASON, now.toISOString()).run();
-  return r.meta.changes > 0; // may count cascaded contact rows
+  const at = now.toISOString();
+  const [, r] = await db.batch([
+    db
+      .prepare(
+        `DELETE FROM connection_contacts WHERE side = 'sender'
+           AND connection_id IN (SELECT id FROM connections WHERE state = 'pending' AND (recipient_id = ?1 OR sender_id = ?1))
+           AND EXISTS (SELECT 1 FROM posts WHERE user_id = ?1 AND season = ?2 AND ${notExpired(3)})`,
+      )
+      .bind(viewerId, SEASON, at),
+    db.prepare(`DELETE FROM posts WHERE user_id = ?1 AND season = ?2 AND ${notExpired(3)}`).bind(viewerId, SEASON, at),
+  ]);
+  return r!.meta.changes > 0; // may count cascaded contact rows
 }
