@@ -359,8 +359,8 @@ for arg in sys.argv[2:]:
         if not re.search(r'<link[^>]*rel="canonical"', html): bad("signed-out /finder lacks a canonical link")
     elif not robots: bad("missing noindex")
     ts = html.count("api.js?render=explicit")
-    # The sign-in page and the create form (a user with no post yet) load Turnstile; no other finder page does.
-    if ts != (1 if name in ("out-signin", "o-post") else 0): bad(f"Turnstile script count {ts}")
+    # The sign-in page and the editor (create for a user with no post, edit since WR-04) load Turnstile; no other finder page does.
+    if ts != (1 if name in ("out-signin", "o-post", "v-post") else 0): bad(f"Turnstile script count {ts}")
     if re.search(r"\sdata-form(?:-body)?(?=[\s=>/])", html): bad("carries the waitlist data-form hook")
     if re.search(r"\sstyle=", html): bad("inline style attribute (CSP style-src 'self')")
     for attrs, body in re.findall(r"<script\b([^>]*)>(.*?)</script>", html, re.S | re.I):
