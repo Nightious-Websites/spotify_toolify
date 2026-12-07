@@ -2,6 +2,8 @@
 // Signed-out /finder (the Persuade preview) in a real browser (02-22). Three seeded posts carry sentinel city, clue and contact values: the page,
 // every attribute and the visible text must hold none of them, each concealed card only a handle, a posting hour and fixed labels, the page
 // must be indexable (canonical, no noindex) and axe clean, and zero posts must give the empty tile. Seeds through scripts/lib/e2e-seed.cjs.
+const { spawnSync } = require('node:child_process');
+const path = require('node:path');
 const { seedPosts, execSql } = require('../lib/e2e-seed.cjs');
 
 // Sentinels sit in every field the preview could be tempted to read. Upper-case letters and digits only: the probe is case-insensitive.
@@ -68,6 +70,73 @@ async function signedOut(t, name, viewport) {
   await page.context().close();
 }
 
+// D-24: under reduced motion nothing runs after load; with motion on, only the listed elements animate and nothing loops.
+async function motion(t) {
+  const still = await t.page({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+  await still.goto(`${t.base}/finder`);
+  await still.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await still.waitForTimeout(500);
+  t.check((await still.evaluate(() => document.getAnimations().length)) === 0, 'reduced motion: no animation is running after load');
+  await still.context().close();
+
+  const page = await t.page({ viewport: { width: 1280, height: 900 }, reducedMotion: 'no-preference' });
+  await page.goto(`${t.base}/finder`);
+  const r = await page.evaluate(() => {
+    const own = (sel) => [...document.querySelectorAll(sel)].flatMap((e) => e.getAnimations({ subtree: false }));
+    // The h1, the header plate and its image, the glass panel and every ancestor of them never animate.
+    const still = ['h1', '.pv-plate', '.pv-plate img', '.gate-panel', '.glass-2', '.pv-open', '.pv-gate', '.pv', '.wrap'].filter((sel) => own(sel).length);
+    const looping = document.getAnimations().filter((a) => a.effect.getComputedTiming().iterations === Infinity).length;
+    return { total: document.getAnimations().length, still, looping, supported: CSS.supports('(animation-timeline: view()) and (animation-range: entry)') };
+  });
+  t.check(r.still.length === 0, `motion: these must stay still: ${r.still}`);
+  t.check(r.looping === 0, 'motion: nothing loops');
+  t.check(!r.supported || r.total > 0, 'motion: with animation-timeline support the preview animates its listed elements');
+  await page.context().close();
+}
+
+// Signed in without a live post: the gate, the post CTA, the same concealed cards, never the feed (D-09).
+async function gate(t) {
+  const fresh = await t.signIn('preview-gate@example.com');
+  const old = await seedPosts(t, [{
+    email: 'preview-expired@example.com',
+    signIn: true,
+    handle: 'Preview Lute 614',
+    own: { cc: 'PT', city: SENTINELS[0], genre: SENTINELS[1], song: SENTINELS[2] },
+    twin: { cc: 'ES', city: SENTINELS[0], genre: SENTINELS[1] },
+    instagram: SENTINELS[3],
+    post: { published_at: new Date(Date.now() - 40 * 86_400_000).toISOString(), expires_at: new Date(Date.now() - 86_400_000).toISOString() },
+  }]);
+  const variants = [
+    ['no post', fresh, 'Post your clues to see matches', 'Write your post'],
+    ['expired', old['preview-expired@example.com'].cookie, 'Your post has expired', 'Post again'],
+  ];
+  for (const [name, cookie, h1, cta] of variants) {
+    for (const [vp, viewport] of [['desktop', { width: 1280, height: 900 }], ['phone', { width: 390, height: 844 }]]) {
+      const where = `gate ${name} ${vp}`;
+      const page = await t.page({ cookie, viewport });
+      const res = await page.goto(`${t.base}/finder`);
+      t.check(res.status() === 200 && (res.headers()['cache-control'] ?? '').includes('no-store'), `${where}: 200 and no-store`);
+      t.check((await page.locator('h1').count()) === 1 && squash(await page.textContent('h1')) === h1, `${where}: the ${h1} h1`);
+      t.check((await page.locator('meta[name="robots"][content*="noindex"]').count()) === 1, `${where}: noindex`);
+      t.check((await page.locator('.finder-head a.btn-primary[href="/finder/post"]').count()) === 1 && squash(await page.textContent('.finder-head a.btn-primary')) === cta, `${where}: one post CTA, ${cta}`);
+      t.check((await page.locator('.finder-nav a').count()) === 4, `${where}: all four sub-nav links`);
+      t.check((await page.locator('ol').count()) === 0 && (await page.locator('.evidence').count()) === 0, `${where}: no feed is rendered`);
+      await checkCards(t, page, where, 3);
+      await noSentinel(t, page, where);
+      t.check(await noSideways(page), `${where}: no sideways scroll`);
+      await t.axe(page, where);
+      await page.context().close();
+    }
+  }
+}
+
+// The home page keeps its words (the shared sprite and the moved keyframes change no text).
+function homeCopy(t) {
+  const root = path.join(__dirname, '..', '..');
+  const r = spawnSync('python3', ['-I', 'scripts/copy-freeze.py', '--check', '--routes', '/', '--baseline', '.planning/phases/02-free-audio-twin-finder/02-copy-baseline.json'], { cwd: root, encoding: 'utf8' });
+  t.check(r.status === 0, `home copy-freeze: ${r.stdout}${r.stderr}`);
+}
+
 module.exports = async function preview(t) {
   // The runner's D1 may hold posts from earlier flows: park them so the preview is exactly the three seeded here.
   park(t);
@@ -83,6 +152,8 @@ module.exports = async function preview(t) {
     await signedOut(t, 'desktop', { width: 1280, height: 900 });
     await signedOut(t, 'phone', { width: 390, height: 844 });
     await signedOut(t, 'narrow', { width: 320, height: 640 });
+    await motion(t);
+    await gate(t);
 
     // Fewer posts render only those cards, never invented ones; none gives the empty tile with the sign-in CTA; a viewer sees no count either way.
     for (const [n, hide] of [[2, HANDLES[0]], [1, HANDLES[1]], [0, HANDLES[2]]]) {
@@ -103,4 +174,5 @@ module.exports = async function preview(t) {
   } finally {
     restore(t);
   }
+  homeCopy(t);
 };

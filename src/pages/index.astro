@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Field from '../components/Field.astro';
 import SignupForm from '../components/SignupForm.astro';
+import Sprite from '../components/Sprite.astro';
 import { brand, copy, routes } from '../config/site';
 
 const { updates, hero, how, example, trust } = copy;
@@ -15,16 +16,7 @@ const stepPlates = [
 ---
 
 <Base title={brand.title} description={brand.description} path={routes.home}>
-  <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
-    <symbol id="s-agrees" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="currentColor"></circle></symbol>
-    <symbol id="s-differs" viewBox="0 0 14 14">
-      <circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.2"></circle>
-      <path d="M7 1.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"></path>
-    </symbol>
-    <symbol id="s-missing" viewBox="0 0 14 14">
-      <circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 2"></circle>
-    </symbol>
-  </svg>
+  <Sprite />
 
   <section class="ch ch-hero" aria-labelledby="hero-h1" data-art-palette="aurora">
     <div class="wrap">
@@ -1171,41 +1163,12 @@ const stepPlates = [
           initial-value: 90%;
         }
 
-        @keyframes field-bloom {
-          from {
-            opacity: 0;
-            scale: 0.98;
-          }
-        }
-
-        /* Every centre moves down only (away from the deck, CTA and note), colours unchanged. The from state is the rest centres above. */
-        @keyframes field-breathe {
-          to {
-            --hf-x1: 36%;
-            --hf-y1: 83%;
-            --hf-x2: 58%;
-            --hf-y2: 80%;
-            --hf-x3: 62%;
-            --hf-y3: 96%;
-          }
-        }
-
         .ch-hero::before {
           animation:
             field-bloom 1.8s cubic-bezier(0.33, 1, 0.68, 1) both,
             field-breathe linear both;
           animation-timeline: auto, scroll(root);
           animation-range: normal, 0px 90vh;
-        }
-
-        /* Hero exit, scroll-linked over the first viewport and at rest at scroll 0. The side plates lag and fan outward with a small tilt (the
-           plate box moves, never the cover, the h1 or any image: a translated image at scale 1 would bare the frame colour at its edge).
-           The deck, the actions and the note rise ahead of the page at different rates and soften. The cover, the h1 and .plate-centre stay still. */
-        @keyframes strip-lag {
-          to {
-            translate: var(--fan) var(--lag);
-            rotate: var(--tilt);
-          }
         }
 
         .plate-left,
@@ -1225,13 +1188,6 @@ const stepPlates = [
           --lag: 4rem;
           --fan: 3rem;
           --tilt: 3deg;
-        }
-
-        @keyframes hero-exit {
-          to {
-            opacity: 0.15;
-            translate: 0 var(--up);
-          }
         }
 
         .ch-hero .deck,
@@ -1293,46 +1249,6 @@ const stepPlates = [
           animation-timeline: view(), view();
         }
 
-        /* The two bands move differently: pearl sweeps sideways over its whole pass, ember rises on a diagonal the other way
-           and starts later. Translate and scale only, no filter. Same ease into and out of the centre pose. */
-        @keyframes band-sweep {
-          from {
-            translate: -8% 0;
-            scale: 1.2;
-            animation-timing-function: cubic-bezier(0, 0, 0.58, 1);
-          }
-
-          50% {
-            translate: 0 0;
-            scale: 1;
-            animation-timing-function: cubic-bezier(0.42, 0, 1, 1);
-          }
-
-          to {
-            translate: 8% 0;
-            scale: 1.2;
-          }
-        }
-
-        @keyframes band-rise {
-          from {
-            translate: 5% 6%;
-            scale: 1.16;
-            animation-timing-function: cubic-bezier(0, 0, 0.58, 1);
-          }
-
-          50% {
-            translate: 0 0;
-            scale: 1;
-            animation-timing-function: cubic-bezier(0.42, 0, 1, 1);
-          }
-
-          to {
-            translate: -5% -6%;
-            scale: 1.16;
-          }
-        }
-
         .ch-exhibit > :global(picture.field.band img) {
           animation: band-sweep linear both;
           animation-timeline: view();
@@ -1342,16 +1258,6 @@ const stepPlates = [
           animation: band-rise linear both;
           animation-timeline: view();
           animation-range: cover 0% cover 55%;
-        }
-
-        /* The three steps rise in a stagger (children of the case panel; no surface inside a step), finishing around the middle of the screen.
-           From 60rem each plate image also pans inside its frame: the stripes gate reads plate image rects at 320 and 390, where a plate
-           image must not scale past 1. */
-        @keyframes step-rise {
-          from {
-            opacity: 0;
-            translate: 0 4rem;
-          }
         }
 
         .step {
@@ -1366,18 +1272,6 @@ const stepPlates = [
 
         .step:nth-child(3) {
           animation-range: entry 8% cover 46%;
-        }
-
-        @keyframes plate-pan {
-          from {
-            translate: 0 -5%;
-            scale: 1.12;
-          }
-
-          to {
-            translate: 0 5%;
-            scale: 1.12;
-          }
         }
 
         @media (min-width: 60rem) {
@@ -1432,12 +1326,6 @@ const stepPlates = [
           animation-range: entry 32% cover 46%;
         }
 
-        @keyframes pip-fill {
-          from {
-            scale: 0 1;
-          }
-        }
-
         .pip::before {
           transform-origin: left center;
           animation: pip-fill linear both;
@@ -1455,15 +1343,6 @@ const stepPlates = [
 
         .pip:nth-child(4)::before {
           animation-range: entry 38% cover 50%;
-        }
-
-        /* Each story-card number rises into place, later and further than before, and its lines follow. The card box never moves. */
-        @keyframes fig-rise {
-          from {
-            opacity: 0;
-            translate: 0 1.75rem;
-            scale: 0.82;
-          }
         }
 
         .card .fig {
@@ -1496,14 +1375,6 @@ const stepPlates = [
           animation-range: entry 10% cover 52%;
         }
 
-        /* The signup form's children rise into the glass panel as it enters: translate only, so the fields stay readable and usable at
-           every step. The panel itself (the glass, its backdrop and its ancestors) never animates. */
-        @keyframes form-rise {
-          from {
-            translate: 0 3rem;
-          }
-        }
-
         .signup-panel {
           view-timeline: --panel block;
         }
@@ -1521,13 +1392,6 @@ const stepPlates = [
 
         .signup-panel :global([data-form-body] > .btn) {
           animation-range: entry 16% cover 44%;
-        }
-
-        @keyframes print-row {
-          from {
-            opacity: 0;
-            translate: 0 0.75rem;
-          }
         }
 
         /* The rows share the receipt's own view timeline (each row on its own finished inside the last 5px of the viewport). The ranges run on

@@ -1057,7 +1057,7 @@ input[type='checkbox'] {
 /* Scroll-linked motion shared by the home and the Wave B plate pages (D-24). Opt-in: with reduced motion, or without scroll-driven
    animation, nothing is offset, hidden or running. Only text headings, plates and the crops inside them move: a glass surface, a legal
    panel and their ancestors never animate, and no body text does. On the plate pages only the margin plates below 64rem settle and their
-   swirls pan and swell (from 64rem they are sticky and static); the h1, the header plate, the 404 strip, text, panels and glass never move. The home composes these keyframes in src/pages/index.astro. */
+   swirls pan and swell (from 64rem they are sticky and static); the h1, the header plate, the 404 strip, text, panels and glass never move. The home composes these keyframes in src/pages/index.astro and the signed-out finder preview in the block below (02-22). */
 @media (prefers-reduced-motion: no-preference) {
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
     @keyframes enter {
@@ -1114,6 +1114,134 @@ input[type='checkbox'] {
       }
     }
 
+    @keyframes field-bloom {
+      from {
+        opacity: 0;
+        scale: 0.98;
+      }
+    }
+
+    /* Every centre moves down only (away from the deck, CTA and note), colours unchanged. The from state is the rest centres above. */
+    @keyframes field-breathe {
+      to {
+        --hf-x1: 36%;
+        --hf-y1: 83%;
+        --hf-x2: 58%;
+        --hf-y2: 80%;
+        --hf-x3: 62%;
+        --hf-y3: 96%;
+      }
+    }
+
+    /* Hero exit, scroll-linked over the first viewport and at rest at scroll 0. The side plates lag and fan outward with a small tilt (the
+       plate box moves, never the cover, the h1 or any image: a translated image at scale 1 would bare the frame colour at its edge).
+       The deck, the actions and the note rise ahead of the page at different rates and soften. The cover, the h1 and .plate-centre stay still. */
+    @keyframes strip-lag {
+      to {
+        translate: var(--fan) var(--lag);
+        rotate: var(--tilt);
+      }
+    }
+
+    @keyframes hero-exit {
+      to {
+        opacity: 0.15;
+        translate: 0 var(--up);
+      }
+    }
+
+    /* The two bands move differently: pearl sweeps sideways over its whole pass, ember rises on a diagonal the other way
+       and starts later. Translate and scale only, no filter. Same ease into and out of the centre pose. */
+    @keyframes band-sweep {
+      from {
+        translate: -8% 0;
+        scale: 1.2;
+        animation-timing-function: cubic-bezier(0, 0, 0.58, 1);
+      }
+
+      50% {
+        translate: 0 0;
+        scale: 1;
+        animation-timing-function: cubic-bezier(0.42, 0, 1, 1);
+      }
+
+      to {
+        translate: 8% 0;
+        scale: 1.2;
+      }
+    }
+
+    @keyframes band-rise {
+      from {
+        translate: 5% 6%;
+        scale: 1.16;
+        animation-timing-function: cubic-bezier(0, 0, 0.58, 1);
+      }
+
+      50% {
+        translate: 0 0;
+        scale: 1;
+        animation-timing-function: cubic-bezier(0.42, 0, 1, 1);
+      }
+
+      to {
+        translate: -5% -6%;
+        scale: 1.16;
+      }
+    }
+
+    /* The three steps rise in a stagger (children of the case panel; no surface inside a step), finishing around the middle of the screen.
+       From 60rem each plate image also pans inside its frame: the stripes gate reads plate image rects at 320 and 390, where a plate
+       image must not scale past 1. */
+    @keyframes step-rise {
+      from {
+        opacity: 0;
+        translate: 0 4rem;
+      }
+    }
+
+    @keyframes plate-pan {
+      from {
+        translate: 0 -5%;
+        scale: 1.12;
+      }
+
+      to {
+        translate: 0 5%;
+        scale: 1.12;
+      }
+    }
+
+    @keyframes pip-fill {
+      from {
+        scale: 0 1;
+      }
+    }
+
+    /* Each story-card number rises into place, later and further than before, and its lines follow. The card box never moves. */
+    @keyframes fig-rise {
+      from {
+        opacity: 0;
+        translate: 0 1.75rem;
+        scale: 0.82;
+      }
+    }
+
+    /* The signup form's children rise into the glass panel as it enters: translate only, so the fields stay readable and usable at
+       every step. The panel itself (the glass, its backdrop and its ancestors) never animates. */
+    @keyframes form-rise {
+      from {
+        translate: 0 3rem;
+      }
+    }
+
+    @keyframes print-row {
+      from {
+        opacity: 0;
+        translate: 0 0.75rem;
+      }
+    }
+
     /* Plate pages, below 64rem: the margin plates settle, and the swirl crops inside them pan and swell (no hue shift). The header plate is
        the likely LCP element and sits in the first viewport, so it never moves; neither does the /privacy left plate beside the page head.
        From 64rem the margin plates are sticky and travel with the reader instead: a view() timeline on a stuck element would finish its
@@ -1129,6 +1257,110 @@ input[type='checkbox'] {
         animation: swirl-pan-flat linear both, swirl-swell linear both;
         animation-timeline: view(), view();
       }
+    }
+
+    /* Signed-out /finder preview (02-22, D-24; the signed-in gate is a static page and carries none of this). Text children, plates and the
+       crops inside them move; the h1, the header plate (the LCP image), glass surfaces and their ancestors never do. Nothing loops. */
+    .pv .opener h2 {
+      animation: enter linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+
+    .pv .pv-posts .opener h2 {
+      --ex: -2.5rem;
+      --ey: 1.5rem;
+    }
+
+    .pv .pv-gate .opener h2 {
+      --ey: 2.5rem;
+      --es: 0.92;
+    }
+
+    .pv .pv-head h2,
+    .pv .gate-deck {
+      --ey: 2rem;
+      animation: enter linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+
+    /* The cards settle in (a surface that is not glass); the swirls inside them and the art-only opener card pan, swell and shift hue within 8 degrees. */
+    .pv .concealed {
+      animation: settle cubic-bezier(0, 0, 0.58, 1) both;
+      animation-timeline: view();
+      animation-range: entry 5% cover 45%;
+    }
+
+    .pv .concealed picture.field img,
+    .pv .opener-art picture.field img {
+      animation: swirl-pan linear both, swirl-swell linear both;
+      animation-timeline: view(), view();
+    }
+
+    /* Handles and rows rise on the card's own timeline, the rows staggered like the receipt print (children only). */
+    .pv .concealed {
+      view-timeline: --concealed block;
+    }
+
+    .pv .concealed h3,
+    .pv .concealed .rows .row {
+      --ey: 1.75rem;
+      animation: enter linear both;
+      animation-timeline: --concealed;
+      animation-range: entry 10% cover 40%;
+    }
+
+    .pv .concealed .rows .row:nth-child(2) {
+      animation-range: entry 14% cover 44%;
+    }
+
+    .pv .concealed .rows .row:nth-child(3) {
+      animation-range: entry 18% cover 48%;
+    }
+
+    .pv .concealed .rows .row:nth-child(4) {
+      animation-range: entry 22% cover 52%;
+    }
+
+    .pv .legend {
+      view-timeline: --legend block;
+    }
+
+    .pv .legend-rows li {
+      --ey: 1.5rem;
+      animation: enter linear both;
+      animation-timeline: --legend;
+      animation-range: entry 8% cover 30%;
+    }
+
+    .pv .legend-rows li:nth-child(2) {
+      animation-range: entry 12% cover 34%;
+    }
+
+    .pv .legend-rows li:nth-child(3) {
+      animation-range: entry 16% cover 38%;
+    }
+
+    /* The ember band rises as the gate chapter enters; the glass panel never moves, only its children rise (translate only, never opacity). */
+    .pv .pv-gate > picture.field.band img {
+      animation: band-rise linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 55%;
+    }
+
+    .pv .gate-panel {
+      view-timeline: --gate block;
+    }
+
+    .pv .gate-panel > * {
+      animation: form-rise linear both;
+      animation-timeline: --gate;
+      animation-range: entry 0% cover 28%;
+    }
+
+    .pv .gate-panel > :nth-child(2) {
+      animation-range: entry 8% cover 36%;
     }
   }
 }

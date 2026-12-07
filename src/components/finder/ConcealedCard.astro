@@ -21,7 +21,7 @@ const art = {
 ---
 
 <article class={`tile concealed concealed-${swirl}`}>
-  <Field name={art[swirl].name} family={art[swirl].family} class="concealed-art" sizes="(min-width: 48rem) 22rem, 90vw" />
+  <Field name={art[swirl].name} family={art[swirl].family} palette={swirl} class="concealed-art" sizes="(min-width: 48rem) 22rem, 90vw" />
   <h3>{handle}</h3>
   <p class="caption posted">{preview.posted(postedHoursAgo)}</p>
   <dl class="rows" aria-hidden="true">
