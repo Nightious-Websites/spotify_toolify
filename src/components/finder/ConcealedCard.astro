@@ -1,0 +1,134 @@
+---
+// One concealed preview story card (UI-SPEC "Concealed card", D-09). Props are only a handle, a posting hour and a swirl name: the four rows
+// are the same static markup for every card, so nothing about a post (not even which clues it has) can reach the page.
+// Needs <Sprite /> on the page for the lock icon.
+import Field from '../Field.astro';
+import { copy } from '../../config/site';
+
+interface Props {
+  handle: string;
+  postedHoursAgo: number;
+  swirl: 'ink' | 'iris' | 'dusk';
+}
+
+const { handle, postedHoursAgo, swirl } = Astro.props;
+const { preview } = copy.finder;
+const art = {
+  ink: { name: 'sw-ink', family: 'wave-ink' },
+  iris: { name: 'sw-iris-top', family: 'wave-iris' },
+  dusk: { name: 'sw-dusk', family: 'wave-dusk' },
+} as const;
+---
+
+<article class={`tile concealed concealed-${swirl}`}>
+  <Field name={art[swirl].name} family={art[swirl].family} class="concealed-art" sizes="(min-width: 48rem) 22rem, 90vw" />
+  <h3>{handle}</h3>
+  <p class="caption posted">{preview.posted(postedHoursAgo)}</p>
+  <dl class="rows" aria-hidden="true">
+    {
+      preview.rows.map((label) => (
+        <div class="row">
+          <dt class="label">{label}</dt>
+          <dd><span class="bar"></span></dd>
+        </div>
+      ))
+    }
+  </dl>
+  <p class="locked">
+    <svg class="icon" aria-hidden="true" focusable="false"><use href="#s-lock" /></svg>
+    {preview.locked}
+  </p>
+</article>
+
+<style>
+  /* A story card (D-23): the swirl is in flow at the top edge and fades into the card by a mask; it is never under text. */
+  .concealed {
+    --card-pad: clamp(1rem, 2vw, 1.5rem);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    position: relative;
+    overflow: clip;
+    background: var(--surface-2);
+    border-color: var(--hairline-strong);
+    overflow-wrap: anywhere;
+  }
+
+  .concealed :global(picture.field.concealed-art) {
+    flex: none;
+    block-size: clamp(5.5rem, 8vw, 9rem);
+    margin: calc(-1 * var(--card-pad)) calc(-1 * var(--card-pad)) var(--space-sm);
+    mask-image: linear-gradient(to bottom, #000 40%, transparent);
+  }
+
+  /* Numeral colours sampled from each crop (as the home story cards). */
+  .concealed-ink {
+    --num: #51c4cc;
+  }
+
+  .concealed-iris {
+    --num: #9a9bfd;
+  }
+
+  .concealed-dusk {
+    --num: #fdcc6f;
+  }
+
+  h3 {
+    color: var(--num);
+    font: 400 clamp(1.5rem, 1rem + 1.4vw, 2.25rem) / 1 var(--font-display);
+    letter-spacing: 0.005em;
+    text-transform: uppercase;
+  }
+
+  .rows {
+    display: grid;
+    gap: var(--space-sm);
+    margin: var(--space-sm) 0 0;
+  }
+
+  .row {
+    display: grid;
+    gap: var(--space-xs);
+  }
+
+  .row dt {
+    font: 600 var(--fs-caption) / 1.5 var(--font-ui);
+  }
+
+  .row dd {
+    margin: 0;
+  }
+
+  /* The one drawn bar every row shares (as the evidence card's redaction bar): markup, never a value. */
+  .bar {
+    display: block;
+    inline-size: 5em;
+    block-size: 0.75em;
+    border-radius: 2px;
+    background: var(--text-2);
+  }
+
+  .locked {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-xs);
+    margin-block-start: var(--space-sm);
+    font: 400 var(--fs-body) / 1.5 var(--font-text);
+    font-style: italic;
+    color: var(--heading);
+  }
+
+  .locked .icon {
+    flex: none;
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+    align-self: center;
+  }
+
+  @media (forced-colors: active) {
+    .bar {
+      background-color: CanvasText;
+    }
+  }
+</style>

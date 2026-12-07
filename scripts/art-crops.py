@@ -128,6 +128,7 @@ ROUTE_ART = {
     '/terms': ('ev3-terms-a', 'ev-tile-a', 'ev3-terms-b'),
     '/404': ('ev3-404-a', 'ev3-404-b', 'ev3-404-c'),
     '/finder/sign-in': ('ev-exhibit', 'ev2-tile-a', 'sw-echo'),  # 02-03: all three are existing CROPS entries
+    '/finder': ('ev-cover', 'sw-reverb', 'sw-ink', 'sw-iris-top', 'sw-dusk', 'sw-ember'),  # 02-22: signed-out preview; 108 KB of the 150 KB route budget
 }
 GREEN_MAX = 0.015
 DARK_L = 40  # luma below this counts as dark
