@@ -58,6 +58,13 @@ export const sendBody = (email: string, over: Record<string, unknown> = {}) => (
   'cf-turnstile-response': 'XXXX.DUMMY.TOKEN.XXXX',
   ...over,
 });
+export const verifyBody = (email: string, otp: string, over: Record<string, unknown> = {}) => ({
+  email,
+  otp,
+  ageConfirmed: true,
+  'cf-turnstile-response': 'XXXX.DUMMY.TOKEN.XXXX',
+  ...over,
+});
 
 // The sender is never awaited (waitUntil), so wait for the stub to receive the message, then read the code off its last line.
 export async function sendCode(email: string, deps: AuthDeps = authDeps()) {
@@ -74,7 +81,7 @@ export async function sendCode(email: string, deps: AuthDeps = authDeps()) {
 
 export async function sessionCookieFor(email: string, deps: AuthDeps = authDeps()) {
   const otp = await sendCode(email, deps);
-  const res = await handleAuth(authPost(VERIFY, { email, otp, ageConfirmed: true }), deps);
+  const res = await handleAuth(authPost(VERIFY, verifyBody(email, otp)), deps);
   if (res.status !== 200) throw new Error(`verify answered ${res.status}`);
   return res.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
 }

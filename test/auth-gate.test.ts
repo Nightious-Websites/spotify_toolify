@@ -4,7 +4,7 @@ import { handleAuth } from '../src/lib/auth-gate';
 import { OTP_SENDS_PER_EMAIL_HOUR, OTP_SENDS_PER_IP_HOUR, OTP_VERIFY_FAILS_PER_EMAIL_HOUR } from '../src/config/finder';
 import { tombstoneHash } from '../src/lib/dal/account';
 import { stubSent } from '../src/lib/mail';
-import { authDeps, authPost, banUser, createUser, openLimiter, ORIGIN, SEND, sendBody, siteverifyOk, truncate, VERIFY } from './helpers/seed';
+import { authDeps, authPost, banUser, createUser, openLimiter, ORIGIN, SEND, sendBody, siteverifyOk, truncate, VERIFY, verifyBody } from './helpers/seed';
 
 // A fake Better Auth: records what reaches it. The wrapper must refuse before it is ever called.
 const handler = vi.fn(async (r: Request) => Response.json({ success: true, body: await r.text() }));
@@ -91,12 +91,12 @@ describe('what reaches Better Auth', () => {
   });
 
   it('verify forwards only email and otp', async () => {
-    const res = await run(authPost(VERIFY, { email: 'A@Example.com', otp: '123456', ageConfirmed: true, ageConfirmedAt: '1999-01-01', name: 'x' }));
+    const res = await run(authPost(VERIFY, verifyBody('A@Example.com', '123456', { ageConfirmedAt: '1999-01-01', name: 'x' })));
     expect(JSON.parse(((await res.json()) as { body: string }).body)).toEqual({ email: 'a@example.com', otp: '123456' });
   });
 
   it('keeps the caller headers (origin, cookie) and drops the stale content-length', async () => {
-    await run(authPost(VERIFY, { email: 'a@example.com', otp: '123456', ageConfirmed: true }, { cookie: 'k=v' }));
+    await run(authPost(VERIFY, verifyBody('a@example.com', '123456'), { cookie: 'k=v' }));
     const forwarded = handler.mock.calls[0]![0];
     expect(forwarded.headers.get('origin')).toBe(ORIGIN);
     expect(forwarded.headers.get('cookie')).toBe('k=v');
@@ -135,7 +135,7 @@ describe('sign-out', () => {
   });
 });
 
-// D-02, D-10, RESEARCH Pitfall 4: the limits run before Turnstile and Better Auth; a refusal sends nothing.
+// D-02, D-10, RESEARCH Pitfall 4: the per-address limits run after Turnstile (WR-01) and before Better Auth; a refusal sends nothing.
 describe('OTP send limits', () => {
   const ip = (n: number) => ({ 'cf-connecting-ip': `203.0.113.${n}` });
   const send = (email: string, deps = authDeps({ authHandler: handler }), headers: Record<string, string> = ip(1)) =>
@@ -150,25 +150,25 @@ describe('OTP send limits', () => {
     const deps = authDeps({ authHandler: handler, otpEmail: env.OTP_EMAIL });
     const who = `cool-${crypto.randomUUID()}@example.com`;
     expect((await send(who, deps)).status).toBe(200);
-    const calls = [handler.mock.calls.length, turnstileCalls()];
+    const calls = handler.mock.calls.length;
     await expectRefused(await send(who, deps), 429, 'rate_limited');
-    expect([handler.mock.calls.length, turnstileCalls()]).toEqual(calls);
+    expect(handler.mock.calls.length).toBe(calls);
     expect((await send(`other-${crypto.randomUUID()}@example.com`, deps)).status).toBe(200);
   });
 
   it('the per-IP burst refuses a send and a verify before anything else runs', async () => {
     const deps = authDeps({ authHandler: handler, otpIp: { limit: async () => ({ success: false }) } });
     await expectRefused(await send('a@example.com', deps), 429, 'rate_limited');
-    await expectRefused(await handleAuth(authPost(VERIFY, { email: 'a@example.com', otp: '123456', ageConfirmed: true }), deps), 429, 'rate_limited');
+    await expectRefused(await handleAuth(authPost(VERIFY, verifyBody('a@example.com', '123456')), deps), 429, 'rate_limited');
     expect(handler).not.toHaveBeenCalled();
     expect(turnstileCalls()).toBe(0);
   });
 
-  it(`the ${OTP_SENDS_PER_EMAIL_HOUR + 1}th send to one address in an hour is 429, and it never reaches Turnstile or Better Auth`, async () => {
+  it(`the ${OTP_SENDS_PER_EMAIL_HOUR + 1}th send to one address in an hour is 429, and it never reaches Better Auth`, async () => {
     for (let i = 0; i < OTP_SENDS_PER_EMAIL_HOUR; i++) expect((await send('hour@example.com')).status).toBe(200);
-    const calls = [handler.mock.calls.length, turnstileCalls()];
+    const calls = handler.mock.calls.length;
     await expectRefused(await send('hour@example.com'), 429, 'rate_limited');
-    expect([handler.mock.calls.length, turnstileCalls()]).toEqual(calls);
+    expect(handler.mock.calls.length).toBe(calls);
     expect((await send('fresh@example.com')).status).toBe(200);
   });
 
@@ -182,9 +182,9 @@ describe('OTP send limits', () => {
     const deps = authDeps({ authHandler: handler, globalHourlyMax: 2 });
     expect((await send('g1@example.com', deps, ip(1))).status).toBe(200);
     expect((await send('g2@example.com', deps, ip(2))).status).toBe(200);
-    const calls = [handler.mock.calls.length, turnstileCalls()];
+    const calls = handler.mock.calls.length;
     await expectRefused(await send('g3@example.com', deps, ip(3)), 503, 'send_busy');
-    expect([handler.mock.calls.length, turnstileCalls()]).toEqual(calls);
+    expect(handler.mock.calls.length).toBe(calls);
   });
 
   it('counters reset in the next hour (the injected clock)', async () => {
@@ -211,7 +211,7 @@ describe('OTP send limits', () => {
 describe('OTP verify lock', () => {
   const wrong = (code: string, status = 400) => vi.fn(async () => Response.json({ code, message: 'no' }, { status }));
   const verify = (email: string, deps = authDeps({ authHandler: wrong('INVALID_OTP') })) =>
-    handleAuth(authPost(VERIFY, { email, otp: '000000', ageConfirmed: true }), deps);
+    handleAuth(authPost(VERIFY, verifyBody(email, '000000')), deps);
 
   it(`after ${OTP_VERIFY_FAILS_PER_EMAIL_HOUR} failed codes for one email the next verify is 429 and Better Auth is not called`, async () => {
     const bad = wrong('INVALID_OTP');
@@ -316,5 +316,58 @@ describe('banned sign-ins are refused silently (SAFE-01, T-02-61)', () => {
     for (let i = 0; i < OTP_SENDS_PER_EMAIL_HOUR; i++) await handleAuth(authPost(SEND, sendBody('banned-limit@example.com')), authDeps({ authHandler: handler }));
     const res = await handleAuth(authPost(SEND, sendBody('banned-limit@example.com')), authDeps({ authHandler: handler }));
     expect(res.status).toBe(429);
+  });
+});
+
+// WR-01, WR-02: a script with no solved check spends nothing and learns nothing, whatever the address.
+describe('Turnstile comes before the per-address counters and the ban check', () => {
+  const failing = () => vi.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json({ success: false }));
+  const bytes = async (res: Response) => ({ status: res.status, type: res.headers.get('content-type'), body: new Uint8Array(await res.arrayBuffer()) });
+  const counters = async () => (await env.DB.prepare('SELECT count(*) AS n FROM rate_counter').first<{ n: number }>())!.n;
+
+  beforeEach(() => truncate(env.DB, ['tombstone', 'account_state', 'session', 'verification', 'user']));
+
+  it('a send with a bad token spends no email, IP-hour or global counter and never touches the email burst', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    failing();
+    const email = { calls: 0, limit: async () => (email.calls++, { success: true }) };
+    const deps = authDeps({ authHandler: handler, otpEmail: email });
+    for (let i = 0; i < OTP_SENDS_PER_EMAIL_HOUR + 2; i++) {
+      const res = await handleAuth(authPost(SEND, sendBody('victim@example.com'), { 'cf-connecting-ip': '203.0.113.9' }), deps);
+      expect(res.status).toBe(403);
+    }
+    expect(await counters()).toBe(0);
+    expect(email.calls).toBe(0);
+    // so the victim's own, solved send still works
+    siteverifyOk();
+    expect((await handleAuth(authPost(SEND, sendBody('victim@example.com'), { 'cf-connecting-ip': '203.0.113.9' }), deps)).status).toBe(200);
+  });
+
+  it('a bad token answers the same bytes for a banned and an unbanned address', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    failing();
+    await banUser(env.DB, await createUser(env.DB, { email: 'banned-probe@example.com' }));
+    const banned = await bytes(await handleAuth(authPost(SEND, sendBody('banned-probe@example.com')), authDeps({ authHandler: handler })));
+    const free = await bytes(await handleAuth(authPost(SEND, sendBody('free-probe@example.com')), authDeps({ authHandler: handler })));
+    expect(banned.status).toBe(403);
+    expect(banned).toEqual(free);
+    const none = await bytes(await handleAuth(authPost(SEND, sendBody('no-token@example.com', { 'cf-turnstile-response': undefined })), authDeps({ authHandler: handler })));
+    expect(none).toEqual(free);
+  });
+
+  it('a verify with a bad token is 403, never reaches Better Auth and spends no failure count', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    failing();
+    const bad = vi.fn(async () => Response.json({ code: 'INVALID_OTP' }, { status: 400 }));
+    const deps = authDeps({ authHandler: bad });
+    for (let i = 0; i < OTP_VERIFY_FAILS_PER_EMAIL_HOUR + 2; i++) {
+      const res = await handleAuth(authPost(VERIFY, verifyBody('victim@example.com', '000000')), deps);
+      expect(res.status).toBe(403);
+      expect(await res.json()).toEqual({ ok: false, code: 'turnstile_failed' });
+    }
+    expect(bad).not.toHaveBeenCalled();
+    expect(await counters()).toBe(0);
+    siteverifyOk();
+    expect((await handleAuth(authPost(VERIFY, verifyBody('victim@example.com', '000000')), deps)).status).toBe(400); // not rate_limited
   });
 });

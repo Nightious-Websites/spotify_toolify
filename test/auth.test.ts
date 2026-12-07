@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { auth } from '../src/lib/auth';
 import { handleAuth } from '../src/lib/auth-gate';
 import { sendMail, stubSent } from '../src/lib/mail';
-import { authDeps, authPost, sendBody, sendCode, SEND, sessionCookieFor, siteverifyOk, truncate, VERIFY } from './helpers/seed';
+import { authDeps, authPost, sendBody, sendCode, SEND, sessionCookieFor, siteverifyOk, truncate, VERIFY, verifyBody } from './helpers/seed';
 
 // Wraps the real sender so one test can make it slow; the mock applies to auth.ts too.
 const slow = vi.hoisted(() => ({ delayMs: 0, delivered: false }));
@@ -29,7 +29,7 @@ beforeEach(async () => {
 afterEach(() => vi.restoreAllMocks());
 
 const verify = (email: string, otp: string, over: Record<string, unknown> = {}) =>
-  handleAuth(authPost(VERIFY, { email, otp, ageConfirmed: true, ...over }), authDeps());
+  handleAuth(authPost(VERIFY, verifyBody(email, otp, over)), authDeps());
 const count = async (table: string) => (await env.DB.prepare(`SELECT count(*) AS c FROM "${table}"`).first<{ c: number }>())!.c;
 
 describe('tracer: sign in with an emailed code (P1)', () => {

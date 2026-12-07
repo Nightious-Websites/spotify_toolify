@@ -44,7 +44,7 @@ function forward(request: Request, body?: unknown): Request {
 const sendOk = () => new Response('{"success":true}', { status: 200, headers: { 'content-type': 'application/json' } });
 
 // A banned account, or a deleted one whose tombstone carries the ban. Nothing about the answer may differ from a normal send (T-02-61).
-// shortcut: response time still differs (no Turnstile call, no mail); equalise with a fixed delay only if timing probing is seen.
+// shortcut: response time still differs (no mail is queued); equalise with a fixed delay only if timing probing is seen.
 const isBanned = async (db: D1Database, hmacKey: string, email: string) =>
   !!(await db
     .prepare(
@@ -74,31 +74,31 @@ export async function handleAuth(request: Request, deps: AuthDeps): Promise<Resp
     const ipDigest = await counterKey(deps.hmacKey, 'otpip', ipBucket(request.headers.get('cf-connecting-ip')));
     if (!(await burst(deps.otpIp, ipDigest))) return refuse('rate_limited', 429);
 
+    // Turnstile comes before every per-address counter and before the ban check: a script without a solved check can neither lock an
+    // address out (WR-01) nor tell a banned address from a normal one (WR-02). Only the cheap per-IP burst above it runs first.
+    if (route === 'send' ? body.type !== 'sign-in' : typeof body.otp !== 'string') return refuse('bad_request', 400);
+    const human = await verifyTurnstile({
+      token: body['cf-turnstile-response'],
+      secret: deps.secret,
+      ip: request.headers.get('cf-connecting-ip'),
+      expectedHostnames: deps.hostnames,
+    });
+    if (!human) return refuse('turnstile_failed', 403);
+
     if (route === 'send') {
-      if (body.type !== 'sign-in') return refuse('bad_request', 400);
       const sendKey = await counterKey(deps.hmacKey, 'otpsend', email);
       if (!(await burst(deps.otpEmail, sendKey))) return refuse('rate_limited', 429); // 60 s resend cooldown
       if (!(await hit(deps.db, sendKey, hour, OTP_SENDS_PER_EMAIL_HOUR))) return refuse('rate_limited', 429);
       if (!(await hit(deps.db, ipDigest, hour, OTP_SENDS_PER_IP_HOUR))) return refuse('rate_limited', 429);
-      // OPS-01 capacity brake: protects the provider quota.
-      // shortcut: counted before Turnstile, as planned, so failed checks also spend it;
-      // move it after verifyTurnstile if bots start draining the ceiling.
+      // OPS-01 capacity brake: protects the provider quota. Only solved checks spend it.
       if (!(await hit(deps.db, 'otp:global', hour, deps.globalHourlyMax))) return refuse('send_busy', 503);
-      // After the limits (a ban does not exempt the address from them) and before Turnstile; the address never reaches the log.
+      // A ban does not exempt the address from the limits above; the address never reaches the log.
       if (await isBanned(deps.db, deps.hmacKey, email)) {
         console.warn('auth:banned-send');
         return sendOk();
       }
-      const human = await verifyTurnstile({
-        token: body['cf-turnstile-response'],
-        secret: deps.secret,
-        ip: request.headers.get('cf-connecting-ip'),
-        expectedHostnames: deps.hostnames,
-      });
-      if (!human) return refuse('turnstile_failed', 403);
       return await deps.authHandler(forward(request, { email, type: 'sign-in' }));
     }
-    if (typeof body.otp !== 'string') return refuse('bad_request', 400);
     // Per-email lock on top of Better Auth's per-code attempts (RESEARCH Pitfall 4).
     // shortcut: check then count is not atomic, so parallel guesses can overshoot the lock by the burst size; the per-code cap still holds.
     const failKey = await counterKey(deps.hmacKey, 'otpfail', email);

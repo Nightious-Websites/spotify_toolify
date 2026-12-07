@@ -41,7 +41,7 @@ function init(form: HTMLFormElement) {
     if (focus) el.focus();
   };
 
-  // A Turnstile token is single use: send() mints the next one in the background after every send, so a resend finds it ready.
+  // A Turnstile token is single use: send() and verify() each mint the next one in the background, so a resend or a retyped code finds it ready.
   const turnstile = mountTurnstile(slotEl);
 
   const fail = (reply: Reply) => {
@@ -118,7 +118,11 @@ function init(form: HTMLFormElement) {
     }
     const restore = setBusy(verifyBtn, copy.verifying!);
     if (!restore) return;
-    const reply = await postJson(VERIFY, { email: emailEl.value.trim(), otp, ageConfirmed: true });
+    const t = await turnstile.take();
+    const reply: Reply = t
+      ? await postJson(VERIFY, { email: emailEl.value.trim(), otp, ageConfirmed: true, 'cf-turnstile-response': t })
+      : { status: 0, body: { code: 'turnstile_failed' } };
+    turnstile.reset();
     restore();
     if (reply.status !== 200) return fail(reply);
     // The server decides the landing page from the same `next` (safeNext), so a reload is the whole redirect.

@@ -49,7 +49,7 @@ async function signIn({ base, logPath, email, ip }) {
     if (!otp) await sleep(250);
   }
   if (!otp) throw new Error('no MAIL_STUB line within 15 s');
-  const res = await post(base, '/api/auth/sign-in/email-otp', { email, otp, ageConfirmed: true }, ip);
+  const res = await post(base, '/api/auth/sign-in/email-otp', { email, otp, ageConfirmed: true, 'cf-turnstile-response': TURNSTILE_TEST_TOKEN }, ip);
   if (res.status !== 200) throw new Error(`verify answered ${res.status}`);
   const token = res.headers.getSetCookie().find((c) => /session_token=/.test(c.split(';')[0]));
   if (!token) throw new Error('no session cookie in the verify answer');
