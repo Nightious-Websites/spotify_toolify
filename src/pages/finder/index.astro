@@ -41,7 +41,7 @@ if (viewer && own) {
   try {
     page = await getFeed(env.DB, viewer.id, { tier: loc === 'any' ? undefined : loc, mutualOnly: mutual || undefined, cursor: cursor && cursor.length <= 400 ? cursor : undefined }, now, { cursor: env.CURSOR_HMAC_KEY });
   } catch (e) {
-    console.error('feed load failed', e);
+    console.error('feed load failed', e instanceof Error ? e.name : 'unknown');
     failed = true;
   }
 }
@@ -60,7 +60,7 @@ if (!own) {
   try {
     cards = await getPreview(env.DB, now);
   } catch (e) {
-    console.error('preview load failed', e);
+    console.error('preview load failed', e instanceof Error ? e.name : 'unknown');
     previewFailed = true;
   }
 }

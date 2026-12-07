@@ -32,7 +32,7 @@ let failed = false;
 try {
   items = await getInbox(env.DB, viewer.id, now);
 } catch (e) {
-  console.error('inbox load failed', e);
+  console.error('inbox load failed', e instanceof Error ? e.name : 'unknown');
   failed = true;
 }
 const shown = items.filter((i) => i.state === tab);
