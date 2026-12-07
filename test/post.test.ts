@@ -1,5 +1,6 @@
 import { env } from 'cloudflare:workers';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { POST_EDITS_PER_DAY } from '../src/config/finder';
 import { ADJECTIVES, NOUNS, makeHandle } from '../src/config/handles';
 import { handlePost, type PostDeps } from '../src/pages/api/finder/post';
 import { getOwnPost } from '../src/lib/dal/posts';
@@ -233,14 +234,35 @@ describe('edit', () => {
     expect((await rowOf(v.id))!.own_age).toBe(30);
   });
 
-  it('validates like create and needs no Turnstile token', async () => {
+  it('validates like create', async () => {
     siteverifyOk();
     const v = await newViewer();
     await call(v, 'POST', valid());
     const bad = await call(v, 'PUT', valid({ own_age: 12 }));
     expect([bad.status, (await bad.json()) as object]).toMatchObject([400, { code: 'invalid', errors: { own_age: 'ageRange' } }]);
+  });
+
+  // WR-04: an edit costs a solved check and a daily slot, so the clue oracle is not free to repeat.
+  it('needs a Turnstile token like create: a failed check is 403 and writes nothing', async () => {
+    siteverifyOk();
+    const v = await newViewer();
+    await call(v, 'POST', valid({ own_age: 30 }));
+    vi.spyOn(console, 'error').mockImplementation(() => {});
     vi.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json({ success: false }));
-    expect((await call(v, 'PUT', valid({ own_age: 40, 'cf-turnstile-response': undefined }))).status).toBe(200);
+    const res = await call(v, 'PUT', valid({ own_age: 40, 'cf-turnstile-response': undefined }));
+    expect([res.status, await res.json()]).toEqual([403, { ok: false, code: 'turnstile_failed' }]);
+    expect((await rowOf(v.id))!.own_age).toBe(30);
+  });
+
+  it(`the ${POST_EDITS_PER_DAY + 1}th edit in a day is 429 and writes nothing; the next day it works again; creates are counted apart`, async () => {
+    siteverifyOk();
+    const v = await newViewer();
+    await call(v, 'POST', valid({ own_age: 30 }));
+    for (let i = 0; i < POST_EDITS_PER_DAY; i++) expect((await call(v, 'PUT', valid({ own_age: 20 + i }))).status).toBe(200);
+    const over = await call(v, 'PUT', valid({ own_age: 99 }));
+    expect([over.status, await over.json()]).toEqual([429, { ok: false, code: 'rate_limited' }]);
+    expect((await rowOf(v.id))!.own_age).toBe(20 + POST_EDITS_PER_DAY - 1);
+    expect((await call(v, 'PUT', valid({ own_age: 98 }), later(DAY))).status).toBe(200);
   });
 
   it('edits only the session post, whatever ids the body carries (IDOR)', async () => {

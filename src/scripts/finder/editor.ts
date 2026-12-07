@@ -1,4 +1,4 @@
-// Post editor (form[data-finder-form="post"], UI-SPEC section 5): create (POST with Turnstile), edit (PUT) and delete (DELETE through the
+// Post editor (form[data-finder-form="post"], UI-SPEC section 5): create (POST with Turnstile), edit (PUT with Turnstile) and delete (DELETE through the
 // shared confirm dialog). The body is the flat shape of 02-04 and server errors reuse its field names, so each lands in its own slot.
 // Client checks mirror parsePostInput as a convenience only; the server is authoritative (T-02-47). Text is set through textContent only.
 import { bindDialogs } from './dialogs';
@@ -29,7 +29,7 @@ function init(form: HTMLFormElement) {
   const button = form.querySelector<HTMLButtonElement>('[data-submit]')!;
   const alertEl = form.querySelector<HTMLElement>('[data-alert]')!;
   const created = document.querySelector<HTMLElement>('[data-created]');
-  const turnstile = edit ? null : mountTurnstile(form.querySelector<HTMLElement>('[data-turnstile]')!);
+  const turnstile = mountTurnstile(form.querySelector<HTMLElement>('[data-turnstile]')!);
 
   const get = (name: string) => (form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement | null)?.value.trim() ?? '';
 
@@ -112,16 +112,14 @@ function init(form: HTMLFormElement) {
     }
     const restore = setBusy(button, edit ? copy.saving! : copy.publishing!);
     if (!restore) return;
-    if (turnstile) {
-      const token = await turnstile.take();
-      if (!token) {
-        restore();
-        return showAlert(copy.turnstileFailed!);
-      }
-      body['cf-turnstile-response'] = token;
+    const token = await turnstile.take();
+    if (!token) {
+      restore();
+      return showAlert(copy.turnstileFailed!);
     }
+    body['cf-turnstile-response'] = token;
     const reply = await postJson(ENDPOINT, body, edit ? 'PUT' : 'POST');
-    turnstile?.reset(); // a token is single use: mint the next one now
+    turnstile.reset(); // a token is single use: mint the next one now
     restore();
     if (!reply.body?.ok) return fail(reply);
     if (edit) {

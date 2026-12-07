@@ -207,7 +207,7 @@ async function edit(t, page, cookie) {
   t.check(/^Expires .+ Editing doesn't extend it\.$/.test(caption), `the expiry caption is shown, got "${caption}"`);
   t.check((await page.inputValue('#post-own-cc')) === 'ES' && (await page.inputValue('#post-twin-city')) === 'Quinta do Teste', 'edit values are rendered by the server');
   t.check(await page.isChecked('#post-share-email'), 'the share-email choice is rendered');
-  t.check((await page.locator('[data-turnstile]').count()) === 0, 'edit mode has no Turnstile');
+  t.check((await page.locator('[data-turnstile]').count()) === 1, 'edit mode has the Turnstile slot (WR-04)');
   t.check(!(await page.$eval('details[data-clues="own"]', (d) => d.open)), 'clues stay closed while empty');
   await t.axe(page, 'editor edit');
   const forced = await t.page({ cookie, viewport: VIEWPORT, forcedColors: 'active', reducedMotion: 'reduce' });
@@ -218,6 +218,7 @@ async function edit(t, page, cookie) {
   await page.click('details[data-clues="own"] summary');
   await page.fill('#post-own-genre', 'Dream pop');
   t.check((await text(page, '[data-clues-count="own"]')) === '1 added', 'the "{n} added" caption follows the clues');
+  await turnstileReady(page);
   await page.click('[data-submit]');
   await page.waitForFunction(() => document.querySelector('[data-finder-status]')?.textContent === 'Changes saved.', null, { timeout: 10000 });
   t.check(await focused(page, '[data-submit]'), 'focus stays on Save after a save');

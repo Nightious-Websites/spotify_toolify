@@ -91,7 +91,7 @@ const clientCopy = {
         <div class="actions">
           <div role="alert" tabindex="-1" data-alert></div>
           <button class="btn btn-primary" type="submit" data-submit>{edit ? p.save : p.publish}</button>
-          {!edit && <TurnstileField />}
+          <TurnstileField />
           <div class="links">
             <a class="textlink" href={routes.finder}>{p.back}</a>
             {edit && <button class="btn btn-outline-danger" type="button" data-opens="dlg-delete-post">{p.delete}</button>}

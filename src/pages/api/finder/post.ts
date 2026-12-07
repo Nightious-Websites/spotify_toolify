@@ -5,7 +5,7 @@ import { jsonResponse, readBody } from '../../../lib/http';
 import { burst, hit, windowStart } from '../../../lib/limits';
 import { parsePostInput } from '../../../lib/post-input';
 import { verifyTurnstile } from '../../../lib/turnstile';
-import { POST_CREATES_PER_DAY } from '../../../config/finder';
+import { POST_CREATES_PER_DAY, POST_EDITS_PER_DAY } from '../../../config/finder';
 import type { Viewer } from '../../../lib/viewer';
 
 export const prerender = false;
@@ -13,7 +13,7 @@ export const prerender = false;
 export type PostDeps = {
   viewer: Viewer | null;
   db: D1Database;
-  postWrite: RateLimit; // burst layer; the daily create cap is a D1 counter
+  postWrite: RateLimit; // burst layer; the daily create and edit caps are D1 counters
   secret: string;
   hostnames: string;
   now(): Date;
@@ -36,11 +36,8 @@ export async function handlePost(request: Request, deps: PostDeps): Promise<Resp
     if (parsed.mode !== 'json') return refuse('bad_request', 400); // exact JSON only: a cross-site form post cannot send it
     const input = await parsePostInput(parsed.body, db, now);
     if (!input.ok) return refuse('invalid', 400, { errors: input.errors });
-    if (request.method === 'PUT') {
-      if (!(await updatePost(db, viewer.id, input.value, now)).ok) return refuse('not_found', 404);
-      return jsonResponse({ ok: true, post: await getOwnPost(db, viewer.id, now) });
-    }
-
+    // A write that changes twin clues is an oracle against D-09 when it is free to repeat (WR-04): an edit needs a solved check and a daily
+    // cap, like a create. The burst limit above is the same for both.
     const human = await verifyTurnstile({
       token: parsed.body['cf-turnstile-response'],
       secret: deps.secret,
@@ -48,7 +45,12 @@ export async function handlePost(request: Request, deps: PostDeps): Promise<Resp
       expectedHostnames: deps.hostnames,
     });
     if (!human) return refuse('turnstile_failed', 403);
-    if (!(await hit(db, `post:${viewer.id}`, windowStart(now, 'day'), POST_CREATES_PER_DAY))) return refuse('rate_limited', 429);
+    const edit = request.method === 'PUT';
+    if (!(await hit(db, `${edit ? 'postedit' : 'post'}:${viewer.id}`, windowStart(now, 'day'), edit ? POST_EDITS_PER_DAY : POST_CREATES_PER_DAY))) return refuse('rate_limited', 429);
+    if (edit) {
+      if (!(await updatePost(db, viewer.id, input.value, now)).ok) return refuse('not_found', 404);
+      return jsonResponse({ ok: true, post: await getOwnPost(db, viewer.id, now) });
+    }
 
     const made = await createPost(db, viewer.id, input.value, now);
     if (!made.ok) return refuse(made.code, 409);

@@ -24,6 +24,7 @@ export const OTP_SENDS_PER_EMAIL_HOUR = 5;
 export const OTP_SENDS_PER_IP_HOUR = 20;
 export const OTP_VERIFY_FAILS_PER_EMAIL_HOUR = 10;
 export const POST_CREATES_PER_DAY = 3;
+export const POST_EDITS_PER_DAY = 10;
 export const REQUESTS_PER_DAY = 20;
 export const REPORTS_PER_DAY = 10;
 export const REPEAT_QUOTA_DAYS = 3;
