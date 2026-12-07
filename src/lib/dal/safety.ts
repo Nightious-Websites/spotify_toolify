@@ -50,3 +50,8 @@ export async function createReport(
     .run();
   return { ok: true, id };
 }
+
+// RED stub: replaced by the real batch in the GREEN commit.
+export async function blockUser(_db: D1Database, _viewerId: string, _target: Target, _now: Date): Promise<{ ok: true } | { ok: false; code: 'not_found' }> {
+  return { ok: false, code: 'not_found' };
+}

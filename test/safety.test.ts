@@ -3,8 +3,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { REPORTS_PER_DAY } from '../src/config/finder';
 import { alertModerators, discordPayload } from '../src/lib/alerts';
 import { tombstoneHash } from '../src/lib/dal/account';
+import { createRequest, decideRequest } from '../src/lib/dal/connections';
+import { getFeed } from '../src/lib/dal/feed';
+import { blockUser } from '../src/lib/dal/safety';
 import { stubSent } from '../src/lib/mail';
 import { drainOutbox } from '../src/lib/outbox';
+import { handleBlock, type BlockDeps } from '../src/pages/api/finder/block';
 import { handleReport, type ReportDeps } from '../src/pages/api/finder/report';
 import type { Viewer } from '../src/lib/viewer';
 import { createPost, createUser, openLimiter, truncate } from './helpers/seed';
@@ -174,5 +178,99 @@ describe('report tracer', () => {
     const me = await newViewer();
     const res = await handleReport(post('/api/finder/report', { postId: 'x', reason: 'spam' }), reporting(me, { reportWrite: { limit: async () => ({ success: false }) } }).deps);
     expect(res.status).toBe(429);
+  });
+});
+
+// A (Barcelona, twin Lisbon) and B (Lisbon, twin Barcelona) are each other's mutual match; they are connected and have exchanged contacts.
+const feedKeys = { cursor: env.CURSOR_HMAC_KEY };
+const BARCELONA = { cc: 'ES', geoname_id: 3128760, city_text: 'Barcelona', city_norm: 'barcelona', lat: 41.38879, lon: 2.15899 };
+const LISBON = { cc: 'PT', geoname_id: 2267057, city_text: 'Lisbon', city_norm: 'lisbon', lat: 38.71667, lon: -9.13333 };
+const place = (p: 'own' | 'twin', c: typeof LISBON) => Object.fromEntries(Object.entries(c).map(([k, v]) => [`${p}_${k}`, v]));
+
+async function connectedPair() {
+  const [a, b] = [await newViewer(), await newViewer()];
+  const aPost = await createPost(env.DB, a.id, { handle: 'Alder Fox 01' }, { share_email: 1, instagram: 'a_insta' });
+  const bPost = await createPost(env.DB, b.id, { handle: 'Birch Owl 02', ...place('own', LISBON), ...place('twin', BARCELONA) }, { share_email: 0, discord: 'b#1234' });
+  const made = await createRequest(env.DB, a.id, bPost, null, NOW);
+  if (!made.ok) throw new Error(made.code);
+  await decideRequest(env.DB, b.id, made.id, 'accept', NOW);
+  return { a, b, aPost, bPost, connectionId: made.id };
+}
+const handles = async (viewerId: string) => (await getFeed(env.DB, viewerId, {}, NOW, feedKeys)).cards.map((c) => c.handle);
+const count = async (table: string) => (await env.DB.prepare(`SELECT count(*) AS n FROM ${table}`).first<{ n: number }>())!.n;
+
+describe('blockUser', () => {
+  it('from a card: a blocks row exists, the connection and its contact rows are gone, and each side vanishes from the other', async () => {
+    const { a, b, bPost } = await connectedPair();
+    expect(await handles(a.id)).toEqual(['Birch Owl 02']);
+    expect(await handles(b.id)).toEqual(['Alder Fox 01']);
+    expect(await count('connection_contacts')).toBeGreaterThan(0);
+
+    expect(await blockUser(env.DB, a.id, { postId: bPost }, NOW)).toEqual({ ok: true });
+    expect(await env.DB.prepare('SELECT blocker_id, blocked_id FROM blocks').all().then((r) => r.results)).toEqual([{ blocker_id: a.id, blocked_id: b.id }]);
+    expect([await count('connections'), await count('connection_contacts')]).toEqual([0, 0]);
+    expect(await handles(a.id)).toEqual([]);
+    expect(await handles(b.id)).toEqual([]);
+  });
+
+  it('request attempts in both directions answer request_unavailable afterwards', async () => {
+    const { a, b, aPost, bPost } = await connectedPair();
+    await blockUser(env.DB, b.id, { postId: aPost }, NOW);
+    expect(await createRequest(env.DB, a.id, bPost, null, NOW)).toEqual({ ok: false, code: 'request_unavailable' });
+    expect(await createRequest(env.DB, b.id, aPost, null, NOW)).toEqual({ ok: false, code: 'request_unavailable' });
+  });
+
+  it('from the inbox by connection id, even when the other side post is gone', async () => {
+    const { a, b, connectionId } = await connectedPair();
+    await env.DB.prepare('DELETE FROM posts WHERE user_id = ?').bind(b.id).run();
+    expect(await blockUser(env.DB, a.id, { connectionId }, NOW)).toEqual({ ok: true });
+    expect(await env.DB.prepare('SELECT blocked_id FROM blocks WHERE blocker_id = ?').bind(a.id).first()).toEqual({ blocked_id: b.id });
+    expect([await count('connections'), await count('connection_contacts')]).toEqual([0, 0]);
+  });
+
+  it('blocking twice by post is idempotent and leaves one row; an unknown target or a connection of strangers is not found and blocks nothing', async () => {
+    const { a, bPost, connectionId } = await connectedPair();
+    const stranger = await newViewer();
+    expect(await blockUser(env.DB, a.id, { postId: bPost }, NOW)).toEqual({ ok: true });
+    expect(await blockUser(env.DB, a.id, { postId: bPost }, NOW)).toEqual({ ok: true });
+    expect(await count('blocks')).toBe(1);
+    expect(await blockUser(env.DB, a.id, { postId: 'ghost' }, NOW)).toEqual({ ok: false, code: 'not_found' });
+    expect(await blockUser(env.DB, stranger.id, { connectionId }, NOW)).toEqual({ ok: false, code: 'not_found' });
+    expect(await count('blocks')).toBe(1);
+  });
+
+  it('a user cannot block themselves through their own post', async () => {
+    const { a, aPost } = await connectedPair();
+    expect(await blockUser(env.DB, a.id, { postId: aPost }, NOW)).toEqual({ ok: false, code: 'not_found' });
+    expect(await count('blocks')).toBe(0);
+  });
+
+  it('there is no unblock path in the module', async () => {
+    const src = await import('../src/lib/dal/safety');
+    expect(Object.keys(src).filter((k) => /unblock/i.test(k))).toEqual([]);
+  });
+});
+
+describe('POST /api/finder/block', () => {
+  const blocking = (viewer: Viewer | null, over: Partial<BlockDeps> = {}): BlockDeps => ({ viewer, db: env.DB, reportWrite: openLimiter(), now: () => NOW, ...over });
+
+  it('200 on the first block and on a repeat, 401 signed out, 400 for a bad target or a form post, 404 when not found', async () => {
+    const { a, bPost } = await connectedPair();
+    const body = { postId: bPost };
+    expect((await handleBlock(post('/api/finder/block', body), blocking(a))).status).toBe(200);
+    expect((await handleBlock(post('/api/finder/block', body), blocking(a))).status).toBe(200);
+    expect(await count('blocks')).toBe(1);
+    expect((await handleBlock(post('/api/finder/block', body), blocking(null))).status).toBe(401);
+    expect((await handleBlock(post('/api/finder/block', {}), blocking(a))).status).toBe(400);
+    expect((await handleBlock(post('/api/finder/block', { postId: 'ghost' }), blocking(a))).status).toBe(404);
+    const form = new Request(`${ORIGIN}/api/finder/block`, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', origin: ORIGIN }, body: `postId=${bPost}` });
+    expect((await handleBlock(form, blocking(a))).status).toBe(400);
+  });
+
+  it('the REPORT_WRITE burst answers 429 for block as well and blocks nothing', async () => {
+    const { a, bPost } = await connectedPair();
+    const res = await handleBlock(post('/api/finder/block', { postId: bPost }), blocking(a, { reportWrite: { limit: async () => ({ success: false }) } }));
+    expect([res.status, ((await res.json()) as any).code]).toEqual([429, 'rate_limited']);
+    expect(await count('blocks')).toBe(0);
   });
 });
