@@ -1,0 +1,194 @@
+---
+// /admin/reports (UI-SPEC section 10, D-16): moderators only. Everyone else gets the site 404, so the route does not advertise itself.
+// Operate mode: no art, no glow, no motion. Every string is escaped by Astro; nothing here uses set:html.
+import { env } from 'cloudflare:workers';
+import FinderLayout from '../../layouts/FinderLayout.astro';
+import { brand, copy, routes } from '../../config/site';
+import { isModerator } from '../../lib/admin';
+import { listReports, type ReportView, type SideView } from '../../lib/dal/admin';
+
+export const prerender = false;
+
+const viewer = Astro.locals.viewer;
+if (!viewer || !isModerator(viewer.email, env.MODERATOR_EMAILS)) return Astro.rewrite('/404');
+
+const t = copy.admin.reports;
+const { post: p } = copy.finder;
+const tab = Astro.url.searchParams.get('state') === 'resolved' ? 'resolved' : 'open';
+const key = Astro.url.searchParams.get('status');
+// Chosen by key, never echoed from the URL.
+const status = key === 'done' ? t.done : key === 'failed' ? copy.finder.errors.actionFailed : undefined;
+
+let reports: ReportView[] | null = null;
+try {
+  reports = await listReports(env.DB, tab, new Date());
+} catch (e) {
+  console.error('admin_reports_error', e instanceof Error ? e.name : 'unknown');
+}
+
+const when = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' });
+const day = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone: 'UTC' });
+const SIGNS = ['aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo', 'libra', 'scorpio', 'sagittarius', 'capricorn', 'aquarius', 'pisces'];
+const LISTENS = { late_night: 'lateNight', early_morning: 'earlyMorning', daytime: 'daytime', evening: 'evening', other: 'other' } as const;
+
+// Every value the post holds for one side, labelled; a clue the person did not give is left out.
+function rows(s: SideView): [string, string][] {
+  const listens = s.listens ? p.listens.options[LISTENS[s.listens as keyof typeof LISTENS]] : null;
+  const out: [string, string | null][] = [
+    [t.city, [s.cityText, s.cc].filter(Boolean).join(', ')],
+    [p.age.label, s.age === null ? null : String(s.age)],
+    [p.sign.label, s.sign ? (p.sign.options[SIGNS.indexOf(s.sign)] ?? s.sign) : null],
+    [p.listens.label, listens ? (s.listensOther ? `${listens}: ${s.listensOther}` : listens) : null],
+    [p.joined.label, s.joinedYear ? `${s.joinedYear}-${String(s.joinedMonth).padStart(2, '0')}` : null],
+    [p.artists.label, s.artists],
+    [p.genre.label, s.genre],
+    [p.gift.label, s.song],
+  ];
+  return out.filter((r): r is [string, string] => r[1] !== null && r[1] !== '');
+}
+const statusLabel = { live: t.statuses[0], hidden: t.statuses[1], banned: t.statuses[2] } as const;
+---
+
+<FinderLayout title={t.title} description={brand.description} path={routes.adminReports} nav={false} status={status}>
+  <section class="finder-page">
+    <div class="container">
+      <div class="admin-col">
+        <header class="finder-head">
+          <h1>{t.h1}</h1>
+        </header>
+        <nav class="finder-nav" aria-label={t.filter}>
+          <ul>
+            <li><a class="chip" href={routes.adminReports} aria-current={tab === 'open' ? 'page' : undefined}>{t.open}</a></li>
+            <li><a class="chip" href={`${routes.adminReports}?state=resolved`} aria-current={tab === 'resolved' ? 'page' : undefined}>{t.resolved}</a></li>
+          </ul>
+        </nav>
+        {reports === null && <p role="alert">{t.error}</p>}
+        {reports?.length === 0 && <p>{tab === 'open' ? t.empty : t.emptyResolved}</p>}
+        {
+          reports && reports.length > 0 && (
+            <ol class="reports">
+              {reports.map((r) => (
+                <li class="panel finder-case report" id={`report-${r.id}`}>
+                  <h2>{t.reasons[r.reason as keyof typeof t.reasons] ?? r.reason}</h2>
+                  <p class="caption">
+                    {t.reportId(r.id)} <time datetime={r.createdAt}>{when.format(new Date(r.createdAt))} UTC</time>
+                  </p>
+                  {r.details && (
+                    <>
+                      <h3 class="label">{t.details}</h3>
+                      <blockquote>{r.details}</blockquote>
+                    </>
+                  )}
+                  <h3 class="label">{t.post}</h3>
+                  {r.post ? (
+                    <>
+                      <p>{r.post.handle}</p>
+                      <div class="sides">
+                        {([[t.own, r.post.own], [t.twin, r.post.twin]] as const).map(([name, side]) => (
+                          <section aria-label={name}>
+                            <h4 class="caption">{name}</h4>
+                            <dl>
+                              {rows(side).map(([k, v]) => (
+                                <>
+                                  <dt class="caption">{k}</dt>
+                                  <dd>{v}</dd>
+                                </>
+                              ))}
+                            </dl>
+                          </section>
+                        ))}
+                      </div>
+                      <p>
+                        {t.postStatus}: {statusLabel[r.post.status]}
+                      </p>
+                    </>
+                  ) : (
+                    <p>{t.gone}</p>
+                  )}
+                  <p>{t.count(r.accountReports)}</p>
+                  {r.resolvedAt && <p class="caption">{t.handled(r.moderator ?? '', day.format(new Date(r.resolvedAt)))}</p>}
+                  {(!r.resolvedAt || r.post?.status === 'hidden') && (
+                    <form class="actions" method="post" action="/api/admin/report-action">
+                      <input type="hidden" name="reportId" value={r.id} />
+                      {r.post?.status === 'live' && !r.resolvedAt && <button class="btn btn-primary" type="submit" name="action" value="hide">{t.hide}</button>}
+                      {r.post?.status === 'hidden' && <button class="btn btn-primary" type="submit" name="action" value="restore">{t.restore}</button>}
+                      {!r.resolvedAt && <button class="btn btn-outline-danger" type="submit" name="action" value="ban">{t.ban}</button>}
+                      {!r.resolvedAt && <button class="textlink linkbtn" type="submit" name="action" value="dismiss">{t.dismiss}</button>}
+                    </form>
+                  )}
+                </li>
+              ))}
+            </ol>
+          )
+        }
+      </div>
+    </div>
+  </section>
+</FinderLayout>
+
+<style>
+  /* The moderator column is wider than the finder's 36rem panel column (UI-SPEC section 10: one 56rem column). */
+  .admin-col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+    max-inline-size: 56rem;
+    margin-inline: auto;
+  }
+
+  .reports {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Untrusted text: the one rule that keeps a 500-character detail or a long clue inside the tile at 320px and 400% zoom. */
+  .report blockquote,
+  .report dd,
+  .report p {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .report blockquote {
+    padding-inline-start: var(--space-md);
+    border-inline-start: 2px solid var(--hairline-strong);
+  }
+
+  .sides {
+    display: grid;
+    gap: var(--space-md);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+
+  .sides dl {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-xs);
+    margin: 0;
+  }
+
+  .sides dd + dt {
+    margin-block-start: var(--space-xs);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-md);
+  }
+
+  .linkbtn {
+    padding: 0;
+    background: none;
+    border: 0;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+    cursor: pointer;
+  }
+</style>

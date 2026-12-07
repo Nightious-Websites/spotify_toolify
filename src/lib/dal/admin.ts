@@ -1,0 +1,115 @@
+import { enqueue } from '../outbox';
+
+// Moderator review (SAFE-02, D-16). The only place report review SQL is built. View models carry no email, contact or reporter id.
+export type Tab = 'open' | 'resolved';
+export type Action = 'hide' | 'restore' | 'ban' | 'dismiss';
+export const isAction = (v: unknown): v is Action => v === 'hide' || v === 'restore' || v === 'ban' || v === 'dismiss';
+
+export type SideView = {
+  cityText: string | null;
+  cc: string;
+  age: number | null;
+  sign: string | null;
+  listens: string | null;
+  listensOther: string | null;
+  joinedMonth: number | null;
+  joinedYear: number | null;
+  artists: string | null;
+  genre: string | null;
+  song: string | null;
+};
+export type ReportView = {
+  id: string;
+  reason: string;
+  createdAt: string;
+  details: string | null;
+  accountReports: number;
+  post: null | { id: string; handle: string; status: 'live' | 'hidden' | 'banned'; own: SideView; twin: SideView };
+  resolution: string | null;
+  resolvedAt: string | null;
+  moderator: string | null; // the part of the address before the @: a name for the Handled line, never an address
+};
+
+type Row = Record<string, any>;
+
+// The reported post: the one the report names, else the reported person's post (scraping flags and connection reports name none).
+const POST_ID = 'COALESCE(r.post_id, (SELECT id FROM posts WHERE user_id = r.reported_user_id ORDER BY created_at DESC LIMIT 1))';
+const SIDE = ['cc', 'age', 'sign', 'listens', 'listens_other', 'joined_month', 'joined_year', 'artists_display', 'genre', 'song'];
+const side = (r: Row, p: 'own' | 'twin'): SideView => ({
+  cityText: r[`${p}_city`], cc: r[`${p}_cc`], age: r[`${p}_age`], sign: r[`${p}_sign`], listens: r[`${p}_listens`], listensOther: r[`${p}_listens_other`],
+  joinedMonth: r[`${p}_joined_month`], joinedYear: r[`${p}_joined_year`], artists: r[`${p}_artists_display`], genre: r[`${p}_genre`], song: r[`${p}_song`],
+});
+
+/** Open reports oldest first, resolved newest first. */
+export async function listReports(db: D1Database, tab: Tab, _now: Date): Promise<ReportView[]> {
+  const cols = (['own', 'twin'] as const).flatMap((p) => [...SIDE.map((c) => `p.${p}_${c} AS ${p}_${c}`), `COALESCE(p.${p}_city_text, ${p}c.name) AS ${p}_city`]).join(', ');
+  const { results } = await db
+    .prepare(
+      `SELECT r.id, r.reason, r.created_at, r.details, r.resolution, r.resolved_at, r.moderator_email,
+        MAX(1, (SELECT count(*) FROM reports x WHERE (r.reported_user_id IS NOT NULL AND x.reported_user_id = r.reported_user_id)
+                                                  OR (r.reported_user_id IS NULL AND x.reported_email_hmac = r.reported_email_hmac))) AS account_reports,
+        p.id AS post_id, p.handle, p.hidden_at,
+        EXISTS (SELECT 1 FROM account_state s WHERE s.user_id = p.user_id AND s.banned_at IS NOT NULL) AS banned, ${cols}
+       FROM reports r
+       LEFT JOIN posts p ON p.id = ${POST_ID}
+       LEFT JOIN cities ownc ON ownc.geoname_id = p.own_geoname_id
+       LEFT JOIN cities twinc ON twinc.geoname_id = p.twin_geoname_id
+       WHERE r.resolved_at IS ${tab === 'open' ? '' : 'NOT '}NULL
+       ORDER BY r.${tab === 'open' ? 'created_at ASC' : 'resolved_at DESC'}, r.id
+       LIMIT 200`,
+    )
+    .all<Row>();
+  return results.map((r) => ({
+    id: r.id,
+    reason: r.reason,
+    createdAt: r.created_at,
+    details: r.details,
+    accountReports: r.account_reports,
+    post: r.post_id ? { id: r.post_id, handle: r.handle, status: r.banned ? 'banned' : r.hidden_at ? 'hidden' : 'live', own: side(r, 'own'), twin: side(r, 'twin') } : null,
+    resolution: r.resolution,
+    resolvedAt: r.resolved_at,
+    moderator: r.moderator_email ? String(r.moderator_email).split('@')[0]! : null,
+  }));
+}
+
+export type ActResult = { ok: true } | { ok: false; code: 'not_found' | 'already_resolved' | 'no_post' | 'invalid' };
+
+const RESOLUTION = { hide: 'hidden', restore: 'restored', ban: 'banned', dismiss: 'dismissed' } as const;
+
+/**
+ * One batch applies the effect, resolves the report with the moderator and the time, writes the audit row and queues the reporter's
+ * review-complete mail (not for a system `scraping` flag, which has no reporter). A resolved report answers already_resolved, except restore
+ * of a post that is still hidden. shortcut: the state is read before the batch, so two moderators acting on one report in the same instant
+ * both succeed; the dedupe key keeps it to one mail. Upgrade with a guarded UPDATE if the moderator team grows.
+ */
+export async function actOnReport(db: D1Database, moderatorEmail: string, reportId: string, action: Action, now: Date): Promise<ActResult> {
+  if (!(['hide'] as Action[]).includes(action)) return { ok: false, code: 'invalid' }; // tracer: restore, ban and dismiss land with 02-12 task 2
+  const r = await db
+    .prepare(
+      `SELECT r.reporter_id, r.reported_user_id, r.reported_email_hmac, r.reason, r.resolved_at, ${POST_ID} AS post_id, p.hidden_at
+       FROM reports r LEFT JOIN posts p ON p.id = ${POST_ID} WHERE r.id = ?`,
+    )
+    .bind(reportId)
+    .first<Row>();
+  if (!r) return { ok: false, code: 'not_found' };
+  if (r.resolved_at && !(action === 'restore' && r.hidden_at)) return { ok: false, code: 'already_resolved' };
+  if ((action === 'hide' || action === 'restore') && !r.post_id) return { ok: false, code: 'no_post' };
+
+  const at = now.toISOString();
+  const effect: D1PreparedStatement[] = [];
+  if (action === 'hide') effect.push(db.prepare('UPDATE posts SET hidden_at = COALESCE(hidden_at, ?1) WHERE id = ?2').bind(at, r.post_id));
+  if (action === 'restore') effect.push(db.prepare('UPDATE posts SET hidden_at = NULL WHERE id = ?').bind(r.post_id));
+  await db.batch([
+    ...effect,
+    db
+      .prepare('UPDATE reports SET resolution = ?1, resolved_at = ?2, moderator_email = ?3 WHERE id = ?4')
+      .bind(RESOLUTION[action], at, moderatorEmail, reportId),
+    db
+      .prepare('INSERT INTO moderation_audit (id, report_id, moderator_email, action, target_user_id, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)')
+      .bind(crypto.randomUUID(), reportId, moderatorEmail, action, r.reported_user_id, at),
+    ...(r.reporter_id && r.reason !== 'scraping'
+      ? [enqueue(db, { kind: 'report_review', toRole: 'user', recipientId: r.reporter_id, refId: reportId, dedupeKey: `review:${reportId}` }, now)]
+      : []),
+  ]);
+  return { ok: true };
+}

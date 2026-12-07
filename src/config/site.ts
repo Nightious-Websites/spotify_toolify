@@ -589,6 +589,15 @@ export const copy = {
       },
       empty: 'No open reports.',
       error: "We couldn't load the reports. Reload the page.",
+      // Not in the UI-SPEC table: labels for the tile's reported-post view and the page's status line (02-12).
+      filter: 'Report status',
+      reportId: (id: string) => `Report ${id}`,
+      own: 'Their post',
+      twin: 'Their twin',
+      city: 'City',
+      gone: 'The post no longer exists.',
+      emptyResolved: 'No resolved reports.',
+      done: 'Report handled.',
     },
   },
   // Transactional mail. Bodies never carry a handle, note, clue, address or report details.

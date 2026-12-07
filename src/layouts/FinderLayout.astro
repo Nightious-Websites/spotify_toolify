@@ -18,9 +18,11 @@ interface Props {
   frame?: 'wrap' | 'container';
   /** Server-rendered text for the status region (a fixed copy string, never request input). */
   status?: string;
+  /** The finder sub-nav; the moderator page turns it off. */
+  nav?: boolean;
 }
 
-const { title, description, path, noindex = true, pending, clientCopy = {}, status, frame = 'container' } = Astro.props;
+const { title, description, path, noindex = true, pending, clientCopy = {}, status, frame = 'container', nav = true } = Astro.props;
 
 // Strings only: the client reads them with textContent. `<` is escaped so the block can never close its own script tag.
 const strings = Object.fromEntries(
@@ -37,7 +39,7 @@ const data = JSON.stringify(strings).replace(/</g, '\\u003c');
 ---
 
 <Base title={title} description={description} path={path} noindex={noindex}>
-  {Astro.locals.viewer && <FinderNav pending={pending} />}
+  {nav && Astro.locals.viewer && <FinderNav pending={pending} />}
   <div class={frame}>
     <div role="status" aria-label={copy.finder.status.regionLabel} class="finder-status" data-finder-status>{status}</div>
   </div>
