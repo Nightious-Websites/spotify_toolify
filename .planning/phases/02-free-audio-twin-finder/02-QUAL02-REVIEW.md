@@ -178,12 +178,27 @@ Nothing below was done or attempted in this plan; none can be done without the o
 | F3 | P2 | gate, `ConcealedCard.astro` | Deterministic 9.8e-6 layout shift: the italic `.locked` line wrapped differently before the face loaded | Fixed at the root (italic serif preload on finder pages); the a11y ceiling is exactly 0 again |
 | F4 | P2 | feed, 390x844 | The location filter panel (four options plus a button) sits above the results; the first card starts at the fold on a phone | Recorded, not changed: collapsing the filters into a disclosure changes markup the feed e2e and a11y flows drive; reasonable follow-up |
 | F5 | P2 | `/finder/requests`, `/finder/settings`, `/admin/reports` | A centred reading column (36 to 56 rem) while the sub-nav sits on the 70 rem frame, so the h1 and the nav have different left edges at 1440 | Recorded: deliberate column widths per page in 02-13; owner can rule at the shot review |
-| F6 | P2 | `/admin/reports` | "Report <id> <date>" runs together on one caption line | Recorded: a moderator-only page, a one-rule fix (`time { display: block }`) not worth another full gate cycle |
+| F6 | P2 | `/admin/reports` | "Report <id> <date>" runs together on one caption line | Fixed later by the finish-review batch (R7): id and time on two lines |
 | F7 | P3 | `/finder/post` at 1440 | The two editor columns' "More clues" rows are 21 px apart because the left column carries the GeoNames credit | Recorded |
 | F8 | P3 | `/finder/sign-in` step 2 | The 6-digit field (16 rem max, centred) is narrower than the button below it | Intentional (one input, never six boxes); recorded |
-| F9 | P3 | feed card | The clue pips (filled, dashed) have no legend on the card itself; the legend lives in the signed-out "How to read a match" strip | Recorded; the row text ("1 of 1 clue agrees") carries the meaning |
+| F9 | P3 | feed card | The clue pips (filled, dashed) have no legend on the card itself; the legend lives in the signed-out "How to read a match" strip | Fixed later by the finish-review batch (R3): every pip now carries a visible label |
 
 **Audit health (self-scored, 20 max): 16, Good.** Accessibility 4 (axe 0 serious or critical in four modes on 13 route-states, 48 px targets, Tab reach and focus indicators, reduced motion, eight widths 320 to 2560 with no sideways scroll and layout shift exactly 0). Performance 3 (487.67 KiB gzip bundle tripwire, layout shift 0; the italic preload adds one request on finder pages). Theming 3 (tokens throughout; one off-palette literal). Responsive 3 (F4 and F5; 400% zoom is not machine-checked). Implementation integrity 3 (coherent V3 system, detector advisories only).
 
 **Polish and harden applied:** the P1 and P2 fixes above; the signin Turnstile logic merged into the shared helper (one implementation of the single-use token lifecycle); the unused export removed; the redaction bar radii on the token; the a11y gate tightened rather than loosened. Hardening checked, not changed: long values wrap at 320 (a11y clipping check), 500-character details (admin flow), errors keep focus and `aria-describedby` (signin and editor flows), no storage and no inline script or style (smoke). No new font, colour token, type size or glass level was added.
 
+
+**Isolated finish review (the `impeccable-finish-reviewer`, run over the 39 shots before the owner saw them).** It found eight items worth fixing, all inside the V3 system. They were fixed in commit `253036c`; the gate chain and all 12 surfaces at both viewports were re-run on the fixed tree (the earlier shot set is kept under `.impeccable/review/02-15/prefix2/`).
+
+| ID | P | Where | Finding | Fix |
+|---|---|---|---|---|
+| R1 | P1 | every `.label` in the finder and `/admin/reports` | `global.css` sets labels at 500, 12px; UI-SPEC wants Caption 600, 14px, tracked 0.12em | `main .label` in `finder.css` (`font: 600 var(--fs-caption)/1.5`); `global.css` untouched, so the home and `/remove` keep their labels |
+| R2 | P1 | `.btn`, `.chip`, `.textlink` in the finder | 1rem at 500 or 600; UI-SPEC wants Body size at 600 for controls | `main :is(.btn, .chip, .textlink)` at `--fs-body`, 600; inline links in running text are plain `<a>` and stay 400 |
+| R3 | P1 | clue pips on the card | The label was screen-reader only, so a lone dashed square read as an unchecked checkbox (UI-SPEC and DESIGN.md: each pip has a text label) | The row label is visible (Caption 600, tracked); only `: {word}` stays `sr-only`; the label sets the pip width, the swatch stays 30px |
+| R4 | P2 | `/finder/sign-in` code step | The email step's lede stayed under the "Check your email" h1 | `signin.ts` hides `[data-lede]` with the h1 swap and restores it on "Use a different email" |
+| R5 | P2 | editor "More clues" | The summary had no chevron | The evidence-card chevron rules moved to one shared rule in `finder.css`, applied to `.clues` too |
+| R6 | P2 | `/finder/post` at 1440 | Two unequal panels (`align-items: start`) and full-width contact inputs | Grid `align-items: stretch`; contact fields capped at 32rem from 60rem |
+| R7 | P3 | `/admin/reports` tile | id and time run together; country shown as a code; status and count as loose sentences | Id and time on two lines; full country names (`Intl.DisplayNames`, as the card does); status and count as `dt`/`dd` pairs in the label style (`countLabel` replaces the `count` function) |
+| R8 | P3 | card evidence, editor | "1 agree with you" did not agree with the count; the draft note sat beside the submit button | Verbs follow the count (`agrees`, `differs`); the draft note moved to the form head next to the publish note |
+
+**Left as the owner's taste calls (not changed, listed for the shot review):** the 390 hero plate alignment; the dot icons shared across card states; Settings repeating the footer links; the filter legend set in Title size.

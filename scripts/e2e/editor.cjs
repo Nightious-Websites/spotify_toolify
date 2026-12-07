@@ -30,7 +30,7 @@ const RESTORED = 'We restored your draft from this device.';
 // browser's own form restoration cannot stand in for the draft.
 async function draft(t, page, url) {
   const notice = '[data-draft-restored]';
-  t.check((await text(page, '.actions > .caption')) === 'We keep a draft of this form on this device until you publish.', 'the static draft caption sits under the actions');
+  t.check((await text(page, '.finder-head > .caption:last-child')) === 'We keep a draft of this form on this device until you publish.', 'the static draft caption sits in the form head');
   t.check(await page.isHidden(notice), 'no restored notice without a draft');
 
   await page.selectOption('#post-own-cc', 'ES');
