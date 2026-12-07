@@ -1,5 +1,5 @@
 // Card and inbox actions (UI-SPEC sections 6 to 8): the request, report and block dialogs from CardDialogs.astro, and the busy label on the
-// inbox's plain accept and decline forms. Text goes in through textContent only (never innerHTML); the page keeps one status region.
+// inbox's plain accept and decline forms. Text goes in through textContent only (no HTML is ever parsed); the page keeps one status region.
 import { bindDialogs } from './dialogs';
 import { clearErrors, errorKey, postJson, readCopy, setBusy, announce, type Reply } from './forms';
 

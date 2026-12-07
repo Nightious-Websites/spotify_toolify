@@ -13,6 +13,9 @@ const statusFocused = (page) => page.evaluate(() => document.activeElement?.hasA
 const SEED = [
   { email: 'conn-a@example.com', signIn: true, handle: 'Reed Wren 733', own: { cc: 'IE', city: 'Dublin' }, twin: { cc: 'NL', city: 'Amsterdam' }, shareEmail: true, instagram: 'a_insta' },
   { email: 'conn-b@example.com', signIn: true, handle: 'Cedar Finch 611', own: { cc: 'NL', city: 'Amsterdam' }, twin: { cc: 'IE', city: 'Dublin' }, instagram: null, discord: 'b#1234', other: 'b on signal' },
+  { email: 'conn-e@example.com', handle: 'Wick Dove 318', own: { cc: 'NL', city: 'Amsterdam' }, twin: { cc: 'IE', city: 'Dublin' } },
+  { email: 'conn-d@example.com', handle: 'Pine Crow 214', own: { cc: 'NL', city: 'Amsterdam' }, twin: { cc: 'IE', city: 'Dublin' } },
+  { email: 'conn-z@example.com', signIn: true, handle: 'Ash Swift 905', own: { cc: 'LU', city: 'Luxembourg' }, twin: { cc: 'MT', city: 'Valletta' } },
   { email: 'conn-c@example.com', signIn: true, handle: 'Moss Lark 512', own: { cc: 'NL', city: 'Amsterdam' }, twin: { cc: 'IE', city: 'Dublin' } },
 ];
 const NOTE = 'Hello from Dublin, this is A.';
@@ -24,6 +27,10 @@ async function tracer(t, a) {
   const b = card(page, 'Cedar Finch 611');
   t.check((await b.locator('[data-opens="dlg-request"]').count()) === 1 && (await text(b, '[data-opens="dlg-request"]')) === 'Send request', 'a feed card has Send request');
   t.check((await b.locator('footer').textContent()).includes('Report Cedar Finch 611') && (await b.locator('footer').textContent()).includes('Block Cedar Finch 611'), 'Report and Block carry the handle for screen readers');
+
+  // The triggers carry the handle, the post id and the dialog title, nothing else (no clue value rides in any attribute).
+  const attrs = await page.$$eval('[data-opens]', (els) => [...new Set(els.flatMap((e) => e.getAttributeNames()))].filter((n) => !/^(class|type|data-astro-cid-.*)$/.test(n)).sort());
+  t.check(JSON.stringify(attrs) === JSON.stringify(['data-handle', 'data-opens', 'data-post-id', 'data-title']), `trigger attributes are fixed (${attrs})`);
 
   // Esc closes without sending.
   await card(page, 'Moss Lark 512').locator('[data-opens="dlg-request"]').focus();
@@ -43,6 +50,7 @@ async function tracer(t, a) {
   await page.keyboard.type(NOTE);
   await shot(page, 'request-dialog');
   await t.axe(page, 'request dialog open');
+  await t.axe(page, 'request dialog open, forced colours', { forcedColors: 'active' });
 
   await page.locator('#dlg-request button[value="send"]').click();
   await page.waitForFunction(() => !document.getElementById('dlg-request').open);
@@ -56,7 +64,11 @@ async function tracer(t, a) {
 }
 
 // E2E_SHOTS=<dir> keeps a screenshot of the main states for a human look; unset, nothing is written.
-const shot = (page, name) => process.env.E2E_SHOTS && page.screenshot({ path: `${process.env.E2E_SHOTS}/${name}.png` });
+const shot = async (page, name) => {
+  if (!process.env.E2E_SHOTS) return;
+  await page.waitForTimeout(300); // the dialog fade is 200ms
+  await page.screenshot({ path: `${process.env.E2E_SHOTS}/${name}.png` });
+};
 const dts = (scope) => scope.locator('dt').allTextContents();
 const cookiePair = (cookie) => [cookie.slice(0, cookie.indexOf('=')), cookie.slice(cookie.indexOf('=') + 1)];
 
@@ -134,10 +146,141 @@ async function noScript(t, a, c, cPostId) {
   await ctx.close();
 }
 
+const count = (t, sql) => Number(/"n":\s*(\d+)/.exec(execSql(t, sql))?.[1] ?? NaN);
+const opened = (page, id) => page.locator(`#${id}`).evaluate((d) => d.open);
+
+// Report from a feed card: a reason is required (nothing is sent without one), then the card keeps an inline note.
+async function report(t, page) {
+  const sent = [];
+  page.on('request', (r) => r.url().includes('/api/finder/report') && sent.push(r.url()));
+  const b = card(page, 'Cedar Finch 611');
+  await b.locator('[data-opens="dlg-report"]').click();
+  t.check((await text(page, '#dlg-report-title')) === 'Report Cedar Finch 611' && (await page.locator('#dlg-report input[name="reason"]').count()) === 5, 'the report dialog names the person and has five reasons');
+  t.check((await page.locator('#dlg-report legend').textContent()).trim() === 'Why are you reporting this?' && (await page.locator('#dlg-report textarea').getAttribute('maxlength')) === '500', 'the legend and the 500-character details are there');
+  t.check(JSON.stringify(await page.locator('#dlg-report input[name="reason"]').evaluateAll((e) => e.map((i) => i.value))) === JSON.stringify(['impersonation', 'harassment', 'spam', 'under18', 'other']), 'the five stored reasons, in order');
+  await shot(page, 'report-dialog');
+  await t.axe(page, 'report dialog open');
+  await t.axe(page, 'report dialog open, forced colours', { forcedColors: 'active' });
+  await page.locator('#dlg-report button[value="send"]').click();
+  t.check((await text(page, '#dlg-report [role="alert"]')) === 'Pick a reason.' && (await page.evaluate(() => document.activeElement?.matches('#dlg-report [role="alert"]'))), 'no reason: the alert says so and takes focus');
+  t.check(sent.length === 0 && (await opened(page, 'dlg-report')), 'nothing was sent and the dialog stays open');
+  await page.check('#dlg-report input[value="spam"]');
+  await page.fill('#dlg-report textarea', 'sends the same link to everyone');
+  await page.locator('#dlg-report button[value="send"]').click();
+  await page.waitForFunction(() => !document.getElementById('dlg-report').open);
+  t.check((await text(b, '.report-note')) === "Report sent. We'll email you when we've reviewed it." && (await b.count()) === 1, 'the card stays with the inline Report sent note');
+  t.check((await text(page, '[data-finder-status]')).startsWith('Report sent.') && (await statusFocused(page)), 'the status region says so and holds focus');
+  t.check(count(t, `SELECT count(*) AS n FROM reports WHERE reason = 'spam' AND details = 'sends the same link to everyone'`) === 1, 'the report is stored with its reason and details');
+  t.check((await page.locator('#dlg-report input:checked').count()) === 0 && (await page.locator('#dlg-report textarea').inputValue()) === '', 'the dialog is clean for the next report');
+}
+
+// Block from a feed card: the safe action has initial focus, Esc keeps them unblocked, the block removes the card for good.
+async function blockFeed(t, page) {
+  const d = card(page, 'Pine Crow 214');
+  await d.locator('[data-opens="dlg-block"]').click();
+  t.check((await text(page, '#dlg-block-title')) === 'Block Pine Crow 214?' && (await page.evaluate(() => document.activeElement?.textContent.trim())) === 'Keep them unblocked', 'initial focus is Keep them unblocked');
+  t.check((await text(page, '#dlg-block p')).includes("You can't undo this here.") && (await page.locator('#dlg-block .actions button').first().textContent()).trim() === 'Keep them unblocked', 'the dialog says there is no unblock; the safe action is first');
+  const [danger, safe] = await Promise.all([page.locator('#dlg-block button[value="send"]').boundingBox(), page.locator('#dlg-block button[value="cancel"]').boundingBox()]);
+  t.check(danger.x < safe.x, 'Block this person is first in the row');
+  await shot(page, 'block-dialog');
+  await t.axe(page, 'block dialog open');
+  await t.axe(page, 'block dialog open, forced colours', { forcedColors: 'active' });
+  await page.keyboard.press('Escape');
+  t.check(!(await opened(page, 'dlg-block')) && (await d.count()) === 1, 'Esc closes the dialog and keeps the card');
+
+  await d.locator('[data-opens="dlg-block"]').click();
+  await page.locator('#dlg-block button[value="send"]').click();
+  await page.waitForFunction(() => !document.getElementById('dlg-block').open);
+  t.check((await d.count()) === 0, 'the blocked card is gone');
+  await page.waitForFunction(() => document.activeElement?.hasAttribute('data-finder-status'));
+  t.check((await text(page, '[data-finder-status]')) === 'Pine Crow 214 is blocked.', 'the status region announces the block and holds focus');
+  await page.reload();
+  t.check((await page.locator('h2', { hasText: 'Pine Crow 214' }).count()) === 0, 'the blocked person is absent after a reload');
+  t.check(count(t, `SELECT count(*) AS n FROM blocks WHERE blocked_id IN (SELECT user_id FROM posts WHERE handle = 'Pine Crow 214')`) === 1, 'the block is stored');
+}
+
+// Block from an accepted inbox row: the row and the details are gone, in the DOM and after a reload.
+async function blockInbox(t, a) {
+  const page = await t.page({ cookie: a.cookie, viewport: { width: 1280, height: 900 } });
+  await page.goto(`${t.base}/finder/requests?state=accepted`);
+  const row = page.locator('ol.rows > li', { has: page.locator('h2', { hasText: 'Moss Lark 512' }) });
+  t.check((await row.textContent()).includes('seeded') && (await page.content()).includes('seeded'), "C's chosen contact is on the page while connected");
+  t.check((await row.locator('[data-opens="dlg-report"]').count()) === 1 && (await row.locator('[data-opens="dlg-block"]').count()) === 1, 'an accepted row carries Report and Block');
+  await row.locator('[data-opens="dlg-block"]').click();
+  await page.locator('#dlg-block button[value="send"]').click();
+  await page.waitForFunction(() => !document.getElementById('dlg-block').open);
+  t.check((await page.locator('ol.rows > li').count()) === 1 && !(await page.content()).includes('seeded'), 'the row and its details are gone at once');
+  await page.waitForFunction(() => document.activeElement?.hasAttribute('data-finder-status'));
+  t.check((await text(page, '[data-finder-status]')) === 'Moss Lark 512 is blocked.', 'the block is announced');
+  await page.reload();
+  t.check((await page.locator('ol.rows > li').count()) === 1 && !(await page.content()).includes('seeded') && (await page.locator('h2', { hasText: 'Moss Lark 512' }).count()) === 0, 'after a reload the row and the details are still gone');
+  await page.goto(`${t.base}/finder`);
+  t.check((await page.locator('h2', { hasText: 'Moss Lark 512' }).count()) === 0, 'and the person is gone from the feed');
+  await page.context().close();
+}
+
+// Each dialog scrolls inside itself on a short screen (320x568, and 320x300 with a keyboard open), and a wheel over it leaves the page where it is.
+// (A dialog that fits the viewport is not a scroll container, so a wheel over it can still chain to the page: the open item left for 02-15.)
+async function overflow(t, a) {
+  const opener = { 'dlg-request': ['Wick Dove 318', 'dlg-request'], 'dlg-report': ['Cedar Finch 611', 'dlg-report'], 'dlg-block': ['Cedar Finch 611', 'dlg-block'] };
+  for (const [name, height] of [['320x568', 568], ['320x300 keyboard open', 300]]) {
+    const page = await t.page({ cookie: a.cookie, viewport: { width: 320, height } });
+    await page.goto(`${t.base}/finder`);
+    t.check(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), `${name}: no sideways scroll on the feed`);
+    for (const [id, [handle, kind]] of Object.entries(opener)) {
+      const from = card(page, handle).locator(`[data-opens="${kind}"]`);
+      await from.scrollIntoViewIfNeeded();
+      await from.click();
+      const m = await page.locator(`#${id}`).evaluate((d) => ({ h: d.getBoundingClientRect().height, scroll: d.scrollHeight, client: d.clientHeight, vh: innerHeight }));
+      t.check(m.h <= m.vh, `${name}: ${id} fits the viewport (${Math.round(m.h)} of ${m.vh})`);
+      if (m.scroll > m.client) {
+        const before = await page.evaluate(() => scrollY);
+        await page.mouse.move(160, height / 2);
+        await page.mouse.wheel(0, 600);
+        await page.waitForTimeout(200);
+        const after = await page.evaluate(() => ({ y: scrollY, top: document.querySelector('dialog[open]').scrollTop }));
+        t.check(after.top > 0 && after.y === before, `${name}: ${id} scrolls inside itself and the page behind holds (page ${before} -> ${after.y}, dialog ${after.top})`);
+      } else console.log(`${name}: ${id} fits without scrolling`);
+      await page.keyboard.press('Escape');
+    }
+    await page.context().close();
+  }
+}
+
+// Four chips with a two-digit badge wrap to two rows at 320px and stay 48px tall. Z has ten incoming requests.
+async function badge(t, z) {
+  const at = new Date().toISOString();
+  const n = 'WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 10)';
+  execSql(
+    t,
+    `${n} INSERT INTO "user" (id, name, email, emailVerified, createdAt, updatedAt, ageConfirmedAt) SELECT 'cx-' || i, '', 'cx' || i || '@example.com', 1, '${at}', '${at}', '${at}' FROM n;
+     ${n} INSERT INTO connections (id, user_lo, user_hi, sender_id, recipient_id, state, note, created_at) SELECT 'cc-' || i, min('cx-' || i, '${z.id}'), max('cx-' || i, '${z.id}'), 'cx-' || i, '${z.id}', 'pending', NULL, '${at}' FROM n;`,
+  );
+  const page = await t.page({ cookie: z.cookie, viewport: { width: 320, height: 568 } });
+  await page.goto(`${t.base}/finder/requests`);
+  t.check((await text(page, '.finder-nav .badge')) === '10', 'the badge reads 10');
+  const chips = await page.locator('.finder-nav .chip').evaluateAll((e) => e.map((c) => c.getBoundingClientRect()).map((r) => ({ top: Math.round(r.top), h: r.height })));
+  t.check(chips.length === 4 && new Set(chips.map((c) => c.top)).size === 2 && chips.every((c) => c.h >= 48 && c.h < 49), `four chips wrap to two rows and stay 48px tall (${JSON.stringify(chips)})`);
+  t.check(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), 'no sideways scroll at 320px');
+  t.check((await page.locator('ol.rows > li').count()) === 10 && (await page.locator('ol.rows > li h2').first().textContent()).trim() === 'No longer available', 'ten pending rows; senders without a post read No longer available');
+  t.check((await page.locator('ol.rows button[value="accept"]').count()) === 0, 'a row whose post is gone has no accept or decline');
+  await t.axe(page, 'requests at 320px');
+  await page.context().close();
+}
+
 module.exports = async (t) => {
   const ids = await seedPosts(t, SEED);
   const a = ids['conn-a@example.com'];
   await tracer(t, a);
   await inbox(t, a, ids['conn-b@example.com']);
   await noScript(t, a, ids['conn-c@example.com'], ids['conn-c@example.com'].postId);
+
+  const page = await t.page({ cookie: a.cookie, viewport: { width: 1280, height: 900 } });
+  await page.goto(`${t.base}/finder`);
+  await report(t, page);
+  await blockFeed(t, page);
+  await page.context().close();
+  await blockInbox(t, a);
+  await overflow(t, a);
+  await badge(t, ids['conn-z@example.com']);
 };
