@@ -426,7 +426,7 @@ export const copy = {
       addClues: 'Add clues to your post',
       evidence: 'See the evidence',
       theirSide: (a: number, d: number, m: number) =>
-        `Their side: ${a} agree with you, ${d} differ, ${m} not shared.`,
+        `Their side: ${a} ${a === 1 ? 'agrees' : 'agree'} with you, ${d} ${d === 1 ? 'differs' : 'differ'}, ${m} not shared.`,
       send: 'Send request',
       report: 'Report',
       block: 'Block',
@@ -575,7 +575,7 @@ export const copy = {
       statuses: ['Live', 'Hidden', 'Account banned'],
       // Stored reason keys -> radio labels; `scraping` is the automatic quota flag.
       reasons: { ...reportReasons, scraping: 'Repeated quota hits (automatic flag)' },
-      count: (n: number) => `Reports on this account: ${n}`,
+      countLabel: 'Reports on this account',
       hide: 'Hide post',
       restore: 'Restore post',
       ban: 'Ban account',

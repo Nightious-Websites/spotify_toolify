@@ -128,15 +128,9 @@ const added = data
     padding-block-start: var(--space-md);
   }
 
-  /* The summary is the 48px target; the count sits beside the label. */
+  /* The summary is the 48px target with the shared chevron (finder.css); the count sits beside the label. */
   .clues summary {
-    display: flex;
-    align-items: center;
     flex-wrap: wrap;
-    gap: var(--space-sm);
-    min-block-size: 3rem;
-    font: 600 var(--fs-body) / 1.2 var(--font-ui);
-    cursor: pointer;
   }
 
   .clues[open] summary {

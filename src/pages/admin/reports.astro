@@ -30,6 +30,13 @@ try {
 
 const when = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' });
 const day = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone: 'UTC' });
+const country = (cc: string) => {
+  try {
+    return new Intl.DisplayNames('en', { type: 'region' }).of(cc) ?? cc;
+  } catch {
+    return cc;
+  }
+};
 const SIGNS = ['aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo', 'libra', 'scorpio', 'sagittarius', 'capricorn', 'aquarius', 'pisces'];
 const LISTENS = { late_night: 'lateNight', early_morning: 'earlyMorning', daytime: 'daytime', evening: 'evening', other: 'other' } as const;
 
@@ -37,7 +44,7 @@ const LISTENS = { late_night: 'lateNight', early_morning: 'earlyMorning', daytim
 function rows(s: SideView): [string, string][] {
   const listens = s.listens ? p.listens.options[LISTENS[s.listens as keyof typeof LISTENS]] : null;
   const out: [string, string | null][] = [
-    [t.city, [s.cityText, s.cc].filter(Boolean).join(', ')],
+    [t.city, [s.cityText, country(s.cc)].filter(Boolean).join(', ')],
     [p.age.label, s.age === null ? null : String(s.age)],
     [p.sign.label, s.sign ? (p.sign.options[SIGNS.indexOf(s.sign)] ?? s.sign) : null],
     [p.listens.label, listens ? (s.listensOther ? `${listens}: ${s.listensOther}` : listens) : null],
@@ -73,7 +80,7 @@ const statusLabel = { live: t.statuses[0], hidden: t.statuses[1], banned: t.stat
                 <li class="panel finder-case report" id={`report-${r.id}`}>
                   <h2>{t.reasons[r.reason as keyof typeof t.reasons] ?? r.reason}</h2>
                   <p class="caption">
-                    {t.reportId(r.id)} <time datetime={r.createdAt}>{when.format(new Date(r.createdAt))} UTC</time>
+                    {t.reportId(r.id)}<br /><time datetime={r.createdAt}>{when.format(new Date(r.createdAt))} UTC</time>
                   </p>
                   {r.details && (
                     <>
@@ -100,14 +107,22 @@ const statusLabel = { live: t.statuses[0], hidden: t.statuses[1], banned: t.stat
                           </section>
                         ))}
                       </div>
-                      <p>
-                        {t.postStatus}: {statusLabel[r.post.status]}
-                      </p>
                     </>
                   ) : (
                     <p>{t.gone}</p>
                   )}
-                  <p>{t.count(r.accountReports)}</p>
+                  <dl class="meta">
+                    {
+                      r.post && (
+                        <>
+                          <dt class="label">{t.postStatus}</dt>
+                          <dd>{statusLabel[r.post.status]}</dd>
+                        </>
+                      )
+                    }
+                    <dt class="label">{t.countLabel}</dt>
+                    <dd>{r.accountReports}</dd>
+                  </dl>
                   {r.resolvedAt && <p class="caption">{t.handled(r.moderator ?? '', day.format(new Date(r.resolvedAt)))}</p>}
                   {(!r.resolvedAt || r.post?.status === 'hidden') && (
                     <form class="actions" method="post" action="/api/admin/report-action">
@@ -179,6 +194,13 @@ const statusLabel = { live: t.statuses[0], hidden: t.statuses[1], banned: t.stat
     margin: 0;
   }
 
+  .meta {
+    display: grid;
+    gap: var(--space-xs);
+    margin: 0;
+  }
+
+  .meta dd + dt,
   .sides dd + dt {
     margin-block-start: var(--space-xs);
   }

@@ -242,3 +242,50 @@ dialog:is(.confirm, .finder-dialog)[open]::backdrop {
     box-shadow: none;
   }
 }
+
+/* Finder type scope (02-15, UI-SPEC Typography; global.css stays as shipped for the home and /remove). Labels are Caption 600 tracked 0.12em, and
+   controls (buttons, chips, text-link buttons) are Body size at 600. `main` outranks the global single-class rules whatever the CSS order is. Inline
+   links in running text are plain <a> and stay 400. */
+main .label {
+  font: 600 var(--fs-caption) / 1.5 var(--font-ui);
+  letter-spacing: 0.12em;
+}
+
+main :is(.btn, .chip, .textlink) {
+  font-size: var(--fs-body);
+  font-weight: 600;
+}
+
+/* A <details> disclosure whose summary is a 48px row with a chevron on the right (the evidence card and the editor's "More clues").
+   The chevron is two borders, so it survives forced colours. */
+:is(.evidence details, details.clues) > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-block-size: 3rem;
+  color: var(--heading);
+  font: 600 var(--fs-body) / 1.2 var(--font-ui);
+  cursor: pointer;
+  list-style: none;
+}
+
+:is(.evidence details, details.clues) > summary::-webkit-details-marker {
+  display: none;
+}
+
+:is(.evidence details, details.clues) > summary::after {
+  content: '';
+  flex: none;
+  inline-size: 0.5em;
+  block-size: 0.5em;
+  margin-inline: auto var(--space-xs);
+  border-inline-end: 2px solid currentColor;
+  border-block-end: 2px solid currentColor;
+  rotate: 45deg;
+  translate: 0 -0.15em;
+}
+
+:is(.evidence details, details.clues)[open] > summary::after {
+  rotate: -135deg;
+  translate: 0 0.15em;
+}

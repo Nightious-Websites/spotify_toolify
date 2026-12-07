@@ -28,6 +28,7 @@ function init(form: HTMLFormElement) {
   const intro = q('[data-code-intro]');
   const slotEl = q('[data-turnstile]');
   const h1 = document.querySelector<HTMLElement>('h1')!;
+  const lede = document.querySelector<HTMLElement>('[data-lede]');
   const h1Text = h1.textContent;
   const pageTitle = document.title;
 
@@ -69,6 +70,7 @@ function init(form: HTMLFormElement) {
     emailStep.hidden = next !== 'email';
     codeStep.hidden = next !== 'code';
     h1.textContent = next === 'code' ? copy.codeH1! : h1Text;
+    if (lede) lede.hidden = next === 'code'; // the email step's lede does not describe the code step
     document.title = next === 'code' ? copy.codeTitle! : pageTitle;
     announce('');
     clearErrors(form);

@@ -53,6 +53,7 @@ const clientCopy = {
         <h1>{edit ? p.editH1 : p.createH1}</h1>
         <p>{p.intro}</p>
         {edit ? <p class="caption">{p.expires(expires)}</p> : <p class="caption">{p.publishNote}</p>}
+        {!edit && <p class="caption">{p.draftNote}</p>}
       </header>
 
       <form class="post" method="post" novalidate data-finder-form="post" data-mode={edit ? 'edit' : 'create'}>
@@ -95,7 +96,6 @@ const clientCopy = {
             <a class="textlink" href={routes.finder}>{p.back}</a>
             {edit && <button class="btn btn-outline-danger" type="button" data-opens="dlg-delete-post">{p.delete}</button>}
           </div>
-          {!edit && <p class="caption">{p.draftNote}</p>}
         </div>
         <noscript><p>{copy.errors.noscript}</p></noscript>
       </form>
@@ -147,7 +147,7 @@ const clientCopy = {
   .cases {
     display: grid;
     gap: var(--space-lg);
-    align-items: start;
+    align-items: stretch;
   }
 
   @media (min-width: 60rem) {
@@ -157,6 +157,11 @@ const clientCopy = {
 
     .cases > :global(#post-contact) {
       grid-column: 1 / -1;
+    }
+
+    /* The contact panel spans both columns; its inputs stay a readable length. */
+    .cases > :global(#post-contact) :global(.field) {
+      max-inline-size: 32rem;
     }
   }
 
