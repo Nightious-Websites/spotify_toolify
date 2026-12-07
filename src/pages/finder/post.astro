@@ -210,8 +210,9 @@ const clientCopy = {
     display: none;
   }
 
-  /* Shared control styles for every field in the editor; the components are markup only. */
-  .case {
+  /* Shared control styles for every field in the editor; the components are markup only.
+     Global so the contact fieldset (ContactFields.astro, another scope) also loses the UA fieldset 2px inline margin and min-content width. */
+  .post :global(.case) {
     min-inline-size: 0;
     margin: 0;
   }
