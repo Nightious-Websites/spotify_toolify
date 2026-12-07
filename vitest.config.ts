@@ -20,6 +20,7 @@ export default defineConfig({
             POST_WRITE: { namespace_id: '2003', simple: { limit: 2, period: 60 } },
             REQUEST_WRITE: { namespace_id: '2004', simple: { limit: 2, period: 60 } },
             REPORT_WRITE: { namespace_id: '2005', simple: { limit: 2, period: 60 } },
+            CITIES_READ: { namespace_id: '2006', simple: { limit: 3, period: 60 } },
           },
           // Every value below is obviously fake; real secrets are set with `wrangler secret put` at deploy.
           bindings: {

@@ -1,4 +1,6 @@
 import { isCountry } from '../config/countries';
+import { burst } from './limits';
+import { ipBucket } from './waitlist';
 
 // City lookup over the GeoNames `cities` table (D-11). Seed: scripts/seed-cities.py. Data: GeoNames, CC BY 4.0.
 
@@ -36,8 +38,9 @@ export async function lookupCity(db: D1Database, id: number): Promise<City | nul
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'x-content-type-options': 'nosniff' } });
 
-/** GET /api/finder/cities?cc=ES&q=barc: public, read-only; bound parameters, cc allow-listed. */
-export async function handleCities(url: URL, db: D1Database): Promise<Response> {
+/** GET /api/finder/cities?cc=ES&q=barc: public, read-only; bound parameters, cc allow-listed. One burst limit per IP bucket (IN-07), no session. */
+export async function handleCities(url: URL, db: D1Database, gate: { limiter: RateLimit; ip: string | null }): Promise<Response> {
+  if (!(await burst(gate.limiter, `cities:${ipBucket(gate.ip)}`))) return json({ ok: false, code: 'rate_limited' }, 429);
   const cc = (url.searchParams.get('cc') ?? '').toUpperCase();
   if (!isCountry(cc)) return json({ ok: false, code: 'bad_request' }, 400);
   try {

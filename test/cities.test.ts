@@ -1,7 +1,11 @@
 import { env } from 'cloudflare:workers';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import fixture from './fixtures/city-norm.json';
 import { handleCities, lookupCity, normalizeCity, searchCities } from '../src/lib/cities';
+import { needsSession } from '../src/lib/session-paths';
+import { openLimiter } from './helpers/seed';
+
+const middlewareSource = import.meta.glob('../src/middleware.ts', { query: '?raw', import: 'default', eager: true })['../src/middleware.ts'] as string;
 
 const ROWS: [number, string, string, string | null, number, number, number][] = [
   [3128760, 'ES', 'Barcelona', 'Catalonia', 41.38879, 2.15899, 1_620_343],
@@ -57,7 +61,7 @@ describe('lookupCity', () => {
 });
 
 describe('handleCities', () => {
-  const get = (qs: string) => handleCities(new URL(`https://x.test/api/finder/cities?${qs}`), env.DB);
+  const get = (qs: string) => handleCities(new URL(`https://x.test/api/finder/cities?${qs}`), env.DB, { limiter: openLimiter(), ip: '203.0.113.7' });
 
   it('returns { ok, cities: [{ id, name, region }] } with at most 8 entries and safe headers', async () => {
     const r = await get('cc=ES&q=barce');
@@ -82,5 +86,37 @@ describe('handleCities', () => {
   it('treats a quote in q as data', async () => {
     expect((await get("cc=ES&q=ba'; DROP TABLE cities;--")).status).toBe(200);
     expect(await lookupCity(env.DB, 3128760)).not.toBeNull();
+  });
+});
+
+// IN-07: the public typeahead has a burst limit per IP bucket and never loads a session.
+describe('the cities endpoint limit', () => {
+  const url = new URL('https://x.test/api/finder/cities?cc=ES&q=barce');
+
+  it('answers 429 rate_limited without touching the database when the burst is spent, keyed by the IP bucket', async () => {
+    const keys: string[] = [];
+    const limiter = { limit: async ({ key }: { key: string }) => (keys.push(key), { success: false }) } as RateLimit;
+    const touched = vi.spyOn(env.DB, 'prepare');
+    const r = await handleCities(url, env.DB, { limiter, ip: '2001:db8:1:2:3:4:5:6' });
+    expect([r.status, await r.json()]).toEqual([429, { ok: false, code: 'rate_limited' }]);
+    expect(keys).toEqual(['cities:2001:db8:1:2::/64']);
+    expect(touched).not.toHaveBeenCalled();
+    touched.mockRestore();
+  });
+
+  it('with the real CITIES_READ binding the call past the limit is refused and another IP bucket is unaffected', async () => {
+    const who = (n: number) => ({ limiter: env.CITIES_READ, ip: `198.51.100.${n}` });
+    const statuses = [];
+    for (let i = 0; i < 5; i++) statuses.push((await handleCities(url, env.DB, who(200))).status);
+    expect(statuses).toContain(429);
+    expect(statuses[0]).toBe(200);
+    expect((await handleCities(url, env.DB, who(201))).status).toBe(200);
+  });
+
+  it('the middleware loads no session for the cities path and still does for every other finder, admin and api path', () => {
+    expect(needsSession('/api/finder/cities')).toBe(false);
+    for (const p of ['/finder', '/finder/post', '/admin/reports', '/api/finder/post', '/api/admin/report-action']) expect(needsSession(p)).toBe(true);
+    for (const p of ['/', '/privacy', '/finderx', '/api/auth/get-session', '/api/finder/cities/extra-not-public']) expect(needsSession(p)).toBe(p.endsWith('extra-not-public'));
+    expect(middlewareSource).toMatch(/if \(needsSession\(pathname\)\)/);
   });
 });
