@@ -13,6 +13,7 @@ export const SESSION_REFRESH_DAYS = 1;
 export const PAGE_SIZE = 20;
 export const CARD_VIEWS_PER_DAY = 300;
 export const FILTERS_PER_HOUR = 60;
+export const CURSOR_TTL_MINUTES = 60; // a paging cursor older than this is page 1 again (WR-03)
 export const FILTERS_WARN_AT = 10;
 export const POOL_CAP = 5000;
 export const CITY_RADIUS_KM = 60;

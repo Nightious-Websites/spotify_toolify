@@ -170,6 +170,29 @@ describe('filters', () => {
     expect(second.quota).toBe('ok');
     expect(second.cards).toHaveLength(20);
   });
+
+  // WR-03: a cursor from an unfiltered page is not a pass for filtered queries, and it does not live forever.
+  it('a valid cursor replayed under other filters is charged and refused once the filter quota is spent', async () => {
+    const viewer = await viewerPost();
+    await bulkPosts(env.DB, 45, NOW);
+    const saved = (await getFeed(env.DB, viewer, {}, NOW, keys)).nextCursor!;
+    expect(saved).toBeTruthy();
+    await env.DB.prepare('INSERT INTO rate_counter (key, window, n) VALUES (?, ?, ?)').bind(`filter:${viewer}`, windowStart(NOW, 'hour'), FILTERS_PER_HOUR).run();
+    for (const opts of [{ tier: 'city' as const }, { tier: 'country' as const }, { mutualOnly: true }]) {
+      expect((await getFeed(env.DB, viewer, { ...opts, cursor: saved }, NOW, keys)).quota).toBe('filters');
+    }
+    expect((await getFeed(env.DB, viewer, { cursor: saved }, NOW, keys)).quota).toBe('ok'); // under its own filters it still pages
+  });
+
+  it('a cursor older than an hour is page 1 again, and a filtered one is charged', async () => {
+    const viewer = await viewerPost();
+    await bulkPosts(env.DB, 45, NOW);
+    const first = await getFeed(env.DB, viewer, { mutualOnly: true }, NOW, keys);
+    const later = new Date(NOW.getTime() + 61 * 60_000);
+    const stale = await getFeed(env.DB, viewer, { mutualOnly: true, cursor: first.nextCursor! }, later, keys);
+    expect(stale.cards.map((c) => c.postId)).toEqual(first.cards.map((c) => c.postId));
+    expect(stale.filtersRemaining).toBe(FILTERS_PER_HOUR - 1); // a fresh page-1 filter query in the new hour
+  });
 });
 
 describe('card quota', () => {

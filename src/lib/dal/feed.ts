@@ -1,5 +1,5 @@
 import { CITY_RADIUS_KM, PAGE_SIZE, POOL_CAP } from '../../config/finder';
-import { decodeCursor, encodeCursor } from '../cursor';
+import { decodeCursor, encodeCursor, filterTag } from '../cursor';
 import { toCard, type CardView, type Candidate, type DisplaySide } from '../disclose';
 import { compareRanked, scoreCandidate, type ScoreSide } from '../score';
 import { liveWhere, livePreviewWhere } from './live';
@@ -42,7 +42,9 @@ export async function getFeed(db: D1Database, viewerId: string, opts: FeedOpts, 
 
   // The signature also covers the viewer, so a cursor is only good for the session that was given it.
   const cursorKey = `${keys.cursor}:${viewerId}`;
-  const pos = opts.cursor ? await decodeCursor(opts.cursor, cursorKey) : null;
+  // It also covers the filter set and the issue time, so a cursor saved under one filter cannot page (or skip the filter charge) under another.
+  const tag = filterTag(opts);
+  const pos = opts.cursor ? await decodeCursor(opts.cursor, cursorKey, tag, now) : null;
   // A filter request that is not a continuation counts, so a junk cursor cannot dodge the cap.
   let filters: { filtersRemaining?: number } = {};
   if ((opts.tier || opts.mutualOnly) && !pos) {
@@ -75,7 +77,7 @@ export async function getFeed(db: D1Database, viewerId: string, opts: FeedOpts, 
   const last = page.at(-1);
   return {
     cards: page.filter((r) => admitted.has(r.id)).map((r) => toCard(r.s, r.c, own.twin, now)),
-    nextCursor: ranked.length > PAGE_SIZE && last ? await encodeCursor({ tier: last.s.tier, score: last.score, publishedAt: last.publishedAt, id: last.id }, cursorKey) : null,
+    nextCursor: ranked.length > PAGE_SIZE && last ? await encodeCursor({ tier: last.s.tier, score: last.score, publishedAt: last.publishedAt, id: last.id }, cursorKey, tag, now) : null,
     quota: 'ok',
     ...filters,
   };
