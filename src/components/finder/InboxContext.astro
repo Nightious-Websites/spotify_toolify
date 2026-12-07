@@ -171,6 +171,13 @@ const name = handle ?? 'this person';
     user-select: all;
   }
 
+  /* The mailto link is the whole value, not a link inside a sentence: a 48px target. */
+  dd a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 3rem;
+  }
+
   .actions {
     display: flex;
     flex-wrap: wrap;
@@ -183,16 +190,6 @@ const name = handle ?? 'this person';
     display: contents;
   }
 
-  /* A text link that is a button: 48px target from .textlink, underlined like running links. */
-  .linkbtn {
-    padding: 0;
-    background: none;
-    border: 0;
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 0.22em;
-    cursor: pointer;
-  }
 
   @media (forced-colors: active) {
     blockquote,

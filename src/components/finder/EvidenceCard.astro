@@ -367,15 +367,11 @@ const { reverse } = card;
     display: none;
   }
 
-  /* A text link that is a button: 48px target from .textlink, underlined like running links. */
-  .linkbtn {
-    padding: 0;
-    background: none;
-    border: 0;
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 0.22em;
-    cursor: pointer;
+  /* The link beside a state word (Review request) is an action, not a link inside a sentence: a 48px target. */
+  .state a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 3rem;
   }
 
   footer .caption,

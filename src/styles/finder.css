@@ -1,5 +1,6 @@
 /* Finder shell rules shared by several pages (D-13: existing tokens only; no new font, colour, size or glass level).
-   Page and component rules live in scoped <style> blocks. This file's only editors are plan 02-03 and the 02-15 fix batch. */
+   Page and component rules live in scoped <style> blocks. This file's only editors are plans 02-03 and 02-14 and the 02-15 fix batch.
+   Rules shared by two or more components live here: .linkbtn and the modal dialog surface. */
 
 /* The page's single polite status region (empty at load so an insert is announced). */
 .finder-status:not(:empty) {
@@ -121,5 +122,123 @@
 
   .finder-page::before {
     display: none;
+  }
+}
+
+/* A text link that is a button (resend, change address, clear draft, Report, Block, Decline, Dismiss): the 48px height comes from .textlink and
+   a short word (Block) is widened to 48px too (02-14 a11y sweep).
+   `.textlink.linkbtn` keeps the specificity the five per-component copies had, so no scoped rule outranks it. */
+.textlink.linkbtn {
+  justify-content: center;
+  min-inline-size: 3rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  cursor: pointer;
+}
+
+/* Modal dialogs (ConfirmDialog `.confirm`, CardDialogs `.finder-dialog`): a dense case surface, not glass (nothing real to blur). Never set
+   `display` on the dialog itself, only under dialog[open]: it would override the closed state (scripts/check-glass-css.sh rules 14 and 16).
+   `overscroll-behavior: contain` on the dialog and an `overflow: hidden` backdrop are the platform's scroll-chaining guard (modern-web-guidance
+   prevent-page-scroll-under-modal-dialog); never lock the root with overflow, which shifts the layout. */
+dialog:is(.confirm, .finder-dialog) {
+  inline-size: calc(100% - 32px);
+  max-inline-size: 32rem;
+  max-block-size: calc(100dvh - 2rem);
+  padding: var(--space-lg);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--glass-dense);
+  color: var(--text);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-sheet);
+}
+
+dialog:is(.confirm, .finder-dialog) form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+/* Dismiss is first in the DOM (and focus order); the row is reversed so the confirm sits at the row's start, and nothing moves under the
+   pointer when the dialog opens. */
+dialog:is(.confirm, .finder-dialog) .actions {
+  display: flex;
+  flex-direction: row-reverse;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: var(--space-md);
+}
+
+/* Neutral dismiss for a confirm that is not destructive. */
+dialog:is(.confirm, .finder-dialog) .btn-outline {
+  background: transparent;
+  border-color: var(--control-border);
+  color: var(--heading);
+}
+
+dialog:is(.confirm, .finder-dialog)::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgb(8 8 11 / 0.8);
+}
+
+/* Open and close fade and settle over 200ms; the entry state is @starting-style (animate-to-from-top-layer guide). */
+dialog:is(.confirm, .finder-dialog) {
+  opacity: 0;
+  translate: 0 0.75rem;
+  transition-property: opacity, translate, display, overlay;
+  transition-duration: 200ms;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+dialog:is(.confirm, .finder-dialog)[open] {
+  opacity: 1;
+  translate: 0 0;
+
+  @starting-style {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}
+
+dialog:is(.confirm, .finder-dialog)::backdrop {
+  opacity: 0;
+  transition-property: opacity, display, overlay;
+  transition-duration: 200ms;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+dialog:is(.confirm, .finder-dialog)[open]::backdrop {
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+@media (min-width: 768px) {
+  dialog:is(.confirm, .finder-dialog) {
+    padding: var(--space-xl);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog:is(.confirm, .finder-dialog),
+  dialog:is(.confirm, .finder-dialog)::backdrop {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  dialog:is(.confirm, .finder-dialog) {
+    background: Canvas;
+    border-color: CanvasText;
+    box-shadow: none;
   }
 }
