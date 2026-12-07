@@ -65,7 +65,15 @@ export async function purgeEphemera(env: Env, now: Date): Promise<number> {
   return results.reduce((n, r) => n + r.meta.changes, 0);
 }
 
-// RED stub: replaced by the real purge in the GREEN commit.
-export async function purgeReports(_env: Env, _now: Date): Promise<number> {
-  return 0;
+/**
+ * Reports are not kept past the tombstone window: one about a deleted account (reported_user_id already NULL) 30 days after it was filed,
+ * a resolved one 30 days after it was resolved. An open report about a live user stays until a moderator resolves it.
+ * The window runs from filing, never later than the deletion, so no report outlives the tombstone it supports.
+ */
+export async function purgeReports(env: Env, now: Date): Promise<number> {
+  const { meta } = await env.DB
+    .prepare('DELETE FROM reports WHERE (resolved_at IS NOT NULL OR reported_user_id IS NULL) AND COALESCE(resolved_at, created_at) <= ?')
+    .bind(before(now, TOMBSTONE_DAYS).toISOString())
+    .run();
+  return meta.changes;
 }

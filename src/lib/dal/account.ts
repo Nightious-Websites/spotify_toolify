@@ -14,7 +14,7 @@ export async function tombstoneHash(key: string, email: string): Promise<string>
 /**
  * Erases an account in one atomic batch: the tombstone (keyed hash plus the banned flag) is written and the user row deleted, and the
  * ON DELETE CASCADE keys remove every session, account, post, contact, connection, block, card view and state row; reports, outbox and
- * data-request rows keep their SET NULL keys. Pending sign-in codes (verification rows hold the address) go in the same batch.
+ * data-request rows keep their SET NULL keys (reports are also scrubbed of free text, see the batch). Pending sign-in codes (verification rows hold the address) go in the same batch.
  * A missing user is already deleted, so a repeat succeeds.
  */
 export async function deleteAccount(db: D1Database, userId: string, key: string, now: Date): Promise<{ ok: true }> {
@@ -31,6 +31,9 @@ export async function deleteAccount(db: D1Database, userId: string, key: string,
       )
       .bind(hash, u.banned_at ? 1 : 0, now.toISOString()),
     db.prepare('DELETE FROM verification WHERE instr(lower(identifier), lower(?)) > 0').bind(u.email),
+    // Reports keep only a reason and the keyed hash: free text and links go before the user row's SET NULL keys fire. purgeReports removes the rest.
+    db.prepare('UPDATE reports SET details = NULL, reporter_id = NULL, moderator_email = NULL WHERE reported_user_id = ?').bind(userId),
+    db.prepare('UPDATE reports SET details = NULL WHERE reporter_id = ?').bind(userId),
     db.prepare('DELETE FROM "user" WHERE id = ?').bind(userId),
   ]);
   return { ok: true };
