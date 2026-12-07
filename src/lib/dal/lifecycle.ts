@@ -77,3 +77,8 @@ export async function purgeReports(env: Env, now: Date): Promise<number> {
     .run();
   return meta.changes;
 }
+
+/** Moderation audit rows are not kept past AUDIT_DAYS. */
+export async function purgeAudit(_env: Env, _now: Date): Promise<number> {
+  return 0; // RED stub
+}

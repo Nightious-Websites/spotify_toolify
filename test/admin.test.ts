@@ -1,11 +1,12 @@
 import { env } from 'cloudflare:workers';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { isModerator } from '../src/lib/admin';
+import { deleteAccount, tombstoneHash } from '../src/lib/dal/account';
 import { createReport } from '../src/lib/dal/safety';
 import { getFeed } from '../src/lib/dal/feed';
 import { getPreview } from '../src/lib/dal/preview';
 import { handleReportAction, type ReportActionDeps } from '../src/pages/api/admin/report-action';
-import type { Viewer } from '../src/lib/viewer';
+import { loadViewer, type Viewer } from '../src/lib/viewer';
 import { createPost, createUser, truncate } from './helpers/seed';
 
 const NOW = new Date();
@@ -106,5 +107,118 @@ describe('admin tracer: a moderator hides a reported post', () => {
     expect((await act(reportId, 'delete-everything')).status).toBe(400);
     expect((await handleReportAction(json({ action: 'hide' }), deps(moderator()))).status).toBe(400);
     expect(await count('moderation_audit')).toBe(0);
+  });
+});
+
+const hiddenAt = async (postId: string) => (await env.DB.prepare('SELECT hidden_at FROM posts WHERE id = ?').bind(postId).first<{ hidden_at: string | null }>())!.hidden_at;
+const outbox = async () => (await env.DB.prepare(`SELECT recipient_id, ref_id FROM email_outbox WHERE kind = 'report_review'`).all()).results;
+const sessions = (...ids: string[]) =>
+  env.DB.batch(ids.map((id, i) => env.DB.prepare(`INSERT INTO session (id, expiresAt, token, createdAt, updatedAt, userId) VALUES (?1, ?2, ?3, ?2, ?2, ?4)`).bind(`s${i}-${id}`, new Date(NOW.getTime() + 86_400_000).toISOString(), `t${i}-${id}`, id)));
+const resolution = async (reportId: string) => (await env.DB.prepare('SELECT resolution, moderator_email FROM reports WHERE id = ?').bind(reportId).first())!;
+
+describe('ban', () => {
+  it('stamps banned_at, deletes every session of the person, hides their post, audits, and their old cookie is signed out', async () => {
+    const { subject, reporter, postId, reportId } = await scene();
+    await sessions(subject.id, subject.id, reporter.id);
+    const res = await act(reportId, 'ban');
+    expect([res.status, await res.json()]).toEqual([200, { ok: true }]);
+
+    expect((await env.DB.prepare('SELECT banned_at FROM account_state WHERE user_id = ?').bind(subject.id).first<{ banned_at: string }>())!.banned_at).toBe(NOW.toISOString());
+    expect((await env.DB.prepare('SELECT userId FROM session').all()).results).toEqual([{ userId: reporter.id }]);
+    expect(await hiddenAt(postId)).toBe(NOW.toISOString());
+    expect(await resolution(reportId)).toEqual({ resolution: 'banned', moderator_email: MOD });
+    expect((await env.DB.prepare('SELECT action, target_user_id FROM moderation_audit').all()).results).toEqual([{ action: 'ban', target_user_id: subject.id }]);
+    expect(await outbox()).toEqual([{ recipient_id: reporter.id, ref_id: reportId }]);
+    // The cookie would still decode to a session; the viewer loader refuses it.
+    expect(await loadViewer(env.DB, { user: { id: subject.id, email: subject.email } }, '2026-01-01', () => {})).toBeNull();
+  });
+
+  it('a ban on a report about a deleted account writes a banned tombstone for the keyed hash', async () => {
+    const { subject, reportId } = await scene();
+    await deleteAccount(env.DB, subject.id, env.TOMBSTONE_HMAC_KEY, NOW);
+    const hash = await tombstoneHash(env.TOMBSTONE_HMAC_KEY, subject.email);
+    expect((await env.DB.prepare('SELECT banned FROM tombstone WHERE email_hmac = ?').bind(hash).first<{ banned: number }>())!.banned).toBe(0);
+    expect((await act(reportId, 'ban')).status).toBe(200);
+    expect((await env.DB.prepare('SELECT banned FROM tombstone WHERE email_hmac = ?').bind(hash).first<{ banned: number }>())!.banned).toBe(1);
+    expect((await env.DB.prepare('SELECT target_user_id FROM moderation_audit').first<{ target_user_id: string | null }>())!.target_user_id).toBeNull();
+  });
+});
+
+describe('restore and dismiss', () => {
+  it('restore clears hidden_at, resolves the report as restored, audits, and queues no second mail', async () => {
+    const { viewer, postId, reportId } = await scene();
+    await act(reportId, 'hide');
+    const res = await act(reportId, 'restore');
+    expect([res.status, await res.json()]).toEqual([200, { ok: true }]);
+    expect(await hiddenAt(postId)).toBeNull();
+    expect(await handles(viewer.id)).toContain(postId);
+    expect(await resolution(reportId)).toEqual({ resolution: 'restored', moderator_email: MOD });
+    expect((await env.DB.prepare('SELECT action FROM moderation_audit ORDER BY created_at, rowid').all()).results.map((r) => r.action)).toEqual(['hide', 'restore']);
+    expect(await outbox()).toHaveLength(1);
+  });
+
+  it('restore of a post that is not hidden is already_resolved once the report is resolved', async () => {
+    const { reportId } = await scene();
+    await act(reportId, 'dismiss');
+    const res = await act(reportId, 'restore');
+    expect([res.status, await res.json()]).toEqual([409, { ok: false, code: 'already_resolved' }]);
+  });
+
+  it('dismiss changes nothing else, resolves as dismissed and queues the review mail', async () => {
+    const { subject, postId, reportId, reporter } = await scene();
+    const res = await act(reportId, 'dismiss');
+    expect([res.status, await res.json()]).toEqual([200, { ok: true }]);
+    expect(await hiddenAt(postId)).toBeNull();
+    expect(await count('account_state')).toBe(0);
+    expect((await env.DB.prepare('SELECT 1 AS x FROM "user" WHERE id = ?').bind(subject.id).first())).not.toBeNull();
+    expect(await resolution(reportId)).toEqual({ resolution: 'dismissed', moderator_email: MOD });
+    expect(await outbox()).toEqual([{ recipient_id: reporter.id, ref_id: reportId }]);
+  });
+
+  it('a system scraping report resolves with an audit row and no review mail', async () => {
+    const subject = await person();
+    await env.DB.prepare(`INSERT INTO reports (id, reported_user_id, reason, created_at) VALUES ('scr1', ?, 'scraping', ?)`).bind(subject.id, NOW.toISOString()).run();
+    expect((await act('scr1', 'dismiss')).status).toBe(200);
+    expect(await count('moderation_audit')).toBe(1);
+    expect(await outbox()).toEqual([]);
+  });
+
+  it('hide on a report whose subject has no post answers no_post and changes nothing', async () => {
+    const subject = await person();
+    await env.DB.prepare(`INSERT INTO reports (id, reported_user_id, reason, created_at) VALUES ('scr2', ?, 'scraping', ?)`).bind(subject.id, NOW.toISOString()).run();
+    const res = await act('scr2', 'hide');
+    expect([res.status, await res.json()]).toEqual([409, { ok: false, code: 'no_post' }]);
+    expect(await count('moderation_audit')).toBe(0);
+  });
+});
+
+describe('tombstone hash', () => {
+  it('equals a pinned HMAC-SHA256 vector for a fixed key and address (the scheme the ban lookup and report rows share)', async () => {
+    expect(await tombstoneHash('fixed-test-key', 'banned@example.com')).toBe('93572294a1167bae0348f7c3d88eb49d33e04b31e90065d8bc0c8c5c82a56276');
+    expect(await tombstoneHash('fixed-test-key', ' BANNED@Example.com ')).toBe('93572294a1167bae0348f7c3d88eb49d33e04b31e90065d8bc0c8c5c82a56276');
+  });
+});
+
+describe('the audit trail and account deletion', () => {
+  it('deleting an account replaces its user id, and its address where it moderated, with the keyed hash; other rows are untouched', async () => {
+    const { subject, reportId } = await scene();
+    const other = await scene();
+    await act(reportId, 'dismiss');
+    await act(other.reportId, 'dismiss');
+    const email = subject.email.toLowerCase();
+    await env.DB.batch([
+      env.DB.prepare(`INSERT INTO moderation_audit (id, report_id, moderator_email, action, target_user_id, created_at) VALUES ('own-mod', NULL, ?, 'dismiss', NULL, ?)`).bind(email, NOW.toISOString()),
+      env.DB.prepare(`INSERT INTO reports (id, reason, created_at, resolved_at, resolution, moderator_email) VALUES ('by-mod', 'spam', ?1, ?1, 'dismissed', ?2)`).bind(NOW.toISOString(), email),
+    ]);
+    await deleteAccount(env.DB, subject.id, env.TOMBSTONE_HMAC_KEY, NOW);
+
+    const hash = await tombstoneHash(env.TOMBSTONE_HMAC_KEY, subject.email);
+    const rows = (await env.DB.prepare('SELECT id, report_id, moderator_email, target_user_id FROM moderation_audit').all<Record<string, string | null>>()).results;
+    expect(JSON.stringify(rows)).not.toContain(subject.id);
+    expect(JSON.stringify(rows).toLowerCase()).not.toContain(email);
+    expect(rows.find((r) => r.report_id === reportId)).toMatchObject({ target_user_id: hash, moderator_email: MOD });
+    expect(rows.find((r) => r.id === 'own-mod')).toMatchObject({ moderator_email: hash });
+    expect(rows.find((r) => r.report_id === other.reportId)).toMatchObject({ target_user_id: other.subject.id });
+    expect((await env.DB.prepare(`SELECT moderator_email FROM reports WHERE id = 'by-mod'`).first<{ moderator_email: string }>())!.moderator_email).toBe(hash);
   });
 });

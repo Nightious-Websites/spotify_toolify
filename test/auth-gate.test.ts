@@ -2,7 +2,9 @@ import { env } from 'cloudflare:workers';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { handleAuth } from '../src/lib/auth-gate';
 import { OTP_SENDS_PER_EMAIL_HOUR, OTP_SENDS_PER_IP_HOUR, OTP_VERIFY_FAILS_PER_EMAIL_HOUR } from '../src/config/finder';
-import { authDeps, authPost, openLimiter, ORIGIN, SEND, sendBody, siteverifyOk, truncate, VERIFY } from './helpers/seed';
+import { tombstoneHash } from '../src/lib/dal/account';
+import { stubSent } from '../src/lib/mail';
+import { authDeps, authPost, banUser, createUser, openLimiter, ORIGIN, SEND, sendBody, siteverifyOk, truncate, VERIFY } from './helpers/seed';
 
 // A fake Better Auth: records what reaches it. The wrapper must refuse before it is ever called.
 const handler = vi.fn(async (r: Request) => Response.json({ success: true, body: await r.text() }));
@@ -248,5 +250,71 @@ describe('OTP verify lock', () => {
 
   it('the open limiter default admits (guard against a test helper that always refuses)', async () => {
     expect(await openLimiter().limit({ key: 'k' })).toEqual({ success: true });
+  });
+});
+
+describe('banned sign-ins are refused silently (SAFE-01, T-02-61)', () => {
+  const mailed = () => stubSent.length;
+  const settle = () => new Promise((r) => setTimeout(r, 50)); // the real sender runs under waitUntil
+  const bytes = async (res: Response) => ({ status: res.status, type: res.headers.get('content-type'), body: new Uint8Array(await res.arrayBuffer()), cookie: res.headers.get('set-cookie') });
+
+  beforeEach(() => truncate(env.DB, ['tombstone', 'account_state', 'session', 'verification']));
+
+  it('a send for a banned account answers the bytes of a normal send, sends nothing and never reaches Better Auth', async () => {
+    const normal = await bytes(await handleAuth(authPost(SEND, sendBody('normal-send@example.com')), authDeps())); // the real handler
+    expect(normal.status).toBe(200);
+    await settle();
+
+    const id = await createUser(env.DB, { email: 'banned-user@example.com' });
+    await banUser(env.DB, id);
+    const log = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const before = mailed();
+    // Case and width variants of the address are the same person.
+    const res = await bytes(await handleAuth(authPost(SEND, sendBody(' Banned-User@Example.COM ')), authDeps({ authHandler: handler })));
+    await handleAuth(authPost(SEND, sendBody('ｂａｎｎｅｄ-ｕｓｅｒ@example.com')), authDeps({ authHandler: handler }));
+    await settle();
+
+    expect(res).toEqual(normal);
+    expect(handler).not.toHaveBeenCalled();
+    expect(mailed()).toBe(before);
+    expect(log.mock.calls).toEqual([['auth:banned-send'], ['auth:banned-send']]);
+  });
+
+  it('a banned account gets no mail from the real handler either', async () => {
+    const id = await createUser(env.DB, { email: 'banned-real@example.com' });
+    await banUser(env.DB, id);
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const before = mailed();
+    expect((await handleAuth(authPost(SEND, sendBody('banned-real@example.com')), authDeps())).status).toBe(200);
+    await settle();
+    expect(mailed()).toBe(before);
+  });
+
+  it('an address whose tombstone is banned is refused the same way; an unbanned tombstone sends normally', async () => {
+    const at = new Date().toISOString();
+    await env.DB.batch([
+      env.DB.prepare('INSERT INTO tombstone (email_hmac, banned, created_at) VALUES (?, 1, ?)').bind(await tombstoneHash(env.TOMBSTONE_HMAC_KEY, 'gone-banned@example.com'), at),
+      env.DB.prepare('INSERT INTO tombstone (email_hmac, banned, created_at) VALUES (?, 0, ?)').bind(await tombstoneHash(env.TOMBSTONE_HMAC_KEY, 'gone-fine@example.com'), at),
+    ]);
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const normal = await bytes(await handleAuth(authPost(SEND, sendBody('someone-new@example.com')), authDeps({ authHandler: (r) => handler(r) })));
+    handler.mockClear();
+
+    const banned = await bytes(await handleAuth(authPost(SEND, sendBody('Gone-Banned@example.com')), authDeps({ authHandler: handler })));
+    expect(handler).not.toHaveBeenCalled();
+    // The fake handler answers JSON with the forwarded body, so only status and type are comparable here; the byte test above uses the real one.
+    expect([banned.status, banned.type]).toEqual([normal.status, normal.type]);
+
+    await handleAuth(authPost(SEND, sendBody('gone-fine@example.com')), authDeps({ authHandler: handler }));
+    expect(handler).toHaveBeenCalledOnce();
+  });
+
+  it('the refusal still counts against the send limits', async () => {
+    const id = await createUser(env.DB, { email: 'banned-limit@example.com' });
+    await banUser(env.DB, id);
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    for (let i = 0; i < OTP_SENDS_PER_EMAIL_HOUR; i++) await handleAuth(authPost(SEND, sendBody('banned-limit@example.com')), authDeps({ authHandler: handler }));
+    const res = await handleAuth(authPost(SEND, sendBody('banned-limit@example.com')), authDeps({ authHandler: handler }));
+    expect(res.status).toBe(429);
   });
 });

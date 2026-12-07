@@ -17,6 +17,7 @@ export const FILTERS_WARN_AT = 10;
 export const POOL_CAP = 5000;
 export const CITY_RADIUS_KM = 60;
 export const TOMBSTONE_DAYS = 30;
+export const AUDIT_DAYS = TOMBSTONE_DAYS; // moderation_audit rows: no window was set anywhere, so the tombstone window applies (02-12)
 export const INACTIVITY_DAYS = 365;
 export const OTP_SENDS_PER_EMAIL_HOUR = 5;
 export const OTP_SENDS_PER_IP_HOUR = 20;

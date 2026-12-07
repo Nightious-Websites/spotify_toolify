@@ -3,7 +3,7 @@ import { env } from 'cloudflare:workers';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { JOBS, runCron } from '../src/lib/cron';
 import { tombstoneHash } from '../src/lib/dal/account';
-import { deleteInactive, hardDeleteExpired, purgeEphemera, purgeTombstones } from '../src/lib/dal/lifecycle';
+import { deleteInactive, hardDeleteExpired, purgeAudit, purgeEphemera, purgeTombstones } from '../src/lib/dal/lifecycle';
 import { enqueue } from '../src/lib/outbox';
 import { stubSent } from '../src/lib/mail';
 import { bulkPosts, createPost, createUser, truncate } from './helpers/seed';
@@ -117,6 +117,17 @@ describe('deleteInactive', () => {
   });
 });
 
+describe('purgeAudit', () => {
+  it('removes moderation audit rows at the 30-day window and keeps newer ones', async () => {
+    await truncate(env.DB, ['moderation_audit']);
+    await env.DB.prepare(
+      `INSERT INTO moderation_audit (id, report_id, moderator_email, action, target_user_id, created_at) VALUES ('old', NULL, 'm@example.com', 'hide', NULL, ?1), ('edge', NULL, 'm@example.com', 'hide', NULL, ?2), ('new', NULL, 'm@example.com', 'hide', NULL, ?3)`,
+    ).bind(ago(30), ago(30, 1000), ago(1)).run();
+    expect(await purgeAudit(env, NOW)).toBe(1);
+    expect((await env.DB.prepare('SELECT id FROM moderation_audit ORDER BY id').all()).results.map((r) => r.id)).toEqual(['edge', 'new']);
+  });
+});
+
 describe('purgeEphemera', () => {
   it('removes counters past 8 days, card views past 2 days, sent outbox rows past 7 days, expired sessions and verifications, and keeps newer rows', async () => {
     const u = await createUser(env.DB, { email: 'e@example.com' });
@@ -161,7 +172,7 @@ describe('scheduled crons', () => {
   it('17 3 * * * runs the five daily jobs in order, logging cron:<job>:<count>', async () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {});
     await fire(DAILY);
-    expect(log.mock.calls.map((c) => c[0])).toEqual(['cron:hardDeleteExpired:0', 'cron:purgeTombstones:0', 'cron:purgeReports:0', 'cron:deleteInactive:0', 'cron:purgeEphemera:0']);
+    expect(log.mock.calls.map((c) => c[0])).toEqual(['cron:hardDeleteExpired:0', 'cron:purgeTombstones:0', 'cron:purgeReports:0', 'cron:purgeAudit:0', 'cron:deleteInactive:0', 'cron:purgeEphemera:0']);
   });
 
   it('a daily job that throws is logged by name and the next jobs still run', async () => {
@@ -170,6 +181,6 @@ describe('scheduled crons', () => {
     JOBS[DAILY] = [{ name: 'hardDeleteExpired', run: async () => { throw new TypeError('x@example.com'); } }, ...JOBS[DAILY]!.slice(1)];
     await fire(DAILY);
     expect(err).toHaveBeenCalledWith('cron:job-failed', 'hardDeleteExpired', 'TypeError');
-    expect(log.mock.calls.map((c) => c[0])).toEqual(['cron:purgeTombstones:0', 'cron:purgeReports:0', 'cron:deleteInactive:0', 'cron:purgeEphemera:0']);
+    expect(log.mock.calls.map((c) => c[0])).toEqual(['cron:purgeTombstones:0', 'cron:purgeReports:0', 'cron:purgeAudit:0', 'cron:deleteInactive:0', 'cron:purgeEphemera:0']);
   });
 });
