@@ -157,7 +157,33 @@ Nothing below was done or attempted in this plan; none can be done without the o
 - **Rendered look and feel** of every finder surface (the `impeccable shot` set, Task 3).
 - 400% zoom wrap quality of the sub-nav and card footers (320 px is machine-checked; 400% is a backstop, not machine-checked).
 
-## 11. Impeccable review (summary)
+## 11. Impeccable critique, audit, polish and harden (02-15)
 
-Recorded in full in `02-15-SUMMARY.md`: single-context critique and audit (no sub-agent tool in this executor; the orchestrator runs the isolated reviewers), detector findings, P0 and P1 count (none found), P2 and P3 list with reasons, and the polish and harden pass.
+**Method: single-context. This executor has no sub-agent tool, so Assessment A (design review) and B (detector) were run by one agent, A first, B after (`⚠️ DEGRADED: single-context (no sub-agent tool exposed)`). The orchestrator runs the isolated `impeccable-finish-reviewer` over the shots; treat its verdict as the independent one.** Surfaces seen rendered (the built site, a seeded states scenario, 390x844 and 1440x900): signed-out `/finder` (Persuade), `/finder/sign-in` (both steps), the gate (signed in, no post), the feed, `/finder/post` (create and edit), the request dialog, `/finder/requests` (pending and accepted), `/finder/settings` (Operate) and `/admin/reports` (Operate). `impeccable context` was run once; modes per the brief (preview and gate Persuade, the rest Operate).
+
+**Detector (Assessment B), `impeccable detect --json` over `src/pages/finder`, `src/pages/admin`, `src/components/finder`, `src/layouts/FinderLayout.astro`:** 5 findings, all advisory, none a banned pattern.
+
+| Finding | Where | Disposition |
+|---|---|---|
+| `border-radius: 2px` outside the radius scale (x2) | `.redact` in `EvidenceCard.astro`, `.bar` in `ConcealedCard.astro` | Fixed: `var(--radius-inner)` |
+| `#000` outside the palette (x2) | `mask-image` gradients in `index.astro` and `ConcealedCard.astro` | False positive: an alpha mask, no colour is painted |
+| `rgb(255 255 255 / 0.12)` outside the palette | inset 1px highlight in `index.astro` (line 439) | Left: DESIGN.md documents `.08` (tile) and `.22` (glass edge); `.12` is a one-off. P3, a DESIGN.md sidecar decision for the owner |
+
+**Findings (Assessment A and the audit), by severity.** No P0. The P1s were fixed.
+
+| ID | P | Where | Finding | Disposition |
+|---|---|---|---|---|
+| F1 | P1 | `EvidenceCard.astro`, `disclose.ts` | A one-way card matched only in reverse, in another country, read "Country only": a misleading state on the screen that decides whom to contact | Fixed (`location.sameCountry`, "Different country", unit test) |
+| F2 | P1 | `dialogs.ts` (all dialogs) | A wheel or touch scroll over a dialog that fits, or its backdrop, can chain to the page behind (WebKit ignores `overscroll-behavior` on a non-scrollable container) | Fixed (`guardScroll`; e2e asserts the cancelled event; fails with the guard off) |
+| F3 | P2 | gate, `ConcealedCard.astro` | Deterministic 9.8e-6 layout shift: the italic `.locked` line wrapped differently before the face loaded | Fixed at the root (italic serif preload on finder pages); the a11y ceiling is exactly 0 again |
+| F4 | P2 | feed, 390x844 | The location filter panel (four options plus a button) sits above the results; the first card starts at the fold on a phone | Recorded, not changed: collapsing the filters into a disclosure changes markup the feed e2e and a11y flows drive; reasonable follow-up |
+| F5 | P2 | `/finder/requests`, `/finder/settings`, `/admin/reports` | A centred reading column (44 to 56 rem) while the sub-nav sits on the 70 rem frame, so the h1 and the nav have different left edges at 1440 | Recorded: deliberate column widths per page in 02-13; owner can rule at the shot review |
+| F6 | P2 | `/admin/reports` | "Report <id> <date>" runs together on one caption line | Recorded: a moderator-only page, a one-rule fix (`time { display: block }`) not worth another full gate cycle |
+| F7 | P3 | `/finder/post` at 1440 | The two editor columns' "More clues" rows are 21 px apart because the left column carries the GeoNames credit | Recorded |
+| F8 | P3 | `/finder/sign-in` step 2 | The 6-digit field (16 rem max, centred) is narrower than the button below it | Intentional (one input, never six boxes); recorded |
+| F9 | P3 | feed card | The clue pips (filled, dashed) have no legend on the card itself; the legend lives in the signed-out "How to read a match" strip | Recorded; the row text ("1 of 1 clue agrees") carries the meaning |
+
+**Audit health (self-scored, 20 max): 16, Good.** Accessibility 4 (axe 0 serious or critical in four modes on 13 route-states, 48 px targets, Tab reach and focus indicators, reduced motion, eight widths 320 to 2560 with no sideways scroll and layout shift exactly 0). Performance 3 (487.67 KiB gzip bundle tripwire, layout shift 0; the italic preload adds one request on finder pages). Theming 3 (tokens throughout; one off-palette literal). Responsive 3 (F4 and F5; 400% zoom is not machine-checked). Implementation integrity 3 (coherent V3 system, detector advisories only).
+
+**Polish and harden applied:** the P1 and P2 fixes above; the signin Turnstile logic merged into the shared helper (one implementation of the single-use token lifecycle); the unused export removed; the redaction bar radii on the token; the a11y gate tightened rather than loosened. Hardening checked, not changed: long values wrap at 320 (a11y clipping check), 500-character details (admin flow), errors keep focus and `aria-describedby` (signin and editor flows), no storage and no inline script or style (smoke). No new font, colour token, type size or glass level was added.
 
