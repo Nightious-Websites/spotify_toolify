@@ -290,6 +290,144 @@ awk -v k="$GZIP_KIB" 'BEGIN { exit !(k <= 1500) }' || fail "Worker bundle is $GZ
 echo "worker bundle: $GZIP_KIB KiB gzip (tripwire 1500)"
 echo "FINDER HEADERS OK"
 
+# ---- Section: finder rendered gates (plan 02-14) ----
+# One seeded scenario (a viewer with a post, a user with none, a conflicting sentinel candidate, an accepted pair) and every finder route
+# fetched signed out and signed in. Finder cookies are passed per request and never enter ALL_HEADERS.
+SENTINEL=ZQSENTINEL7781
+SEED=$(node scripts/lib/e2e-seed.cjs --base "$BASE" --log "$LOG" --scenario sentinel) || fail "e2e-seed sentinel scenario failed: $SEED"
+seed_val() { sed -n "s/^$1=//p" <<<"$SEED" | head -n1; }
+VIEWER=$(seed_val viewer_cookie); OTHER=$(seed_val other_cookie); SENT_POST=$(seed_val sentinel_post_id)
+[ -n "$VIEWER" ] && [ -n "$OTHER" ] && [ -n "$SENT_POST" ] || fail "e2e-seed printed no viewer_cookie, other_cookie or sentinel_post_id: $SEED"
+
+# page NAME ROUTE [COOKIE]: one GET, no redirect followed; sets P_STATUS and P_LOC and keeps headers and body in $PAGES_DIR/NAME.{hdr,html}.
+page() {
+  P_STATUS=$(curl -sS -D "$PAGES_DIR/$1.hdr" -o "$PAGES_DIR/$1.html" -w '%{http_code}' ${3:+-H "cookie: $3"} "$BASE$2")
+  tr -d '\r' <"$PAGES_DIR/$1.hdr" >"$PAGES_DIR/$1.hdr.tmp" && mv "$PAGES_DIR/$1.hdr.tmp" "$PAGES_DIR/$1.hdr"
+  P_LOC=$(grep -i '^location:' "$PAGES_DIR/$1.hdr" | head -n1 | sed 's/^[^:]*: *//' || true)
+}
+# expect NAME ROUTE COOKIE STATUS [LOCATION-REGEX]
+expect() {
+  page "$1" "$2" "$3"
+  [ "$P_STATUS" = "$4" ] || fail "finder route $1 ($2): status $P_STATUS, expected $4"
+  [ -z "${5:-}" ] || grep -Eq "$5" <<<"$P_LOC" || fail "finder route $1 ($2): location '$P_LOC' does not match $5"
+}
+
+expect out-finder /finder "" 200
+expect out-signin /finder/sign-in "" 200
+expect out-post /finder/post "" 302 "/finder/sign-in\?next=%2Ffinder%2Fpost$"
+expect out-requests /finder/requests "" 302 "/finder/sign-in\?next=%2Ffinder%2Frequests$"
+expect out-settings /finder/settings "" 302 "/finder/sign-in\?next=%2Ffinder%2Fsettings$"
+expect out-admin /admin/reports "" 404
+for who in v:"$VIEWER" o:"$OTHER"; do
+  p=${who%%:*}; c=${who#*:}
+  expect $p-finder /finder "$c" 200
+  expect $p-post /finder/post "$c" 200
+  expect $p-requests /finder/requests "$c" 200
+  expect $p-settings /finder/settings "$c" 200
+  expect $p-signin /finder/sign-in "$c" 302 "/finder(/post)?$"
+  expect $p-admin /admin/reports "$c" 404
+done
+
+# Every 200 page: the static-page rules plus the finder ones. Names ending in "!" are indexable (signed-out /finder only).
+FINDER_PAGES="out-finder! out-signin v-finder v-post v-requests v-settings o-finder o-post o-requests o-settings"
+for n in ${FINDER_PAGES//!/}; do
+  assert_headers_match "$(cat "$PAGES_DIR/$n.hdr")" "finder page $n"
+  grep -Eqi '^cache-control:.*private' "$PAGES_DIR/$n.hdr" && grep -Eqi '^cache-control:.*no-store' "$PAGES_DIR/$n.hdr" || fail "finder page $n cache-control is not private, no-store"
+done
+python3 -I - "$PAGES_DIR" $FINDER_PAGES <<'PY' || exit 1
+import re, sys
+d = sys.argv[1]
+FOOT = "Not affiliated with or endorsed by"
+errs = []
+for arg in sys.argv[2:]:
+    indexable = arg.endswith("!")
+    name = arg.rstrip("!")
+    html = open(f"{d}/{name}.html", encoding="utf-8").read()
+    hdr = open(f"{d}/{name}.hdr", encoding="utf-8").read()
+    def bad(rule): errs.append(f"{name}: {rule}")
+    if len(re.findall(r"<h1[\s>]", html)) != 1: bad("expected exactly one h1")
+    m = re.search(r'<footer\b[^>]*class="[^"]*site-footer.*?</footer>', html, re.S)  # not an evidence card's own footer
+    foot = m.group(0) if m else ""
+    i = foot.find(FOOT)
+    if i < 0 or i > foot.rfind('href="/privacy"'): bad("footer non-affiliation line missing or after the footer links")
+    for h in ("/privacy", "/terms", "/remove"):
+        if f'href="{h}"' not in foot: bad(f"footer link {h} missing")
+    robots = bool(re.search(r'<meta[^>]*name="robots"[^>]*noindex', html)) or bool(re.search(r"^x-robots-tag:.*noindex", hdr, re.I | re.M))
+    if indexable:
+        if robots: bad("signed-out /finder must not be noindex")
+        if not re.search(r'<link[^>]*rel="canonical"', html): bad("signed-out /finder lacks a canonical link")
+    elif not robots: bad("missing noindex")
+    ts = html.count("api.js?render=explicit")
+    # The sign-in page and the create form (a user with no post yet) load Turnstile; no other finder page does.
+    if ts != (1 if name in ("out-signin", "o-post") else 0): bad(f"Turnstile script count {ts}")
+    if re.search(r"\sdata-form(?:-body)?(?=[\s=>/])", html): bad("carries the waitlist data-form hook")
+    if re.search(r"\sstyle=", html): bad("inline style attribute (CSP style-src 'self')")
+    for attrs, body in re.findall(r"<script\b([^>]*)>(.*?)</script>", html, re.S | re.I):
+        if re.search(r"\bsrc=", attrs) or re.search(r'type=["\']?application/(ld\+)?json', attrs): continue
+        bad(f"executable inline script: {(attrs.strip() or body[:40])!r}")
+    if re.search(r"\son[a-z]+=[\"']", html) or re.search(r'href=["\']javascript:', html, re.I): bad("inline handler or javascript: URL")
+    if name.startswith("out-") and re.search(r"^set-cookie:", hdr, re.I | re.M): bad("a signed-out render set a cookie")
+if errs:
+    print("\n".join("FAIL: " + e for e in errs), file=sys.stderr)
+    sys.exit(1)
+PY
+# Links on signed-out /finder are checked like every other page: each internal href answers below 400 (no exemption).
+for href in $(grep -oE 'href="/[^"#?]*"' "$PAGES_DIR/out-finder.html" | sed 's/^href="//; s/"$//' | sort -u); do
+  code=$(curl -s -o /dev/null -w '%{http_code}' "$BASE$href")
+  [ "$code" -lt 400 ] || fail "signed-out /finder links to $href which answers $code"
+done
+# Admin 404 is the site 404 page, for signed out and for a non-moderator.
+for n in out-admin v-admin o-admin; do
+  grep -q "That page doesn&#39;t exist\.\|That page doesn't exist\." "$PAGES_DIR/$n.html" && grep -q 'The link may be old or mistyped.' "$PAGES_DIR/$n.html" || fail "$n: /admin/reports 404 body is not the site 404 page"
+done
+# Positive control for the probe below: the candidate really is in the viewer's feed, with the conflict redacted.
+grep -q 'Dusk Harp 404' "$PAGES_DIR/v-finder.html" || fail "the sentinel candidate is not in the viewer feed, so the sentinel probe would prove nothing"
+grep -q 'Differs (value hidden)' "$PAGES_DIR/v-finder.html" || fail "the conflicting row is not redacted in the viewer feed"
+# Sentinel probe: the viewer asks the candidate to connect; the JSON, then /finder, /finder/requests and /finder/post, hold no byte of it.
+OUT=$(curl -s -D "$PAGES_DIR/req.hdr" -o "$PAGES_DIR/req.json" -w '%{http_code}' -X POST -H 'content-type: application/json' -H "origin: $BASE" -H "cookie: $VIEWER" \
+  --data "{\"postId\":\"$SENT_POST\",\"note\":\"smoke hello\"}" "$BASE/api/finder/request")
+[ "$OUT" = 201 ] || fail "viewer POST /api/finder/request status $OUT: $(cat "$PAGES_DIR/req.json")"
+page v-finder-after /finder "$VIEWER"; page v-requests-after /finder/requests "$VIEWER"
+grep -q 'Dusk Harp 404' "$PAGES_DIR/v-requests-after.html" || fail "the outgoing request is not in the viewer's inbox, so the inbox probe would prove nothing"
+for n in v-finder v-finder-after v-requests v-requests-after v-post v-settings req o-finder o-requests out-finder; do
+  for ext in hdr html json; do
+    [ -f "$PAGES_DIR/$n.$ext" ] || continue
+    ! grep -qi "$SENTINEL" "$PAGES_DIR/$n.$ext" || fail "the conflicting sentinel is in $n.$ext (disclosure leak)"
+  done
+done
+for u in /api/finder/cities?q=lis /api/finder/cities?q=zq; do
+  ! curl -s -D - -H "cookie: $VIEWER" "$BASE$u" | grep -qi "$SENTINEL" || fail "the sentinel is in the response of $u"
+done
+# No list or export endpoint: these answer 404 or 405 for the viewer and for nobody (T-02-67, ABUSE-01).
+for u in /api/finder/feed /api/finder/posts /api/finder/export /api/finder/preview; do
+  for c in "$VIEWER" ""; do
+    code=$(curl -s -o /dev/null -w '%{http_code}' ${c:+-H "cookie: $c"} "$BASE$u")
+    case "$code" in 404|405) ;; *) fail "GET $u answered $code, expected 404 or 405 (no list or export endpoint)" ;; esac
+  done
+done
+# DAL boundary (D-04): no SQL against posts or post_contacts outside src/lib/dal/.
+if hits=$(grep -rnIiE '\b(from|join|into|update)[[:space:]]+"?(posts|post_contacts)"?\b' src --include='*.ts' --include='*.astro' --include='*.js' --include='*.mjs' | grep -v '^src/lib/dal/'); then
+  fail "SQL against posts outside src/lib/dal/: $(head -n1 <<<"$hits")"
+fi
+echo "FINDER SMOKE OK"
+
+# ---- Section: finder sign-in page (plan 02-14, moved from 02-03) ----
+H="$PAGES_DIR/out-signin.html"
+[ "$(grep -o '<h1[ >]' "$H" | wc -l)" = 1 ] || fail "/finder/sign-in does not have exactly one h1"
+grep -Eq '<form[^>]*data-finder-form="sign-in"' "$H" || fail "/finder/sign-in has no form[data-finder-form=sign-in]"
+[ "$(grep -o 'api.js?render=explicit' "$H" | wc -l)" = 1 ] || fail "/finder/sign-in does not have exactly one Turnstile api.js script"
+# signed in: the default goes to /finder or /finder/post; next= is honoured only for an internal path
+expect si-default "/finder/sign-in" "$VIEWER" 302 "/finder(/post)?$"; DEFAULT=$P_LOC
+expect si-requests "/finder/sign-in?next=%2Ffinder%2Frequests" "$VIEWER" 302 "/finder/requests$"
+for evil in '%2F%2Fevil.example' 'https%3A%2F%2Fevil.example'; do
+  expect si-evil "/finder/sign-in?next=$evil" "$VIEWER" 302 "/finder(/post)?$"
+  [ "$P_LOC" = "$DEFAULT" ] || fail "next=$evil redirects to $P_LOC, expected the default $DEFAULT"
+done
+page si-out "/finder/sign-in?status=signedOut" ""
+[ "$P_STATUS" = 200 ] || fail "/finder/sign-in?status=signedOut status $P_STATUS"
+grep -Eq "You(&#39;|')re signed out\." "$PAGES_DIR/si-out.html" || fail "/finder/sign-in?status=signedOut does not show the signed-out text"
+echo "FINDER SIGNIN OK"
+
 # ---- Section: a later plan appends privacy/terms checks here ----
 # ---- Section: plan 06 appends the brand and build-output checks here ----
 

@@ -88,3 +88,52 @@ async function seedPosts(t, specs) {
 const execSql = (t, sql) => wrangler([...t.persist, '--command', sql]);
 
 module.exports = { seedPosts, execSql };
+
+// CLI for scripts/smoke.sh (02-14): node scripts/lib/e2e-seed.cjs --base URL --log FILE --scenario sentinel
+// Seeds against the default .wrangler/state (what a plain `wrangler dev` serves) and prints key=value lines.
+const SENTINEL = 'ZQSENTINEL7781';
+
+// A viewer with a live post; a candidate whose genre and song both conflict with the viewer's (so every byte the viewer is served must hide
+// ZQSENTINEL7781); an accepted connection between two other users whose contacts also carry it; and a signed-in user with no post.
+async function sentinelScenario(t) {
+  const seeded = await seedPosts(t, [
+    { email: 'smoke-viewer@example.com', signIn: true, handle: 'Quiet Heron 482', own: { cc: 'ES', city: 'Barcelona', genre: 'jazz', song: 'Viewer Own Song' }, twin: { cc: 'PT', city: 'Lisbon', genre: 'pop', song: 'Viewer Twin Song' } },
+    { email: 'smoke-candidate@example.com', handle: 'Dusk Harp 404', own: { cc: 'PT', city: 'Lisbon', genre: SENTINEL, song: SENTINEL }, twin: { cc: 'ES', city: 'Barcelona', genre: SENTINEL, song: SENTINEL } },
+    { email: 'smoke-pair-a@example.com', handle: 'Reed Wren 733', own: { cc: 'IE', city: 'Dublin' }, twin: { cc: 'NL', city: 'Amsterdam' } },
+    { email: 'smoke-pair-b@example.com', handle: 'Cedar Finch 611', own: { cc: 'NL', city: 'Amsterdam' }, twin: { cc: 'IE', city: 'Dublin' } },
+  ]);
+  const a = seeded['smoke-pair-a@example.com'].id;
+  const b = seeded['smoke-pair-b@example.com'].id;
+  const [lo, hi] = a < b ? [a, b] : [b, a];
+  const at = new Date().toISOString();
+  const id = `seed-conn-${Date.now()}`;
+  execSql(t, [
+    `INSERT INTO connections (id, user_lo, user_hi, sender_id, recipient_id, state, created_at, decided_at) VALUES (${q(id)}, ${q(lo)}, ${q(hi)}, ${q(a)}, ${q(b)}, 'accepted', ${q(at)}, ${q(at)});`,
+    `INSERT INTO connection_contacts (connection_id, side, kind, value) VALUES (${q(id)}, 'sender', 'instagram', ${q(SENTINEL)}), (${q(id)}, 'recipient', 'other', ${q(SENTINEL)});`,
+  ].join(' '));
+  return {
+    viewer_cookie: seeded['smoke-viewer@example.com'].cookie,
+    other_cookie: await t.signIn('smoke-nopost@example.com'),
+    sentinel_post_id: seeded['smoke-candidate@example.com'].postId,
+  };
+}
+
+if (require.main === module) {
+  const session = require('./finder-session.cjs');
+  const arg = (name) => process.argv[process.argv.indexOf(`--${name}`) + 1];
+  const base = arg('base');
+  const logPath = arg('log');
+  let n = 100; // client IPs distinct from the runner's, so the per-IP sign-in burst limiter never throttles
+  const t = { persist: [], signIn: async (email) => (await session.signIn({ base, logPath, email, ip: `198.51.100.${++n}` })).cookie };
+  if (arg('scenario') !== 'sentinel') {
+    console.error('e2e-seed: --scenario sentinel is the only scenario');
+    process.exit(2);
+  }
+  sentinelScenario(t).then(
+    (out) => Object.entries(out).forEach(([k, v]) => console.log(`${k}=${v}`)),
+    (e) => {
+      console.error(`e2e-seed: ${e.message}`);
+      process.exit(1);
+    },
+  );
+}
