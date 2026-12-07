@@ -4,14 +4,14 @@ milestone: v1.0
 current_phase: 02
 current_phase_name: Free Audio Twin Finder
 status: executing
-stopped_at: Completed 02-22-PLAN.md
-last_updated: "2026-12-07T00:39:31.239Z"
-state_head: 4a261131de8024c28c5da2402a29a036eee2a879
+stopped_at: Completed 02-13-PLAN.md
+last_updated: "2026-12-07T00:59:05.873Z"
+state_head: 11224e854dc3e2f8f6f82d2f8e062ac487ef31b2
 progress:
   total_phases: 6
   completed_phases: 1
   total_plans: 50
-  completed_plans: 47
+  completed_plans: 48
 milestone_name: Toolify launch
 ---
 
@@ -27,7 +27,7 @@ See `.planning/PROJECT.md` for product decisions, `.planning/REQUIREMENTS.md` fo
 ## Current Position
 
 Phase: 02 (Free Audio Twin Finder) â€” EXECUTING
-Plan: 20 of 22
+Plan: 21 of 22
 Status: Ready to execute
 
 ## Next Action
@@ -136,8 +136,8 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 
 ## Session
 
-**Last session:** 2026-12-07T00:39:31.022Z
-**Stopped at:** Completed 02-22-PLAN.md
+**Last session:** 2026-12-07T00:59:05.657Z
+**Stopped at:** Completed 02-13-PLAN.md
 **Resume file:** None
 
 ## Accumulated Context
@@ -199,6 +199,7 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 | Phase 02 P20 | 25 min | 2 tasks | 9 files |
 | Phase 02 P12 | 62 min | 3 tasks | 17 files |
 | Phase 02 P22 | 45 min | 2 tasks | 6 files |
+| Phase 02 P13 | 17 min | 3 tasks | 15 files |
 
 ## Decisions
 
@@ -282,3 +283,4 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 - [Phase 02]: 02-12: /admin/reports and its endpoint answer non-moderators with the built site 404 asset (404 status) and an empty 404, because Astro.rewrite cannot reach a prerendered page in the Worker
 - [Phase 02]: 02-12: moderation_audit keeps no id or address of a deleted account (replaced by the keyed hash) and is purged at AUDIT_DAYS = TOMBSTONE_DAYS (30); open reports about live users have no time limit
 - [Phase 02]: 02-22: preview ember band is 20rem (not the home's 28rem) so the deck above the gate panel stays on void; concealed-card swirls carry data-art-palette for the stripes gate
+- [Phase 02]: 02-13: inbox cards come from cardsByPostId (feed scoring, no daily card quota); ?status= picks the Accepted or Declined tab after a plain-form decide; Report and Block stay on every inbox row except declined
