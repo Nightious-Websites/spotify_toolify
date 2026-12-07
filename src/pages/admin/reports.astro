@@ -3,14 +3,16 @@
 // Operate mode: no art, no glow, no motion. Every string is escaped by Astro; nothing here uses set:html.
 import { env } from 'cloudflare:workers';
 import FinderLayout from '../../layouts/FinderLayout.astro';
+import ConfirmDialog from '../../components/finder/ConfirmDialog.astro';
 import { brand, copy, routes } from '../../config/site';
 import { isModerator } from '../../lib/admin';
+import { siteNotFound } from '../../lib/not-found';
 import { listReports, type ReportView, type SideView } from '../../lib/dal/admin';
 
 export const prerender = false;
 
 const viewer = Astro.locals.viewer;
-if (!viewer || !isModerator(viewer.email, env.MODERATOR_EMAILS)) return Astro.rewrite('/404');
+if (!viewer || !isModerator(viewer.email, env.MODERATOR_EMAILS)) return siteNotFound(env.ASSETS, Astro.url);
 
 const t = copy.admin.reports;
 const { post: p } = copy.finder;
@@ -110,9 +112,9 @@ const statusLabel = { live: t.statuses[0], hidden: t.statuses[1], banned: t.stat
                   {(!r.resolvedAt || r.post?.status === 'hidden') && (
                     <form class="actions" method="post" action="/api/admin/report-action">
                       <input type="hidden" name="reportId" value={r.id} />
-                      {r.post?.status === 'live' && !r.resolvedAt && <button class="btn btn-primary" type="submit" name="action" value="hide">{t.hide}</button>}
+                      {r.post?.status === 'live' && !r.resolvedAt && <button class="btn btn-primary" type="submit" name="action" value="hide" data-opens="dlg-hide">{t.hide}</button>}
                       {r.post?.status === 'hidden' && <button class="btn btn-primary" type="submit" name="action" value="restore">{t.restore}</button>}
-                      {!r.resolvedAt && <button class="btn btn-outline-danger" type="submit" name="action" value="ban">{t.ban}</button>}
+                      {!r.resolvedAt && <button class="btn btn-outline-danger" type="submit" name="action" value="ban" data-opens="dlg-ban">{t.ban}</button>}
                       {!r.resolvedAt && <button class="textlink linkbtn" type="submit" name="action" value="dismiss">{t.dismiss}</button>}
                     </form>
                   )}
@@ -124,7 +126,13 @@ const statusLabel = { live: t.statuses[0], hidden: t.statuses[1], banned: t.stat
       </div>
     </div>
   </section>
+  <ConfirmDialog id="dlg-hide" title={t.hideDialog.h2} body={t.hideDialog.body} confirmLabel={t.hideDialog.confirm} dismissLabel={t.hideDialog.cancel} danger />
+  <ConfirmDialog id="dlg-ban" title={t.banDialog.h2} body={t.banDialog.body} confirmLabel={t.banDialog.confirm} dismissLabel={t.banDialog.cancel} danger />
 </FinderLayout>
+
+<script>
+  import '../../scripts/finder/admin.ts';
+</script>
 
 <style>
   /* The moderator column is wider than the finder's 36rem panel column (UI-SPEC section 10: one 56rem column). */

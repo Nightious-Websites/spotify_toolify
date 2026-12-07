@@ -10,7 +10,9 @@ export const prerender = false;
 export type ReportActionDeps = { viewer: Viewer | null; db: D1Database; moderators: string; now(): Date };
 
 const quiet = { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' };
-const done = (status: string) => new Response(null, { status: 303, headers: { ...quiet, location: `/admin/reports?status=${status}` } });
+// A handled report lands on the Resolved list, where its tile shows who handled it; a failure goes back to the open list.
+const done = (status: 'done' | 'failed') =>
+  new Response(null, { status: 303, headers: { ...quiet, location: `/admin/reports?${status === 'done' ? 'state=resolved&' : ''}status=${status}` } });
 
 /**
  * POST { reportId, action }: a plain form (303 back to the list) or JSON ({ ok }). Everyone who is not a moderator gets an empty 404, the

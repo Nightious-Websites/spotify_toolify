@@ -82,7 +82,7 @@ describe('admin tracer: a moderator hides a reported post', () => {
     const { reportId } = await scene();
     const res = await handleReportAction(form({ reportId, action: 'hide' }), deps(moderator()));
     expect(res.status).toBe(303);
-    expect(res.headers.get('location')).toBe('/admin/reports?status=done');
+    expect(res.headers.get('location')).toBe('/admin/reports?state=resolved&status=done');
     const again = await act(reportId, 'hide');
     expect([again.status, await again.json()]).toEqual([409, { ok: false, code: 'already_resolved' }]);
     expect(await count('moderation_audit')).toBe(1);
