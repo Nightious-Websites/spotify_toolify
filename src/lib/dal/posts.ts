@@ -85,6 +85,8 @@ export async function createPost(db: D1Database, viewerId: string, input: PostIn
       db.prepare('DELETE FROM posts WHERE user_id = ?1 AND season = ?2 AND expires_at <= ?3').bind(viewerId, SEASON, at),
       db.prepare(`INSERT INTO posts (${cols.map(([c]) => c).join(', ')}) VALUES (${cols.map((_, i) => `?${i + 1}`).join(', ')})`).bind(...cols.map(([, v]) => v)),
       db.prepare('INSERT INTO post_contacts (post_id, share_email, instagram, discord, other) VALUES (?1, ?2, ?3, ?4, ?5)').bind(id, ...contactValues(input.contacts)),
+      // A moderator hide survives delete and recreate (WR-05): the new post starts hidden when the user and season carry the marker.
+      db.prepare('UPDATE posts SET hidden_at = (SELECT hidden_at FROM post_hidden h WHERE h.user_id = posts.user_id AND h.season = posts.season) WHERE id = ?1').bind(id),
     ]);
   } catch (e) {
     // A parallel create won the race for UNIQUE (user_id, season): the batch rolled back, so this one is a duplicate.

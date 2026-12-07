@@ -97,8 +97,19 @@ export async function actOnReport(db: D1Database, moderatorEmail: string, report
 
   const at = now.toISOString();
   const effect: D1PreparedStatement[] = [];
-  if (action === 'hide') effect.push(db.prepare('UPDATE posts SET hidden_at = COALESCE(hidden_at, ?1) WHERE id = ?2').bind(at, r.post_id));
-  if (action === 'restore') effect.push(db.prepare('UPDATE posts SET hidden_at = NULL WHERE id = ?').bind(r.post_id));
+  if (action === 'hide') {
+    effect.push(
+      db.prepare('UPDATE posts SET hidden_at = COALESCE(hidden_at, ?1) WHERE id = ?2').bind(at, r.post_id),
+      // The marker outlives the post: a delete and recreate in the same season comes back hidden (WR-05).
+      db.prepare('INSERT OR IGNORE INTO post_hidden (user_id, season, hidden_at) SELECT user_id, season, ?1 FROM posts WHERE id = ?2').bind(at, r.post_id),
+    );
+  }
+  if (action === 'restore') {
+    effect.push(
+      db.prepare('DELETE FROM post_hidden WHERE (user_id, season) IN (SELECT user_id, season FROM posts WHERE id = ?)').bind(r.post_id),
+      db.prepare('UPDATE posts SET hidden_at = NULL WHERE id = ?').bind(r.post_id),
+    );
+  }
   if (action === 'ban' && r.reported_user_id) {
     // Banned at once: the state row, no session left to use, and the post out of every feed. A ban keeps its first date.
     effect.push(

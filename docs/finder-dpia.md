@@ -24,6 +24,7 @@ In scope: sign-in by emailed code, posts, requests, blocks, reports, moderation,
 | Blocks | `blocks` | Safety | Until either account is deleted |
 | Reports (reason, details, reporter, reported account or keyed email hash) | `reports` | Moderation | Until the reporter or reported account is deleted, then the link is cleared |
 | Moderation audit rows (moderator email, action) | `moderation_audit` | Accountability | Kept while moderation runs; reviewed by the owner |
+| Hide marker (user id, season, time) | `post_hidden` | So a moderator hide survives the owner deleting and rewriting the post | Until a moderator restores it, or with the account |
 | Cards viewed per day | `card_view` | Scraping limit | 2 days |
 | Account state (ban time, last-seen day) | `account_state` | Safety, inactivity deletion | With the account |
 | Keyed hash of an email address | `tombstone` | So a ban survives deletion | 30 days |

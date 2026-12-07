@@ -2,6 +2,7 @@ import { env } from 'cloudflare:workers';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { isModerator } from '../src/lib/admin';
 import { deleteAccount, tombstoneHash } from '../src/lib/dal/account';
+import { createPost as createOwnPost, deletePost } from '../src/lib/dal/posts';
 import { createReport } from '../src/lib/dal/safety';
 import { getFeed } from '../src/lib/dal/feed';
 import { getPreview } from '../src/lib/dal/preview';
@@ -220,5 +221,46 @@ describe('the audit trail and account deletion', () => {
     expect(rows.find((r) => r.id === 'own-mod')).toMatchObject({ moderator_email: hash });
     expect(rows.find((r) => r.report_id === other.reportId)).toMatchObject({ target_user_id: other.subject.id });
     expect((await env.DB.prepare(`SELECT moderator_email FROM reports WHERE id = 'by-mod'`).first<{ moderator_email: string }>())!.moderator_email).toBe(hash);
+  });
+});
+
+// WR-05: the hide belongs to the user and season, not to the row, so the owner cannot undo it by deleting and writing again.
+describe('a hide survives delete and recreate', () => {
+  const side = (cc: string, city: string) => ({ cc, geonameId: null, cityText: city, cityNorm: city.toLowerCase(), lat: null, lon: null, age: null, sign: null, listens: null, listensOther: null, joinedMonth: null, joinedYear: null, artists: null, artistsDisplay: null, genre: null, genreNorm: null, song: null, songNorm: null });
+  const input = { own: side('PT', 'Lisbon'), twin: side('ES', 'Barcelona'), contacts: { shareEmail: true, instagram: null, discord: null, other: null } };
+  const hiddenAt = async (userId: string) => (await env.DB.prepare('SELECT hidden_at FROM posts WHERE user_id = ?').bind(userId).first<{ hidden_at: string | null }>())?.hidden_at;
+  const rewrite = async (userId: string) => {
+    expect(await deletePost(env.DB, userId, NOW)).toBe(true);
+    expect(await createOwnPost(env.DB, userId, input, NOW)).toMatchObject({ ok: true });
+  };
+
+  it('a post written again after a hide starts hidden, and its owner sees no way round it', async () => {
+    const { subject, reportId } = await scene();
+    await act(reportId, 'hide');
+    await rewrite(subject.id);
+    expect(await hiddenAt(subject.id)).toBe(NOW.toISOString());
+    // the same again: the marker is not used up
+    await rewrite(subject.id);
+    expect(await hiddenAt(subject.id)).toBe(NOW.toISOString());
+  });
+
+  it('a restore lifts the marker, so a later recreate is visible; another user is never touched', async () => {
+    const { subject, reportId } = await scene();
+    const bystander = await person();
+    await act(reportId, 'hide');
+    await act(reportId, 'restore');
+    await rewrite(subject.id);
+    expect(await hiddenAt(subject.id)).toBeNull();
+    expect(await createOwnPost(env.DB, bystander.id, input, NOW)).toMatchObject({ ok: true });
+    expect(await hiddenAt(bystander.id)).toBeNull();
+  });
+
+  it('account deletion erases the marker', async () => {
+    const { subject, reportId } = await scene();
+    await act(reportId, 'hide');
+    const markers = async () => (await env.DB.prepare('SELECT count(*) AS n FROM post_hidden WHERE user_id = ?').bind(subject.id).first<{ n: number }>())!.n;
+    expect(await markers()).toBe(1);
+    await deleteAccount(env.DB, subject.id, env.TOMBSTONE_HMAC_KEY, NOW);
+    expect(await markers()).toBe(0);
   });
 });
