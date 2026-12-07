@@ -198,3 +198,16 @@ describe('no bulk export', () => {
     expect(routes.filter((f) => /export|download|dump/i.test(f))).toEqual([]);
   });
 });
+
+// WR-09: deleting one address removes that address's pending codes and no other's.
+describe('sign-in codes in account deletion', () => {
+  it('deletes the exact identifier of each Better Auth type and leaves addresses that merely contain it', async () => {
+    const me = await createUser(env.DB, { email: 'b@x.com' });
+    const t = NOW.toISOString();
+    const ids = ['sign-in-otp-b@x.com', 'SIGN-IN-OTP-B@X.COM', 'email-verification-otp-b@x.com', 'forget-password-otp-b@x.com', 'sign-in-otp-bob@x.com', 'sign-in-otp-a-b@x.com', 'sign-in-otp-b@x.com.evil.test', 'b@x.com'];
+    await env.DB.batch(ids.map((identifier, i) => env.DB.prepare(`INSERT INTO verification (id, identifier, value, expiresAt, createdAt, updatedAt) VALUES (?, ?, 'h', ?3, ?3, ?3)`).bind(`v${i}`, identifier, t)));
+    await deleteAccount(env.DB, me, env.TOMBSTONE_HMAC_KEY, NOW);
+    const left = (await env.DB.prepare('SELECT identifier FROM verification ORDER BY id').all<{ identifier: string }>()).results.map((r) => r.identifier);
+    expect(left).toEqual(['sign-in-otp-bob@x.com', 'sign-in-otp-a-b@x.com', 'sign-in-otp-b@x.com.evil.test', 'b@x.com']);
+  });
+});

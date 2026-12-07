@@ -31,7 +31,11 @@ export async function deleteAccount(db: D1Database, userId: string, key: string,
         'INSERT INTO tombstone (email_hmac, banned, created_at) VALUES (?1, ?2, ?3) ON CONFLICT(email_hmac) DO UPDATE SET banned = max(banned, excluded.banned), created_at = excluded.created_at',
       )
       .bind(hash, u.banned_at ? 1 : 0, now.toISOString()),
-    db.prepare('DELETE FROM verification WHERE instr(lower(identifier), lower(?)) > 0').bind(u.email),
+    // Exact identifiers only (WR-09): `<type>-otp-<address>` for each type Better Auth writes. A substring match would also delete
+    // the pending code of any address that merely contains this one (bob@x.com for b@x.com).
+    db
+      .prepare(`DELETE FROM verification WHERE lower(identifier) IN ('sign-in-otp-' || lower(?1), 'email-verification-otp-' || lower(?1), 'forget-password-otp-' || lower(?1))`)
+      .bind(u.email),
     // Reports keep only a reason and the keyed hash: free text and links go before the user row's SET NULL keys fire. purgeReports removes the rest.
     db.prepare('UPDATE reports SET details = NULL, reporter_id = NULL, moderator_email = NULL WHERE reported_user_id = ?').bind(userId),
     db.prepare('UPDATE reports SET details = NULL WHERE reporter_id = ?').bind(userId),
