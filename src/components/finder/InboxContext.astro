@@ -1,0 +1,203 @@
+---
+// What an inbox row says about its request (UI-SPEC section 7): who asked, when, the note, the actions of the state, and the contact
+// block, which exists only for an accepted connection. Every contact value comes from contactsFor via getInbox (the other side's snapshot).
+import { copy } from '../../config/site';
+import type { InboxItem } from '../../lib/dal/connections';
+
+interface Props {
+  item: InboxItem;
+}
+
+const { item } = Astro.props;
+const { inbox: ib, card: c, request: rq, report: rp, block: bk } = copy.finder;
+const handle = 'handle' in item ? item.handle : null;
+const incoming = item.direction === 'incoming';
+const ago = (iso: string) => c.posted(Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 3_600_000))).replace(/^Posted /, '');
+const day = (iso: string) => new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(iso));
+// The stored address becomes the href only after URL-encoding; the visible text is the plain value.
+const mailto = (v: string) => `mailto:${encodeURIComponent(v).replace('%40', '@')}`;
+const trigger = { 'data-connection-id': item.id, ...(handle && { 'data-handle': handle }) };
+const name = handle ?? 'this person';
+---
+
+<div class="ctx">
+{
+  item.state === 'declined' ? (
+    <p class="state">
+      <svg class="icon" aria-hidden="true" focusable="false"><use href="#s-differs" /></svg>
+      {incoming ? ib.youDeclined : ib.theyDeclined}
+    </p>
+  ) : (
+    <>
+      {item.state === 'pending' && (
+        <>
+          <p class="label">{incoming ? ib.theyAsked : ib.youAsked}</p>
+          <p class="caption">{ib.asked(ago(item.createdAt))}</p>
+          {item.note && (
+            <div class="note">
+              <h3 class="label">{incoming ? ib.note : ib.yourNote}</h3>
+              <blockquote>{item.note}</blockquote>
+            </div>
+          )}
+          {incoming && handle && <p class="caption">{ib.helper}</p>}
+          {!incoming && (
+            <p class="state">
+              <svg class="icon" aria-hidden="true" focusable="false"><use href="#s-missing" /></svg>
+              {ib.waiting}
+            </p>
+          )}
+          {incoming && handle && (
+            <div class="actions">
+              {(['accept', 'decline'] as const).map((action) => (
+                <form method="post" action="/api/finder/decide" data-decide>
+                  <input type="hidden" name="connectionId" value={item.id} />
+                  <button class={action === 'accept' ? 'btn btn-primary' : 'textlink linkbtn'} type="submit" name="action" value={action} data-busy={action === 'accept' ? ib.accepting : ib.declining}>
+                    {action === 'accept' ? ib.accept : ib.decline}
+                  </button>
+                </form>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+      {item.state === 'accepted' && (
+        <>
+          <p class="state">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#s-agrees" /></svg>
+            {ib.connected}
+          </p>
+          <section class="details" aria-labelledby={`d-${item.id}`}>
+            <h3 class="label" id={`d-${item.id}`}>{ib.details}</h3>
+            <dl>
+              {item.contacts.map((k) => (
+                <div>
+                  <dt>{rq.kinds[k.kind]}</dt>
+                  <dd>{k.kind === 'email' ? <a href={mailto(k.value)}>{k.value}</a> : k.value}</dd>
+                </div>
+              ))}
+            </dl>
+            <p class="caption">{ib.sharedOn(day(item.decidedAt))} {ib.caution}</p>
+          </section>
+        </>
+      )}
+      <div class="actions">
+        <button class="textlink linkbtn" type="button" data-opens="dlg-report" data-title={rp.h2(name)} {...trigger}>
+          {c.report}<span class="sr-only"> {name}</span>
+        </button>
+        <button class="textlink linkbtn" type="button" data-opens="dlg-block" data-title={bk.h2(name)} {...trigger}>
+          {c.block}<span class="sr-only"> {name}</span>
+        </button>
+      </div>
+    </>
+  )
+}
+</div>
+
+<style>
+  .ctx {
+    display: flex;
+    flex-direction: column;
+    flex-basis: 100%;
+    align-items: flex-start;
+    gap: var(--space-md);
+    min-inline-size: 0;
+  }
+
+  .label,
+  .caption,
+  .state,
+  h3 {
+    margin: 0;
+  }
+
+  .state {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+    min-block-size: 3rem;
+    color: var(--heading);
+    font: 600 var(--fs-body) / 1.2 var(--font-ui);
+  }
+
+  .icon {
+    flex: none;
+    inline-size: 14px;
+    block-size: 14px;
+    fill: currentColor;
+    stroke: none;
+  }
+
+  .note {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+
+  blockquote {
+    margin: 0;
+    padding-inline-start: var(--space-md);
+    border-inline-start: 2px solid var(--hairline-strong);
+    color: var(--heading);
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+  }
+
+  .details {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    padding-block-start: var(--space-md);
+    border-block-start: 1px dashed var(--text-2);
+  }
+
+  dl {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    margin: 0;
+  }
+
+  dt {
+    font: 600 var(--fs-caption) / 1.5 var(--font-ui);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-2);
+  }
+
+  dd {
+    margin: 0;
+    color: var(--heading);
+    overflow-wrap: anywhere;
+    user-select: all;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm) var(--space-md);
+  }
+
+  /* The decide forms hold one hidden field and one button: no extra box. */
+  .actions form {
+    display: contents;
+  }
+
+  /* A text link that is a button: 48px target from .textlink, underlined like running links. */
+  .linkbtn {
+    padding: 0;
+    background: none;
+    border: 0;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+    cursor: pointer;
+  }
+
+  @media (forced-colors: active) {
+    blockquote,
+    .details {
+      border-color: CanvasText;
+    }
+  }
+</style>

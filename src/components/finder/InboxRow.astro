@@ -1,0 +1,56 @@
+---
+// One inbox row (UI-SPEC section 7): the other person's inbox-variant evidence card with the request context in its footer, or, when no
+// card can be drawn (declined, the post is gone, or you have no live post to compare), a plain case tile with the same context.
+import EvidenceCard from './EvidenceCard.astro';
+import InboxContext from './InboxContext.astro';
+import { copy } from '../../config/site';
+import type { InboxItem } from '../../lib/dal/connections';
+import type { CardView } from '../../lib/disclose';
+
+interface Props {
+  item: InboxItem;
+  card?: CardView;
+}
+
+const { item, card } = Astro.props;
+const handle = 'handle' in item ? item.handle : null;
+---
+
+{
+  card ? (
+    <EvidenceCard card={card} variant="inbox">
+      <InboxContext item={item} slot="footer" />
+    </EvidenceCard>
+  ) : (
+    <article class="tile plain">
+      {item.state !== 'declined' && <h2>{handle ?? copy.finder.inbox.gone}</h2>}
+      <footer>
+        <InboxContext item={item} />
+      </footer>
+    </article>
+  )
+}
+
+<style>
+  .plain {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    overflow-wrap: anywhere;
+  }
+
+  h2 {
+    margin: 0;
+    color: var(--heading);
+  }
+
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-md);
+  }
+
+  footer > :global(.report-note) {
+    flex-basis: 100%;
+  }
+</style>

@@ -1,7 +1,8 @@
 import { env } from 'cloudflare:workers';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { REQUESTS_PER_DAY } from '../src/config/finder';
-import { contactsFor, createRequest, decideRequest, getInbox, pendingCount } from '../src/lib/dal/connections';
+import { connectionStates, contactsFor, createRequest, decideRequest, getInbox, pendingCount } from '../src/lib/dal/connections';
+import { cardsByPostId } from '../src/lib/dal/feed';
 import { hit, windowStart } from '../src/lib/limits';
 import { handleDecide } from '../src/pages/api/finder/decide';
 import { handleRequest } from '../src/pages/api/finder/request';
@@ -261,5 +262,56 @@ describe('races, repeats and the inbox', () => {
     await decideRequest(env.DB, b.id, lastId, 'decline', NOW);
     expect(await pendingCount(env.DB, b.id)).toBe(0);
     expect(await pendingCount(env.DB, senders[3]!.id)).toBe(0); // outgoing requests do not count
+  });
+});
+
+describe('connectionStates', () => {
+  it('names the pair state per post, from either side, and leaves unconnected posts out', async () => {
+    const { a, b, aPost, bPost } = await pair();
+    const other = await newViewer();
+    const otherPost = await createPost(env.DB, other.id, { handle: 'Cedar Elk 03' }, { share_email: 1 });
+    expect(await connectionStates(env.DB, a.id, [bPost, otherPost])).toEqual(new Map());
+    expect(await connectionStates(env.DB, a.id, [])).toEqual(new Map());
+
+    const id = await idOf(createRequest(env.DB, a.id, bPost, null, NOW));
+    expect(await connectionStates(env.DB, a.id, [bPost, otherPost])).toEqual(new Map([[bPost, 'sent']]));
+    expect(await connectionStates(env.DB, b.id, [aPost])).toEqual(new Map([[aPost, 'incoming']]));
+
+    await decideRequest(env.DB, b.id, id, 'accept', NOW);
+    expect(await connectionStates(env.DB, a.id, [bPost])).toEqual(new Map([[bPost, 'connected']]));
+    expect(await connectionStates(env.DB, b.id, [aPost])).toEqual(new Map([[aPost, 'connected']]));
+  });
+
+  it('shows a decline to both sides and ignores connections between other people', async () => {
+    const { a, b, aPost, bPost } = await pair();
+    const third = await newViewer();
+    const id = await idOf(createRequest(env.DB, a.id, bPost, null, NOW));
+    await decideRequest(env.DB, b.id, id, 'decline', NOW);
+    expect(await connectionStates(env.DB, a.id, [bPost])).toEqual(new Map([[bPost, 'declined']]));
+    expect(await connectionStates(env.DB, b.id, [aPost])).toEqual(new Map([[aPost, 'declined']]));
+    expect(await connectionStates(env.DB, third.id, [aPost, bPost])).toEqual(new Map());
+  });
+});
+
+describe('cardsByPostId', () => {
+  it('draws a card for a live post, needs the viewer own post, and skips gone posts', async () => {
+    const { a, b, aPost, bPost } = await pair();
+    const cards = await cardsByPostId(env.DB, b.id, [aPost], NOW);
+    expect([...cards.keys()]).toEqual([aPost]);
+    expect(cards.get(aPost)?.handle).toBe('Alder Fox 01');
+    expect(JSON.stringify(cards.get(aPost))).not.toContain(a.email); // a card holds no contact
+    expect(await cardsByPostId(env.DB, b.id, [], NOW)).toEqual(new Map());
+    await env.DB.prepare('DELETE FROM posts WHERE id = ?').bind(aPost).run();
+    expect(await cardsByPostId(env.DB, b.id, [aPost], NOW)).toEqual(new Map());
+    await env.DB.prepare('DELETE FROM posts WHERE id = ?').bind(bPost).run();
+    expect(await cardsByPostId(env.DB, a.id, [aPost, bPost], NOW)).toEqual(new Map()); // no post of its own: no cards
+  });
+
+  it('inbox rows carry the other post id while it is live, and null once it is gone', async () => {
+    const { a, b, aPost, bPost } = await pair();
+    await createRequest(env.DB, a.id, bPost, null, NOW);
+    expect(await getInbox(env.DB, b.id, NOW)).toEqual([expect.objectContaining({ postId: aPost })]);
+    await env.DB.prepare('DELETE FROM posts WHERE id = ?').bind(aPost).run();
+    expect(await getInbox(env.DB, b.id, NOW)).toEqual([expect.objectContaining({ postId: null, handle: null })]);
   });
 });

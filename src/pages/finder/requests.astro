@@ -1,0 +1,165 @@
+---
+// /finder/requests (UI-SPEC section 7): pending, accepted and declined requests, in either direction. The accept and decline buttons are plain
+// POST forms to /api/finder/decide (they work without script and 303 back here); the state is chosen by key, never echoed from the URL.
+import { env } from 'cloudflare:workers';
+import FinderLayout from '../../layouts/FinderLayout.astro';
+import Sprite from '../../components/Sprite.astro';
+import CardDialogs from '../../components/finder/CardDialogs.astro';
+import InboxRow from '../../components/finder/InboxRow.astro';
+import { brand, copy, routes } from '../../config/site';
+import { getInbox, type InboxItem } from '../../lib/dal/connections';
+import { cardsByPostId } from '../../lib/dal/feed';
+import { getOwnPost } from '../../lib/dal/posts';
+
+export const prerender = false;
+
+const viewer = Astro.locals.viewer;
+if (!viewer) return Astro.redirect(`${routes.signIn}?next=%2Ffinder%2Frequests`, 302);
+
+const { inbox: ib } = copy.finder;
+const tabs = ['pending', 'accepted', 'declined'] as const;
+type Tab = (typeof tabs)[number];
+
+// ?status= comes from the decide redirect: it names the outcome and, with no ?state=, the tab that shows it.
+const statusKey = Astro.url.searchParams.get('status');
+const status = statusKey === 'accepted' ? ib.doneAccepted : statusKey === 'declined' ? ib.doneDeclined : statusKey === 'failed' ? copy.finder.errors.actionFailed : undefined;
+const asked = Astro.url.searchParams.get('state');
+const tab: Tab = tabs.find((t) => t === asked) ?? (statusKey === 'accepted' || statusKey === 'declined' ? statusKey : 'pending');
+
+const now = new Date();
+let items: InboxItem[] = [];
+let failed = false;
+try {
+  items = await getInbox(env.DB, viewer.id, now);
+} catch (e) {
+  console.error('inbox load failed', e);
+  failed = true;
+}
+const shown = items.filter((i) => i.state === tab);
+const own = await getOwnPost(env.DB, viewer.id, now).catch(() => null);
+const ids = shown.flatMap((i) => ('postId' in i && i.postId ? [i.postId] : []));
+const cards = await cardsByPostId(env.DB, viewer.id, ids, now).catch(() => new Map());
+const empty = { pending: ib.emptyPending, accepted: ib.emptyAccepted, declined: ib.emptyDeclined }[tab];
+---
+
+<FinderLayout title={ib.title} description={brand.description} path={routes.requests} status={status}>
+  <Sprite />
+  <section class="finder-page spill-requests" data-inbox>
+    <div class="container">
+      <div class="col">
+        <header class="finder-head">
+          <h1 id="requests-h1" tabindex="-1">{ib.h1}</h1>
+        </header>
+
+        <nav aria-label={ib.navAria}>
+          <ul class="segments">
+            {
+              tabs.map((t) => (
+                <li>
+                  <a class="chip" href={`${routes.requests}?state=${t}`} aria-current={t === tab ? 'page' : undefined}>
+                    {ib[t]}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+
+        {
+          failed ? (
+            <div class="tile note-tile">
+              <p>{ib.error}</p>
+              <a class="textlink" href={`${Astro.url.pathname}${Astro.url.search}`}>{copy.finder.common.reload}</a>
+            </div>
+          ) : shown.length === 0 ? (
+            <div class="tile note-tile">
+              <h2>{empty.heading}</h2>
+              <p>{empty.body}</p>
+            </div>
+          ) : (
+            <ol class="rows">
+              {shown.map((item) => (
+                <li>
+                  <InboxRow item={item} card={'postId' in item && item.postId ? cards.get(item.postId) : undefined} />
+                </li>
+              ))}
+            </ol>
+          )
+        }
+      </div>
+    </div>
+  </section>
+  <CardDialogs contacts={own?.contacts ?? null} email={viewer.email} />
+</FinderLayout>
+
+<script>
+  import '../../scripts/finder/connect.ts';
+</script>
+
+<style>
+  .spill-requests {
+    --spill: #5a91c0;
+  }
+
+  /* One column of 44rem, as the UI-SPEC's inbox. */
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+    max-inline-size: 44rem;
+    margin-inline: auto;
+  }
+
+  .segments,
+  .rows {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .segments {
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+  }
+
+  .segments .chip {
+    font: 600 var(--fs-body) / 1.2 var(--font-ui);
+    text-decoration: none;
+  }
+
+  .segments .chip[aria-current='page'] {
+    background: var(--surface-3);
+    border-color: var(--heading);
+  }
+
+  .rows {
+    flex-direction: column;
+    gap: var(--space-md);
+  }
+
+  .rows > li {
+    min-inline-size: 0;
+  }
+
+  .note-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-sm);
+    overflow-wrap: anywhere;
+  }
+
+  .note-tile h2 {
+    margin: 0;
+    font: 400 clamp(1.5rem, 1rem + 1.4vw, 2.25rem) / 1 var(--font-display);
+    text-transform: uppercase;
+  }
+
+  @media (forced-colors: active) {
+    .segments .chip[aria-current='page'] {
+      border-color: Highlight;
+      border-width: 3px;
+    }
+  }
+</style>

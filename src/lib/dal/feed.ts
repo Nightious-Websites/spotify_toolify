@@ -2,7 +2,7 @@ import { CITY_RADIUS_KM, PAGE_SIZE, POOL_CAP } from '../../config/finder';
 import { decodeCursor, encodeCursor } from '../cursor';
 import { toCard, type CardView, type Candidate, type DisplaySide } from '../disclose';
 import { compareRanked, scoreCandidate, type ScoreSide } from '../score';
-import { liveWhere } from './live';
+import { liveWhere, livePreviewWhere } from './live';
 import { admitCards, admitFilter, flagRepeatOffender } from '../quota';
 import { getOwnPost } from './posts';
 
@@ -79,4 +79,24 @@ export async function getFeed(db: D1Database, viewerId: string, opts: FeedOpts, 
     quota: 'ok',
     ...filters,
   };
+}
+
+/**
+ * Evidence cards for specific live posts (inbox rows), keyed by post id. Not ranked, not paged and not counted against the daily card
+ * quota: the viewer already chose to talk to these people. Empty when the viewer has no unexpired post of their own.
+ */
+export async function cardsByPostId(db: D1Database, viewerId: string, postIds: string[], now: Date): Promise<Map<string, CardView>> {
+  const out = new Map<string, CardView>();
+  const own = await getOwnPost(db, viewerId, now);
+  if (!postIds.length || !own || own.expired) return out;
+  const w = livePreviewWhere('p', now);
+  const { results } = await db
+    .prepare(`SELECT ${POOL_COLS} FROM posts p WHERE p.id IN (${postIds.map(() => '?').join(',')}) AND ${w.sql}`)
+    .bind(...postIds, ...w.binds)
+    .all<Row>();
+  for (const r of results) {
+    const c = candidate(r);
+    out.set(c.id, toCard(scoreCandidate(own, c, CITY_RADIUS_KM), c, own.twin, now));
+  }
+  return out;
 }
