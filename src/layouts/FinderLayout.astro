@@ -3,15 +3,15 @@
 import Base from './Base.astro';
 import FinderNav from '../components/finder/FinderNav.astro';
 import '../styles/finder.css';
+import { env } from 'cloudflare:workers';
 import { copy } from '../config/site';
+import { pendingCount } from '../lib/dal/connections';
 
 interface Props {
   title: string;
   description: string;
   path: string;
   noindex?: boolean;
-  /** Pending requests for the nav badge (computed by the page; 0 or undefined hides it). */
-  pending?: number;
   /** Extra strings the page's client script needs (busy labels and so on). */
   clientCopy?: Record<string, string>;
   /** Column frame the status region aligns with: the plate pages use `wrap`, every Operate page `container`. */
@@ -22,7 +22,7 @@ interface Props {
   nav?: boolean;
 }
 
-const { title, description, path, noindex = true, pending, clientCopy = {}, status, frame = 'container', nav = true } = Astro.props;
+const { title, description, path, noindex = true, clientCopy = {}, status, frame = 'container', nav = true } = Astro.props;
 
 // Strings only: the client reads them with textContent. `<` is escaped so the block can never close its own script tag.
 const strings = Object.fromEntries(
@@ -35,11 +35,14 @@ const strings = Object.fromEntries(
     ...clientCopy,
   }).filter(([, v]) => typeof v === 'string'),
 );
+// The Requests badge: once per request, for every signed-in page that shows the nav. A failed count hides the badge, never the page.
+const viewer = Astro.locals.viewer;
+const pending = nav && viewer ? await pendingCount(env.DB, viewer.id).catch(() => 0) : 0;
 const data = JSON.stringify(strings).replace(/</g, '\\u003c');
 ---
 
 <Base title={title} description={description} path={path} noindex={noindex}>
-  {nav && Astro.locals.viewer && <FinderNav pending={pending} />}
+  {nav && viewer && <FinderNav pending={pending} />}
   <div class={frame}>
     <div role="status" aria-label={copy.finder.status.regionLabel} class="finder-status" data-finder-status>{status}</div>
   </div>

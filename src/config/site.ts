@@ -448,6 +448,8 @@ export const copy = {
       sending: 'Sending…',
       cancel: "Don't send",
       done: (h: string) => `Request sent to ${h}.`,
+      // Row labels for a contact kind, in the request dialog and the inbox contact block.
+      kinds: { email: 'Email', instagram: 'Instagram', discord: 'Discord', other: 'Something else' },
     },
     inbox: {
       title: `Requests | ${name}`,
@@ -475,6 +477,9 @@ export const copy = {
       sharedOn: (d: string) => `Shared with you on ${d}.`,
       caution: 'A match is a lead, not proof of who someone is. Take the usual care when you first talk.',
       gone: 'No longer available',
+      // The status line after a plain-form accept or decline lands back on the inbox.
+      doneAccepted: 'Request accepted.',
+      doneDeclined: 'Request declined.',
       emptyPending: {
         heading: 'No pending requests.',
         body: 'When someone asks to connect, it shows up here and in your email, at most once an hour.',

@@ -102,9 +102,10 @@ export async function contactsFor(db: D1Database, viewerId: string, connectionId
   return (await contactRows(db, viewerId, connectionId)).map(({ kind, value }) => ({ kind, value }));
 }
 
+// `postId` is the other person's live post (null once it is gone), so the page can draw their evidence card.
 export type InboxItem =
-  | { id: string; direction: 'incoming' | 'outgoing'; state: 'pending'; createdAt: string; note: string | null; handle: string | null }
-  | { id: string; direction: 'incoming' | 'outgoing'; state: 'accepted'; decidedAt: string; handle: string | null; contacts: Contact[] }
+  | { id: string; direction: 'incoming' | 'outgoing'; state: 'pending'; createdAt: string; note: string | null; handle: string | null; postId: string | null }
+  | { id: string; direction: 'incoming' | 'outgoing'; state: 'accepted'; decidedAt: string; handle: string | null; postId: string | null; contacts: Contact[] }
   | { id: string; direction: 'incoming' | 'outgoing'; state: 'declined' };
 
 // The other person is neither banned nor blocked in either direction. Anonymous placeholders: binds are [viewer, viewer].
@@ -122,16 +123,17 @@ const visibleTo = (viewerId: string, other: string) => ({
 export async function getInbox(db: D1Database, viewerId: string, now: Date): Promise<InboxItem[]> {
   const live = livePreviewWhere('p', now);
   const vis = visibleTo(viewerId, 'x.other_id');
-  // Anonymous placeholders bind in text order: the handle subquery, then the derived table, then the visibility filter.
+  // Anonymous placeholders bind in text order: the handle and post id subqueries, then the derived table, then the visibility filter.
   const rows = await db
     .prepare(
       `SELECT x.id, x.sender_id, x.state, x.note, x.created_at, x.decided_at,
-         (SELECT p.handle FROM posts p WHERE p.user_id = x.other_id AND ${live.sql}) AS handle
+         (SELECT p.handle FROM posts p WHERE p.user_id = x.other_id AND ${live.sql}) AS handle,
+         (SELECT p.id FROM posts p WHERE p.user_id = x.other_id AND ${live.sql}) AS post_id
        FROM (SELECT c.*, CASE WHEN c.sender_id = ? THEN c.recipient_id ELSE c.sender_id END AS other_id FROM connections c WHERE c.user_lo = ? OR c.user_hi = ?) x
        WHERE ${vis.sql} ORDER BY x.created_at DESC LIMIT 200`,
     )
-    .bind(...live.binds, viewerId, viewerId, viewerId, ...vis.binds)
-    .all<{ id: string; sender_id: string; state: 'pending' | 'accepted' | 'declined'; note: string | null; created_at: string; decided_at: string | null; handle: string | null }>();
+    .bind(...live.binds, ...live.binds, viewerId, viewerId, viewerId, ...vis.binds)
+    .all<{ id: string; sender_id: string; state: 'pending' | 'accepted' | 'declined'; note: string | null; created_at: string; decided_at: string | null; handle: string | null; post_id: string | null }>();
 
   const contacts = new Map<string, Contact[]>();
   if (rows.results.some((r) => r.state === 'accepted')) {
@@ -140,8 +142,8 @@ export async function getInbox(db: D1Database, viewerId: string, now: Date): Pro
   return rows.results.map((r): InboxItem => {
     const direction = r.sender_id === viewerId ? 'outgoing' : 'incoming';
     if (r.state === 'declined') return { id: r.id, direction, state: 'declined' };
-    if (r.state === 'accepted') return { id: r.id, direction, state: 'accepted', decidedAt: r.decided_at!, handle: r.handle, contacts: contacts.get(r.id) ?? [] };
-    return { id: r.id, direction, state: 'pending', createdAt: r.created_at, note: r.note, handle: r.handle };
+    if (r.state === 'accepted') return { id: r.id, direction, state: 'accepted', decidedAt: r.decided_at!, handle: r.handle, postId: r.post_id, contacts: contacts.get(r.id) ?? [] };
+    return { id: r.id, direction, state: 'pending', createdAt: r.created_at, note: r.note, handle: r.handle, postId: r.post_id };
   });
 }
 
@@ -153,4 +155,22 @@ export async function pendingCount(db: D1Database, viewerId: string): Promise<nu
     .bind(viewerId, ...vis.binds)
     .first<{ n: number }>();
   return r?.n ?? 0;
+}
+
+export type PairState = 'sent' | 'connected' | 'declined' | 'incoming';
+
+/** The viewer's connection state with the owner of each given post (feed cards), keyed by post id. Posts with no connection are absent. */
+export async function connectionStates(db: D1Database, viewerId: string, postIds: string[]): Promise<Map<string, PairState>> {
+  const out = new Map<string, PairState>();
+  if (!postIds.length) return out;
+  const rows = await db
+    .prepare(
+      `SELECT p.id AS post_id, c.state, c.sender_id FROM posts p
+       JOIN connections c ON (c.user_lo = ? AND c.user_hi = p.user_id) OR (c.user_hi = ? AND c.user_lo = p.user_id)
+       WHERE p.id IN (${postIds.map(() => '?').join(',')})`,
+    )
+    .bind(viewerId, viewerId, ...postIds)
+    .all<{ post_id: string; state: 'pending' | 'accepted' | 'declined'; sender_id: string }>();
+  for (const r of rows.results) out.set(r.post_id, r.state === 'accepted' ? 'connected' : r.state === 'declined' ? 'declined' : r.sender_id === viewerId ? 'sent' : 'incoming');
+  return out;
 }

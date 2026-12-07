@@ -31,7 +31,8 @@ function side(prefix, s) {
 }
 
 /**
- * specs: [{ email, signIn?, handle, own: {cc, city, ...}, twin: {...}, post?: { published_at, expires_at, hidden_at, ... }, contactEmail? }]
+ * specs: [{ email, signIn?, handle, own: {cc, city, ...}, twin: {...}, post?: { published_at, expires_at, hidden_at, ... }, shareEmail?, instagram?, discord?, other? }]
+ * Contacts default to instagram 'seeded' only; pass `instagram: null` to clear it.
  * Returns { [email]: { id, postId, cookie? } }. Posts are published an hour ago and expire in 30 days unless `post` says otherwise.
  */
 async function seedPosts(t, specs) {
@@ -70,7 +71,7 @@ async function seedPosts(t, specs) {
     };
     const cols = Object.keys(row);
     sql.push(`INSERT INTO posts (${cols.join(', ')}) VALUES (${cols.map((c) => q(row[c])).join(', ')});`);
-    sql.push(`INSERT INTO post_contacts (post_id, share_email, instagram, discord, other) VALUES (${q(o.postId)}, 0, ${q(s.instagram ?? 'seeded')}, NULL, NULL);`);
+    sql.push(`INSERT INTO post_contacts (post_id, share_email, instagram, discord, other) VALUES (${q(o.postId)}, ${s.shareEmail ? 1 : 0}, ${q(s.instagram === undefined ? 'seeded' : s.instagram)}, ${q(s.discord)}, ${q(s.other)});`);
   });
 
   const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'finder-e2e-seed-')), 'seed.sql');

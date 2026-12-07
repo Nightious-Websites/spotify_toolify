@@ -11,7 +11,8 @@ import FeedFilters from '../../components/finder/FeedFilters.astro';
 import { brand, copy, routes } from '../../config/site';
 import { getFinderState, getFeed, type FeedPage } from '../../lib/dal/feed';
 import { getOwnPost } from '../../lib/dal/posts';
-import { pendingCount } from '../../lib/dal/connections';
+import { connectionStates } from '../../lib/dal/connections';
+import CardDialogs from '../../components/finder/CardDialogs.astro';
 import { getPreview, type PreviewCard } from '../../lib/dal/preview';
 
 export const prerender = false;
@@ -44,7 +45,7 @@ if (viewer && own) {
     failed = true;
   }
 }
-const pending = viewer ? await pendingCount(env.DB, viewer.id).catch(() => 0) : 0;
+const states = viewer && page ? await connectionStates(env.DB, viewer.id, page.cards.map((c) => c.postId)).catch(() => new Map()) : new Map();
 
 const country = (cc: string) => new Intl.DisplayNames('en', { type: 'region' }).of(cc) ?? cc;
 const where = own ? [own.own.cityText, country(own.own.cc)].filter(Boolean).join(', ') : '';
@@ -70,7 +71,7 @@ const h1 = !viewer ? preview.h1 : own ? feed.h1 : expired ? gate.expiredH1 : gat
 const title = !viewer ? preview.title : own ? feed.title : `${h1} | ${brand.name}`;
 ---
 
-<FinderLayout title={title} description={brand.description} path={routes.finder} pending={pending} status={status} noindex={!!viewer}>
+<FinderLayout title={title} description={brand.description} path={routes.finder} status={status} noindex={!!viewer}>
   <Sprite />
   {
     own ? (
@@ -118,7 +119,7 @@ const title = !viewer ? preview.title : own ? feed.title : `${h1} | ${brand.name
             <ol class="grid">
               {page.cards.map((card) => (
                 <li>
-                  <EvidenceCard card={card} variant="feed" />
+                  <EvidenceCard card={card} variant="feed" state={states.get(card.postId)} />
                 </li>
               ))}
             </ol>
@@ -138,6 +139,7 @@ const title = !viewer ? preview.title : own ? feed.title : `${h1} | ${brand.name
             </div>
           )}
         </div>
+        <CardDialogs contacts={own.contacts} email={viewer!.email} />
       </section>
     ) : viewer ? (
       <section class="finder-page spill-feed">
@@ -598,6 +600,8 @@ const title = !viewer ? preview.title : own ? feed.title : `${h1} | ${brand.name
 </style>
 
 <script>
+  import '../../scripts/finder/connect.ts';
+
   // Paging reloads the page, so the h1 takes focus (UI-SPEC interaction contract). Back and reload keep the browser's own restoration.
   const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
   if (nav?.type === 'navigate' && new URLSearchParams(location.search).has('cursor')) document.getElementById('matches-h1')?.focus();

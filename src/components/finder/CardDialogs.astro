@@ -1,0 +1,304 @@
+---
+// The shared request, report and block dialogs (UI-SPEC sections 6 and 8, "Dialog anatomy"), included once per page. Native <dialog>
+// opened by showModal() from src/scripts/finder/connect.ts; the title and handle are filled by textContent from the trigger's data-*.
+// Each dialog is a form[data-finder-form]: the dismiss button comes first in the DOM (safe action, plain dialog close), the real
+// submit is handled by script and fails into its own [role=alert]. Busy labels and the done message ride on data-busy / data-done.
+import { copy, routes } from '../../config/site';
+import type { Contacts } from '../../lib/post-input';
+
+interface Props {
+  /** The viewer's own chosen contacts (getOwnPost), shown read-only in the request dialog. */
+  contacts: Contacts | null;
+  /** The viewer's sign-in address, shown only when they chose to share it. */
+  email: string;
+}
+
+const { contacts, email } = Astro.props;
+const { request: r, report: rp, block: b } = copy.finder;
+const shares = contacts
+  ? (
+      [
+        ['email', contacts.shareEmail ? email : null],
+        ['instagram', contacts.instagram],
+        ['discord', contacts.discord],
+        ['other', contacts.other],
+      ] as const
+    ).filter((row): row is readonly [keyof typeof r.kinds, string] => !!row[1])
+  : [];
+const reasons = Object.entries(rp.reasons);
+---
+
+<dialog id="dlg-request" class="finder-dialog" closedby="closerequest" aria-labelledby="dlg-request-title" data-done={r.done('{h}')}>
+  <form method="dialog" data-finder-form="request" novalidate>
+    <h2 id="dlg-request-title" data-fill="title">{r.h2('this person')}</h2>
+    <p>{r.body}</p>
+    <div class="shares">
+      <h3 class="label">{r.shares}</h3>
+      {
+        shares.length > 0 ? (
+          <dl>
+            {shares.map(([kind, value]) => (
+              <div>
+                <dt>{r.kinds[kind]}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : (
+          <p>{copy.finder.errors.contactNone}</p>
+        )
+      }
+      <a class="textlink" href={routes.finderPost}>{r.change}</a>
+    </div>
+    <div class="field">
+      <label for="dlg-request-note">{r.noteLabel}</label>
+      <textarea id="dlg-request-note" name="note" maxlength="280" rows="4" autofocus aria-describedby="dlg-request-hint"></textarea>
+      <p class="caption" id="dlg-request-hint">{r.noteHint}</p>
+    </div>
+    <p role="alert" tabindex="-1" data-alert></p>
+    <div class="actions">
+      <button class="btn btn-outline" type="submit" value="cancel">{r.cancel}</button>
+      <button class="btn btn-primary" type="submit" value="send" disabled={shares.length === 0} data-busy={r.sending}>{r.send}</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-report" class="finder-dialog" closedby="closerequest" aria-labelledby="dlg-report-title" data-done={rp.done}>
+  <form method="dialog" data-finder-form="report" novalidate>
+    <h2 id="dlg-report-title" data-fill="title">{rp.h2('this person')}</h2>
+    <fieldset>
+      <legend>{rp.legend}</legend>
+      {
+        reasons.map(([value, label]) => (
+          <label class="opt">
+            <input type="radio" name="reason" value={value} required />
+            {label}
+          </label>
+        ))
+      }
+    </fieldset>
+    <div class="field">
+      <label for="dlg-report-details">{rp.detailsLabel}</label>
+      <textarea id="dlg-report-details" name="details" maxlength="500" rows="4"></textarea>
+    </div>
+    <p role="alert" tabindex="-1" data-alert></p>
+    <div class="actions">
+      <button class="btn btn-outline" type="submit" value="cancel">{rp.cancel}</button>
+      <button class="btn btn-primary" type="submit" value="send" data-busy={rp.sending}>{rp.send}</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-block" class="finder-dialog" closedby="closerequest" aria-labelledby="dlg-block-title" data-done={b.done('{h}')}>
+  <form method="dialog" data-finder-form="block" novalidate>
+    <h2 id="dlg-block-title" data-fill="title">{b.h2('this person')}</h2>
+    <p>{b.body}</p>
+    <p role="alert" tabindex="-1" data-alert></p>
+    <div class="actions">
+      <button class="btn btn-outline" type="submit" value="cancel" autofocus>{b.cancel}</button>
+      <button class="btn btn-outline-danger" type="submit" value="send" data-busy={copy.finder.common.working}>{b.confirm}</button>
+    </div>
+  </form>
+</dialog>
+
+<style>
+  /* Dense case surface, not glass (the same anatomy as ConfirmDialog; 02-15 can fold the two). Never set display on the dialog itself. */
+  dialog.finder-dialog {
+    inline-size: calc(100% - 32px);
+    max-inline-size: 32rem;
+    max-block-size: calc(100dvh - 2rem);
+    padding: var(--space-lg);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--glass-dense);
+    color: var(--text);
+    border: 1px solid var(--hairline-strong);
+    border-radius: var(--radius-sheet);
+  }
+
+  dialog.finder-dialog form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+  }
+
+  dialog.finder-dialog :is(p, dd, legend, h2) {
+    overflow-wrap: anywhere;
+  }
+
+  dialog.finder-dialog h2 {
+    margin: 0;
+  }
+
+  .shares {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-sm);
+  }
+
+  .shares h3 {
+    margin: 0;
+  }
+
+  dl {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    margin: 0;
+  }
+
+  dt {
+    font: 600 var(--fs-caption) / 1.5 var(--font-ui);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-2);
+  }
+
+  dd {
+    margin: 0;
+    color: var(--heading);
+  }
+
+  fieldset {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  legend {
+    padding: 0;
+    margin-block-end: var(--space-sm);
+    font: 600 var(--fs-body) / 1.4 var(--font-ui);
+    color: var(--heading);
+  }
+
+  /* 48px rows; the global input rule is for the wide forms, so it is undone for the radios (as in the feed filters). */
+  .opt {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    min-block-size: 3rem;
+    font: 600 var(--fs-body) / 1.5 var(--font-ui);
+  }
+
+  .opt input {
+    flex: none;
+    display: inline-block;
+    inline-size: 20px;
+    block-size: 20px;
+    min-block-size: 0;
+    margin: 0;
+    padding: 0;
+    accent-color: var(--accent);
+  }
+
+  /* A textarea is a 12px-radius box, not a pill: min 6rem, vertical resize only. */
+  textarea {
+    display: block;
+    inline-size: 100%;
+    min-block-size: 6rem;
+    margin-block-start: var(--space-sm);
+    padding: var(--space-sm) var(--space-md);
+    background: rgb(8 8 11 / 0.85);
+    color: var(--heading);
+    border: 2px solid var(--control-border);
+    border-radius: var(--radius-inner);
+    font: 400 1rem / 1.5 var(--font-ui);
+    resize: vertical;
+  }
+
+  /* Stays in the tree so an insert is announced, but takes no gap while empty. */
+  dialog.finder-dialog form > [role='alert']:empty {
+    margin-block-end: calc(-1 * var(--space-md));
+  }
+
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* Dismiss is first in the DOM (and focus order); the row is reversed so the confirm sits at the row's start, and nothing moves
+     under the pointer when the dialog opens. */
+  .actions {
+    display: flex;
+    flex-direction: row-reverse;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: var(--space-md);
+  }
+
+  .btn-outline {
+    background: transparent;
+    border-color: var(--control-border);
+    color: var(--heading);
+  }
+
+  dialog.finder-dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background: rgb(8 8 11 / 0.8);
+  }
+
+  /* Open and close fade and settle over 200ms; the entry state is @starting-style (animate-to-from-top-layer guide). */
+  dialog.finder-dialog {
+    opacity: 0;
+    translate: 0 0.75rem;
+    transition-property: opacity, translate, display, overlay;
+    transition-duration: 200ms;
+    transition-timing-function: ease-out;
+    transition-behavior: allow-discrete;
+  }
+
+  dialog.finder-dialog[open] {
+    opacity: 1;
+    translate: 0 0;
+
+    @starting-style {
+      opacity: 0;
+      translate: 0 0.75rem;
+    }
+  }
+
+  dialog.finder-dialog::backdrop {
+    opacity: 0;
+    transition-property: opacity, display, overlay;
+    transition-duration: 200ms;
+    transition-timing-function: ease-out;
+    transition-behavior: allow-discrete;
+  }
+
+  dialog.finder-dialog[open]::backdrop {
+    opacity: 1;
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
+  @media (min-width: 768px) {
+    dialog.finder-dialog {
+      padding: var(--space-xl);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    dialog.finder-dialog,
+    dialog.finder-dialog::backdrop {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    dialog.finder-dialog {
+      background: Canvas;
+      border-color: CanvasText;
+      box-shadow: none;
+    }
+
+    textarea {
+      border-color: CanvasText;
+    }
+  }
+</style>

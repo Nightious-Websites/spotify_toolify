@@ -1,17 +1,24 @@
 ---
 // The Exhibit A receipt, made live (UI-SPEC "Evidence Card"). Renders a CardView and nothing else: a differing clue has no value in the
 // view model, so the redaction bar is pure markup and no conflicting value can reach this template (D-09).
-// Needs <Sprite /> on the page. The footer slot is filled by 02-13 (feed) and 02-12 (inbox).
+// Needs <Sprite /> on the page. The feed variant draws its own footer (Send request, Report, Block, or the state of an existing
+// request); the inbox variant fills the footer slot (InboxRow).
 import { copy, routes } from '../../config/site';
 import type { CardView } from '../../lib/disclose';
+import type { PairState } from '../../lib/dal/connections';
 
 interface Props {
   card: CardView;
   variant: 'feed' | 'inbox';
+  /** Feed only: the viewer's existing connection with this person, if any (connectionStates). */
+  state?: PairState;
 }
 
-const { card, variant } = Astro.props;
-const { card: c, post: p } = copy.finder;
+const { card, variant, state } = Astro.props;
+const { card: c, post: p, request: rq, report: rp, block: bk } = copy.finder;
+const stateLine = { sent: [c.sent, 's-agrees'], connected: [c.connected, 's-agrees'], declined: [c.declined, 's-differs'], incoming: [c.incoming, 's-oneway'] } as const;
+const [stateWord, stateIcon] = state ? stateLine[state] : [];
+const trigger = { 'data-post-id': card.postId, 'data-handle': card.handle };
 
 const country = (cc: string) => {
   try {
@@ -110,7 +117,40 @@ const { reverse } = card;
     <p class="caption theirs">{c.theirSide(reverse.agrees, reverse.differs, reverse.missing)}</p>
   </details>
 
-  {Astro.slots.has('footer') && <footer><slot name="footer" /></footer>}
+  {
+    variant === 'feed' ? (
+      <footer>
+        {stateWord ? (
+          <p class="state">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href={`#${stateIcon}`} /></svg>
+            {stateWord}
+            {state === 'incoming' && <a href={routes.requests}>{c.review}</a>}
+          </p>
+        ) : (
+          <>
+            <button class="btn btn-primary" type="button" data-opens="dlg-request" data-title={rq.h2(card.handle)} {...trigger}>{c.send}</button>
+            <p class="state" hidden data-sent>
+              <svg class="icon" aria-hidden="true" focusable="false"><use href="#s-agrees" /></svg>
+              {c.sent}
+            </p>
+          </>
+        )}
+        <button class="textlink linkbtn" type="button" data-opens="dlg-report" data-title={rp.h2(card.handle)} {...trigger}>
+          {c.report}<span class="sr-only"> {card.handle}</span>
+        </button>
+        <button class="textlink linkbtn" type="button" data-opens="dlg-block" data-title={bk.h2(card.handle)} {...trigger}>
+          {c.block}<span class="sr-only"> {card.handle}</span>
+        </button>
+        <noscript><p class="caption">{c.noscript}</p></noscript>
+      </footer>
+    ) : (
+      Astro.slots.has('footer') && (
+        <footer>
+          <slot name="footer" />
+        </footer>
+      )
+    )
+  }
 </article>
 
 <style>
@@ -309,6 +349,42 @@ const { reverse } = card;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-md);
+  }
+
+  /* The state of an existing request: icon plus word, in the primary's place. [hidden] is the sent line waiting for a successful send. */
+  .state {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs) var(--space-sm);
+    min-block-size: 3rem;
+    margin: 0;
+    color: var(--heading);
+    font: 600 var(--fs-body) / 1.2 var(--font-ui);
+  }
+
+  .state[hidden] {
+    display: none;
+  }
+
+  /* A text link that is a button: 48px target from .textlink, underlined like running links. */
+  .linkbtn {
+    padding: 0;
+    background: none;
+    border: 0;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+    cursor: pointer;
+  }
+
+  footer .caption,
+  footer > :global(.report-note) {
+    flex-basis: 100%;
+  }
+
+  .btn[hidden] {
+    display: none;
   }
 
   @media (forced-colors: active) {
