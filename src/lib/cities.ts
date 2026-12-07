@@ -1,7 +1,6 @@
 import { isCountry } from '../config/countries';
 
 // City lookup over the GeoNames `cities` table (D-11). Seed: scripts/seed-cities.py. Data: GeoNames, CC BY 4.0.
-export const CITY_ATTRIBUTION = 'City data © GeoNames, CC BY 4.0.';
 
 /** Same algorithm as norm() in scripts/seed-cities.py (shared fixture: test/fixtures/city-norm.json). */
 export function normalizeCity(s: string): string {

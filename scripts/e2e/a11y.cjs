@@ -11,10 +11,8 @@
 const { statesScenario } = require('../lib/e2e-seed.cjs');
 
 const VIEWPORTS = [{ width: 390, height: 844 }, { width: 1280, height: 900 }];
-// Not exactly 0: the signed-in gate's italic `.locked` line wraps differently in the fallback face than in Source Serif 4 Italic (not preloaded),
-// a deterministic 9.8e-6 shift of three icons below the fold that disappears once the face loads. 0.0005 is 200 times under any visible shift
-// (an image without a size gives more than 0.01), so a real regression still fails. Flagged for 02-15 to remove at the root.
-const CLS_MAX = 0.0005;
+// Exactly 0: FinderLayout preloads the italic serif, so the italic `.locked` line no longer re-wraps when the face arrives (02-15).
+const CLS_MAX = 0;
 const WIDTHS = [320, 390, 768, 1024, 1280, 1440, 1920, 2560];
 const CONTRAST = [{ name: 'prefers-contrast', value: 'more' }, { name: 'prefers-reduced-transparency', value: 'reduce' }];
 

@@ -50,10 +50,22 @@ describe('toCard', () => {
 
   it('location is the candidate city and country with the forward agreement; hours and days are rounded down and up', () => {
     const c = card(viewer({}), cand({ cityText: 'Lisbon' }));
-    expect(c.location).toEqual({ city: 'Lisbon', cc: 'PT', agrees: true });
+    expect(c.location).toEqual({ city: 'Lisbon', cc: 'PT', agrees: true, sameCountry: true });
     expect(c.mutual).toBe(true);
     expect(c.postedHoursAgo).toBe(2);
     expect(c.expiresInDays).toBe(55);
+  });
+
+  it('a one-way card matched only in reverse says whether the country is the viewer\'s twin country (the label cannot read Country only for another country)', () => {
+    const v = viewer({});
+    const paris = { cc: 'FR', geonameId: 2988507, cityNorm: 'paris', lat: 48.85341, lon: 2.3488, cityText: 'Paris' };
+    const abroad = card(v, cand(paris));
+    expect(abroad.tier).toBe(1);
+    expect(abroad.location).toEqual({ city: 'Paris', cc: 'FR', agrees: false, sameCountry: false });
+    const porto = { geonameId: 2735943, cityNorm: 'porto', lat: 41.14961, lon: -8.61099, cityText: 'Porto' };
+    const home = card(v, cand(porto));
+    expect(home.tier).toBe(1);
+    expect(home.location).toEqual({ city: 'Porto', cc: 'PT', agrees: false, sameCountry: true });
   });
 
   it('copies no other candidate field', () => {

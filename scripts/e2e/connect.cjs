@@ -220,11 +220,11 @@ async function blockInbox(t, a) {
 }
 
 // Each dialog scrolls inside itself on a short screen (320x568, and 320x300 with a keyboard open), and a wheel over it leaves the page where it is.
-// (A dialog that fits the viewport is not a scroll container, so a wheel over it can still chain to the page: the open item left for 02-15.)
+// A dialog that fits the viewport is not a scroll container, so dialogs.ts cancels the wheel itself (02-15); the page holds in both cases.
 async function overflow(t, a) {
   const opener = { 'dlg-request': ['Wick Dove 318', 'dlg-request'], 'dlg-report': ['Cedar Finch 611', 'dlg-report'], 'dlg-block': ['Cedar Finch 611', 'dlg-block'] };
-  for (const [name, height] of [['320x568', 568], ['320x300 keyboard open', 300]]) {
-    const page = await t.page({ cookie: a.cookie, viewport: { width: 320, height } });
+  for (const [name, width, height] of [['320x568', 320, 568], ['320x300 keyboard open', 320, 300], ['1280x900 (dialogs fit)', 1280, 900]]) {
+    const page = await t.page({ cookie: a.cookie, viewport: { width, height } });
     await page.goto(`${t.base}/finder`);
     t.check(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), `${name}: no sideways scroll on the feed`);
     for (const [id, [handle, kind]] of Object.entries(opener)) {
@@ -233,14 +233,34 @@ async function overflow(t, a) {
       await from.click();
       const m = await page.locator(`#${id}`).evaluate((d) => ({ h: d.getBoundingClientRect().height, scroll: d.scrollHeight, client: d.clientHeight, vh: innerHeight }));
       t.check(m.h <= m.vh, `${name}: ${id} fits the viewport (${Math.round(m.h)} of ${m.vh})`);
+      // The guard itself (engine independent: Chromium here honours overscroll-behavior on a dialog that fits, WebKit does not): a wheel the
+      // dialog cannot take is cancelled, one it can take is not.
+      const cancelled = (dy) =>
+        page.locator(`#${id}`).evaluate((d, deltaY) => {
+          d.scrollTop = 0; // opening focuses a field, which can scroll a tall dialog
+          const e = new WheelEvent('wheel', { deltaY, bubbles: true, cancelable: true });
+          d.dispatchEvent(e);
+          return e.defaultPrevented;
+        }, dy);
+      t.check((await cancelled(-600)) === true, `${name}: ${id} cancels an upward wheel at its top edge`);
+      t.check((await cancelled(600)) === (m.scroll <= m.client), `${name}: ${id} ${m.scroll > m.client ? 'lets a downward wheel scroll itself' : 'fits, so it cancels a downward wheel'}`);
       if (m.scroll > m.client) {
         const before = await page.evaluate(() => scrollY);
-        await page.mouse.move(160, height / 2);
+        await page.mouse.move(width / 2, height / 2);
         await page.mouse.wheel(0, 600);
         await page.waitForTimeout(200);
         const after = await page.evaluate(() => ({ y: scrollY, top: document.querySelector('dialog[open]').scrollTop }));
         t.check(after.top > 0 && after.y === before, `${name}: ${id} scrolls inside itself and the page behind holds (page ${before} -> ${after.y}, dialog ${after.top})`);
-      } else console.log(`${name}: ${id} fits without scrolling`);
+      } else {
+        const before = await page.evaluate(() => scrollY);
+        await page.mouse.move(width / 2, height / 2);
+        await page.mouse.wheel(0, 600);
+        await page.mouse.move(2, 2); // the backdrop
+        await page.mouse.wheel(0, 600);
+        await page.waitForTimeout(200);
+        const y = await page.evaluate(() => scrollY);
+        t.check(y === before, `${name}: ${id} fits, and a wheel over it or its backdrop leaves the page where it is (${before} -> ${y})`);
+      }
       await page.keyboard.press('Escape');
     }
     await page.context().close();

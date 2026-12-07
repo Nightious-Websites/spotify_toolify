@@ -1,10 +1,7 @@
 // Sign-in, two steps in one panel (form[data-finder-form="sign-in"]). The email and the code live only in the form fields:
 // no web storage, no URL. The final redirect is the server's (safeNext), so this file never decides where to land.
 import { OTP_RESEND_SECONDS } from '../../config/finder';
-import { announce, clearErrors, errorKey, postJson, readCopy, setBusy, showErrors, type Reply } from './forms';
-
-type Turnstile = { render(el: HTMLElement, options: Record<string, unknown>): string; reset(id?: string): void };
-const turnstile = () => (window as unknown as { turnstile?: Turnstile }).turnstile;
+import { announce, clearErrors, errorKey, mountTurnstile, postJson, readCopy, setBusy, showErrors, type Reply } from './forms';
 
 // Same rule as the server: one @, a dot after it.
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -35,9 +32,6 @@ function init(form: HTMLFormElement) {
   const pageTitle = document.title;
 
   let step: 'email' | 'code' = 'email';
-  let token: string | null = null;
-  let waiter: ((t: string | null) => void) | null = null;
-  let widgetId: string | undefined;
   let lockTimer: ReturnType<typeof setTimeout> | undefined;
 
   const alertNow = (message: string, focus = true) => {
@@ -46,43 +40,8 @@ function init(form: HTMLFormElement) {
     if (focus) el.focus();
   };
 
-  // A Turnstile token is single use: mint the next one in the background after every send, so a resend finds it ready.
-  const resetWidget = () => {
-    token = null;
-    if (widgetId !== undefined) turnstile()?.reset(widgetId);
-  };
-  const takeToken = () =>
-    token
-      ? Promise.resolve(token)
-      : new Promise<string | null>((resolve) => {
-          waiter = resolve;
-          setTimeout(() => waiter === resolve && ((waiter = null), resolve(null)), 12000);
-        });
-  const renderWidget = () => {
-    const api = turnstile();
-    if (!api || widgetId !== undefined) return;
-    widgetId = api.render(slotEl, {
-      sitekey: slotEl.dataset.sitekey,
-      theme: 'dark',
-      size: slotEl.clientWidth >= 300 ? 'flexible' : 'compact',
-      appearance: 'interaction-only',
-      callback: (value: string) => {
-        token = value;
-        waiter?.(value);
-        waiter = null;
-      },
-      'error-callback': () => {
-        token = null;
-        waiter?.(null);
-        waiter = null;
-      },
-      // shortcut: an expired or timed-out token is replaced silently; the send path reports a missing token, so no extra notice here.
-      'expired-callback': resetWidget,
-      'timeout-callback': resetWidget,
-    });
-  };
-  if (turnstile()) renderWidget();
-  else window.addEventListener('load', renderWidget, { once: true });
+  // A Turnstile token is single use: send() mints the next one in the background after every send, so a resend finds it ready.
+  const turnstile = mountTurnstile(slotEl);
 
   const fail = (reply: Reply) => {
     const key = errorKey(reply);
@@ -132,11 +91,11 @@ function init(form: HTMLFormElement) {
     }
     const restore = setBusy(trigger, copy.sending!);
     if (!restore) return;
-    const t = await takeToken();
+    const t = await turnstile.take();
     const reply: Reply = t
       ? await postJson(SEND, { email, type: 'sign-in', ageConfirmed: true, 'cf-turnstile-response': t })
       : { status: 0, body: { code: 'turnstile_failed' } };
-    resetWidget();
+    turnstile.reset();
     restore();
     if (reply.status !== 200) return fail(reply);
     intro.textContent = `${copy.introPre}${email}${copy.introPost}`;

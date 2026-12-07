@@ -68,7 +68,7 @@ const { reverse } = card;
         <span class="value">{place}</span>
         <span class="status">
           <svg class="icon" aria-hidden="true" focusable="false"><use href={card.location.agrees ? '#s-agrees' : '#s-differs'} /></svg>
-          {card.location.agrees ? c.agrees : c.countryOnly}
+          {card.location.agrees ? c.agrees : card.location.sameCountry ? c.countryOnly : c.otherCountry}
         </span>
       </dd>
     </div>
@@ -272,7 +272,7 @@ const { reverse } = card;
   .redact {
     inline-size: 5em;
     block-size: 0.75em;
-    border-radius: 2px;
+    border-radius: var(--radius-inner);
     background: var(--text-2);
   }
 

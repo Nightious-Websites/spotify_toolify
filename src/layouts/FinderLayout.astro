@@ -3,6 +3,7 @@
 import Base from './Base.astro';
 import FinderNav from '../components/finder/FinderNav.astro';
 import '../styles/finder.css';
+import serifItalicUrl from '@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-italic.woff2?url';
 import { env } from 'cloudflare:workers';
 import { copy } from '../config/site';
 import { pendingCount } from '../lib/dal/connections';
@@ -42,6 +43,8 @@ const data = JSON.stringify(strings).replace(/</g, '\\u003c');
 ---
 
 <Base title={title} description={description} path={path} noindex={noindex}>
+  {/* Italic serif sets the card lines and the locked notice; unpreloaded, its fallback wrapped differently and shifted what sits below (a11y sweep). */}
+  <link slot="head" rel="preload" href={serifItalicUrl} as="font" type="font/woff2" crossorigin />
   {nav && viewer && <FinderNav pending={pending} />}
   <div class={frame}>
     <div role="status" aria-label={copy.finder.status.regionLabel} class="finder-status" data-finder-status>{status}</div>

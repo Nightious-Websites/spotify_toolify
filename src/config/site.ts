@@ -418,6 +418,7 @@ export const copy = {
       differs: 'Differs (value hidden)',
       missing: 'Not shared',
       countryOnly: 'Country only',
+      otherCountry: 'Different country',
       missingThem: "They didn't share this.",
       missingYou: "You didn't add your twin's clue for this.",
       summary: (a: number, m: number) => (m === 1 ? `${a} of 1 clue agrees` : `${a} of ${m} clues agree`),

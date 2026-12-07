@@ -44,6 +44,7 @@ const ogImage = brand.url + brand.ogImage;
     <link rel="preload" href={serifUrl} as="font" type="font/woff2" crossorigin />
     {/* Inter Tight sets the button, link and label text above the fold; unpreloaded it swapped in after first paint (layout gate: CLS must be 0). */}
     <link rel="preload" href={interUrl} as="font" type="font/woff2" crossorigin />
+    <slot name="head" />
   </head>
   <body>
     <a class="skip-link" href="#main">{copy.nav.skip}</a>

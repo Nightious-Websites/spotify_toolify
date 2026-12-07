@@ -61,7 +61,7 @@ describe('getFeed tracer', () => {
     expect(page.cards.map((c) => c.tier)).toEqual([0, 0, 1, 2]);
     expect(page.cards[0]).toMatchObject({ mutual: true, location: { city: 'Lisbon', cc: 'PT', agrees: true } });
     expect(page.cards[0]!.rows).toContainEqual({ key: 'age', status: 'agrees', value: '30' });
-    expect(page.cards[3]!.location).toEqual({ city: 'Porto', cc: 'PT', agrees: false });
+    expect(page.cards[3]!.location).toEqual({ city: 'Porto', cc: 'PT', agrees: false, sameCountry: true });
     expect(page).toMatchObject({ nextCursor: null, quota: 'ok' });
   });
 

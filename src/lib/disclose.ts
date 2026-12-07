@@ -12,7 +12,7 @@ export type CardView = {
   expiresInDays: number;
   tier: 0 | 1 | 2;
   mutual: boolean;
-  location: { city: string; cc: string; agrees: boolean }; // agrees: their own city is close to the viewer's twin city
+  location: { city: string; cc: string; agrees: boolean; sameCountry: boolean }; // agrees: their own city is close to the viewer's twin city; sameCountry: they are in the viewer's twin country (a one-way card matched only in reverse can be in another country)
   rows: CardRow[]; // one per twin clue the viewer gave
   agreeCount: number;
   comparableCount: number; // rows.length
@@ -56,7 +56,7 @@ export function toCard(scored: Scored, cand: Candidate, viewerTwin: ScoreSide, n
     expiresInDays: Math.max(0, Math.ceil((Date.parse(cand.expiresAt) - now.getTime()) / (24 * HOUR))),
     tier: scored.tier,
     mutual: scored.tier === 0,
-    location: { city: cand.own.cityText ?? '', cc: cand.own.cc, agrees: scored.forwardCity },
+    location: { city: cand.own.cityText ?? '', cc: cand.own.cc, agrees: scored.forwardCity, sameCountry: cand.own.cc === viewerTwin.cc },
     rows,
     agreeCount: rows.filter((r) => r.status === 'agrees').length,
     comparableCount: rows.length,
