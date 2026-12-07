@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { env, waitUntil } from 'cloudflare:workers';
 import { REPORTS_PER_DAY } from '../../../config/finder';
 import { alertModerators } from '../../../lib/alerts';
-import { createReport, DETAILS_MAX, isUserReason, type Target } from '../../../lib/dal/safety';
+import { createReport, DETAILS_MAX, isUserReason, targetOf } from '../../../lib/dal/safety';
 import { jsonResponse, readBody } from '../../../lib/http';
 import { burst, hit, windowStart } from '../../../lib/limits';
 import type { Viewer } from '../../../lib/viewer';
@@ -20,14 +20,6 @@ export type ReportDeps = {
 };
 
 const refuse = (code: string, status: number) => jsonResponse({ ok: false, code }, status);
-
-/** The target a body names: exactly one of postId or connectionId, as a non-empty string. */
-export function targetOf(body: Record<string, unknown>): Target | null {
-  const { postId, connectionId } = body;
-  if (typeof postId === 'string' && postId && connectionId === undefined) return { postId };
-  if (typeof connectionId === 'string' && connectionId && postId === undefined) return { connectionId };
-  return null;
-}
 
 /** POST { postId | connectionId, reason, details? }: JSON only, so a cross-site form post cannot send it. */
 export async function handleReport(request: Request, deps: ReportDeps): Promise<Response> {

@@ -11,6 +11,14 @@ export type UserReason = (typeof USER_REASONS)[number];
 export const isUserReason = (v: unknown): v is UserReason => USER_REASONS.includes(v as UserReason);
 export const DETAILS_MAX = 500;
 
+/** The target a body names: exactly one of postId or connectionId, as a non-empty string. */
+export function targetOf(body: Record<string, unknown>): Target | null {
+  const { postId, connectionId } = body;
+  if (typeof postId === 'string' && postId && connectionId === undefined) return { postId };
+  if (typeof connectionId === 'string' && connectionId && postId === undefined) return { connectionId };
+  return null;
+}
+
 async function resolveTarget(db: D1Database, viewerId: string, target: Target, now: Date): Promise<Resolved | null> {
   if ('postId' in target) {
     const p = await livePostById(db, viewerId, target.postId, now);
@@ -51,7 +59,22 @@ export async function createReport(
   return { ok: true, id };
 }
 
-// RED stub: replaced by the real batch in the GREEN commit.
-export async function blockUser(_db: D1Database, _viewerId: string, _target: Target, _now: Date): Promise<{ ok: true } | { ok: false; code: 'not_found' }> {
-  return { ok: false, code: 'not_found' };
+/**
+ * Blocks the owner of a card (a live post) or the other side of a connection. One batch writes the block and deletes the pair's connection,
+ * whose contact snapshots go with it by their foreign key, so nothing of either side survives for the other. Blocks are permanent: no reverse
+ * operation exists (recorded default R-15). A repeat by post id is ok; by connection id it is not_found, because the first block removed the connection.
+ */
+export async function blockUser(db: D1Database, viewerId: string, target: Target, now: Date): Promise<{ ok: true } | { ok: false; code: 'not_found' }> {
+  const t = await resolveTarget(db, viewerId, target, now);
+  if (!t) {
+    // A blocked owner's post is no longer visible to the blocker, so a repeat finds it only through the existing block.
+    const done = 'postId' in target && (await db.prepare('SELECT 1 AS x FROM posts p JOIN blocks b ON b.blocked_id = p.user_id AND b.blocker_id = ?1 WHERE p.id = ?2').bind(viewerId, target.postId).first());
+    return done ? { ok: true } : { ok: false, code: 'not_found' };
+  }
+  const [lo, hi] = viewerId < t.userId ? [viewerId, t.userId] : [t.userId, viewerId];
+  await db.batch([
+    db.prepare('INSERT OR IGNORE INTO blocks (blocker_id, blocked_id, created_at) VALUES (?1, ?2, ?3)').bind(viewerId, t.userId, now.toISOString()),
+    db.prepare('DELETE FROM connections WHERE user_lo = ?1 AND user_hi = ?2').bind(lo, hi),
+  ]);
+  return { ok: true };
 }
