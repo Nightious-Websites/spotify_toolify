@@ -8,7 +8,7 @@ import { hit, windowStart } from '../src/lib/limits';
 import { handleDecide } from '../src/pages/api/finder/decide';
 import { handleRequest } from '../src/pages/api/finder/request';
 import type { Viewer } from '../src/lib/viewer';
-import { banUser, blockPair, createPost, createUser, openLimiter, truncate } from './helpers/seed';
+import { banUser, blockPair, bulkPosts, clearBulk, createPost, createUser, openLimiter, truncate } from './helpers/seed';
 
 const NOW = new Date();
 const ORIGIN = 'https://toolify.services';
@@ -359,6 +359,27 @@ describe('cardsByPostId', () => {
     expect(await cardsByPostId(env.DB, b.id, [aPost], NOW)).toEqual(new Map());
     await env.DB.prepare('DELETE FROM posts WHERE id = ?').bind(bPost).run();
     expect(await cardsByPostId(env.DB, a.id, [aPost, bPost], NOW)).toEqual(new Map()); // no post of its own: no cards
+  });
+
+  // WR-07: D1 allows 100 bound parameters a statement; an inbox tab can hold more rows than that.
+  it('reads a long id list in chunks under the 100-parameter bound and still returns every card', async () => {
+    const { b } = await pair();
+    await bulkPosts(env.DB, 250, NOW);
+    const ids = Array.from({ length: 250 }, (_, i) => `bp${i}`);
+    let widest = 0;
+    const watched = new Proxy(env.DB, {
+      get: (db, key) =>
+        key === 'prepare'
+          ? (sql: string) => {
+              const st = db.prepare(sql);
+              return { bind: (...v: unknown[]) => ((widest = Math.max(widest, v.length)), st.bind(...v)) };
+            }
+          : (Reflect.get(db, key) as unknown as (...a: unknown[]) => unknown).bind(db),
+    });
+    const cards = await cardsByPostId(watched, b.id, ids, NOW);
+    expect(cards.size).toBe(250);
+    expect(widest).toBeLessThanOrEqual(100);
+    await clearBulk(env.DB);
   });
 
   it('inbox rows carry the other post id while it is live, and null once it is gone', async () => {

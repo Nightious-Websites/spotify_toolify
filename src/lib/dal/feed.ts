@@ -11,6 +11,8 @@ const SCORE_COLS = ['cc', 'geoname_id', 'city_norm', 'lat', 'lon', 'age', 'sign'
 const OWN_DISPLAY_COLS = ['city_text', 'artists_display', 'genre', 'song'];
 const POOL_COLS = ['p.id', 'p.handle', 'p.published_at', 'p.expires_at', ...SCORE_COLS.map((c) => `p.own_${c}`), ...OWN_DISPLAY_COLS.map((c) => `p.own_${c}`), ...SCORE_COLS.map((c) => `p.twin_${c}`)].join(', ');
 
+const IN_CHUNK = 90; // plus the 3 live binds stays under D1's 100
+
 type Row = Record<string, any>;
 const scoreSide = (r: Row, p: 'own' | 'twin'): ScoreSide => ({
   cc: r[`${p}_cc`], geonameId: r[`${p}_geoname_id`], cityNorm: r[`${p}_city_norm`], lat: r[`${p}_lat`], lon: r[`${p}_lon`],
@@ -92,13 +94,17 @@ export async function cardsByPostId(db: D1Database, viewerId: string, postIds: s
   const own = await getOwnPost(db, viewerId, now);
   if (!postIds.length || !own || own.expired) return out;
   const w = livePreviewWhere('p', now);
-  const { results } = await db
-    .prepare(`SELECT ${POOL_COLS} FROM posts p WHERE p.id IN (${postIds.map(() => '?').join(',')}) AND ${w.sql}`)
-    .bind(...postIds, ...w.binds)
-    .all<Row>();
-  for (const r of results) {
-    const c = candidate(r);
-    out.set(c.id, toCard(scoreCandidate(own, c, CITY_RADIUS_KM), c, own.twin, now));
+  // D1 allows 100 bound parameters a statement and each chunk also carries the live binds, so a long inbox is read in chunks (WR-07).
+  const statements = [];
+  for (let i = 0; i < postIds.length; i += IN_CHUNK) {
+    const ids = postIds.slice(i, i + IN_CHUNK);
+    statements.push(db.prepare(`SELECT ${POOL_COLS} FROM posts p WHERE p.id IN (${ids.map(() => '?').join(',')}) AND ${w.sql}`).bind(...ids, ...w.binds));
+  }
+  for (const { results } of await db.batch<Row>(statements)) {
+    for (const r of results) {
+      const c = candidate(r);
+      out.set(c.id, toCard(scoreCandidate(own, c, CITY_RADIUS_KM), c, own.twin, now));
+    }
   }
   return out;
 }
