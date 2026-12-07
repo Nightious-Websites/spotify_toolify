@@ -2,9 +2,9 @@
 phase: "2"
 slug: "free-audio-twin-finder"
 # status lifecycle: draft (seeded by plan-phase) → validated (set by validate-phase §6)
-status: draft
-nyquist_compliant: false
-wave_0_complete: false
+status: validated
+nyquist_compliant: true
+wave_0_complete: true
 created: "2026-12-06"
 ---
 
@@ -42,24 +42,26 @@ The planner binds each row to task IDs (`02-PP-TT`) in its plans.
 
 | Req / Decision | Secure behaviour | Test type | Automated command | File exists | Status |
 |---|---|---|---|---|---|
-| D-01 / FIND-01 | OTP flow, `__Secure-toolify.session_token` cookie, attempt cap, schema parity | vitest workerd | `npx vitest run test/auth.test.ts` | ❌ W0 | ⬜ pending |
-| D-02 / SAFE-01 | The wrapper allowlist, fail-closed Turnstile, 18+ required on send and verify, and a server-set timestamp | vitest | `npx vitest run test/auth-gate.test.ts` | ❌ W0 | ⬜ pending |
-| D-03 / OPS-01 | `sendMail` failover matrix (429, 5xx, timeout, quota code; a 4xx does not fail over), the stub, and the OTP log line | vitest | `npx vitest run test/mail.test.ts` | ❌ W0 | ⬜ pending |
-| D-04 / SAFE-01 | Every DAL export excludes expired, unpublished, hidden, banned and blocked posts (blocks in both directions). No `FROM posts` outside the DAL. | vitest + grep | `npx vitest run test/dal.test.ts` | ❌ W0 | ⬜ pending |
-| D-04 / FIND-05 | A concurrent accept/decline has exactly one winner. A repeat request after decline is blocked. Contact snapshots are taken. A block removes details. | vitest | `npx vitest run test/connections.test.ts` | ❌ W0 | ⬜ pending |
-| D-05 / BRAND-01 | Typed clue columns, `UNIQUE(user_id, season)`, and no brand mark in migrations or identifiers | gate | `bash scripts/check-brand.sh` | ✅ | ⬜ pending |
-| D-06 / DATA-01 | Expiry at read time. The cron hard-deletes at expiry plus 30 days and purges tombstones at 30 days. | vitest scheduled | `npx vitest run test/cron.test.ts` | ❌ W0 | ⬜ pending |
-| D-07 / DATA-01 | REQUIREMENTS and the privacy text state 30-day backups | vitest text | `npx vitest run test/legal.test.ts` | ❌ W0 | ⬜ pending |
-| D-08 / FIND-03 | Directional scoring: within 60 km agrees, 61 km doesn't; free text matches exactly only; one-way vs mutual; tier order | vitest pure | `npx vitest run test/score.test.ts` | ❌ W0 | ⬜ pending |
-| D-09 / FIND-02, FIND-03 | Conflicting values are absent from view models and rendered HTML/JSON. The preview has exactly 3 concealed cards. | vitest + smoke | `npx vitest run test/disclose.test.ts && bash scripts/smoke.sh` | ❌ W0 | ⬜ pending |
-| D-10 / ABUSE-01 | Binding bursts, 300 cards a day, 60 filters an hour, flags on repeat offenders, cursor tamper rejected, no totals | vitest | `npx vitest run test/limits.test.ts test/quota.test.ts test/cursor.test.ts` | ❌ W0 | ⬜ pending |
-| D-11 / FIND-01 | Cities prefix query returns at most 8 and is accent-insensitive. The seed has at least 30,000 rows. Attribution is present. | vitest + script | `npx vitest run test/cities.test.ts && python3 -I scripts/seed-cities.py --check` | ❌ W0 | ⬜ pending |
-| D-12 | SSR headers equal `public/_headers`. `run_worker_first` covers `/finder`, `/finder/*` and `/admin/*`. `noindex` on gated routes. | smoke | `bash scripts/smoke.sh` | ✅ extend | ⬜ pending |
-| D-13 / QUAL-01 | No `data-form`, no inline style or script, copy only from `site.ts`, glass and stripe rules | gates | `bash scripts/check-glass-css.sh && bash scripts/smoke.sh && node scripts/layout-stripes.cjs --self-check` | ✅ extend | ⬜ pending |
-| FIND-06 (1A) | At most 1 request email per recipient per hour, the pending badge count, and self-serve delete leaving only the tombstone | vitest | `npx vitest run test/outbox.test.ts test/account.test.ts` | ❌ W0 | ⬜ pending |
-| D-15 / LEGAL-01 | Consent version bumped. Copy-freeze re-baselined. Predeploy still fails on placeholders. | gates | `python3 -I scripts/copy-freeze.py --check --baseline <new>`; `bash scripts/check-predeploy.sh` (must exit non-zero) | ✅ | ⬜ pending |
-| D-16 / SAFE-02 | `/admin/reports` returns 404 to non-moderators. Actions write audit rows. Discord and email payloads carry only an id and a reason code. | vitest | `npx vitest run test/admin.test.ts` | ❌ W0 | ⬜ pending |
-| QUAL-01 / QUAL-02 | axe finds 0 serious or critical issues in every state. Keyboard flows, reduced motion and rendered contrast pass. | Playwright + axe | `node scripts/finder-e2e.cjs && bash scripts/glass-suite.sh --wave B` | ❌ W0 | ⬜ pending |
+| D-01 / FIND-01 | OTP flow, `__Secure-toolify.session_token` cookie, attempt cap, schema parity | vitest workerd | `npx vitest run test/auth.test.ts` | ✅ | ✅ green |
+| D-02 / SAFE-01 | The wrapper allowlist, fail-closed Turnstile, 18+ required on send and verify, and a server-set timestamp | vitest | `npx vitest run test/auth-gate.test.ts test/auth.test.ts test/turnstile.test.ts` | ✅ | ✅ green |
+| D-03 / OPS-01 | `sendMail` failover matrix (429, 5xx, timeout, quota code; a 4xx does not fail over), the stub, and the OTP log line | vitest | `npx vitest run test/mail.test.ts` | ✅ | ✅ green |
+| D-04 / SAFE-01 | Every DAL export excludes expired, unpublished, hidden, banned and blocked posts (blocks in both directions). No `FROM posts` outside the DAL. | vitest + source scan | `npx vitest run test/dal.test.ts test/feed.test.ts` (the source scan is `DAL boundary (D-04)` in `dal.test.ts`, added by this audit) | ✅ | ✅ green |
+| D-04 / FIND-05 | A concurrent accept/decline has exactly one winner. A repeat request after decline is blocked. Contact snapshots are taken. A block removes details. | vitest | `npx vitest run test/connections.test.ts test/safety.test.ts` | ✅ | ✅ green |
+| D-05 / BRAND-01 | Typed clue columns, `UNIQUE(user_id, season)`, and no brand mark in migrations or identifiers | gate | `bash scripts/check-brand.sh` | ✅ | ✅ green |
+| D-06 / DATA-01 | Expiry at read time. The cron hard-deletes at expiry plus 30 days and purges tombstones at 30 days. | vitest scheduled | `npx vitest run test/cron.test.ts test/dal.test.ts` | ✅ | ✅ green |
+| D-07 / DATA-01 | REQUIREMENTS and the privacy text state 30-day backups | vitest text | `npx vitest run test/legal.test.ts` | ✅ | ✅ green |
+| D-08 / FIND-03 | Directional scoring: within 60 km agrees, 61 km doesn't; free text matches exactly only; one-way vs mutual; tier order | vitest pure | `npx vitest run test/score.test.ts` | ✅ | ✅ green |
+| D-09 / FIND-02, FIND-03 | Conflicting values are absent from view models and rendered HTML/JSON. The preview has exactly 3 concealed cards. | vitest + smoke + e2e | `npx vitest run test/disclose.test.ts test/feed.test.ts && bash scripts/smoke.sh` (sentinel scenario) `&& node scripts/finder-e2e.cjs --only signin,preview` | ✅ | ✅ green |
+| D-10 / ABUSE-01 | Binding bursts, 300 cards a day, 60 filters an hour, flags on repeat offenders, cursor tamper rejected, no totals | vitest | `npx vitest run test/limits.test.ts test/quota.test.ts test/cursor.test.ts test/feed.test.ts test/post.test.ts` | ✅ | ✅ green |
+| D-11 / FIND-01 | Cities prefix query returns at most 8 and is accent-insensitive. The seed has at least 30,000 rows. Attribution is present. | vitest + script | `npx vitest run test/cities.test.ts && python3 -I scripts/seed-cities.py --check` (34,267 rows) | ✅ | ✅ green |
+| D-12 | SSR headers equal `public/_headers`. `run_worker_first` covers `/finder`, `/finder/*` and `/admin/*`. `noindex` on gated routes. | smoke | `bash scripts/smoke.sh` | ✅ | ✅ green (02-15 close) |
+| D-13 / QUAL-01 | No `data-form`, no inline style or script, copy only from `site.ts`, glass and stripe rules | gates + vitest | `bash scripts/check-glass-css.sh && bash scripts/smoke.sh && node scripts/layout-stripes.cjs --self-check && npx vitest run test/finder-copy.test.ts test/copy-frozen.test.ts` | ✅ | ✅ green |
+| FIND-06 (1A) | At most 1 request email per recipient per hour, the pending badge count, and self-serve delete leaving only the tombstone | vitest | `npx vitest run test/outbox.test.ts test/account.test.ts test/connections.test.ts` | ✅ | ✅ green |
+| D-15 / LEGAL-01 | Consent version bumped. Copy-freeze re-baselined. Predeploy still fails on placeholders. | gates + vitest | `npx vitest run test/waitlist.test.ts test/copy-frozen.test.ts`; `python3 -I scripts/copy-freeze.py --check --baseline .planning/phases/02-free-audio-twin-finder/02-copy-baseline.json`; `bash scripts/check-predeploy.sh` (must exit non-zero: exits 1) | ✅ | ✅ green |
+| D-16 / SAFE-02 | `/admin/reports` returns 404 to non-moderators. Actions write audit rows. Discord and email payloads carry only an id and a reason code. | vitest | `npx vitest run test/admin.test.ts test/safety.test.ts test/mail.test.ts` | ✅ | ✅ green |
+| QUAL-01 / QUAL-02 | axe finds 0 serious or critical issues in every state. Keyboard flows, reduced motion and rendered contrast pass. | Playwright + axe | `node scripts/finder-e2e.cjs` (flows in `scripts/e2e/*.cjs`, `a11y.cjs` sweep) `&& bash scripts/glass-suite.sh --wave B` | ✅ | ✅ green (02-15 close) |
+
+Rows marked "02-15 close" need a local server, so this audit did not re-run them. Their last full green run is recorded in `02-QUAL02-REVIEW.md` section 1 and `02-15-SUMMARY.md`. The audit re-ran every vitest row and the static gates (brand, seed-cities `--check`, copy-freeze, predeploy, stripes `--self-check`).
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -67,9 +69,9 @@ The planner binds each row to task IDs (`02-PP-TT`) in its plans.
 
 ## Wave 0 Requirements
 
-- [ ] `vitest.config.ts`: `ratelimits` namespaces and `testTimeout`
-- [ ] `test/helpers/seed.ts` (users, posts and cities fixtures, plus truncation) and the `test/env.d.ts` bindings
-- [ ] Test files:
+- [x] `vitest.config.ts`: `ratelimits` namespaces and `testTimeout`
+- [x] `test/helpers/seed.ts` (users, posts and cities fixtures, plus truncation) and the `test/env.d.ts` bindings
+- [x] Test files (all present under these names; coverage also lands in `feed`, `post`, `safety`, `turnstile`, `finder-copy`, `copy-frozen` and `waitlist` tests):
   - `test/auth.test.ts`
   - `test/auth-gate.test.ts`
   - `test/mail.test.ts`
@@ -86,9 +88,9 @@ The planner binds each row to task IDs (`02-PP-TT`) in its plans.
   - `test/account.test.ts`
   - `test/admin.test.ts`
   - `test/legal.test.ts`
-- [ ] `scripts/seed-cities.py` and `scripts/finder-e2e.cjs`
-- [ ] Extend `smoke.sh`, `check-glass-css.sh` and `layout-stripes.cjs` routes, and add `.dev.vars.example`
-- [ ] No framework install is needed. `axe-core` 4.14.1 is an optional dev dependency.
+- [x] `scripts/seed-cities.py` and `scripts/finder-e2e.cjs`
+- [x] Extend `smoke.sh`, `check-glass-css.sh` and `layout-stripes.cjs` routes, and add `.dev.vars.example`
+- [x] No framework install is needed. `axe-core` 4.14.1 is an optional dev dependency.
 
 ---
 
@@ -104,11 +106,19 @@ The planner binds each row to task IDs (`02-PP-TT`) in its plans.
 
 ## Validation Sign-Off
 
-- [ ] All tasks have an `<automated>` verify or a Wave 0 dependency
-- [ ] Sampling continuity: no 3 consecutive tasks without an automated verify
-- [ ] Wave 0 covers all MISSING references
-- [ ] No watch-mode flags
-- [ ] Feedback latency < 120 s
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] All tasks have an `<automated>` verify or a Wave 0 dependency
+- [x] Sampling continuity: no 3 consecutive tasks without an automated verify
+- [x] Wave 0 covers all MISSING references
+- [x] No watch-mode flags
+- [x] Feedback latency < 120 s
+- [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending
+**Approval:** validated 2026-12-07 (gsd-validate-phase)
+
+## Validation Audit 2026-12-07
+
+| Metric | Count |
+|---|---|
+| Gaps found | 1 |
+| Resolved | 1 |
+| Escalated | 0 |

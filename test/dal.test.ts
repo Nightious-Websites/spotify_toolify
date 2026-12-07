@@ -98,3 +98,11 @@ describe('loadViewer', () => {
     expect(await state(id)).toEqual({ banned_at: null, last_seen_day: '2026-12-06' });
   });
 });
+
+describe('DAL boundary (D-04)', () => {
+  it('no source outside src/lib/dal reads the posts table', () => {
+    const src = import.meta.glob(['../src/**/*.{ts,astro}', '!../src/lib/dal/**'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+    expect(Object.keys(src).length).toBeGreaterThan(10);
+    expect(Object.keys(src).filter((f) => /\b(FROM|JOIN)\s+posts\b/i.test(src[f]))).toEqual([]);
+  });
+});
