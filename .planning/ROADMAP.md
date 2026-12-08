@@ -208,6 +208,29 @@ Plans:
 - The order is total: tier, then score descending, then published_at descending, then id
 - Each dialog scrolls inside itself at 320x568 with the keyboard open, and the page behind never scrolls
 
+### Phase 02.1: Finder slice 1B (INSERTED)
+
+**Goal:**
+- Complete the finder (slice 1B) on top of the approved slice 1A:
+  - validated playlist links (plain link, no embed) and emoji reactions on posts;
+  - an opt-in daily digest of strong new matches, plus on-site alerts;
+  - the fuller moderator admin UI;
+  - i18n of the finder surfaces.
+
+**Success:**
+- A signed-in user with a post can add a playlist link and react to posts; nothing Spotify-hosted is embedded.
+- A user who opts in gets at most one digest a day, listing only strong two-way matches, and can opt out in one step.
+- A moderator can work the report queue and user history from the admin UI.
+- Finder surfaces render in every supported locale with no hard-coded strings.
+
+**Requirements**: FIND-04, FIND-06 (daily digest), SAFE-02 (admin UI), QUAL-01, QUAL-02. **UI hint:** yes.
+**Estimate:** 12–16 pd (from the Phase 2 estimate; re-estimate in research).
+**Depends on:** Phase 2
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd-plan-phase 02.1 to break down)
+
 ## Phase 3: Partner Network
 
 **Goal:**
