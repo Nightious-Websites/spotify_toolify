@@ -15,6 +15,22 @@ const cand = (own: Partial<DisplaySide>, twin: Partial<DisplaySide> = {}): Candi
 });
 const card = (v: ReturnType<typeof viewer>, c: Candidate) => toCard(scoreCandidate(v, c), c, v.twin, NOW);
 
+describe('toCard playlist', () => {
+  const PL = 'ZQPLAYLIST7781ZQPLAYLI';
+  it('copies the candidate playlist id to the card, or null without one', () => {
+    const v = viewer({ age: 30 });
+    expect(card(v, { ...cand({ age: 30 }), playlistId: PL }).playlistId).toBe(PL);
+    expect(card(v, cand({ age: 30 })).playlistId).toBeNull();
+  });
+
+  it('is not a clue: rows, counts and tier are the same with and without a playlist', () => {
+    const v = viewer({ age: 30, sign: 'leo' });
+    const { playlistId: _drop, ...withPl } = card(v, { ...cand({ age: 30, sign: 'leo' }), playlistId: PL });
+    const { playlistId: _none, ...without } = card(v, cand({ age: 30, sign: 'leo' }));
+    expect(withPl).toEqual(without);
+  });
+});
+
 describe('toCard', () => {
   it('a differing clue has a status and no value key anywhere in the card', () => {
     const c = card(viewer({ genreNorm: 'jazz', genre: 'Jazz' }), cand({ genreNorm: SENTINEL.toLowerCase(), genre: SENTINEL }));

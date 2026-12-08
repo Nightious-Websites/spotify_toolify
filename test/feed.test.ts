@@ -261,6 +261,40 @@ describe('card quota', () => {
   });
 });
 
+describe('playlist id on cards (B-06)', () => {
+  const PL = 'ZQPLAYLIST7781ZQPLAYLI';
+
+  it('reaches a browsing viewer in the feed and in cardsByPostId; null without a playlist', async () => {
+    const viewer = await viewerPost();
+    const withPl = await cand('with', LISBON, BARCELONA, { playlist_id: PL });
+    await cand('without', LISBON, BARCELONA);
+    const page = await getFeed(env.DB, viewer, {}, NOW, keys);
+    expect(Object.fromEntries(page.cards.map((c) => [c.handle, c.playlistId]))).toEqual({ with: PL, without: null });
+    expect((await cardsByPostId(env.DB, viewer, [withPl], NOW)).get(withPl)!.playlistId).toBe(PL);
+  });
+
+  it('never reaches a viewer without a live post or the signed-out preview', async () => {
+    await cand('with', LISBON, BARCELONA, { playlist_id: PL });
+    const gated = await newUser();
+    expect(JSON.stringify(await getFeed(env.DB, gated, {}, NOW, keys))).not.toMatch(/playlist/i);
+    expect(JSON.stringify(await cardsByPostId(env.DB, gated, [], NOW))).not.toContain(PL);
+    const preview = JSON.stringify(await getPreview(env.DB, NOW));
+    expect(preview).not.toContain(PL);
+    expect(preview).not.toMatch(/playlist/i);
+  });
+
+  it('does not change scores, tiers or order', async () => {
+    const viewer = await viewerPost();
+    const a = await cand('a', LISBON, BARCELONA, { own_age: 30 });
+    await cand('b', LISBON, MADRID);
+    await cand('c', PORTO, MADRID);
+    const strip = (p: Awaited<ReturnType<typeof getFeed>>) => p.cards.map(({ playlistId: _p, ...c }) => c);
+    const before = strip(await getFeed(env.DB, viewer, {}, NOW, keys));
+    await env.DB.prepare('UPDATE posts SET playlist_id = ? WHERE id = ?').bind(PL, a).run();
+    expect(strip(await getFeed(env.DB, viewer, {}, NOW, keys))).toEqual(before);
+  });
+});
+
 describe('getPreview', () => {
   it('0 posts gives none, 2 give 2, 10 give 3, each with only handle and postedHoursAgo', async () => {
     expect(await getPreview(env.DB, NOW)).toEqual([]);
