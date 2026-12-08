@@ -1,0 +1,95 @@
+---
+// /finder/unsubscribe (UI-SPEC section 4, R-41): the digest email's link. Signed out, no Turnstile, no session data. The signed token is the
+// credential. A GET only renders (mail scanners fetch links); POST applies (confirm form or RFC 8058 one-click) in handleUnsubscribe.
+import { env } from 'cloudflare:workers';
+import FinderLayout from '../../layouts/FinderLayout.astro';
+import { copy, routes } from '../../config/site';
+import { handleUnsubscribe, verifyUnsubToken } from '../../lib/unsub';
+
+export const prerender = false;
+
+if (Astro.request.method === 'POST') {
+  return handleUnsubscribe(Astro.request, { db: env.DB, key: env.UNSUB_HMAC_KEY, limiter: env.FORM_LIMITER, now: () => new Date() });
+}
+
+const { unsub } = Astro.locals.copy.finder;
+const params = Astro.url.searchParams;
+const token = params.get('t');
+// No detail about why a token failed. The page never shows a person or an email.
+const state = params.get('done') === '1' ? 'done' : token && (await verifyUnsubToken(env.UNSUB_HMAC_KEY, token)) ? 'confirm' : 'invalid';
+// Alert text is chosen by key, never echoed from the URL.
+const key = params.get('status');
+const alert = key === 'server' ? copy.errors.server : key === 'rateLimited' ? copy.errors.rateLimited : undefined;
+const heading = { confirm: unsub.h1, done: unsub.doneH, invalid: unsub.invalidH }[state];
+---
+
+<FinderLayout title={unsub.title} description={unsub.body} path={routes.unsubscribe} clientCopy={{ saving: unsub.saving }}>
+  <section class="finder-page spill-frost">
+    <div class="container">
+      <div class="finder-col">
+        <header class="finder-head">
+          <h1 tabindex="-1" data-focus={state === 'done' ? '' : undefined}>{heading}</h1>
+        </header>
+        <div class="panel finder-case">
+          {
+            state === 'confirm' && (
+              <>
+                <p>{unsub.body}</p>
+                <form method="post" action={routes.unsubscribe} data-unsub>
+                  <p role="alert" tabindex="-1">{alert}</p>
+                  <input type="hidden" name="token" value={token} />
+                  <button class="btn btn-primary" type="submit">{unsub.confirm}</button>
+                </form>
+                <p>
+                  <a class="textlink" href={routes.finder}>{unsub.keep}</a>
+                </p>
+              </>
+            )
+          }
+          {
+            state === 'done' && (
+              <>
+                <p>{unsub.doneBody}</p>
+                <p class="links">
+                  <a class="textlink" href={routes.settings}>{unsub.settings}</a>
+                  <a class="textlink" href={routes.home}>{unsub.home}</a>
+                </p>
+              </>
+            )
+          }
+          {
+            state === 'invalid' && (
+              <>
+                <p>{unsub.invalidBody}</p>
+                <p>
+                  <a class="btn btn-primary" href={`${routes.signIn}?next=${encodeURIComponent(routes.settings)}`}>{unsub.signIn}</a>
+                </p>
+              </>
+            )
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+</FinderLayout>
+
+<script>
+  import '../../scripts/finder/unsubscribe.ts';
+</script>
+
+<style>
+  .spill-frost {
+    --spill: #9aa6b8;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-lg);
+  }
+
+  /* Stays in the tree so an insert is announced, but takes no gap while empty. */
+  [role='alert']:empty {
+    display: none;
+  }
+</style>

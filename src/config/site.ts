@@ -578,6 +578,22 @@ export const copy = {
       deleteDialog: { h2: 'Delete your account?', confirm: 'Delete my account', cancel: 'Keep my account' },
       deleted: 'Your account is deleted.',
     },
+    // Signed-out unsubscribe page (UI-SPEC section 4, R-41): the link in every digest email.
+    unsub: {
+      title: `Turn off match updates | ${name}`,
+      h1: 'Turn off match updates?',
+      body: "You'll stop getting the daily email, and strong matches will stop appearing under Requests and updates. Other emails, such as connection requests, aren't affected.",
+      confirm: 'Turn off match updates',
+      saving: 'Saving…',
+      keep: 'Keep match updates',
+      doneH: 'Match updates are off.',
+      doneBody: "We won't send the daily email any more. You can turn match updates back on in Settings after you sign in.",
+      invalidH: "That link isn't valid any more.",
+      invalidBody: 'Sign in and turn match updates off in Settings.',
+      signIn: 'Sign in',
+      settings: 'Open Settings',
+      home: `Back to ${name}`,
+    },
     // Finder-only errors; the eight shared keys (emailEmpty ... noscript) are read from the frozen copy.errors.
     errors: {
       codeEmpty: 'Enter the 6-digit code.',
