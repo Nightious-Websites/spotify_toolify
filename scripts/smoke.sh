@@ -429,6 +429,23 @@ page si-out "/finder/sign-in?status=signedOut" ""
 grep -Eq "You(&#39;|')re signed out\." "$PAGES_DIR/si-out.html" || fail "/finder/sign-in?status=signedOut does not show the signed-out text"
 echo "FINDER SIGNIN OK"
 
+# ---- Section: finder locale (plan 02.1-02) ----
+# Production resolution: drafts and the pseudo-locale are unreachable. The switch is passed explicitly, since a local .dev.vars may set it.
+stop_server
+PORT=$(free_port)
+start_server "$PORT" --var LOCALES_DRAFT:0
+for al in es en-XA; do
+  curl -sf -H "accept-language: $al" "http://127.0.0.1:$PORT/finder/sign-in" | grep -q '<html lang="en"' || fail "Accept-Language $al without LOCALES_DRAFT did not resolve to en"
+done
+# Dev and test resolution: the pseudo-locale renders end to end (html lang, pseudo-localised sign-in strings).
+stop_server
+PORT=$(free_port)
+start_server "$PORT" --var LOCALES_DRAFT:1
+XA=$(curl -sf -H "accept-language: en-XA" "http://127.0.0.1:$PORT/finder/sign-in") || fail "GET /finder/sign-in with en-XA failed"
+grep -q '<html lang="en-XA"' <<<"$XA" || fail "Accept-Language en-XA with LOCALES_DRAFT=1 did not set lang=en-XA"
+grep -q '⟦' <<<"$XA" || fail "the en-XA sign-in page carries no pseudo-localised string"
+echo "FINDER LOCALE OK"
+
 # ---- Section: a later plan appends privacy/terms checks here ----
 # ---- Section: plan 06 appends the brand and build-output checks here ----
 

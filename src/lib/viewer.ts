@@ -1,9 +1,9 @@
-export type Viewer = { id: string; email: string; ageConfirmedAt: string | null };
+export type Viewer = { id: string; email: string; ageConfirmedAt: string | null; locale?: string | null }; // locale: the stored choice, read by loadViewer
 
 type SessionLike = { user: { id: string; email: string; ageConfirmedAt?: string | null } } | null;
 
 export const viewerFromSession = (session: SessionLike): Viewer | null =>
-  session ? { id: session.user.id, email: session.user.email, ageConfirmedAt: session.user.ageConfirmedAt ?? null } : null;
+  session ? { id: session.user.id, email: session.user.email, ageConfirmedAt: session.user.ageConfirmedAt ?? null, locale: null } : null;
 
 /**
  * The viewer for a session, or null when signed out or banned (SAFE-01: a banned account behaves as signed out).
@@ -13,7 +13,7 @@ export const viewerFromSession = (session: SessionLike): Viewer | null =>
 export async function loadViewer(db: D1Database, session: SessionLike, today: string, defer: (p: Promise<unknown>) => void): Promise<Viewer | null> {
   const viewer = viewerFromSession(session);
   if (!viewer) return null;
-  const s = await db.prepare('SELECT banned_at, last_seen_day FROM account_state WHERE user_id = ?').bind(viewer.id).first<{ banned_at: string | null; last_seen_day: string }>();
+  const s = await db.prepare('SELECT banned_at, last_seen_day, locale FROM account_state WHERE user_id = ?').bind(viewer.id).first<{ banned_at: string | null; last_seen_day: string; locale: string | null }>();
   if (s?.banned_at) return null;
   if (s?.last_seen_day !== today) {
     defer(
@@ -25,5 +25,5 @@ export async function loadViewer(db: D1Database, session: SessionLike, today: st
         .run(),
     );
   }
-  return viewer;
+  return { ...viewer, locale: s?.locale ?? null };
 }

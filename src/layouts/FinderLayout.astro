@@ -24,15 +24,16 @@ interface Props {
 }
 
 const { title, description, path, noindex = true, clientCopy = {}, status, frame = 'container', nav = true } = Astro.props;
+const { finder } = Astro.locals.copy;
 
 // Strings only: the client reads them with textContent. `<` is escaped so the block can never close its own script tag.
 const strings = Object.fromEntries(
   Object.entries({
     ...copy.errors,
-    ...copy.finder.errors,
-    ...copy.finder.status,
-    summaryOne: copy.finder.post.summaryHeading(1),
-    summaryMany: copy.finder.post.summaryHeading(2).replace('2', '{n}'),
+    ...finder.errors,
+    ...finder.status,
+    summaryOne: finder.post.summaryHeading(1),
+    summaryMany: finder.post.summaryHeading(2).replace('2', '{n}'),
     ...clientCopy,
   }).filter(([, v]) => typeof v === 'string'),
 );
@@ -47,7 +48,7 @@ const data = JSON.stringify(strings).replace(/</g, '\\u003c');
   <link slot="head" rel="preload" href={serifItalicUrl} as="font" type="font/woff2" crossorigin />
   {nav && viewer && <FinderNav pending={pending} />}
   <div class={frame}>
-    <div role="status" aria-label={copy.finder.status.regionLabel} class="finder-status" data-finder-status>{status}</div>
+    <div role="status" aria-label={finder.status.regionLabel} class="finder-status" data-finder-status>{status}</div>
   </div>
   <slot />
   <script type="application/json" data-finder-copy set:html={data} />

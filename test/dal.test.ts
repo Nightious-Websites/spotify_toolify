@@ -91,10 +91,16 @@ describe('loadViewer', () => {
     expect((await run(id, '2026-12-06')).writes).toBe(0);
   });
 
+  it('reads the stored locale in the same account_state SELECT', async () => {
+    const id = await newUser();
+    await env.DB.prepare('INSERT INTO account_state (user_id, last_seen_day, locale) VALUES (?, ?, ?)').bind(id, '2026-12-06', 'pt-BR').run();
+    expect((await run(id, '2026-12-06')).v?.locale).toBe('pt-BR');
+  });
+
   it('returns the viewer unchanged for a user without an account_state row and creates the row', async () => {
     const id = await newUser();
     const { v } = await run(id, '2026-12-06');
-    expect(v).toEqual({ id, email: `${id}@example.com`, ageConfirmedAt: null });
+    expect(v).toEqual({ id, email: `${id}@example.com`, ageConfirmedAt: null, locale: null });
     expect(await state(id)).toEqual({ banned_at: null, last_seen_day: '2026-12-06' });
   });
 });
