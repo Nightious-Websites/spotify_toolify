@@ -21,10 +21,10 @@ export const digestKey = (userId: string, now: Date) => `digest:${userId}:${now.
 /**
  * Evaluates up to `cap` opted-in viewers with a live post, oldest evaluation first, `group` at a time, and returns how many it evaluated.
  * Each strong pair becomes one `match` notification (INSERT OR IGNORE, so a pair is never alerted twice) and a viewer with at least one new
- * match gets one digest row whose ref_id is that count. Stops before a group that could pass DIGEST_QUERY_BUDGET D1 calls.
+ * match gets one digest row whose ref_id is that count. Stops before a group that could pass `budget` (DIGEST_QUERY_BUDGET) D1 calls.
  * shortcut: a viewer's pool is the newest POOL_CAP posts, upgrade with paging if a country pair ever exceeds it.
  */
-export async function evaluateDigests(env: { DB: D1Database }, now: Date, cap = DIGEST_USERS_PER_RUN, group = DIGEST_GROUP): Promise<number> {
+export async function evaluateDigests(env: { DB: D1Database }, now: Date, cap = DIGEST_USERS_PER_RUN, group = DIGEST_GROUP, budget = DIGEST_QUERY_BUDGET): Promise<number> {
   const db = env.DB;
   const at = now.toISOString();
   const today = at.slice(0, 10);
@@ -44,7 +44,7 @@ export async function evaluateDigests(env: { DB: D1Database }, now: Date, cap = 
   let calls = 1;
   let evaluated = 0;
   for (let i = 0; i < due.length; i += group) {
-    if (calls + CALLS_PER_GROUP > DIGEST_QUERY_BUDGET) break;
+    if (calls + CALLS_PER_GROUP > budget) break;
     const viewers = due.slice(i, i + group);
     // Only pairs whose later post is inside the window: an older viewer post only meets newer candidates.
     const pools = await db.batch<Row>(
