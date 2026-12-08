@@ -204,10 +204,10 @@ describe('scheduled crons', () => {
     expect(stubSent.slice(before).filter((m) => m.text.includes('req-cron-1'))).toHaveLength(1);
   });
 
-  it('17 3 * * * runs the five daily jobs in order, logging cron:<job>:<count>', async () => {
+  it('17 3 * * * runs the daily jobs in order, request mail drained before digests are evaluated, logging cron:<job>:<count>', async () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {});
     await fire(DAILY);
-    expect(log.mock.calls.map((c) => c[0])).toEqual(['cron:hardDeleteExpired:0', 'cron:purgeTombstones:0', 'cron:purgeReports:0', 'cron:purgeAudit:0', 'cron:deleteInactive:0', 'cron:purgeEphemera:0']);
+    expect(log.mock.calls.map((c) => c[0])).toEqual(['cron:hardDeleteExpired:0', 'cron:purgeTombstones:0', 'cron:purgeReports:0', 'cron:purgeAudit:0', 'cron:deleteInactive:0', 'cron:purgeEphemera:0', 'cron:drainOutbox:0', 'cron:evaluateDigests:0']);
   });
 
   it('a daily job that throws is logged by name and the next jobs still run', async () => {
@@ -216,6 +216,6 @@ describe('scheduled crons', () => {
     JOBS[DAILY] = [{ name: 'hardDeleteExpired', run: async () => { throw new TypeError('x@example.com'); } }, ...JOBS[DAILY]!.slice(1)];
     await fire(DAILY);
     expect(err).toHaveBeenCalledWith('cron:job-failed', 'hardDeleteExpired', 'TypeError');
-    expect(log.mock.calls.map((c) => c[0])).toEqual(['cron:purgeTombstones:0', 'cron:purgeReports:0', 'cron:purgeAudit:0', 'cron:deleteInactive:0', 'cron:purgeEphemera:0']);
+    expect(log.mock.calls.map((c) => c[0])).toEqual(['cron:purgeTombstones:0', 'cron:purgeReports:0', 'cron:purgeAudit:0', 'cron:deleteInactive:0', 'cron:purgeEphemera:0', 'cron:drainOutbox:0', 'cron:evaluateDigests:0']);
   });
 });

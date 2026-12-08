@@ -5,7 +5,7 @@ import { dataRequestMessage, moderatorAlertMessage, reportReviewMessage, request
 
 export type OutboxEnv = MailEnv & { DB: D1Database; MODERATOR_EMAILS: string; LOCALES_DRAFT?: string };
 export type OutboxItem = {
-  kind: 'request' | 'report_review' | 'data_request' | 'moderator_alert';
+  kind: 'request' | 'report_review' | 'data_request' | 'moderator_alert' | 'digest';
   toRole: 'user' | 'operator' | 'moderators';
   recipientId: string | null;
   refId: string | null;
@@ -62,9 +62,10 @@ export async function drainOutbox(env: OutboxEnv, now: Date, limit = 50): Promis
   const db = env.DB;
   const at = now.toISOString();
   const recent = new Date(now.getTime() - REQUEST_SPACING_MS).toISOString();
+  // kind <> 'digest': 02.1-17 adds the digest pass; until then no digest row goes through the request branch.
   const rows = (
     await db
-      .prepare('SELECT id, kind, to_role, recipient_id, ref_id FROM email_outbox WHERE sent_at IS NULL AND attempts < ?1 ORDER BY created_at, id LIMIT ?2')
+      .prepare(`SELECT id, kind, to_role, recipient_id, ref_id FROM email_outbox WHERE sent_at IS NULL AND kind <> 'digest' AND attempts < ?1 ORDER BY created_at, id LIMIT ?2`)
       .bind(MAX_ATTEMPTS, limit)
       .all<Row>()
   ).results;

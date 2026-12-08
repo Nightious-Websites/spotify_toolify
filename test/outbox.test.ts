@@ -167,3 +167,14 @@ describe('outbox', () => {
     });
   });
 });
+
+describe('outbox: digest rows', () => {
+  it('the request drain leaves a digest row unsent and untried', async () => {
+    const u = await newUser();
+    await queue({ kind: 'digest', recipientId: u.id, refId: '2', dedupeKey: `digest:${u.id}:2026-12-06` }, at('03:20'));
+    const from = stubSent.length;
+    expect(await drainOutbox(testEnv(), at('03:30'))).toEqual({ sent: 0, failed: 0 });
+    expect(stubSent.length).toBe(from);
+    expect((await rows())[0]).toMatchObject({ kind: 'digest', sent_at: null, attempts: 0 });
+  });
+});

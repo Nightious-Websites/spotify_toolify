@@ -8,14 +8,14 @@ import { getOwnPost, type OwnerPost } from './posts';
 import { reactionCounts } from './reactions';
 
 // Scoring columns of a side, plus the display columns of the candidate's own side (names it may show when a clue agrees).
-const SCORE_COLS = ['cc', 'geoname_id', 'city_norm', 'lat', 'lon', 'age', 'sign', 'listens', 'listens_other', 'joined_month', 'joined_year', 'artists', 'genre_norm', 'song_norm'];
+export const SCORE_COLS = ['cc', 'geoname_id', 'city_norm', 'lat', 'lon', 'age', 'sign', 'listens', 'listens_other', 'joined_month', 'joined_year', 'artists', 'genre_norm', 'song_norm'];
 const OWN_DISPLAY_COLS = ['city_text', 'artists_display', 'genre', 'song'];
 const POOL_COLS = ['p.id', 'p.handle', 'p.published_at', 'p.expires_at', 'p.playlist_id', ...SCORE_COLS.map((c) => `p.own_${c}`), ...OWN_DISPLAY_COLS.map((c) => `p.own_${c}`), ...SCORE_COLS.map((c) => `p.twin_${c}`)].join(', ');
 
 const IN_CHUNK = 90; // plus the 3 live binds stays under D1's 100
 
 type Row = Record<string, any>;
-const scoreSide = (r: Row, p: 'own' | 'twin'): ScoreSide => ({
+export const scoreSide = (r: Row, p: 'own' | 'twin'): ScoreSide => ({
   cc: r[`${p}_cc`], geonameId: r[`${p}_geoname_id`], cityNorm: r[`${p}_city_norm`], lat: r[`${p}_lat`], lon: r[`${p}_lon`],
   age: r[`${p}_age`], sign: r[`${p}_sign`], listens: r[`${p}_listens`], listensOther: r[`${p}_listens_other`],
   joinedMonth: r[`${p}_joined_month`], joinedYear: r[`${p}_joined_year`], artists: r[`${p}_artists`] ? JSON.parse(r[`${p}_artists`]) : null,

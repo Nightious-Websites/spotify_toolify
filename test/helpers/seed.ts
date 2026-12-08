@@ -150,3 +150,29 @@ export const react = (db: D1Database, postId: string, userId: string, kind: stri
 
 export const notify = (db: D1Database, userId: string, kind: string, refId: string, at = new Date().toISOString()) =>
   db.prepare('INSERT INTO notification (id, user_id, kind, ref_id, created_at) VALUES (?, ?, ?, ?, ?)').bind(crypto.randomUUID(), userId, kind, refId, at).run();
+
+// Two users whose live posts agree on city and country both ways (A: Barcelona to Lisbon, B: Lisbon to Barcelona) and on
+// `clues` clues, forward only (A's twin clue equals B's own clue), so each side sees exactly `clues` agreeing clues.
+// `a` and `b` override post columns; `now` fixes the clock the posts are live against.
+const AGREEING_CLUES: [string, unknown][] = [['age', 30], ['sign', 'leo'], ['genre_norm', 'indie'], ['song_norm', 'blue'], ['listens', 'evening']];
+export async function strongPair(db: D1Database, o: { clues?: number; now?: Date; a?: Record<string, unknown>; b?: Record<string, unknown> } = {}) {
+  const now = (o.now ?? new Date()).getTime();
+  const [a, b] = await Promise.all([1, 2].map(() => createUser(db, { email: `u${crypto.randomUUID()}@example.com` })));
+  const shared = { published_at: new Date(now - HOUR).toISOString(), created_at: new Date(now - 2 * HOUR).toISOString(), expires_at: new Date(now + 30 * 24 * HOUR).toISOString() };
+  const clues = AGREEING_CLUES.slice(0, o.clues ?? 1);
+  const postA = await createPost(db, a!, {
+    ...shared, ...Object.fromEntries(clues.map(([k, v]) => [`twin_${k}`, v])), ...o.a,
+  });
+  const postB = await createPost(db, b!, {
+    ...shared, own_cc: 'PT', own_geoname_id: 2267057, own_city_text: 'Lisbon', own_city_norm: 'lisbon', own_lat: 38.71667, own_lon: -9.13333,
+    twin_cc: 'ES', twin_geoname_id: 3128760, twin_city_text: 'Barcelona', twin_city_norm: 'barcelona', twin_lat: 41.38879, twin_lon: 2.15899,
+    ...Object.fromEntries(clues.map(([k, v]) => [`own_${k}`, v])), ...o.b,
+  });
+  return { a: a!, b: b!, postA, postB };
+}
+
+export const optIn = (db: D1Database, userId: string, at = new Date().toISOString()) =>
+  db
+    .prepare(`INSERT INTO notification_prefs (user_id, digest_opt_in, consented_at, consent_version) VALUES (?, 1, ?, 'test') ON CONFLICT(user_id) DO UPDATE SET digest_opt_in = 1, consented_at = excluded.consented_at`)
+    .bind(userId, at)
+    .run();
