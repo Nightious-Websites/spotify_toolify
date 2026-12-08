@@ -26,11 +26,11 @@
 }
 
 /* Sub-nav: chips wrap to two rows on phones and stay 48px (.chip). The current page takes the pressed-chip look. */
-.finder-nav {
+:is(.finder-nav, .admin-nav) {
   padding-block-start: var(--space-lg);
 }
 
-.finder-nav ul {
+:is(.finder-nav, .admin-nav) ul {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-sm);
@@ -39,12 +39,12 @@
   list-style: none;
 }
 
-.finder-nav .chip {
+:is(.finder-nav, .admin-nav) .chip {
   font: 600 var(--fs-body) / 1.2 var(--font-ui);
   text-decoration: none;
 }
 
-.finder-nav .chip[aria-current='page'] {
+:is(.finder-nav, .admin-nav) .chip[aria-current='page'] {
   background: var(--surface-3);
   border-color: var(--heading);
 }
@@ -110,8 +110,8 @@
   margin-block-start: var(--space-sm);
 }
 
-/* Settings language select: the editor's select (pill, 48px, masked chevron; post.astro scopes its copy under .post). */
-.lang-form select {
+/* Settings language select and the admin filter selects: the editor's select (pill, 48px, masked chevron; post.astro scopes its copy under .post). */
+:is(.lang-form, .admin-filters) select {
   appearance: none;
   display: block;
   inline-size: 100%;
@@ -125,12 +125,12 @@
   font: 600 var(--fs-body) / 1.5 var(--font-ui);
 }
 
-.lang-form .sel {
+:is(.lang-form, .admin-filters) .sel {
   position: relative;
   display: block;
 }
 
-.lang-form .sel::after {
+:is(.lang-form, .admin-filters) .sel::after {
   content: '';
   position: absolute;
   inset-block: 0;
@@ -146,13 +146,13 @@
 }
 
 @media (forced-colors: active) {
-  .lang-form .sel::after {
+  :is(.lang-form, .admin-filters) .sel::after {
     background: CanvasText;
   }
 }
 
 @media (forced-colors: active) {
-  .finder-nav .chip[aria-current='page'] {
+  :is(.finder-nav, .admin-nav) .chip[aria-current='page'] {
     border-color: Highlight;
     border-width: 3px;
   }
@@ -494,5 +494,142 @@ li.reaction {
 @media (forced-colors: active) {
   .unread {
     border-inline-start-color: CanvasText;
+  }
+}
+
+/* Admin pages (02.1-20, UI-SPEC section 6): Operate mode, no motion, no glass. The sub-nav shares the .finder-nav chip rules above. */
+
+/* Oldest-open tile: one wrapping row. Over target is neutral, never danger: only the border (--heading) and the half-dot plus word change. */
+.sla {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-lg);
+  overflow-wrap: anywhere;
+}
+
+.sla p {
+  margin: 0;
+}
+
+.sla .sla-age,
+.sla .sla-state {
+  font: 600 var(--fs-body) / 1.5 var(--font-ui);
+}
+
+.sla .sla-state {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.sla.is-over {
+  border-color: var(--heading);
+}
+
+/* Filters tile: the finder filters pattern with two selects, one row from 48rem. */
+.admin-filters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.admin-filters fieldset {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.admin-filters legend {
+  padding: 0;
+  margin-block-end: var(--space-sm);
+  font: 400 clamp(1.5rem, 1rem + 1.4vw, 2.25rem) / 1 var(--font-display);
+  text-transform: uppercase;
+  color: var(--heading);
+}
+
+.admin-filters .fields {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.admin-filters .label {
+  display: block;
+}
+
+.admin-filters .actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+@media (min-width: 48rem) {
+  .admin-filters .fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Audit rows and account events: a stacked list, no table and no scroll region (R-47). Below 40rem a row stacks; from 40rem it is one line. */
+.admin-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-row {
+  display: grid;
+  gap: var(--space-xs);
+  overflow-wrap: anywhere;
+}
+
+.admin-row > * {
+  margin: 0;
+  min-inline-size: 0;
+}
+
+.admin-row .strong {
+  font: 600 var(--fs-body) / 1.5 var(--font-ui);
+}
+
+.admin-row .links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-md);
+}
+
+@media (min-width: 40rem) {
+  .admin-row {
+    grid-template-columns: 11rem minmax(0, 1fr) minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--space-md);
+  }
+}
+
+/* Account summary tile: label and value pairs, stacked. */
+.admin-summary {
+  display: grid;
+  gap: var(--space-xs);
+  margin: 0;
+}
+
+.admin-summary dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.admin-summary dd + dt {
+  margin-block-start: var(--space-xs);
+}
+
+@media (forced-colors: active) {
+  .sla.is-over {
+    border-color: Highlight;
+    border-width: 2px;
   }
 }

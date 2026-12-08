@@ -26,7 +26,8 @@ export type ReportView = {
   createdAt: string;
   details: string | null;
   accountReports: number;
-  post: null | { id: string; handle: string; status: 'live' | 'hidden' | 'banned'; own: SideView; twin: SideView };
+  accountId: string | null; // the reported account's internal id for the history link; null once that account is deleted. Never the reporter's.
+  post: null | { id: string; handle: string; status: 'live' | 'hidden' | 'banned'; playlistId: string | null; own: SideView; twin: SideView };
   resolution: string | null;
   resolvedAt: string | null;
   moderator: string | null; // the part of the address before the @: a name for the Handled line, never an address
@@ -92,7 +93,7 @@ export async function listReports(db: D1Database, opts: { tab: Tab; reason?: str
       `SELECT r.id, r.reason, r.created_at, r.details, r.resolution, r.resolved_at, r.moderator_email,
         MAX(1, (SELECT count(*) FROM reports x WHERE (r.reported_user_id IS NOT NULL AND x.reported_user_id = r.reported_user_id)
                                                   OR (r.reported_user_id IS NULL AND x.reported_email_hmac = r.reported_email_hmac))) AS account_reports,
-        p.id AS post_id, p.handle, p.hidden_at,
+        p.id AS post_id, p.handle, p.hidden_at, p.playlist_id, r.reported_user_id,
         ${BANNED} AS banned, ${cols}
        FROM reports r
        LEFT JOIN posts p ON p.id = ${POST_ID}
@@ -111,7 +112,8 @@ export async function listReports(db: D1Database, opts: { tab: Tab; reason?: str
     createdAt: r.created_at,
     details: r.details,
     accountReports: r.account_reports,
-    post: r.post_id ? { id: r.post_id, handle: r.handle, status: r.banned ? 'banned' : r.hidden_at ? 'hidden' : 'live', own: side(r, 'own'), twin: side(r, 'twin') } : null,
+    accountId: r.reported_user_id ?? null,
+    post: r.post_id ? { id: r.post_id, handle: r.handle, status: r.banned ? 'banned' : r.hidden_at ? 'hidden' : 'live', playlistId: r.playlist_id ?? null, own: side(r, 'own'), twin: side(r, 'twin') } : null,
     resolution: r.resolution,
     resolvedAt: r.resolved_at,
     moderator: modName(r.moderator_email),

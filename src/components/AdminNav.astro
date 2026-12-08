@@ -1,0 +1,19 @@
+---
+// Admin sub-nav (UI-SPEC section 6, R-45): Reports and Audit as two 48px chips. The current page takes the pressed-chip look and
+// aria-current; an account's history is under neither, so `current` is left out there. Styles: .admin-nav in src/styles/finder.css.
+import { copy, routes } from '../config/site';
+
+interface Props {
+  current?: 'reports' | 'audit';
+}
+
+const { current } = Astro.props;
+const n = copy.admin.nav;
+---
+
+<nav class="admin-nav" aria-label={n.aria}>
+  <ul>
+    <li><a class="chip" href={routes.adminReports} aria-current={current === 'reports' ? 'page' : undefined}>{n.reports}</a></li>
+    <li><a class="chip" href={routes.adminAudit} aria-current={current === 'audit' ? 'page' : undefined}>{n.audit}</a></li>
+  </ul>
+</nav>

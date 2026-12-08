@@ -4,7 +4,7 @@
 // or report it); the report itself goes through POST /api/finder/report. Needs MODERATOR_EMAILS=mod@example.com in .dev.vars (npm run typegen).
 const fs = require('node:fs');
 const path = require('node:path');
-const { seedPosts } = require('../lib/e2e-seed.cjs');
+const { seedPosts, execSql } = require('../lib/e2e-seed.cjs');
 
 const MODERATOR = 'mod@example.com';
 const SUBJECT_HANDLE = 'Reported Heron 77';
@@ -86,5 +86,61 @@ module.exports = async (t) => {
   await page.goto(`${base}/admin/reports?state=resolved`);
   t.check(await noSideways(page), 'no sideways scroll at 320px with a 500-character detail');
   await t.axe(page, 'admin reports 320');
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await queue(t, page, subject);
   await page.context().close();
 };
+
+// 02.1-20 Task 1: the SLA tile, the filters, paging and the links on a tile. By now the only report is resolved, so the open queue is empty.
+// 11 spam and 1 under-18 report are seeded straight into D1; qr-00 is 25 hours old (over the 24-hour target), the rest a minute apart after it.
+async function queue(t, page, subject) {
+  const { base } = t;
+  const PLAYLIST = '0123456789abcdefghijAB';
+  await page.goto(`${base}/admin/reports`);
+  t.check((await page.locator('.admin-nav .chip[aria-current="page"]').textContent()).trim() === 'Reports', 'the sub-nav marks Reports as current');
+  t.check((await page.locator('.sla').innerText()).includes('No open reports.') && !(await page.locator('.sla').innerText()).includes('Open for'), 'an empty queue: the tile says No open reports. with no age');
+  t.check((await page.locator('main p', { hasText: 'No open reports.' }).count()) >= 2, 'an empty queue: the list says No open reports. too');
+  t.check((await page.locator('.sla.is-over').count()) === 0, 'an empty queue is not over target');
+
+  const at = (min) => new Date(Date.now() - 25 * 3_600_000 + min * 60_000).toISOString();
+  const rows = Array.from({ length: 12 }, (_, i) => `INSERT INTO reports (id, reported_user_id, reported_email_hmac, reason, created_at) VALUES ('qr-${String(i).padStart(2, '0')}', '${subject.id}', 'h', '${i === 11 ? 'under18' : 'spam'}', '${at(i)}');`);
+  execSql(t, [`UPDATE posts SET playlist_id = '${PLAYLIST}' WHERE id = '${subject.postId}';`, ...rows].join(' '));
+
+  await page.goto(`${base}/admin/reports`);
+  const sla = page.locator('.sla');
+  t.check((await sla.count()) === 1 && (await sla.evaluate((e) => e.classList.contains('is-over'))), 'a 25-hour-old report: the tile is over target');
+  const text = await sla.innerText();
+  t.check(/Open for 25 hours/.test(text) && text.includes('Over the 24-hour target') && text.includes('Open reports: 12'), `the SLA tile reads age, over target and count, got ${JSON.stringify(text)}`);
+  t.check((await sla.locator('svg use').getAttribute('href')) === '#s-differs', 'over target is the half-dot icon, not a danger colour');
+  t.check((await page.locator('ol.reports > li').count()) === 10 && (await page.locator('a[rel="next"]').textContent()).trim() === 'Show the next 10', 'ten tiles and the paging link');
+  t.check((await page.locator('ol.reports > li').first().getAttribute('id')) === 'report-qr-00', 'oldest first');
+  const first = page.locator('ol.reports > li').first();
+  t.check((await first.getByRole('link', { name: 'View account history' }).getAttribute('href')) === `/admin/accounts/${subject.id}`, 'the tile links to the reported account history, by internal id');
+  const pl = first.locator('a.playlist-link');
+  t.check(/\/playlist\/0123456789abcdefghijAB$/.test(await pl.getAttribute('href')) && (await pl.getAttribute('rel')) === 'noopener noreferrer' && (await pl.getAttribute('referrerpolicy')) === 'no-referrer' && (await pl.getAttribute('target')) === '_blank', 'the playlist row carries the card link attributes');
+  await t.axe(page, 'admin queue, over-target tile and filters');
+
+  // Filter by reason: only that reason, oldest first, to the end.
+  await page.selectOption('#f-reason', 'spam');
+  await Promise.all([page.waitForURL(/reason=spam/), page.getByRole('button', { name: 'Apply filters' }).click()]);
+  t.check((await page.evaluate(() => document.activeElement?.id)) === 'admin-h1', 'filtering lands focus on the h1');
+  const reasons = await page.locator('ol.reports > li > h2').allTextContents();
+  t.check(reasons.length === 10 && reasons.every((r) => r === 'Spam or a scam'), 'the reason filter keeps only that reason');
+  t.check((await page.locator('ol.reports > li').first().getAttribute('id')) === 'report-qr-00', 'filtered, still oldest first');
+  t.check((await page.getByRole('link', { name: 'Clear filters' }).count()) === 1, 'Clear filters shows only while a filter is set');
+  await Promise.all([page.waitForURL(/cursor=/), page.locator('a[rel="next"]').click()]);
+  t.check((await page.locator('ol.reports > li').count()) === 1 && (await page.locator('ol.reports > li').first().getAttribute('id')) === 'report-qr-10', 'page 2 is the last spam report');
+  t.check((await page.locator('a[rel="next"]').count()) === 0 && (await page.locator('main').innerText()).includes("That's all the reports."), 'the last page says That\'s all the reports.');
+  await t.axe(page, 'admin queue, last page');
+
+  // A filter that matches nothing.
+  await page.goto(`${base}/admin/reports?reason=impersonation`);
+  t.check((await page.locator('main').innerText()).includes('No reports match these filters.') && (await page.getByRole('link', { name: 'Clear filters' }).count()) === 2, 'a filter with no match shows emptyFiltered with Clear filters');
+  await t.axe(page, 'admin queue, filtered empty');
+  await Promise.all([page.waitForURL(`${base}/admin/reports?state=open`), page.getByRole('link', { name: 'Clear filters' }).first().click()]);
+  t.check((await page.locator('ol.reports > li').count()) === 10, 'Clear filters restores the full queue');
+
+  // A tampered cursor or filter value is ignored, never echoed.
+  await page.goto(`${base}/admin/reports?reason=%3Cb%3Ex&post=nope&cursor=garbage`);
+  t.check((await page.locator('ol.reports > li').count()) === 10 && (await page.locator('main b').count()) === 0, 'a tampered filter and cursor restart at page 1');
+}

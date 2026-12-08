@@ -3,11 +3,14 @@
 // Operate mode: no art, no glow, no motion. Every string is escaped by Astro; nothing here uses set:html.
 import { env } from 'cloudflare:workers';
 import FinderLayout from '../../layouts/FinderLayout.astro';
+import AdminNav from '../../components/AdminNav.astro';
 import ConfirmDialog from '../../components/finder/ConfirmDialog.astro';
+import { ADMIN_PAGE_SIZE, REPORT_SLA_HOURS } from '../../config/finder';
 import { brand, copy, routes } from '../../config/site';
 import { isModerator } from '../../lib/admin';
 import { siteNotFound } from '../../lib/not-found';
-import { listReports, type ReportView, type SideView } from '../../lib/dal/admin';
+import { listReports, oldestOpen, type ReportView, type SideView } from '../../lib/dal/admin';
+import { playlistUrl } from '../../lib/playlist';
 
 export const prerender = false;
 
@@ -21,12 +24,35 @@ const key = Astro.url.searchParams.get('status');
 // Chosen by key, never echoed from the URL.
 const status = key === 'done' ? t.done : key === 'failed' ? copy.finder.errors.actionFailed : undefined;
 
+// Filters: both are checked against their fixed lists and echoed only as the list's own keys, never as typed text. `post` (not `status`, which is the
+// one-shot flash key above) is the post-status filter.
+const reasonKeys = Object.keys(t.reasons);
+const postStates = ['live', 'hidden', 'banned'] as const;
+const reasonRaw = Astro.url.searchParams.get('reason') ?? '';
+const postRaw = Astro.url.searchParams.get('post') ?? '';
+const reason = reasonKeys.includes(reasonRaw) ? reasonRaw : '';
+const post = (postStates as readonly string[]).includes(postRaw) ? postRaw : '';
+const filtered = reason !== '' || post !== '';
+const cursor = Astro.url.searchParams.get('cursor');
+const pageHref = (c?: string) => `${routes.adminReports}?${new URLSearchParams({ state: tab, ...(reason && { reason }), ...(post && { post }), ...(c && { cursor: c }) })}`;
+
+const now = new Date();
 let reports: ReportView[] | null = null;
+let nextCursor: string | null = null;
+let sla: Awaited<ReturnType<typeof oldestOpen>> | null = null;
 try {
-  reports = (await listReports(env.DB, { tab }, new Date(), `${env.CURSOR_HMAC_KEY}:${viewer.id}`)).reports;
+  ({ reports, nextCursor } = await listReports(env.DB, { tab, reason, status: post, cursor }, now, `${env.CURSOR_HMAC_KEY}:${viewer.id}`));
 } catch (e) {
   console.error('admin_reports_error', e instanceof Error ? e.name : 'unknown');
 }
+try {
+  sla = await oldestOpen(env.DB, now);
+} catch (e) {
+  console.error('admin_reports_sla_error', e instanceof Error ? e.name : 'unknown');
+}
+// Hours under 48, days from there (R-44).
+const unit = (u: 'hour' | 'day', n: number) => new Intl.NumberFormat('en', { style: 'unit', unit: u, unitDisplay: 'long' }).format(n);
+const age = (h: number) => (h < 48 ? unit('hour', Math.floor(h)) : unit('day', Math.floor(h / 24)));
 
 const when = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' });
 const day = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone: 'UTC' });
@@ -63,16 +89,79 @@ const statusLabel = { live: t.statuses[0], hidden: t.statuses[1], banned: t.stat
     <div class="container">
       <div class="admin-col">
         <header class="finder-head">
-          <h1>{t.h1}</h1>
+          <h1 id="admin-h1" tabindex="-1">{t.h1}</h1>
         </header>
+        <AdminNav current="reports" />
+        {
+          sla && (
+            <div class:list={['tile', 'sla', { 'is-over': sla.over }]}>
+              <p class="caption">{t.sla.label}</p>
+              {
+                sla.oldestHours === null ? (
+                  <p class="sla-age">{t.sla.none}</p>
+                ) : (
+                  <>
+                    <p class="sla-age">{t.sla.age(age(sla.oldestHours))}</p>
+                    <p class="sla-state">
+                      <svg class="icon" aria-hidden="true" focusable="false"><use href={sla.over ? '#s-differs' : '#s-agrees'} /></svg>
+                      {sla.over ? t.sla.over(REPORT_SLA_HOURS) : t.sla.within(REPORT_SLA_HOURS)}
+                    </p>
+                    <p class="caption">{t.sla.count(sla.count)}</p>
+                  </>
+                )
+              }
+            </div>
+          )
+        }
+        <form class="tile admin-filters" method="get" action={routes.adminReports}>
+          <fieldset>
+            <legend>{t.filters.legend}</legend>
+            <input type="hidden" name="state" value={tab} />
+            <div class="fields">
+              <div class="field">
+                <label class="label" for="f-reason">{t.reason}</label>
+                <span class="sel">
+                  <select id="f-reason" name="reason">
+                    <option value="" selected={reason === ''}>{t.filters.anyReason}</option>
+                    {reasonKeys.map((k) => <option value={k} selected={reason === k}>{t.reasons[k as keyof typeof t.reasons]}</option>)}
+                  </select>
+                </span>
+              </div>
+              <div class="field">
+                <label class="label" for="f-post">{t.postStatus}</label>
+                <span class="sel">
+                  <select id="f-post" name="post">
+                    <option value="" selected={post === ''}>{t.filters.anyStatus}</option>
+                    {postStates.map((k, i) => <option value={k} selected={post === k}>{t.statuses[i]}</option>)}
+                  </select>
+                </span>
+              </div>
+            </div>
+          </fieldset>
+          <div class="actions">
+            <button class="btn btn-primary" type="submit">{copy.finder.filters.apply}</button>
+            {filtered && <a class="textlink" href={`${routes.adminReports}?state=${tab}`}>{copy.finder.filters.clear}</a>}
+          </div>
+        </form>
         <nav class="finder-nav" aria-label={t.filter}>
           <ul>
-            <li><a class="chip" href={routes.adminReports} aria-current={tab === 'open' ? 'page' : undefined}>{t.open}</a></li>
+            <li><a class="chip" href={`${routes.adminReports}${tab === 'open' ? '' : '?state=open'}`} aria-current={tab === 'open' ? 'page' : undefined}>{t.open}</a></li>
             <li><a class="chip" href={`${routes.adminReports}?state=resolved`} aria-current={tab === 'resolved' ? 'page' : undefined}>{t.resolved}</a></li>
           </ul>
         </nav>
         {reports === null && <p role="alert">{t.error}</p>}
-        {reports?.length === 0 && <p>{tab === 'open' ? t.empty : t.emptyResolved}</p>}
+        {
+          reports?.length === 0 && (
+            filtered ? (
+              <div class="tile">
+                <p>{t.emptyFiltered}</p>
+                <a class="textlink" href={`${routes.adminReports}?state=${tab}`}>{copy.finder.filters.clear}</a>
+              </div>
+            ) : (
+              <p>{tab === 'open' ? t.empty : t.emptyResolved}</p>
+            )
+          )
+        }
         {
           reports && reports.length > 0 && (
             <ol class="reports">
@@ -122,7 +211,22 @@ const statusLabel = { live: t.statuses[0], hidden: t.statuses[1], banned: t.stat
                     }
                     <dt class="label">{t.countLabel}</dt>
                     <dd>{r.accountReports}</dd>
+                    {
+                      r.post?.playlistId && (
+                        <>
+                          <dt class="label">{t.playlist}</dt>
+                          <dd>
+                            <a class="playlist-link" href={playlistUrl(r.post.playlistId)} rel="noopener noreferrer" referrerpolicy="no-referrer" target="_blank">
+                              {copy.finder.card.playlistLink}
+                              <svg class="icon" aria-hidden="true" focusable="false"><use href="#s-external" /></svg>
+                              <span class="sr-only">{copy.finder.card.newTab}</span>
+                            </a>
+                          </dd>
+                        </>
+                      )
+                    }
                   </dl>
+                  {r.accountId && <a class="textlink" href={`/admin/accounts/${encodeURIComponent(r.accountId)}`}>{t.history}</a>}
                   {r.resolvedAt && <p class="caption">{t.handled(r.moderator ?? '', day.format(new Date(r.resolvedAt)))}</p>}
                   {(!r.resolvedAt || r.post?.status === 'hidden') && (
                     <form class="actions" method="post" action="/api/admin/report-action">
@@ -138,6 +242,7 @@ const statusLabel = { live: t.statuses[0], hidden: t.statuses[1], banned: t.stat
             </ol>
           )
         }
+        {reports && reports.length > 0 && (nextCursor ? <a class="btn btn-primary next" rel="next" href={pageHref(nextCursor)}>{t.next(ADMIN_PAGE_SIZE)}</a> : <p class="caption">{t.end}</p>)}
       </div>
     </div>
   </section>
@@ -203,6 +308,10 @@ const statusLabel = { live: t.statuses[0], hidden: t.statuses[1], banned: t.stat
   .meta dd + dt,
   .sides dd + dt {
     margin-block-start: var(--space-xs);
+  }
+
+  .next {
+    align-self: flex-start;
   }
 
   .actions {

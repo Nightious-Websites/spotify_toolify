@@ -128,6 +128,18 @@ describe('admin queue filters', () => {
   });
 });
 
+describe('report tile links (02.1-20)', () => {
+  it('carries the reported account id and the post playlist id, and a report with no account has no history link', async () => {
+    const u = await createUser(env.DB, { email: `${crypto.randomUUID()}@example.com` });
+    await createPost(env.DB, u, { playlist_id: '0123456789abcdefghijAB' });
+    await report('l1', { reported_user_id: u, created_at: at(1), reporter_id: u });
+    await report('l2', { created_at: at(2) });
+    const { reports } = await open();
+    expect(reports.map((r) => [r.id, r.accountId, r.post?.playlistId ?? null])).toEqual([['l1', u, '0123456789abcdefghijAB'], ['l2', null, null]]);
+    expect(JSON.stringify(reports)).not.toMatch(/reporter/i);
+  });
+});
+
 describe('oldestOpen (R-44 SLA tile)', () => {
   it('exactly 24 hours is at target, one second more is over', async () => {
     await report('a', { created_at: new Date(NOW.getTime() - 24 * HOUR).toISOString() });
