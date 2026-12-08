@@ -1,4 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { env } from 'cloudflare:workers';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { PREF_CHANGES_PER_DAY } from '../src/config/finder';
+import { handleLocale } from '../src/pages/api/finder/locale';
+import type { Viewer } from '../src/lib/viewer';
+import { loadViewer } from '../src/lib/viewer';
+import { ORIGIN, createUser, truncate } from './helpers/seed';
 import { enabledLocales, getCopy, LOCALE_DECKS, pseudo, PSEUDO_LOCALE } from '../src/config/locales';
 import { plural, resolveLocale } from '../src/lib/locale';
 
@@ -109,5 +115,60 @@ describe('plural', () => {
 
   it('falls back to other when many is missing', () => {
     expect(plural('es', 1000000, { one: 'one', other: 'other' })).toBe('other');
+  });
+});
+
+// 02.1-19 / B-01: POST /api/finder/locale stores account_state.locale, only for an enabled tag, under the shared daily preference cap.
+describe('POST /api/finder/locale', () => {
+  const NOW = new Date('2026-12-08T10:00:00.000Z');
+  const DRAFT = { LOCALES_DRAFT: '1' };
+  const send = (locale: string) => new Request(`${ORIGIN}/api/finder/locale`, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', origin: ORIGIN }, body: new URLSearchParams({ locale }).toString() });
+  const deps = (viewer: Viewer | null, locales: { LOCALES_DRAFT?: string } = DRAFT) => ({ viewer, db: env.DB, now: () => NOW, locales });
+  const signedIn = async (): Promise<Viewer> => {
+    const email = `l${crypto.randomUUID()}@example.com`;
+    return { id: await createUser(env.DB, { email }), email, ageConfirmedAt: null };
+  };
+  const stored = (id: string) => env.DB.prepare('SELECT locale FROM account_state WHERE user_id = ?').bind(id).first<{ locale: string | null }>().then((r) => r?.locale ?? 'none');
+  const loc = (r: Response) => `${r.status} ${r.headers.get('location')}`;
+
+  beforeEach(() => truncate(env.DB, ['rate_counter', 'account_state']));
+
+  it('401 signed out', async () => {
+    expect((await handleLocale(send('es'), deps(null))).status).toBe(401);
+  });
+
+  it('refuses a tag that is not enabled and stores nothing', async () => {
+    const v = await signedIn();
+    expect(loc(await handleLocale(send('de'), deps(v)))).toBe('303 /finder/settings?status=server');
+    expect(await stored(v.id)).toBe('none');
+  });
+
+  it('refuses es when the draft switch is off', async () => {
+    const v = await signedIn();
+    expect(loc(await handleLocale(send('es'), deps(v, {})))).toBe('303 /finder/settings?status=server');
+    expect(await stored(v.id)).toBe('none');
+  });
+
+  it('stores an enabled tag, creating the account_state row, and redirects to localeDone', async () => {
+    const v = await signedIn();
+    expect(loc(await handleLocale(send('es'), deps(v)))).toBe('303 /finder/settings?status=localeDone');
+    expect(await stored(v.id)).toBe('es');
+    await handleLocale(send('pt-BR'), deps(v));
+    expect(await stored(v.id)).toBe('pt-BR');
+  });
+
+  it('refuses the 21st preference change in a UTC day with the rate-limited status', async () => {
+    const v = await signedIn();
+    for (let i = 0; i < PREF_CHANGES_PER_DAY; i++) await handleLocale(send(i % 2 ? 'es' : 'pt-BR'), deps(v));
+    const last = await stored(v.id);
+    expect(loc(await handleLocale(send('en'), deps(v)))).toBe('303 /finder/settings?status=rateLimited');
+    expect(await stored(v.id)).toBe(last);
+  });
+
+  it('is what the next request resolves, even with Accept-Language en', async () => {
+    const v = await signedIn();
+    await handleLocale(send('es'), deps(v));
+    const viewer = await loadViewer(env.DB, { user: { id: v.id, email: v.email } }, '2026-12-08', () => {});
+    expect(resolveLocale({ user: viewer?.locale, acceptLanguage: 'en', enabled: enabledLocales(DRAFT) })).toBe('es');
   });
 });
