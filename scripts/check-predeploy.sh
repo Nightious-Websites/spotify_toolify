@@ -26,6 +26,15 @@ for k in MAIL_PRIMARY MAIL_FALLBACK; do
     echo "FAIL: MAIL_PRIMARY check: $k is '${v:-missing}' in wrangler.jsonc (set a real sender at launch)" >&2; fail=1
   fi
 done
+# R-48: the draft switch is dev and test only (smoke and e2e pass it as a --var), and an unreviewed locale must not be offered to visitors.
+if grep -qF LOCALES_DRAFT wrangler.jsonc; then echo "FAIL: LOCALES_DRAFT in wrangler.jsonc (drafts are dev and test only)" >&2; fail=1; fi
+for f in src/config/locales/*.ts; do
+  [ -f "$f" ] && [ "$(basename "$f")" != index.ts ] || continue
+  tag=$(basename "$f" .ts)
+  if grep -qF 'export const reviewed = false' "$f" && grep -E '^export const ENABLED_LOCALES' src/config/finder.ts | grep -qE "['\"]$tag['\"]"; then
+    echo "FAIL: $tag is enabled but $f has reviewed = false (a native-speaker review is an owner stop: flip reviewed or drop the tag from ENABLED_LOCALES)" >&2; fail=1
+  fi
+done
 # Exact origin, not a prefix: `https://toolify.services.evil.test` and `https://toolify.services@evil.test` both start with it.
 EXPECTED_ORIGIN=https://toolify.services
 [ "$(var BETTER_AUTH_URL)" = "$EXPECTED_ORIGIN" ] || { echo "FAIL: BETTER_AUTH_URL in wrangler.jsonc must be exactly $EXPECTED_ORIGIN (got '$(var BETTER_AUTH_URL)')" >&2; fail=1; }
