@@ -239,6 +239,15 @@ export const ptBR: Deck = {
       incoming: 'Enviou um pedido para você',
       review: 'Ver pedido',
       noscript: 'Ative o JavaScript para enviar um pedido, denunciar ou bloquear.',
+      playlist: 'Playlist',
+      playlistLink: 'Abrir a playlist',
+      newTab: ' (abre em uma nova aba)',
+    },
+    playlist: {
+      legend: 'Playlist, opcional',
+      intro: 'Adicione uma playlist que você quer que as pessoas vejam no seu cartão. Ela aparece para todos que podem ver a sua publicação e não é usada para encontrar combinações.',
+      label: 'Link da playlist',
+      hint: 'Cole um link de compartilhamento de playlist ou o código da playlist. Só a playlist é guardada: partes de rastreamento de um link colado são descartadas.',
     },
     request: {
       h2: (h) => `Peça para conectar com ${h}`,

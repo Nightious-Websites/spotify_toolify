@@ -239,6 +239,15 @@ export const es: Deck = {
       incoming: 'Te envió una solicitud',
       review: 'Revisar solicitud',
       noscript: 'Activa JavaScript para enviar una solicitud, reportar o bloquear.',
+      playlist: 'Lista de reproducción',
+      playlistLink: 'Abrir su lista',
+      newTab: ' (se abre en una pestaña nueva)',
+    },
+    playlist: {
+      legend: 'Lista de reproducción, opcional',
+      intro: 'Añade una lista de reproducción que quieras que la gente vea en tu tarjeta. La ve todo el que pueda ver tu publicación y no se usa para buscar coincidencias.',
+      label: 'Enlace de la lista',
+      hint: 'Pega un enlace para compartir una lista o su código. Solo se guarda la lista: las partes de seguimiento de un enlace pegado se descartan.',
     },
     request: {
       h2: (h) => `Pide conectar con ${h}`,

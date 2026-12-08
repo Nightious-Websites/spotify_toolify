@@ -12,6 +12,7 @@ import CountrySelect from '../../components/finder/CountrySelect.astro';
 import ErrorSummary from '../../components/finder/ErrorSummary.astro';
 import { brand, copy, routes } from '../../config/site';
 import { getOwnPost } from '../../lib/dal/posts';
+import { playlistUrl } from '../../lib/playlist';
 
 export const prerender = false;
 
@@ -23,7 +24,7 @@ const existing = await getOwnPost(env.DB, viewer.id, new Date());
 const post = existing && !existing.expired ? existing : null;
 const edit = post !== null;
 
-const { post: p, errors } = Astro.locals.copy.finder;
+const { post: p, errors, playlist: pl } = Astro.locals.copy.finder;
 const expires = post ? new Intl.DateTimeFormat(Astro.locals.locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(post.expiresAt)) : '';
 // alreadyPosted is a string with one link; the client rebuilds it from its three parts.
 const [alreadyPre, alreadyLink, alreadyPost] = errors.alreadyPosted as [string, { text: string }, string];
@@ -38,6 +39,8 @@ const clientCopy = {
   saving: p.saving,
   saved: p.saved,
   postFailed: errors.postFailed,
+  playlistInvalid: errors.playlistInvalid,
+  playlistKind: errors.playlistKind,
   alreadyPre,
   alreadyLink: alreadyLink.text,
   alreadyPost,
@@ -82,6 +85,32 @@ const clientCopy = {
               <CountrySelect side="twin" value={post?.twin.cc} />
               <CityField side="twin" data={post?.twin} />
               <ClueFields side="twin" data={post?.twin} />
+            </div>
+          </fieldset>
+
+          <fieldset class="panel case" id="post-playlist-panel">
+            <legend class="case-legend">{pl.legend}</legend>
+            <div class="stack">
+              <p>{pl.intro}</p>
+              <div class="field">
+                <label for="post-playlist">{pl.label}</label>
+                <input
+                  id="post-playlist"
+                  name="playlist"
+                  type="text"
+                  inputmode="url"
+                  maxlength="200"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  autocorrect="off"
+                  spellcheck="false"
+                  value={post?.playlistId ? playlistUrl(post.playlistId) : ''}
+                  aria-invalid="false"
+                  aria-describedby="post-playlist-hint"
+                />
+                <p id="post-playlist-hint" class="caption">{pl.hint}</p>
+                <p id="post-playlist-error" data-error-for="playlist"></p>
+              </div>
             </div>
           </fieldset>
 
@@ -143,7 +172,7 @@ const clientCopy = {
     display: none;
   }
 
-  /* One column below 60rem; two case panels side by side from 60rem, the contact panel full width beneath. */
+  /* One column below 60rem; two case panels side by side from 60rem, the playlist and contact panels full width beneath. */
   .cases {
     display: grid;
     gap: var(--space-lg);
@@ -155,11 +184,13 @@ const clientCopy = {
       grid-template-columns: 1fr 1fr;
     }
 
+    .cases > #post-playlist-panel,
     .cases > :global(#post-contact) {
       grid-column: 1 / -1;
     }
 
-    /* The contact panel spans both columns; its inputs stay a readable length. */
+    /* The playlist and contact panels span both columns; their inputs stay a readable length. */
+    .cases > #post-playlist-panel :global(.field),
     .cases > :global(#post-contact) :global(.field) {
       max-inline-size: 32rem;
     }

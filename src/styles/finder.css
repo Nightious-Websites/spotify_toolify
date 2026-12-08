@@ -140,6 +140,25 @@
   cursor: pointer;
 }
 
+/* The playlist link (evidence card row, UI-SPEC "Evidence Card additions"): Body, ice underline, a 48px target, a 14px icon one --space-xs from the text.
+   Shared with the moderator tile (02.1-20). Forced colours: the link and its icon both take LinkText. */
+.playlist-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-block-size: 3rem;
+  color: var(--link);
+  font: 600 var(--fs-body) / 1.5 var(--font-ui);
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+@media (forced-colors: active) {
+  .playlist-link {
+    color: LinkText;
+  }
+}
+
 /* Modal dialogs (ConfirmDialog `.confirm`, CardDialogs `.finder-dialog`): a dense case surface, not glass (nothing real to blur). Never set
    `display` on the dialog itself, only under dialog[open]: it would override the closed state (scripts/check-glass-css.sh rules 14 and 16).
    `overscroll-behavior: contain` on the dialog and an `overflow: hidden` backdrop are the platform's scroll-chaining guard (modern-web-guidance

@@ -9,8 +9,8 @@ const SIDES = ['own', 'twin'] as const;
 const SIDE_FIELDS = ['cc', 'city', 'age', 'sign', 'listens', 'listens_other', 'joined_month', 'joined_year', 'artists', 'genre', 'song'];
 // The optional clues counted by "{n} added" (the joined pair counts once). Same rule as ClueFields.astro.
 const CLUES = ['age', 'sign', 'listens', 'joined_month', 'artists', 'genre', 'song'];
-// Draft (R-09): the location and clue fields only. An explicit allowlist, so contacts, the email and the Turnstile token can never reach storage (T-02-45).
-const DRAFT_FIELDS = SIDES.flatMap((p) => [...SIDE_FIELDS, 'geoname_id'].map((f) => `${p}_${f}`));
+// Draft (R-09): the location and clue fields, plus the playlist (not a contact field and not sensitive, R-32). An explicit allowlist, so contacts, the email and the Turnstile token can never reach storage (T-02-45).
+const DRAFT_FIELDS = [...SIDES.flatMap((p) => [...SIDE_FIELDS, 'geoname_id'].map((f) => `${p}_${f}`)), 'playlist'];
 
 const form = document.querySelector<HTMLFormElement>('form[data-finder-form="post"]');
 if (form) init(form);
@@ -35,6 +35,7 @@ function init(form: HTMLFormElement) {
     }
     body.share_email = (form.elements.namedItem('share_email') as HTMLInputElement).checked;
     for (const f of ['instagram', 'discord', 'other']) body[f] = get(f);
+    body.playlist = get('playlist'); // no client check (B-05): the server parses it and an empty value removes the playlist
     return body;
   }
 

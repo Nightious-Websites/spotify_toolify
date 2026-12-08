@@ -4,6 +4,7 @@
 // Needs <Sprite /> on the page. The feed variant draws its own footer (Send request, Report, Block, or the state of an existing
 // request); the inbox variant fills the footer slot (InboxRow).
 import { routes } from '../../config/site';
+import { playlistUrl } from '../../lib/playlist';
 import { SIGNS } from '../../lib/post-input';
 import type { CardView } from '../../lib/disclose';
 import type { PairState } from '../../lib/dal/connections';
@@ -119,6 +120,23 @@ const { reverse } = card;
     </dl>
     <p class="caption theirs">{c.theirSide(reverse.agrees, reverse.differs, reverse.missing)}</p>
   </details>
+
+  {
+    card.playlistId && (
+      <dl class="rows">
+        <div class="row">
+          <dt>{c.playlist}</dt>
+          <dd>
+            <a class="playlist-link" href={playlistUrl(card.playlistId)} rel="noopener noreferrer" referrerpolicy="no-referrer" target="_blank">
+              {c.playlistLink}
+              <svg class="icon" aria-hidden="true" focusable="false"><use href="#s-external" /></svg>
+              <span class="sr-only">{c.newTab}</span>
+            </a>
+          </dd>
+        </div>
+      </dl>
+    )
+  }
 
   {
     variant === 'feed' ? (

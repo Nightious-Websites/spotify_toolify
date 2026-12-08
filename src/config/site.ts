@@ -437,6 +437,15 @@ export const copy = {
       review: 'Review request',
       // Request, report and block use shared dialogs filled by script (R-16).
       noscript: 'Turn on JavaScript to send a request, report or block.',
+      playlist: 'Playlist',
+      playlistLink: 'Open their playlist',
+      newTab: ' (opens in a new tab)',
+    },
+    playlist: {
+      legend: 'Playlist, optional',
+      intro: "Add a playlist you want people to see on your card. It is shown to everyone who can see your post, and it isn't used for matching.",
+      label: 'Playlist link',
+      hint: 'Paste a playlist share link or a playlist code. Only the playlist is kept: tracking parts of a pasted link are dropped.',
     },
     request: {
       h2: (h: string) => `Ask ${h} to connect`,
