@@ -24,6 +24,7 @@ start_server() {
     --var "TURNSTILE_SECRET_KEY:$TEST_SECRET" --var "TURNSTILE_HOSTNAMES:example.com" \
     --var "BETTER_AUTH_URL:http://127.0.0.1:$port" --var "BETTER_AUTH_SECRET:test-only-fake-secret-0123456789abcdefghij" \
     --var "CURSOR_HMAC_KEY:test-only-fake-cursor-key" --var "TOMBSTONE_HMAC_KEY:test-only-fake-tombstone-key" \
+    --var "UNSUB_HMAC_KEY:test-only-fake-unsub-key" \
     --var "MAIL_PRIMARY:stub" --var "MAIL_FALLBACK:stub" "$@" \
     >"$LOG" 2>&1 &
   SERVER_PID=$!
@@ -436,6 +437,56 @@ page si-out "/finder/sign-in?status=signedOut" ""
 [ "$P_STATUS" = 200 ] || fail "/finder/sign-in?status=signedOut status $P_STATUS"
 grep -Eq "You(&#39;|')re signed out\." "$PAGES_DIR/si-out.html" || fail "/finder/sign-in?status=signedOut does not show the signed-out text"
 echo "FINDER SIGNIN OK"
+
+# ---- Section: finder unsubscribe (plan 02.1-18) ----
+# Signed out, no Turnstile, no session: the signed token is the credential. A GET never changes anything (mail scanners fetch links).
+d1_json() { npx wrangler d1 execute DB --local --json --command "$1" | python3 -I -c 'import json,sys; t=sys.stdin.read(); print(json.dumps(json.loads(t[t.index("["):])[0]["results"], separators=(",", ":")))'; }
+UNSUB_USER=$(d1_json "SELECT id FROM \"user\" WHERE email = 'smoke-viewer@example.com'" | python3 -I -c 'import json,sys; print(json.load(sys.stdin)[0]["id"])') || fail "no seeded viewer id for the unsubscribe checks"
+UNSUB_TOKEN=$(UNSUB_USER="$UNSUB_USER" node -e '
+  const c = require("node:crypto"), id = process.env.UNSUB_USER;
+  const mac = c.createHmac("sha256", "test-only-fake-unsub-key").update("unsub:v1:" + id).digest("base64url");
+  console.log(Buffer.from(id).toString("base64url") + "." + mac);
+')
+d1_json "INSERT INTO notification_prefs (user_id, digest_opt_in, consented_at, consent_version) VALUES ('$UNSUB_USER', 1, '2026-12-06T00:00:00.000Z', 'smoke') ON CONFLICT(user_id) DO UPDATE SET digest_opt_in = 1, opted_out_at = NULL" >/dev/null || fail "could not seed the unsubscribe fixture"
+unsub_state() { d1_json "SELECT (SELECT count(*) FROM notification_prefs) AS prefs, (SELECT count(*) FROM email_outbox) AS outbox, (SELECT digest_opt_in FROM notification_prefs WHERE user_id = '$UNSUB_USER') AS opt_in, (SELECT opted_out_at FROM notification_prefs WHERE user_id = '$UNSUB_USER') AS opted_out_at"; }
+UNSUB_BEFORE=$(unsub_state)
+case "$UNSUB_BEFORE" in *'"opt_in":1,'*) ;; *) fail "the unsubscribe fixture is not opted in: $UNSUB_BEFORE" ;; esac
+UNSUB_URL="/finder/unsubscribe?t=$UNSUB_TOKEN"
+page unsub "$UNSUB_URL" ""
+[ "$P_STATUS" = 200 ] || fail "signed-out GET $UNSUB_URL status $P_STATUS"
+H="$PAGES_DIR/unsub.html"
+[ "$(grep -o '<h1[ >]' "$H" | wc -l)" = 1 ] || fail "/finder/unsubscribe does not have exactly one h1"
+grep -Eq '<meta[^>]*name="robots"[^>]*noindex' "$H" || fail "/finder/unsubscribe lacks the noindex meta"
+grep -Eqi '^cache-control:.*private' "$PAGES_DIR/unsub.hdr" && grep -Eqi '^cache-control:.*no-store' "$PAGES_DIR/unsub.hdr" || fail "/finder/unsubscribe cache-control is not private, no-store"
+grep -qi '^referrer-policy: no-referrer$' "$PAGES_DIR/unsub.hdr" || fail "/finder/unsubscribe does not send Referrer-Policy: no-referrer"
+! grep -q 'api.js?render=explicit' "$H" || fail "/finder/unsubscribe loads the Turnstile script"
+grep -Eq '<input[^>]*type="hidden"[^>]*name="token"' "$H" || fail "the confirm state has no hidden token field"
+[ "$(unsub_state)" = "$UNSUB_BEFORE" ] || fail "a GET of /finder/unsubscribe changed state: $UNSUB_BEFORE then $(unsub_state)"
+page unsub-bad "/finder/unsubscribe?t=${UNSUB_TOKEN}x" ""
+[ "$P_STATUS" = 200 ] && grep -q "valid any more" "$PAGES_DIR/unsub-bad.html" || fail "an invalid token does not render the invalid state ($P_STATUS)"
+! grep -q 'name="token"' "$PAGES_DIR/unsub-bad.html" || fail "the invalid state carries a token form"
+[ "$(unsub_state)" = "$UNSUB_BEFORE" ] || fail "an invalid-token GET changed state"
+# A cross-site form POST is refused by Astro's origin check; nothing changes.
+code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'origin: https://evil.example' --data-urlencode "token=$UNSUB_TOKEN" "$BASE/finder/unsubscribe")
+[ "$code" = 403 ] || fail "a cross-site POST to /finder/unsubscribe answered $code, expected 403"
+[ "$(unsub_state)" = "$UNSUB_BEFORE" ] || fail "a refused cross-site POST changed state"
+# RFC 8058 one-click: no cookie, no Origin; 200, empty body, no redirect; the opt-in turns off. Repeats stay 200.
+for shape in urlencoded multipart; do
+  if [ "$shape" = multipart ]; then ARGS=(--form-string 'List-Unsubscribe=One-Click'); else ARGS=(--data-urlencode 'List-Unsubscribe=One-Click'); fi
+  code=$(curl -s -D "$PAGES_DIR/oneclick.hdr" -o "$PAGES_DIR/oneclick.out" -w '%{http_code}' -X POST "${ARGS[@]}" "$BASE$UNSUB_URL")
+  [ "$code" = 200 ] || fail "$shape one-click POST answered $code, expected 200"
+  [ ! -s "$PAGES_DIR/oneclick.out" ] || fail "$shape one-click POST body is not empty"
+  ! grep -qi '^location:' "$PAGES_DIR/oneclick.hdr" || fail "$shape one-click POST redirected"
+  case "$(unsub_state)" in *'"opt_in":0,'*) ;; *) fail "$shape one-click POST did not turn match updates off: $(unsub_state)" ;; esac
+done
+code=$(curl -s -o "$PAGES_DIR/oneclick.out" -w '%{http_code}' -X POST --data-urlencode 'List-Unsubscribe=One-Click' "$BASE/finder/unsubscribe?t=${UNSUB_TOKEN}x")
+[ "$code" = 400 ] && [ ! -s "$PAGES_DIR/oneclick.out" ] || fail "a one-click POST with a bad token answered $code, expected an empty 400"
+# The confirm form after it: same-origin POST is a 303 to the done page (no token in the URL); already off reads as success.
+OUT=$(curl -s -D - -o /dev/null -w 'status:%{http_code}\n' -X POST -H "origin: $BASE" --data-urlencode "token=$UNSUB_TOKEN" "$BASE/finder/unsubscribe" | tr -d '\r')
+grep -q '^status:303$' <<<"$OUT" && grep -Eqi '^location: .*/finder/unsubscribe\?done=1$' <<<"$OUT" || fail "the confirm POST is not a 303 to ?done=1: $OUT"
+page unsub-done "/finder/unsubscribe?done=1" ""
+[ "$P_STATUS" = 200 ] && grep -q 'Match updates are off' "$PAGES_DIR/unsub-done.html" || fail "the done state does not render ($P_STATUS)"
+echo "FINDER UNSUB OK"
 
 # ---- Section: finder locale (plan 02.1-02) ----
 # Production resolution: drafts and the pseudo-locale are unreachable. The switch is passed explicitly, since a local .dev.vars may set it.

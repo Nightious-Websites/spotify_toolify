@@ -39,4 +39,33 @@ describe('security.checkOrigin', () => {
     expect((await through('/api/finder/decide', { origin: SITE })).res.status).toBe(200);
     expect((await through('/finder', { method: 'GET', origin: 'https://evil.test' })).res.status).toBe(200);
   });
+
+  // RFC 8058 (02.1-18, RESEARCH Open Question 3): the one-click POST to the unsubscribe route needs no exemption.
+  describe('/finder/unsubscribe', () => {
+    const PATH = '/finder/unsubscribe?t=x';
+    const MULTIPART = 'multipart/form-data; boundary=x';
+
+    it('a one-click POST with no Origin and no Sec-Fetch-Site passes', async () => {
+      expect((await through(PATH, {})).res.status).toBe(200);
+    });
+
+    it('a same-origin form POST passes', async () => {
+      expect((await through(PATH, { origin: SITE, site: 'same-origin' })).res.status).toBe(200);
+    });
+
+    it('a cross-site form POST (the Origin of another site) is refused and never reaches the route', async () => {
+      const { res, next } = await through(PATH, { origin: 'https://evil.test' });
+      expect(`${res.status} ${next.mock.calls.length}`).toBe('403 0');
+    });
+
+    it('a POST with Sec-Fetch-Site cross-site and no Origin is refused', async () => {
+      const { res, next } = await through(PATH, { site: 'cross-site' });
+      expect(`${res.status} ${next.mock.calls.length}`).toBe('403 0');
+    });
+
+    it('a cross-site multipart POST is refused, and a no-Origin multipart one-click passes', async () => {
+      expect((await through(PATH, { type: MULTIPART, origin: 'https://evil.test' })).res.status).toBe(403);
+      expect((await through(PATH, { type: MULTIPART })).res.status).toBe(200);
+    });
+  });
 });
