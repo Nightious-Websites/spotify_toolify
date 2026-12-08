@@ -31,6 +31,14 @@ describe('toCard playlist', () => {
   });
 });
 
+describe('toCard reactions', () => {
+  it('starts every card with five zero counts and no own kind; the feed fills it in', () => {
+    const c = card(viewer({ age: 30 }), cand({ age: 30 }));
+    expect(c.reactions?.mine).toBeNull();
+    expect(c.reactions).toEqual({ counts: { headphones: 0, heart: 0, fire: 0, sparkles: 0, cheer: 0 }, mine: null });
+  });
+});
+
 describe('toCard', () => {
   it('a differing clue has a status and no value key anywhere in the card', () => {
     const c = card(viewer({ genreNorm: 'jazz', genre: 'Jazz' }), cand({ genreNorm: SENTINEL.toLowerCase(), genre: SENTINEL }));
@@ -86,6 +94,6 @@ describe('toCard', () => {
 
   it('copies no other candidate field', () => {
     const c = card(viewer({ age: 30 }), cand({ age: 30 }));
-    expect(Object.keys(c).sort()).toEqual(['agreeCount', 'comparableCount', 'expiresInDays', 'handle', 'location', 'mutual', 'playlistId', 'postId', 'postedHoursAgo', 'reverse', 'rows', 'tier']);
+    expect(Object.keys(c).sort()).toEqual(['agreeCount', 'comparableCount', 'expiresInDays', 'handle', 'location', 'mutual', 'playlistId', 'postId', 'postedHoursAgo', 'reactions', 'reverse', 'rows', 'tier']);
   });
 });

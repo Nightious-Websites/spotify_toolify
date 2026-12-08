@@ -4,7 +4,7 @@ import { CARD_VIEWS_PER_DAY, FILTERS_PER_HOUR } from '../src/config/finder';
 import { cardsByPostId, getFeed, getFinderState } from '../src/lib/dal/feed';
 import { getPreview } from '../src/lib/dal/preview';
 import { windowStart } from '../src/lib/limits';
-import { blockPair, bulkPosts, clearBulk, createPost, createUser, truncate } from './helpers/seed';
+import { blockPair, bulkPosts, clearBulk, createPost, createUser, react, truncate } from './helpers/seed';
 
 const NOW = new Date();
 const SENTINEL = 'ZQSENTINEL7781';
@@ -12,7 +12,7 @@ const HOUR = 3_600_000;
 const newUser = () => createUser(env.DB, { email: `u${crypto.randomUUID()}@example.com` });
 
 beforeEach(async () => {
-  await truncate(env.DB, ['card_view', 'rate_counter', 'reports', 'post_contacts', 'posts', 'blocks', 'account_state']);
+  await truncate(env.DB, ['reaction', 'card_view', 'rate_counter', 'reports', 'post_contacts', 'posts', 'blocks', 'account_state']);
   await clearBulk(env.DB);
 });
 
@@ -292,6 +292,61 @@ describe('playlist id on cards (B-06)', () => {
     const before = strip(await getFeed(env.DB, viewer, {}, NOW, keys));
     await env.DB.prepare('UPDATE posts SET playlist_id = ? WHERE id = ?').bind(PL, a).run();
     expect(strip(await getFeed(env.DB, viewer, {}, NOW, keys))).toEqual(before);
+  });
+});
+
+describe('reactions on cards', () => {
+  const ZERO = { headphones: 0, heart: 0, fire: 0, sparkles: 0, cheer: 0 };
+
+  it('a feed card and an inbox card carry five counts and mine, counting several reactors', async () => {
+    const viewer = await viewerPost();
+    const a = await cand('a', LISBON, BARCELONA, { own_age: 30 });
+    const b = await cand('b', LISBON, MADRID);
+    await react(env.DB, a, viewer, 'heart');
+    await react(env.DB, a, await newUser(), 'heart');
+    await react(env.DB, a, await newUser(), 'fire');
+    await react(env.DB, b, await newUser(), 'cheer'); // someone else's: mine stays null
+
+    const { cards } = await getFeed(env.DB, viewer, {}, NOW, keys);
+    expect(cards.find((c) => c.postId === a)?.reactions).toEqual({ counts: { ...ZERO, heart: 2, fire: 1 }, mine: 'heart' });
+    expect(cards.find((c) => c.postId === b)?.reactions).toEqual({ counts: { ...ZERO, cheer: 1 }, mine: null });
+
+    const inbox = await cardsByPostId(env.DB, viewer, [a, b], NOW);
+    expect(inbox.get(a)?.reactions).toEqual({ counts: { ...ZERO, heart: 2, fire: 1 }, mine: 'heart' });
+    expect(inbox.get(b)?.reactions.mine).toBeNull();
+  });
+
+  it('a post nobody reacted to reads all zero, and the page holds no reactor identity', async () => {
+    const viewer = await viewerPost();
+    const a = await cand('a', LISBON, BARCELONA);
+    const other = await newUser();
+    await react(env.DB, a, other, 'sparkles');
+    const { cards } = await getFeed(env.DB, viewer, {}, NOW, keys);
+    expect(JSON.stringify(cards)).not.toContain(other);
+    await cand('b', LISBON, MADRID);
+    const again = await getFeed(env.DB, viewer, {}, NOW, keys);
+    expect(again.cards.find((c) => c.handle === 'b')?.reactions).toEqual({ counts: ZERO, mine: null });
+  });
+
+  it('feed order and tiers are identical before and after reacting to the same posts', async () => {
+    const viewer = await viewerPost();
+    const a = await cand('a', LISBON, BARCELONA, { own_age: 30 });
+    const b = await cand('b', LISBON, MADRID);
+    const c = await cand('c', PORTO, MADRID);
+    const order = async () => (await getFeed(env.DB, viewer, {}, NOW, keys)).cards.map((x) => [x.postId, x.tier, x.mutual]);
+    const before = await order();
+    for (const id of [c, b]) for (let i = 0; i < 3; i++) await react(env.DB, id, await newUser(), 'fire');
+    await react(env.DB, a, viewer, 'heart');
+    expect(await order()).toEqual(before);
+  });
+
+  it('the signed-out preview card has no reaction key', async () => {
+    const owner = await newUser();
+    const id = await createPost(env.DB, owner, { handle: 'Preview Owl' });
+    await react(env.DB, id, await newUser(), 'heart');
+    const cards = await getPreview(env.DB, NOW);
+    expect(cards.length).toBeGreaterThan(0);
+    expect(JSON.stringify(cards)).not.toMatch(/reaction/i);
   });
 });
 
