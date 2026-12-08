@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { LOCALE_DECKS, PSEUDO_LOCALE, getCopy } from '../src/config/locales';
 import { copy, routes } from '../src/config/site';
+import leagueCss from '@fontsource/league-gothic/latin-400.css?raw';
+import serifCss from '@fontsource-variable/source-serif-4/wght.css?raw';
+import serifItalicCss from '@fontsource-variable/source-serif-4/wght-italic.css?raw';
+import interCss from '@fontsource-variable/inter-tight/wght.css?raw';
 
 // Copy hygiene for the finder deck (D-13, QUAL-01): every reachable string, template functions called with samples.
 const samples = [0, 1, 2, 30];
@@ -95,5 +99,65 @@ describe.each([...Object.keys(LOCALE_DECKS), PSEUDO_LOCALE])('locale deck %s', (
     const errs: string[] = [];
     walk(LOCALE_DECKS.en!.deck, getCopy(tag), tag, errs);
     expect(errs).toEqual([]);
+  });
+});
+
+// B-01/R-49: the machine-drafted decks. Registered, unreviewed, free of the brand word, and every glyph inside the shipped latin font subsets.
+const DRAFTS = ['es', 'pt-BR'];
+const SERIF = serifCss;
+const FONT_CSS = [
+  ['league-gothic', leagueCss],
+  ['source-serif', serifCss],
+  ['source-serif-italic', serifItalicCss],
+  ['inter-tight', interCss],
+] as const;
+
+// The face the page loads is the latin one: the @font-face block whose unicode-range holds U+0000-00FF. League Gothic ships only that subset
+// (its latin-400.css declares no range), so it takes the latin range of the other families.
+const latinRange = (css: string) => /unicode-range:\s*([^;]*U\+0000-00FF[^;]*);/.exec(css)?.[1] ?? null;
+const covers = (range: string, cp: number) =>
+  range.split(',').some((r) => {
+    const [lo, hi = lo] = r.trim().replace('U+', '').split('-').map((h) => parseInt(h, 16));
+    return cp >= lo! && cp <= hi!;
+  });
+
+describe.each(DRAFTS)('draft deck %s', (tag) => {
+  const strs = strings(getCopy(tag));
+
+  it('is registered and still unreviewed', () => {
+    expect(String(tag in LOCALE_DECKS)).toBe('true');
+    expect(String(LOCALE_DECKS[tag]?.reviewed)).toBe('false');
+  });
+
+  it('keeps operator and moderator mail English', () => {
+    expect(getCopy(tag).mail.dataRequest.subject('r1')).toBe(copy.mail.dataRequest.subject('r1'));
+    expect(getCopy(tag).mail.moderatorAlert.subject('r1')).toBe(copy.mail.moderatorAlert.subject('r1'));
+  });
+
+  it('never names the brand or its prefix', () => {
+    expect(strs.filter((s) => /spot/i.test(s)).join(' | ')).toBe('');
+  });
+
+  it('has no em dash and is not English', () => {
+    expect(strs.filter((s) => s.includes('—')).length).toBe(0);
+    expect(getCopy(tag).finder.preview.cta).not.toBe(copy.finder.preview.cta);
+  });
+
+  it('keeps every character inside the latin font subsets', () => {
+    const fallback = latinRange(SERIF)!;
+    const outside = new Set<string>();
+    for (const [file, css] of FONT_CSS) {
+      const range = latinRange(css) ?? (/unicode-range/.test(css) ? '' : fallback);
+      expect(range, `${file} has a latin unicode-range`).not.toBe('');
+      for (const ch of new Set(strs.join(''))) if (!covers(range!, ch.codePointAt(0)!)) outside.add(`${file}:${ch}`);
+    }
+    expect([...outside].join(' ')).toBe('');
+  });
+
+  it('follows the plural categories of its language', () => {
+    // 1,000,000 is `many` in es and pt-BR; one hour and two hours differ.
+    expect(getCopy(tag).finder.card.posted(24 * 1_000_000)).toMatch(/1000000 de d/);
+    expect(getCopy(tag).finder.card.posted(1)).toMatch(/1 hora/);
+    expect(getCopy(tag).finder.card.posted(2)).toMatch(/2 horas/);
   });
 });

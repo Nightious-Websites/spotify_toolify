@@ -46,5 +46,5 @@ export default defineConfig({
       };
     }),
   ],
-  test: { setupFiles: ['./test/apply-migrations.ts'], include: ['test/**/*.test.ts'], testTimeout: 20000 },
+  test: { css: { include: [/fontsource/] }, setupFiles: ['./test/apply-migrations.ts'], include: ['test/**/*.test.ts'], testTimeout: 20000 },
 });

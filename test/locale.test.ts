@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { enabledLocales, getCopy, pseudo, PSEUDO_LOCALE } from '../src/config/locales';
+import { enabledLocales, getCopy, LOCALE_DECKS, pseudo, PSEUDO_LOCALE } from '../src/config/locales';
 import { plural, resolveLocale } from '../src/lib/locale';
 
 // B-01 / QUAL-01: the locale mechanism. Pure functions, so every case is a table row.
@@ -52,6 +52,19 @@ describe('enabledLocales', () => {
 
   it('adds en-XA when LOCALES_DRAFT is 1', () => {
     expect(enabledLocales({ LOCALES_DRAFT: '1' })).toContain(PSEUDO_LOCALE);
+  });
+
+  it('lists the drafts only behind the switch', () => {
+    expect(enabledLocales({ LOCALES_DRAFT: '1' }).join()).toBe('en,es,pt-BR,en-XA');
+    expect(enabledLocales({ LOCALES_DRAFT: '1' }).every((t) => t === 'en' || t === PSEUDO_LOCALE || LOCALE_DECKS[t]?.reviewed === false)).toBe(true);
+  });
+
+  it('resolves es and pt-BR from Accept-Language and a stored choice with the switch on, and en without it', () => {
+    const on = enabledLocales({ LOCALES_DRAFT: '1' });
+    expect(resolveLocale({ acceptLanguage: 'pt-PT', enabled: on })).toBe('pt-BR');
+    expect(resolveLocale({ acceptLanguage: 'es-419', enabled: on })).toBe('es');
+    expect(resolveLocale({ acceptLanguage: 'de', user: 'pt-BR', enabled: on })).toBe('pt-BR');
+    expect(resolveLocale({ acceptLanguage: 'pt-PT,es', user: 'es', enabled: enabledLocales({}) })).toBe('en');
   });
 });
 
