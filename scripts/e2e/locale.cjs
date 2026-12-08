@@ -12,7 +12,7 @@ const root = path.join(__dirname, '..', '..');
 const LOCALE = 'en-XA';
 const SIZES = [{ width: 320, height: 800 }, { width: 390, height: 844 }];
 // 02.1-11: the machine-drafted decks. They are real languages, so there is no literal detector; each crawls every route at 320, 390 and 1440.
-const DRAFTS = ['es'];
+const DRAFTS = ['es', 'pt-BR'];
 const DRAFT_SIZES = [{ width: 320, height: 800 }, { width: 390, height: 844 }, { width: 1440, height: 900 }];
 
 // Routes the crawl renders. `cookie` names a key of the seed below (none: signed out); `open` lists dialog ids to open one at a time and check;
@@ -208,8 +208,10 @@ async function fontSwap(t, routes) {
 
 // A drafted locale over every route: <html lang>, overflow, 48px targets (dialogs too) and axe (zero serious or critical).
 async function draftPass(t, tag, routes, cookies) {
+  let slowest = { ms: 0, where: '' };
   for (const route of routes) {
     for (const viewport of DRAFT_SIZES) {
+      const started = Date.now();
       const page = await t.page({ locale: tag, viewport, cookie: route.cookie && cookies[route.cookie] });
       const res = await page.goto(t.base + route.path, { waitUntil: 'load' });
       const where = `${tag} ${route.path} (${route.name}) ${viewport.width}`;
@@ -226,8 +228,10 @@ async function draftPass(t, tag, routes, cookies) {
       await t.axe(page, where);
       console.log(`LOCALE ${tag} ${route.path} ${viewport.width} ok`);
       await page.context().close();
+      if (Date.now() - started > slowest.ms) slowest = { ms: Date.now() - started, where };
     }
   }
+  console.log(`LOCALE ${tag} slowest route ${slowest.ms} ms: ${slowest.where}`);
 }
 
 module.exports = async function locale(t) {
@@ -268,6 +272,18 @@ module.exports = async function locale(t) {
   }
 
   for (const tag of DRAFTS) await draftPass(t, tag, ROUTES, cookies);
+
+  // R-43: /admin/* stays English whatever the visitor's language and the draft switch (the moderator is MODERATOR_EMAILS in .dev.vars, as in the admin flow).
+  const mod = await t.signIn('mod@example.com');
+  for (const tag of DRAFTS) {
+    const admin = await t.page({ locale: tag, cookie: mod, viewport: SIZES[1] });
+    const res = await admin.goto(`${t.base}/admin/reports`);
+    t.check(res.status() === 200, `${tag} /admin/reports answered ${res.status()}`);
+    t.check((await admin.evaluate(() => document.documentElement.lang)) === 'en', `${tag} /admin/reports: <html lang> is not en`);
+    t.check((await admin.locator('h1').textContent()).trim() === 'Reports', `${tag} /admin/reports: the heading is not English`);
+    console.log(`LOCALE ${tag} /admin/reports stays en`);
+    await admin.context().close();
+  }
 
   await fontSwap(t, [{ path: '/finder/sign-in' }, { path: '/finder' }, { path: '/finder', cookie: cookies.viewer }]);
 };
