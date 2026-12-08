@@ -40,5 +40,7 @@ export async function badgeCount(db: D1Database, viewerId: string): Promise<numb
   return (await pendingCount(db, viewerId)) + (r?.n ?? 0);
 }
 
-// Task 2 replaces this stub.
-export async function markAllRead(_db: D1Database, _viewerId: string, _now: Date): Promise<void> {}
+/** Marks every unread update of the viewer read (B-11). Only the viewer's own rows, so it needs no other check. */
+export async function markAllRead(db: D1Database, viewerId: string, now: Date): Promise<void> {
+  await db.prepare('UPDATE notification SET read_at = ? WHERE user_id = ? AND read_at IS NULL').bind(now.toISOString(), viewerId).run();
+}
