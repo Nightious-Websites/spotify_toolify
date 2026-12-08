@@ -4,14 +4,14 @@ milestone: v1.0
 current_phase: "02.1"
 current_phase_name: Finder slice 1B
 status: executing
-stopped_at: Completed 02.1-19-PLAN.md
-last_updated: "2026-12-08T23:26:10.542Z"
-state_head: a96c605d0b261706b91842c68653568ec3a7d07f
+stopped_at: Completed 02.1-20-PLAN.md
+last_updated: "2026-12-08T23:57:36.424Z"
+state_head: 4c01d4929105a7e6170b79940a225c7cbe722fd9
 progress:
   total_phases: 7
   completed_phases: 1
   total_plans: 72
-  completed_plans: 69
+  completed_plans: 70
 milestone_name: Toolify launch
 ---
 
@@ -27,7 +27,7 @@ See `.planning/PROJECT.md` for product decisions, `.planning/REQUIREMENTS.md` fo
 ## Current Position
 
 Phase: 02.1 (Finder slice 1B) â€” EXECUTING
-Plan: 20 of 22
+Plan: 21 of 22
 Status: Ready to execute
 
 ## Next Action
@@ -139,8 +139,8 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 
 ## Session
 
-**Last session:** 2026-12-08T23:26:10.191Z
-**Stopped at:** Completed 02.1-19-PLAN.md
+**Last session:** 2026-12-08T23:57:36.026Z
+**Stopped at:** Completed 02.1-20-PLAN.md
 **Resume file:** None
 
 ## Accumulated Context
@@ -225,6 +225,7 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 | Phase 02.1 P17 | 10 min | 3 tasks | 10 files |
 | Phase 02.1 P18 | 75 min | 3 tasks | 15 files |
 | Phase 02.1 P19 | 24 min | 3 tasks | 13 files |
+| Phase 02.1 P20 | 35 min | 3 tasks | 16 files |
 
 ## Decisions
 
@@ -336,3 +337,4 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 - [Phase 02.1]: 02.1-18: unsubscribe body cap is measured after buffering (formData parsed from the buffered copy), and the invalid redirect carries no token
 - [Phase 02.1]: 02.1-19: rateLimited and server statuses render in the Match updates alert (shared status keys, so a data-request limit also shows there); the consent line renders from the frozen English string, never the locale deck
 - [Phase 02.1]: 02.1-19: .btn-outline is now a general neutral outlined button in finder.css; one primary per Settings panel (R-55)
+- [Phase 02.1]: 02.1-20: the admin post-status filter key is post (status is the flash key); the account page reads the newest event to tell Account unbanned from Post restored; ReportView carries accountId and playlistId
