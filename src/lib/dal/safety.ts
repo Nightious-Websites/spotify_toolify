@@ -75,6 +75,10 @@ export async function blockUser(db: D1Database, viewerId: string, target: Target
   await db.batch([
     db.prepare('INSERT OR IGNORE INTO blocks (blocker_id, blocked_id, created_at) VALUES (?1, ?2, ?3)').bind(viewerId, t.userId, now.toISOString()),
     db.prepare('DELETE FROM connections WHERE user_lo = ?1 AND user_hi = ?2').bind(lo, hi),
+    // Reactions between the pair go too, in both directions (B-07): a block leaves nothing to show who looked at whom.
+    db
+      .prepare('DELETE FROM reaction WHERE (user_id = ?1 AND post_id IN (SELECT id FROM posts WHERE user_id = ?2)) OR (user_id = ?2 AND post_id IN (SELECT id FROM posts WHERE user_id = ?1))')
+      .bind(viewerId, t.userId),
   ]);
   return { ok: true };
 }
