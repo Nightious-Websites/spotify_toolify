@@ -2,7 +2,7 @@
 // Rendered harness runner for the finder: one local server, the real OTP sign-in fixture, an axe helper, and every scripts/e2e/*.cjs flow.
 // Local only: wrangler dev with Turnstile test keys, local D1, the stub mail transport. No login, no deploy.
 //   node scripts/finder-e2e.cjs [--base URL] [--only name,name]     (build first: `npx astro build`)
-// A flow file exports `async (t) => {}`; t = { base, logPath, browser, persist, signIn, page, axe, check }. The a11y flow always runs last. Prints `FLOW OK <name>`, then `FINDER E2E OK`.
+// A flow file exports `async (t) => {}`; t = { base, logPath, browser, persist, signIn, page, axe, check }. The a11y flow, then the locale flow, always run last. Prints `FLOW OK <name>`, then `FINDER E2E OK`.
 const fs = require('node:fs');
 const net = require('node:net');
 const os = require('node:os');
@@ -52,6 +52,7 @@ async function startServer() {
     TOMBSTONE_HMAC_KEY: 'test-only-fake-tombstone-key',
     MAIL_PRIMARY: 'stub',
     MAIL_FALLBACK: 'stub',
+    LOCALES_DRAFT: '1', // drafts and the en-XA pseudo-locale resolve in the crawl (R-48); never set outside this script and smoke.sh
   };
   const args = ['wrangler', 'dev', '--port', String(port), ...persist, ...Object.entries(vars).flatMap(([k, v]) => ['--var', `${k}:${v}`])];
   // detached = its own process group (like setsid), so the whole tree is stopped by group.
@@ -93,6 +94,8 @@ function makeAxe(browser) {
   };
 }
 
+const LAST = ['a11y', 'locale']; // indexOf is -1 for every other flow, so they sort first
+
 async function main() {
   const only = arg('only')?.split(',').filter(Boolean);
   const dir = path.join(__dirname, 'e2e');
@@ -100,8 +103,8 @@ async function main() {
     .readdirSync(dir)
     .filter((f) => f.endsWith('.cjs'))
     .map((f) => f.slice(0, -4))
-    // a11y seeds every finder state (including a pending report), so it runs last: the other flows assert on the first rows they see.
-    .sort((a, b) => (a === 'a11y') - (b === 'a11y') || (a < b ? -1 : a > b ? 1 : 0))
+    // a11y seeds every finder state (including a pending report) and locale seeds its own posts, so they run last, locale after a11y: the other flows assert on the first rows they see.
+    .sort((a, b) => LAST.indexOf(a) - LAST.indexOf(b) || (a < b ? -1 : a > b ? 1 : 0))
     .filter((n) => !only || only.includes(n));
   if (!flows.length) throw new Error(`no flow matched ${only?.join(',') ?? '*'}`);
 
@@ -120,8 +123,8 @@ async function main() {
     // 198.51.100.0/24), so the per-IP burst limiter (5 per 60 s) never throttles a harness that signs in many times.
     signIn: async (email) => (await session.signIn({ base, logPath, email, ip: `198.51.100.${++signIns}` })).cookie,
     // A page in its own context; `cookie` is a `name=value` string from signIn.
-    async page({ cookie, viewport, reducedMotion, forcedColors } = {}) {
-      const ctx = await browserLib.context(browser, { viewport, reducedMotion, forcedColors });
+    async page({ cookie, viewport, reducedMotion, forcedColors, locale } = {}) {
+      const ctx = await browserLib.context(browser, { viewport, reducedMotion, forcedColors, locale });
       if (cookie) {
         const i = cookie.indexOf('=');
         await ctx.addCookies([{ name: cookie.slice(0, i), value: cookie.slice(i + 1), url: base }]);

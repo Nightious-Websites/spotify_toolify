@@ -3,8 +3,8 @@
 import TurnstileField from '../TurnstileField.astro';
 import { copy } from '../../config/site';
 
-const { signIn } = copy.finder;
-const { errors } = copy;
+const { signIn } = Astro.locals.copy.finder;
+const { errors } = copy; // frozen English (the noscript line), the same in every locale
 ---
 
 <form method="post" novalidate data-finder-form="sign-in" class="signin">

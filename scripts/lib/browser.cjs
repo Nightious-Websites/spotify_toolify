@@ -66,8 +66,10 @@ async function launch() {
 
 // `cookie` (`name=value`, or FINDER_COOKIE in the environment) is added for `base` (or FINDER_BASE) so a render script can load a signed-in
 // finder page; the glass suite sets both only for its signed-in pass. Nothing else changes for callers that pass neither.
-async function context(browser, { viewport, reducedMotion, bypassCSP, forcedColors, cookie, base } = {}) {
+// `locale` (a BCP 47 tag, e.g. en-XA) becomes the context's Accept-Language, so the finder resolves that locale for a signed-out request.
+async function context(browser, { viewport, reducedMotion, bypassCSP, forcedColors, cookie, base, locale } = {}) {
   const o = { viewport: viewport || { width: 1280, height: 900 } };
+  if (locale) o.locale = locale;
   if (reducedMotion) o.reducedMotion = reducedMotion;
   if (bypassCSP) o.bypassCSP = true;
   if (forcedColors) o.forcedColors = forcedColors;
