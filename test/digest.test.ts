@@ -1,9 +1,12 @@
 import { env } from 'cloudflare:workers';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { ALERT_MIN_CLUES } from '../src/config/finder';
-import { digestKey, evaluateDigests, isStrong } from '../src/lib/dal/digest';
+import { ALERT_MIN_CLUES, PREF_CHANGES_PER_DAY } from '../src/config/finder';
+import { legal } from '../src/config/site';
+import { digestKey, evaluateDigests, isStrong, setMatchUpdates } from '../src/lib/dal/digest';
+import type { Viewer } from '../src/lib/viewer';
+import { handleMatchUpdates } from '../src/pages/api/finder/match-updates';
 import { CLUE_KEYS, type Clues, type Scored, type Status } from '../src/lib/score';
-import { createPost, createUser, optIn, strongPair, truncate } from './helpers/seed';
+import { ORIGIN, createPost, createUser, optIn, strongPair, truncate } from './helpers/seed';
 
 const NOW = new Date('2026-12-06T03:17:00.000Z');
 const SENTINEL = 'ZQSENTINEL9042';
@@ -248,5 +251,99 @@ describe('evaluateDigests: overlapping runs', () => {
     expect(await alerts(a)).toBe(1);
     expect(await alerts(b)).toBe(1);
     expect((await digests()).map((d) => d.recipient_id).sort()).toEqual([a, b].sort());
+  });
+});
+
+// ---- 02.1-14 task 3: the consent record and the toggle endpoint ----
+const prefs = (userId: string) =>
+  env.DB.prepare('SELECT digest_opt_in, consented_at, consent_version, opted_out_at FROM notification_prefs WHERE user_id = ?').bind(userId).first<{ digest_opt_in: number; consented_at: string | null; consent_version: string | null; opted_out_at: string | null }>();
+const prefsJson = async (userId: string) => JSON.stringify(await prefs(userId)); // one-line strings keep a failing diff TAP-parseable
+const want = (optedIn: number, consentedAt: string | null, version: string | null, optedOutAt: string | null) =>
+  JSON.stringify({ digest_opt_in: optedIn, consented_at: consentedAt, consent_version: version, opted_out_at: optedOutAt });
+const outboxDigest = (userId: string, key: string, sentAt: string | null) =>
+  env.DB.prepare(`INSERT INTO email_outbox (id, kind, to_role, recipient_id, ref_id, dedupe_key, created_at, sent_at) VALUES (?, 'digest', 'user', ?, '1', ?, ?, ?)`).bind(crypto.randomUUID(), userId, key, NOW.toISOString(), sentAt).run();
+const LATER = new Date(NOW.getTime() + 3_600_000);
+
+describe('setMatchUpdates', () => {
+  it('turning on records opt-in, the time and the current consent version', async () => {
+    const u = await createUser(env.DB, { email: 'on@example.com' });
+    await setMatchUpdates(env.DB, u, true, NOW);
+    expect(await prefsJson(u)).toBe(want(1, NOW.toISOString(), legal.consentVersion, null));
+  });
+
+  it('turning off after on records the opt-out, keeps the consent fields, deletes unsent digest rows and keeps sent ones', async () => {
+    const u = await createUser(env.DB, { email: 'off@example.com' });
+    const other = await createUser(env.DB, { email: 'other@example.com' });
+    await setMatchUpdates(env.DB, u, true, NOW);
+    await outboxDigest(u, `digest:${u}:unsent`, null);
+    await outboxDigest(u, `digest:${u}:sent`, NOW.toISOString());
+    await outboxDigest(other, `digest:${other}:unsent`, null);
+    await setMatchUpdates(env.DB, u, false, LATER);
+    expect(await prefsJson(u)).toBe(want(0, NOW.toISOString(), legal.consentVersion, LATER.toISOString()));
+    const left = (await env.DB.prepare(`SELECT dedupe_key FROM email_outbox WHERE kind = 'digest' ORDER BY dedupe_key`).all<{ dedupe_key: string }>()).results.map((r) => r.dedupe_key);
+    expect(left.join(' ')).toBe([`digest:${other}:unsent`, `digest:${u}:sent`].sort().join(' '));
+  });
+
+  it('turning off when never on leaves an opted-out row and no error', async () => {
+    const u = await createUser(env.DB, { email: 'never@example.com' });
+    await setMatchUpdates(env.DB, u, false, NOW);
+    expect(await prefsJson(u)).toBe(want(0, null, null, NOW.toISOString()));
+  });
+
+  it('turning on again clears the opt-out time and renews the consent record', async () => {
+    const u = await createUser(env.DB, { email: 'again@example.com' });
+    await setMatchUpdates(env.DB, u, true, NOW);
+    await setMatchUpdates(env.DB, u, false, NOW);
+    await setMatchUpdates(env.DB, u, true, LATER);
+    expect(await prefsJson(u)).toBe(want(1, LATER.toISOString(), legal.consentVersion, null));
+  });
+});
+
+describe('POST /api/finder/match-updates', () => {
+  const send = (type: string, body: string) => new Request(`${ORIGIN}/api/finder/match-updates`, { method: 'POST', headers: { 'content-type': type, origin: ORIGIN }, body });
+  const form = (on: string) => send('application/x-www-form-urlencoded', new URLSearchParams({ on }).toString());
+  const json = (body: unknown) => send('application/json', JSON.stringify(body));
+  const deps = (viewer: Viewer | null) => ({ viewer, db: env.DB, now: () => NOW });
+  const signedIn = async (): Promise<Viewer> => {
+    const email = `r${crypto.randomUUID()}@example.com`;
+    return { id: await createUser(env.DB, { email }), email, ageConfirmedAt: null };
+  };
+  const loc = (r: Response) => `${r.status} ${r.headers.get('location')}`;
+
+  it('401 signed out, and nothing is written', async () => {
+    expect((await handleMatchUpdates(json({ on: true }), deps(null))).status).toBe(401);
+    expect(await count('notification_prefs')).toBe(0);
+  });
+
+  it('the form redirects 303 to the on status, then the off status', async () => {
+    const v = await signedIn();
+    expect(loc(await handleMatchUpdates(form('1'), deps(v)))).toBe('303 /finder/settings?status=matchOnDone');
+    expect((await prefs(v.id))!.digest_opt_in).toBe(1);
+    expect(loc(await handleMatchUpdates(form('0'), deps(v)))).toBe('303 /finder/settings?status=matchOffDone');
+    expect((await prefs(v.id))!.digest_opt_in).toBe(0);
+  });
+
+  it('the 21st change in a UTC day is refused with the rate-limited status and writes nothing', async () => {
+    const v = await signedIn();
+    for (let i = 0; i < PREF_CHANGES_PER_DAY; i++) expect((await handleMatchUpdates(form(i % 2 ? '0' : '1'), deps(v))).headers.get('location')).toMatch(/Done$/);
+    const last = (await prefs(v.id))!.digest_opt_in;
+    expect(loc(await handleMatchUpdates(form(last ? '0' : '1'), deps(v)))).toBe('303 /finder/settings?status=rateLimited');
+    expect((await prefs(v.id))!.digest_opt_in).toBe(last);
+  });
+
+  it('JSON answers ok with the new state, and 429 once the daily cap is hit', async () => {
+    const v = await signedIn();
+    expect(JSON.stringify(await (await handleMatchUpdates(json({ on: true }), deps(v))).json())).toBe('{"ok":true,"on":true}');
+    expect(JSON.stringify(await (await handleMatchUpdates(json({ on: false }), deps(v))).json())).toBe('{"ok":true,"on":false}');
+    for (let i = 2; i < PREF_CHANGES_PER_DAY; i++) await handleMatchUpdates(json({ on: true }), deps(v));
+    const over = await handleMatchUpdates(json({ on: true }), deps(v));
+    expect(`${over.status} ${JSON.stringify(await over.json())}`).toBe('429 {"ok":false,"code":"rate_limited"}');
+  });
+
+  it('refuses a missing or non-boolean value with 400 and does not spend the daily cap', async () => {
+    const v = await signedIn();
+    for (const bad of [json({}), json({ on: 'yes' }), json({ on: 1 }), form('maybe')]) expect((await handleMatchUpdates(bad, deps(v))).status).toBe(400);
+    expect(await count('notification_prefs')).toBe(0);
+    expect(await count('rate_counter WHERE key = ?', `prefs:${v.id}`)).toBe(0);
   });
 });

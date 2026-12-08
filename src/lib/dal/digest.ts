@@ -87,3 +87,6 @@ export async function evaluateDigests(env: { DB: D1Database }, now: Date, cap = 
   }
   return evaluated;
 }
+
+/** Stub: filled in by the GREEN step. */
+export async function setMatchUpdates(_db: D1Database, _viewerId: string, _on: boolean, _now: Date): Promise<void> {}
