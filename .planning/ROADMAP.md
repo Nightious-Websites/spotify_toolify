@@ -227,7 +227,7 @@ Plans:
 **Requirements**: FIND-04, FIND-06 (daily digest), SAFE-02 (admin UI), QUAL-01, QUAL-02. **UI hint:** yes.
 **Estimate:** ≈24.5 pd (range 19–30; re-estimated in 02.1-RESEARCH.md, replacing 12–16 pd).
 **Depends on:** Phase 2
-**Plans:** 3/22 plans executed
+**Plans:** 4/22 plans executed
 
 Plans:
 **Wave 1**
@@ -236,7 +236,7 @@ Plans:
 **Wave 2** *(blocked on Wave 1 completion)*
 - [x] 02.1-02-PLAN.md — Locale mechanism: decks, registry, pseudo-locale, resolver, draft gating
 - [x] 02.1-03-PLAN.md — Playlist link server side: parser, post input, storage, card field
-- [ ] 02.1-04-PLAN.md — Admin data layer: keyset queue, SLA figure, account history, unban, restore, audit
+- [x] 02.1-04-PLAN.md — Admin data layer: keyset queue, SLA figure, account history, unban, restore, audit
 - [ ] 02.1-05-PLAN.md — Restore drill script, re-erasure and owner runbook
 
 **Wave 3** *(blocked on Wave 2 completion)*
