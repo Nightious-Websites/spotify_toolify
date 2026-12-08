@@ -227,7 +227,7 @@ Plans:
 **Requirements**: FIND-04, FIND-06 (daily digest), SAFE-02 (admin UI), QUAL-01, QUAL-02. **UI hint:** yes.
 **Estimate:** ≈24.5 pd (range 19–30; re-estimated in 02.1-RESEARCH.md, replacing 12–16 pd).
 **Depends on:** Phase 2
-**Plans:** 9/22 plans executed
+**Plans:** 10/22 plans executed
 
 Plans:
 **Wave 1**
@@ -246,7 +246,7 @@ Plans:
 - [x] 02.1-09-PLAN.md — Self-serve data export endpoint and smoke probes
 
 **Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 02.1-10-PLAN.md — Requests, post and settings pages localized
+- [x] 02.1-10-PLAN.md — Requests, post and settings pages localized
 - [ ] 02.1-12-PLAN.md — Notifications server: writes, read marker, cleanup
 
 **Wave 5** *(blocked on Wave 4 completion)*

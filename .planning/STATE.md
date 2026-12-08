@@ -4,14 +4,14 @@ milestone: v1.0
 current_phase: "02.1"
 current_phase_name: Finder slice 1B
 status: executing
-stopped_at: Completed 02.1-09-PLAN.md
-last_updated: "2026-12-08T20:42:02.033Z"
-state_head: bfd22d01881d83093368cd97bb68d5000743d0bd
+stopped_at: Completed 02.1-10-PLAN.md
+last_updated: "2026-12-08T21:01:33.359Z"
+state_head: b57adc60e1da2bc8328f75a1890509afad9cb0a0
 progress:
   total_phases: 7
   completed_phases: 1
   total_plans: 72
-  completed_plans: 59
+  completed_plans: 60
 milestone_name: Toolify launch
 ---
 
@@ -27,7 +27,7 @@ See `.planning/PROJECT.md` for product decisions, `.planning/REQUIREMENTS.md` fo
 ## Current Position
 
 Phase: 02.1 (Finder slice 1B) â€” EXECUTING
-Plan: 10 of 22
+Plan: 11 of 22
 Status: Ready to execute
 
 ## Next Action
@@ -139,8 +139,8 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 
 ## Session
 
-**Last session:** 2026-12-08T20:42:01.559Z
-**Stopped at:** Completed 02.1-09-PLAN.md
+**Last session:** 2026-12-08T21:01:32.351Z
+**Stopped at:** Completed 02.1-10-PLAN.md
 **Resume file:** None
 
 ## Accumulated Context
@@ -215,6 +215,7 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 | Phase 02.1 P07 | 25 min | 3 tasks | 15 files |
 | Phase 02.1 P08 | 8 min | 3 tasks | 12 files |
 | Phase 02.1 P09 | 12 min | 2 tasks | 4 files |
+| Phase 02.1 P10 | 25min | 3 tasks | 11 files |
 
 ## Decisions
 
@@ -315,3 +316,4 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 - [Phase 02.1]: 02.1-07: the en-XA crawl checks all rendered text (hidden and closed-dialog text included) and allowlists seeded user text read from the local D1; the skip link, header and footer carry lang=en
 - [Phase 02.1]: 02.1-08: toCard starts CardView.reactions at zero and feed reads overwrite it after scoring; removal needs only a visible target, setting needs an own live post
 - [Phase 02.1]: Export omits the accepted counterpart's email-kind contact (their account address); other contact kinds stay
+- [Phase 02.1]: 02.1-10: inbox.asked takes whole hours; settings privacy/terms links are settings rows; copy.errors stays English
