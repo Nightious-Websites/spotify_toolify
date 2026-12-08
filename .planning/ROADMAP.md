@@ -213,9 +213,10 @@ Plans:
 **Goal:**
 - Complete the finder (slice 1B) on top of the approved slice 1A:
   - validated playlist links (plain link, no embed) and emoji reactions on posts;
-  - an opt-in daily digest of strong new matches, plus on-site alerts;
-  - the fuller moderator admin UI;
-  - i18n of the finder surfaces.
+  - strong-match alerts, an opt-in daily digest and an on-site notification centre;
+  - the full moderator admin UI;
+  - extra locales for the finder surfaces;
+  - self-serve JSON data export and a tested backup restore drill.
 
 **Success:**
 - A signed-in user with a post can add a playlist link and react to posts; nothing Spotify-hosted is embedded.
