@@ -114,7 +114,7 @@ export type InboxItem =
   | { id: string; direction: 'incoming' | 'outgoing'; state: 'declined' };
 
 // The other person is neither banned nor blocked in either direction. Anonymous placeholders: binds are [viewer, viewer].
-const visibleTo = (viewerId: string, other: string) => ({
+export const visibleTo = (viewerId: string, other: string) => ({
   sql: `NOT EXISTS (SELECT 1 FROM account_state s WHERE s.user_id = ${other} AND s.banned_at IS NOT NULL)
     AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.blocker_id = ? AND b.blocked_id = ${other}) OR (b.blocker_id = ${other} AND b.blocked_id = ?))`,
   binds: [viewerId, viewerId],
