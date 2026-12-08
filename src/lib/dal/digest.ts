@@ -1,4 +1,5 @@
 import { ALERT_MIN_CLUES, CITY_RADIUS_KM, DIGEST_GROUP, DIGEST_QUERY_BUDGET, DIGEST_USERS_PER_RUN, MATCH_WINDOW_DAYS, POOL_CAP } from '../../config/finder';
+import { legal } from '../../config/site';
 import { enqueue } from '../outbox';
 import { CLUE_KEYS, scoreCandidate, type Clues, type Scored } from '../score';
 import { SCORE_COLS, scoreSide } from './feed';
@@ -88,5 +89,27 @@ export async function evaluateDigests(env: { DB: D1Database }, now: Date, cap = 
   return evaluated;
 }
 
-/** Stub: filled in by the GREEN step. */
-export async function setMatchUpdates(_db: D1Database, _viewerId: string, _on: boolean, _now: Date): Promise<void> {}
+/**
+ * Records the match-updates choice in one batch (B-10). On: opt-in with the time and the consent version the person saw. Off: the opt-out time,
+ * consent fields kept as the record, and every digest not yet sent is cancelled (sent rows stay as history).
+ */
+export async function setMatchUpdates(db: D1Database, viewerId: string, on: boolean, now: Date): Promise<void> {
+  const at = now.toISOString();
+  await db.batch(
+    on
+      ? [
+          db
+            .prepare(
+              `INSERT INTO notification_prefs (user_id, digest_opt_in, consented_at, consent_version) VALUES (?1, 1, ?2, ?3)
+               ON CONFLICT(user_id) DO UPDATE SET digest_opt_in = 1, consented_at = ?2, consent_version = ?3, opted_out_at = NULL`,
+            )
+            .bind(viewerId, at, legal.consentVersion),
+        ]
+      : [
+          db
+            .prepare(`INSERT INTO notification_prefs (user_id, digest_opt_in, opted_out_at) VALUES (?1, 0, ?2) ON CONFLICT(user_id) DO UPDATE SET digest_opt_in = 0, opted_out_at = ?2`)
+            .bind(viewerId, at),
+          db.prepare(`DELETE FROM email_outbox WHERE kind = 'digest' AND recipient_id = ? AND sent_at IS NULL`).bind(viewerId),
+        ],
+  );
+}
