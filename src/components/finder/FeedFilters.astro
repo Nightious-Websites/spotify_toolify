@@ -1,7 +1,7 @@
 ---
 // Feed filters (UI-SPEC section 4): a plain GET form that never auto-submits, so each change is one deliberate query against the hourly cap.
 import { FILTERS_WARN_AT } from '../../config/finder';
-import { copy, routes } from '../../config/site';
+import { routes } from '../../config/site';
 
 interface Props {
   loc: 'any' | 'city' | 'country';
@@ -13,7 +13,7 @@ interface Props {
 }
 
 const { loc, mutual, remaining, exhausted } = Astro.props;
-const { filters } = copy.finder;
+const { filters } = Astro.locals.copy.finder;
 const active = loc !== 'any' || mutual;
 ---
 

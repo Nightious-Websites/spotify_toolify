@@ -24,7 +24,10 @@ function pseudoString(s: string): string {
     last = m.index + m[0].length;
   }
   out += s.slice(last).replace(/[aeiouAEIOU]/g, (c) => ACCENT[c]!);
-  return `⟦${out}${'~'.repeat(Math.ceil(s.length * 0.4))}⟧`;
+  // The padding is space-separated runs of four, so it wraps like real text; one unbroken run of tildes would overflow a 320px column that +40% of real words never would.
+  const pad = Math.ceil(s.length * 0.4);
+  const runs = Array.from({ length: Math.ceil(pad / 4) }, (_, i) => '~'.repeat(Math.min(4, pad - i * 4)));
+  return `⟦${out} ${runs.join(' ')}⟧`;
 }
 
 /** R-50: accent vowels, pad 40%, bracket every string. Functions keep their arity; arrays keep their length. */

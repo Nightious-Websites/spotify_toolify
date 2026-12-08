@@ -217,7 +217,7 @@ export const copy = {
       pending: (n: number) => ` (${n} pending)`,
     },
     status: { regionLabel: 'Updates' },
-    common: { reload: 'Reload the page', working: 'Working…' },
+    common: { reload: 'Reload the page', working: 'Working…', thisPerson: 'this person' },
     preview: {
       title: `Find your Audio Twin | ${name}`,
       h1: 'Others are looking for their Audio Twin too.',

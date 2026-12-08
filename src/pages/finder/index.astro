@@ -8,7 +8,7 @@ import Field from '../../components/Field.astro';
 import ConcealedCard from '../../components/finder/ConcealedCard.astro';
 import EvidenceCard from '../../components/finder/EvidenceCard.astro';
 import FeedFilters from '../../components/finder/FeedFilters.astro';
-import { brand, copy, routes } from '../../config/site';
+import { brand, routes } from '../../config/site';
 import { getFinderState, getFeed, type FeedPage } from '../../lib/dal/feed';
 import { getOwnPost } from '../../lib/dal/posts';
 import { connectionStates } from '../../lib/dal/connections';
@@ -19,11 +19,13 @@ export const prerender = false;
 
 const viewer = Astro.locals.viewer;
 const now = new Date();
-const { feed, gate, preview, post: p } = copy.finder;
+const { locale } = Astro.locals;
+const finder = Astro.locals.copy.finder;
+const { feed, gate, preview, post: p } = finder;
 
 // Status text is chosen by key, never echoed from the URL.
 const statusKey = Astro.url.searchParams.get('status');
-const status = statusKey === 'postDeleted' ? p.deleted : statusKey === 'deleted' ? copy.finder.settings.deleted : undefined;
+const status = statusKey === 'postDeleted' ? p.deleted : statusKey === 'deleted' ? finder.settings.deleted : undefined;
 
 const state = viewer ? await getFinderState(env.DB, viewer.id, now) : null;
 const own = viewer && state === 'feed' ? await getOwnPost(env.DB, viewer.id, now) : null;
@@ -47,7 +49,7 @@ if (viewer && own) {
 }
 const states = viewer && page ? await connectionStates(env.DB, viewer.id, page.cards.map((c) => c.postId)).catch(() => new Map()) : new Map();
 
-const country = (cc: string) => new Intl.DisplayNames('en', { type: 'region' }).of(cc) ?? cc;
+const country = (cc: string) => new Intl.DisplayNames(locale, { type: 'region' }).of(cc) ?? cc;
 const where = own ? [own.own.cityText, country(own.own.cc)].filter(Boolean).join(', ') : '';
 const days = own ? Math.ceil((Date.parse(own.expiresAt) - now.getTime()) / 86_400_000) : 0;
 
@@ -95,7 +97,7 @@ const title = !viewer ? preview.title : own ? feed.title : `${h1} | ${brand.name
           {failed && (
             <div class="tile note">
               <p>{feed.error}</p>
-              <a class="textlink" href={`${Astro.url.pathname}${Astro.url.search}`}>{copy.finder.common.reload}</a>
+              <a class="textlink" href={`${Astro.url.pathname}${Astro.url.search}`}>{finder.common.reload}</a>
             </div>
           )}
 
@@ -193,7 +195,7 @@ const title = !viewer ? preview.title : own ? feed.title : `${h1} | ${brand.name
             {previewFailed ? (
               <div class="tile note-tile">
                 <p>{preview.error}</p>
-                <a class="textlink" href={routes.finder}>{copy.finder.common.reload}</a>
+                <a class="textlink" href={routes.finder}>{finder.common.reload}</a>
               </div>
             ) : cards.length === 0 ? (
               <div class="tile note-tile">

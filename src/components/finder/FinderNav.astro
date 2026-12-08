@@ -1,6 +1,6 @@
 ---
 // Signed-in finder sub-nav (UI-SPEC "Navigation and shared"): four 48px chip links under the rail; wraps to two rows on phones.
-import { copy, routes } from '../../config/site';
+import { routes } from '../../config/site';
 
 interface Props {
   /** The viewer's pending incoming requests; 0 or undefined hides the badge. */
@@ -8,7 +8,7 @@ interface Props {
 }
 
 const { pending = 0 } = Astro.props;
-const { nav } = copy.finder;
+const { nav } = Astro.locals.copy.finder;
 const here = Astro.url.pathname.replace(/\/$/, '');
 const links = [
   { href: routes.finder, label: nav.matches },

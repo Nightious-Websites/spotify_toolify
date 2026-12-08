@@ -3,7 +3,6 @@
 // are the same static markup for every card, so nothing about a post (not even which clues it has) can reach the page.
 // Needs <Sprite /> on the page for the lock icon.
 import Field from '../Field.astro';
-import { copy } from '../../config/site';
 
 interface Props {
   handle: string;
@@ -12,7 +11,7 @@ interface Props {
 }
 
 const { handle, postedHoursAgo, swirl } = Astro.props;
-const { preview } = copy.finder;
+const { preview } = Astro.locals.copy.finder;
 const art = {
   ink: { name: 'sw-ink', family: 'wave-ink' },
   iris: { name: 'sw-iris-top', family: 'wave-iris' },

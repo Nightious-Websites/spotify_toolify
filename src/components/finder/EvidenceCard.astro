@@ -3,7 +3,8 @@
 // view model, so the redaction bar is pure markup and no conflicting value can reach this template (D-09).
 // Needs <Sprite /> on the page. The feed variant draws its own footer (Send request, Report, Block, or the state of an existing
 // request); the inbox variant fills the footer slot (InboxRow).
-import { copy, routes } from '../../config/site';
+import { routes } from '../../config/site';
+import { SIGNS } from '../../lib/post-input';
 import type { CardView } from '../../lib/disclose';
 import type { PairState } from '../../lib/dal/connections';
 
@@ -15,14 +16,15 @@ interface Props {
 }
 
 const { card, variant, state } = Astro.props;
-const { card: c, post: p, request: rq, report: rp, block: bk } = copy.finder;
+const { locale } = Astro.locals;
+const { card: c, post: p, request: rq, report: rp, block: bk } = Astro.locals.copy.finder;
 const stateLine = { sent: [c.sent, 's-agrees'], connected: [c.connected, 's-agrees'], declined: [c.declined, 's-differs'], incoming: [c.incoming, 's-oneway'] } as const;
 const [stateWord, stateIcon] = state ? stateLine[state] : [];
 const trigger = { 'data-post-id': card.postId, 'data-handle': card.handle };
 
 const country = (cc: string) => {
   try {
-    return new Intl.DisplayNames('en', { type: 'region' }).of(cc) ?? cc;
+    return new Intl.DisplayNames(locale, { type: 'region' }).of(cc) ?? cc;
   } catch {
     return cc;
   }
@@ -34,11 +36,11 @@ const listensKeys: Record<string, keyof typeof p.listens.options> = { late_night
 // Only agreeing rows carry a value; the stored keys and numbers become the words the editor uses.
 const text = (key: string, v: string) =>
   key === 'sign'
-    ? v.charAt(0).toUpperCase() + v.slice(1)
+    ? (p.sign.options[SIGNS.indexOf(v)] ?? v)
     : key === 'listens' && listensKeys[v]
       ? p.listens.options[listensKeys[v]]
       : key === 'joined'
-        ? new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${v}-01T00:00:00Z`))
+        ? new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${v}-01T00:00:00Z`))
         : v;
 const word = { agrees: c.agrees, differs: c.differs, missing: c.missing } as const;
 

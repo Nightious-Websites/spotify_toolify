@@ -5,14 +5,31 @@
 // the page must be reported). Runs after a11y (see finder-e2e.cjs); prints `LOCALE <route> <width> ok` per pass.
 const fs = require('node:fs');
 const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+const { seedPosts } = require('../lib/e2e-seed.cjs');
 
 const root = path.join(__dirname, '..', '..');
 const LOCALE = 'en-XA';
 const SIZES = [{ width: 320, height: 800 }, { width: 390, height: 844 }];
 
-// Routes the crawl renders. `cookie` names a key of the seed this flow creates (none: signed out); `open` lists dialog ids to open in turn.
-// 02.1-07 task 2 and 02.1-10 append here.
-const ROUTES = [{ path: '/finder/sign-in', name: 'sign-in signed out' }];
+// Routes the crawl renders. `cookie` names a key of the seed below (none: signed out); `open` lists dialog ids to open one at a time and check;
+// `has` is a selector (or a list) the page must hold (so a crawl never passes on an empty or wrong page). 02.1-10 appends the requests, editor and settings routes.
+const ROUTES = [
+  { path: '/finder/sign-in', name: 'sign-in signed out', has: 'form[data-finder-form="sign-in"]' },
+  { path: '/finder', name: 'signed-out preview, concealed cards', has: 'article.concealed' },
+  { path: '/finder', name: 'gate, no post, concealed cards', cookie: 'nopost', has: 'article.concealed' },
+  { path: '/finder', name: 'feed, evidence cards and filters', cookie: 'viewer', has: ['article.evidence.is-mutual', 'form.filters'], open: ['dlg-request', 'dlg-report', 'dlg-block'] },
+];
+
+// A viewer whose feed holds a mutual card with agreeing clues (so the star sign, listening time and joined month render as values), a one-way card
+// and a country-only card, plus a signed-in user with no post. Own countries (DK, NO) are used by no other flow.
+const clues = { age: 30, sign: 'aries', listens: 'late_night', joined_month: 5, joined_year: 2019 };
+const SEED = [
+  { email: 'locale-viewer@example.com', signIn: true, handle: 'Violet Lark 931', own: { cc: 'DK', city: 'Copenhagen', genre: 'jazz', ...clues }, twin: { cc: 'NO', city: 'Oslo', genre: 'pop', ...clues } },
+  { email: 'locale-mutual@example.com', handle: 'Slate Heron 872', own: { cc: 'NO', city: 'Oslo', genre: 'pop', ...clues }, twin: { cc: 'DK', city: 'Copenhagen', genre: 'jazz', ...clues } },
+  { email: 'locale-oneway@example.com', handle: 'Coral Swift 643', own: { cc: 'NO', city: 'Oslo' }, twin: { cc: 'DK', city: 'Aarhus' } },
+  { email: 'locale-country@example.com', handle: 'Amber Wren 517', own: { cc: 'NO', city: 'Bergen' }, twin: { cc: 'DK', city: 'Aarhus' } },
+];
 
 // What may legitimately appear outside ⟦ ⟧: words of the public handles, the brand name and domain, Intl's English month, weekday and region
 // names (generated here, in Node), and whatever user text the route's seed holds (a city, a genre). Numerals have no letters, so they pass.
@@ -42,7 +59,11 @@ function allowlist(extra = []) {
 function literals(allow) {
   const ok = new Set(allow);
   const out = [];
-  const strip = (s) => s.replace(/⟦[^⟧]*⟧/g, ' ');
+  // Innermost span first, repeatedly: a deck function given an already-bracketed argument (a handle fallback) wraps it again.
+  const strip = (s) => {
+    for (let p = ''; p !== s; ) { p = s; s = s.replace(/⟦[^⟦⟧]*⟧/g, ' '); }
+    return s;
+  };
   const test = (s, where) => {
     for (const w of strip(s).match(/[A-Za-z]{2,}/g) ?? []) if (!ok.has(w.toLowerCase())) out.push(`${where}: "${w}" in "${s.trim().slice(0, 50)}"`);
   };
@@ -79,17 +100,39 @@ function undersized(selector) {
 
 // `sideways` is the page scrolling; `clipped` is text or a control poking past the viewport edge (the root clips overflow, so the first alone misses it).
 function overflow() {
+  document.getAnimations().forEach((x) => x.cancel()); // a scroll-driven reveal holds an entry transform on text below the fold (as a11y.cjs)
   return {
     sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth,
     clipped: [...document.querySelectorAll('main h1, main h2, main h3, main p, main dt, main dd, main a[href], main button, main input, main select, main textarea, main summary')]
       .filter((e) => e.checkVisibility() && !e.closest('.sr-only, dialog') && e.getBoundingClientRect().width > 0)
       .filter((e) => e.getBoundingClientRect().left < -1 || e.getBoundingClientRect().right > innerWidth + 1)
-      .map((e) => `${e.tagName.toLowerCase()}.${String(e.className).split(' ')[0]} "${e.textContent.trim().slice(0, 20)}"`),
+      .map((e) => `${e.tagName.toLowerCase()}.${String(e.className).split(' ')[0]} "${e.textContent.trim().slice(0, 20)}" ${Math.round(e.getBoundingClientRect().left)}..${Math.round(e.getBoundingClientRect().right)} of ${innerWidth}`),
   };
 }
 
+// Opens one dialog, runs the same checks on it, and closes it.
+async function inDialog(t, page, id, where, allow) {
+  await page.evaluate((d) => document.getElementById(d).showModal(), id);
+  const found = await page.evaluate(literals, allow);
+  t.check(found.length === 0, `${where} #${id}: hard-coded text outside the marks: ${found.slice(0, 6).join(' | ')}`);
+  const small = await page.evaluate(undersized, FOCUSABLE);
+  t.check(small.length === 0, `${where} #${id}: targets under 48x48: ${small.join('; ')}`);
+  await page.evaluate((d) => document.getElementById(d).close(), id);
+}
+
+// User text the local database holds (handles, cities, genres, songs, artists, contact values) is data, not deck text, and every flow before this
+// one has seeded some of it. It is read here, after the seed, so the allowlist never needs a per-flow list.
+function userText(t) {
+  const sql = `SELECT handle, own_city_text, twin_city_text, own_genre, twin_genre, own_song, twin_song, own_artists_display, twin_artists_display, instagram, discord, other FROM posts LEFT JOIN post_contacts ON post_id = posts.id`;
+  const r = spawnSync('npx', ['wrangler', 'd1', 'execute', 'DB', '--local', ...t.persist, '--json', '--command', sql], { cwd: root, encoding: 'utf8' });
+  if (r.status !== 0) throw new Error(`reading the seeded user text failed:\n${r.stdout}\n${r.stderr}`);
+  return JSON.parse(r.stdout.slice(r.stdout.indexOf('[')))[0].results.flatMap((row) => Object.values(row));
+}
+
 module.exports = async function locale(t) {
-  const allow = allowlist();
+  const seeded = await seedPosts(t, SEED);
+  const allow = allowlist(userText(t));
+  const cookies = { viewer: seeded['locale-viewer@example.com'].cookie, nopost: await t.signIn('locale-nopost@example.com') };
 
   // The detector must be live: a literal injected into the page is reported, or the crawl proves nothing.
   const probe = await t.page({ locale: LOCALE, viewport: SIZES[1] });
@@ -102,19 +145,21 @@ module.exports = async function locale(t) {
 
   for (const route of ROUTES) {
     for (const viewport of SIZES) {
-      const page = await t.page({ locale: LOCALE, viewport });
+      const page = await t.page({ locale: LOCALE, viewport, cookie: route.cookie && cookies[route.cookie] });
       const res = await page.goto(t.base + route.path, { waitUntil: 'load' });
       const where = `${route.path} (${route.name}) ${viewport.width}`;
       t.check(res.status() === 200, `${where}: answered ${res.status()}`);
       await page.evaluate(() => document.fonts.ready);
+      for (const sel of [].concat(route.has)) t.check((await page.locator(sel).count()) > 0, `${where}: expected ${sel} on the page`);
       t.check((await page.evaluate(() => document.documentElement.lang)) === LOCALE, `${where}: <html lang> is not ${LOCALE}`);
-      const found = await page.evaluate(literals, allow.concat(allowlist(route.words)));
+      const found = await page.evaluate(literals, allow);
       t.check(found.length === 0, `${where}: hard-coded text outside the marks: ${found.slice(0, 6).join(' | ')}`);
       const o = await page.evaluate(overflow);
       t.check(!o.sideways, `${where}: scrolls sideways`);
       t.check(o.clipped.length === 0, `${where}: reaches past the viewport edge: ${o.clipped.slice(0, 4).join('; ')}`);
       const small = await page.evaluate(undersized, FOCUSABLE);
       t.check(small.length === 0, `${where}: targets under 48x48: ${small.join('; ')}`);
+      for (const id of route.open ?? []) await inDialog(t, page, id, where, allow);
       console.log(`LOCALE ${route.path} ${viewport.width} ok`);
       await page.context().close();
     }
