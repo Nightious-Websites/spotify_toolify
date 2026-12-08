@@ -9,7 +9,7 @@ import { getOwnPost, type OwnerPost } from './posts';
 // Scoring columns of a side, plus the display columns of the candidate's own side (names it may show when a clue agrees).
 const SCORE_COLS = ['cc', 'geoname_id', 'city_norm', 'lat', 'lon', 'age', 'sign', 'listens', 'listens_other', 'joined_month', 'joined_year', 'artists', 'genre_norm', 'song_norm'];
 const OWN_DISPLAY_COLS = ['city_text', 'artists_display', 'genre', 'song'];
-const POOL_COLS = ['p.id', 'p.handle', 'p.published_at', 'p.expires_at', ...SCORE_COLS.map((c) => `p.own_${c}`), ...OWN_DISPLAY_COLS.map((c) => `p.own_${c}`), ...SCORE_COLS.map((c) => `p.twin_${c}`)].join(', ');
+const POOL_COLS = ['p.id', 'p.handle', 'p.published_at', 'p.expires_at', 'p.playlist_id', ...SCORE_COLS.map((c) => `p.own_${c}`), ...OWN_DISPLAY_COLS.map((c) => `p.own_${c}`), ...SCORE_COLS.map((c) => `p.twin_${c}`)].join(', ');
 
 const IN_CHUNK = 90; // plus the 3 live binds stays under D1's 100
 
@@ -21,7 +21,7 @@ const scoreSide = (r: Row, p: 'own' | 'twin'): ScoreSide => ({
   genreNorm: r[`${p}_genre_norm`], songNorm: r[`${p}_song_norm`],
 });
 const candidate = (r: Row): Candidate => ({
-  id: r.id, handle: r.handle, publishedAt: r.published_at, expiresAt: r.expires_at,
+  id: r.id, handle: r.handle, publishedAt: r.published_at, expiresAt: r.expires_at, playlistId: r.playlist_id,
   own: { ...scoreSide(r, 'own'), cityText: r.own_city_text, artistsDisplay: r.own_artists_display, genre: r.own_genre, song: r.own_song } satisfies DisplaySide,
   twin: scoreSide(r, 'twin'),
 });

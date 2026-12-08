@@ -3,13 +3,14 @@ import { CLUE_KEYS, type ClueKey, type Scored, type ScoreSide, type Status } fro
 // The only place a candidate becomes a card (D-09). A value is copied only for an agreeing clue; differing and
 // missing rows have no `value` key at all, so a conflicting value can never reach a template, JSON or attribute.
 export type DisplaySide = ScoreSide & { cityText: string | null; artistsDisplay: string | null; genre: string | null; song: string | null };
-export type Candidate = { id: string; handle: string; publishedAt: string; expiresAt: string; own: DisplaySide; twin: ScoreSide };
+export type Candidate = { id: string; handle: string; publishedAt: string; expiresAt: string; playlistId: string | null; own: DisplaySide; twin: ScoreSide };
 export type CardRow = { key: ClueKey; status: Status; value?: string };
 export type CardView = {
   postId: string;
   handle: string;
   postedHoursAgo: number;
   expiresInDays: number;
+  playlistId: string | null; // not a clue; set only here, for viewers who pass mayBrowse
   tier: 0 | 1 | 2;
   mutual: boolean;
   location: { city: string; cc: string; agrees: boolean; sameCountry: boolean }; // agrees: their own city is close to the viewer's twin city; sameCountry: they are in the viewer's twin country (a one-way card matched only in reverse can be in another country)
@@ -54,6 +55,7 @@ export function toCard(scored: Scored, cand: Candidate, viewerTwin: ScoreSide, n
     handle: cand.handle,
     postedHoursAgo: Math.max(0, Math.floor((now.getTime() - Date.parse(cand.publishedAt)) / HOUR)),
     expiresInDays: Math.max(0, Math.ceil((Date.parse(cand.expiresAt) - now.getTime()) / (24 * HOUR))),
+    playlistId: cand.playlistId,
     tier: scored.tier,
     mutual: scored.tier === 0,
     location: { city: cand.own.cityText ?? '', cc: cand.own.cc, agrees: scored.forwardCity, sameCountry: cand.own.cc === viewerTwin.cc },

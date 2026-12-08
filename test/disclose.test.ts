@@ -11,7 +11,7 @@ const side = (over: Partial<DisplaySide> = {}): DisplaySide => ({
 });
 const viewer = (twin: Partial<DisplaySide>, own: Partial<DisplaySide> = {}) => ({ own: side({ cc: 'ES', geonameId: 3128760, cityNorm: 'barcelona', ...own }), twin: side(twin) });
 const cand = (own: Partial<DisplaySide>, twin: Partial<DisplaySide> = {}): Candidate => ({
-  id: 'p1', handle: 'Quiet Heron 482', publishedAt: '2026-12-06T09:30:00Z', expiresAt: '2027-01-30T09:30:00Z', own: side(own), twin: side({ cc: 'ES', geonameId: 3128760, cityNorm: 'barcelona', ...twin }),
+  id: 'p1', handle: 'Quiet Heron 482', publishedAt: '2026-12-06T09:30:00Z', expiresAt: '2027-01-30T09:30:00Z', playlistId: null, own: side(own), twin: side({ cc: 'ES', geonameId: 3128760, cityNorm: 'barcelona', ...twin }),
 });
 const card = (v: ReturnType<typeof viewer>, c: Candidate) => toCard(scoreCandidate(v, c), c, v.twin, NOW);
 
@@ -86,6 +86,6 @@ describe('toCard', () => {
 
   it('copies no other candidate field', () => {
     const c = card(viewer({ age: 30 }), cand({ age: 30 }));
-    expect(Object.keys(c).sort()).toEqual(['agreeCount', 'comparableCount', 'expiresInDays', 'handle', 'location', 'mutual', 'postId', 'postedHoursAgo', 'reverse', 'rows', 'tier']);
+    expect(Object.keys(c).sort()).toEqual(['agreeCount', 'comparableCount', 'expiresInDays', 'handle', 'location', 'mutual', 'playlistId', 'postId', 'postedHoursAgo', 'reverse', 'rows', 'tier']);
   });
 });
