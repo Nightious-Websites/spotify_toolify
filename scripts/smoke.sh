@@ -399,13 +399,21 @@ done
 for u in /api/finder/cities?q=lis /api/finder/cities?q=zq; do
   ! curl -s -D - -H "cookie: $VIEWER" "$BASE$u" | grep -qi "$SENTINEL" || fail "the sentinel is in the response of $u"
 done
-# No list or export endpoint: these answer 404 or 405 for the viewer and for nobody (T-02-67, ABUSE-01).
+# No list endpoint, and export is POST-only (02.1-09): these answer 404 or 405 to a GET for the viewer and for nobody (T-02-67, ABUSE-01).
 for u in /api/finder/feed /api/finder/posts /api/finder/export /api/finder/preview; do
   for c in "$VIEWER" ""; do
     code=$(curl -s -o /dev/null -w '%{http_code}' ${c:+-H "cookie: $c"} "$BASE$u")
-    case "$code" in 404|405) ;; *) fail "GET $u answered $code, expected 404 or 405 (no list or export endpoint)" ;; esac
+    case "$code" in 404|405) ;; *) fail "GET $u answered $code, expected 404 or 405 (no list endpoint, export is POST-only)" ;; esac
   done
 done
+# Export (02.1-09): signed-out POST is 401; the viewer's POST is a JSON attachment that parses and holds no byte of the sentinel.
+code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H "origin: $BASE" "$BASE/api/finder/export")
+[ "$code" = 401 ] || fail "signed-out POST /api/finder/export answered $code, expected 401"
+code=$(curl -s -D "$PAGES_DIR/export.hdr" -o "$PAGES_DIR/export.json" -w '%{http_code}' -X POST -H "origin: $BASE" -H "cookie: $VIEWER" "$BASE/api/finder/export")
+[ "$code" = 200 ] || fail "viewer POST /api/finder/export answered $code: $(head -c 200 "$PAGES_DIR/export.json")"
+grep -qi '^content-disposition:.*attachment' "$PAGES_DIR/export.hdr" || fail "export has no attachment content-disposition"
+python3 -I -c 'import json,sys; json.load(sys.stdin)' < "$PAGES_DIR/export.json" || fail "the export body is not JSON"
+! grep -qi "$SENTINEL" "$PAGES_DIR/export.json" || fail "the sentinel is in the export (disclosure leak)"
 # DAL boundary (D-04): no SQL against posts or post_contacts outside src/lib/dal/.
 if hits=$(grep -rnIiE '\b(from|join|into|update)[[:space:]]+"?(posts|post_contacts)"?\b' src --include='*.ts' --include='*.astro' --include='*.js' --include='*.mjs' | grep -v '^src/lib/dal/'); then
   fail "SQL against posts outside src/lib/dal/: $(head -n1 <<<"$hits")"
