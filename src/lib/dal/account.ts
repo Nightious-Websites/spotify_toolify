@@ -72,6 +72,26 @@ export async function requestData(db: D1Database, userId: string, now: Date): Pr
   return { ok: true, id };
 }
 
-export async function reErase(_db: D1Database, _key: string, _now: Date): Promise<number> {
-  return 0; // RED stub
+/**
+ * After a restore: deletes again, through deleteAccount, every account whose tombstone is newer than the account itself (it existed before
+ * it was erased, so it came back from a backup). An account registered after its tombstone is a new person and is kept. Run before traffic returns.
+ */
+export async function reErase(db: D1Database, key: string, now: Date): Promise<number> {
+  const stones = new Map((await db.prepare('SELECT email_hmac, created_at FROM tombstone').all<{ email_hmac: string; created_at: string }>()).results.map((t) => [t.email_hmac, Date.parse(t.created_at)]));
+  if (!stones.size) return 0;
+  let erased = 0;
+  let after = '';
+  for (;;) {
+    // shortcut: scans every user in pages of 500, so cost grows with the user count, upgrade when a run nears the D1 query budget.
+    const page = (await db.prepare('SELECT id, email, createdAt FROM "user" WHERE id > ?1 ORDER BY id LIMIT 500').bind(after).all<{ id: string; email: string; createdAt: string }>()).results;
+    for (const u of page) {
+      const at = stones.get(await tombstoneHash(key, u.email));
+      if (at !== undefined && Date.parse(u.createdAt) < at) {
+        await deleteAccount(db, u.id, key, now);
+        erased++;
+      }
+    }
+    if (page.length < 500) return erased;
+    after = page[page.length - 1]!.id;
+  }
 }
