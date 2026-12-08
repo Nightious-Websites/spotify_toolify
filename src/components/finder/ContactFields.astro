@@ -3,7 +3,6 @@
 // The fieldset carries name="contact" so the error summary can link to it and the server's `contact` code has a slot.
 import { FIELD_MAX } from '../../lib/post-input';
 import type { Contacts } from '../../lib/post-input';
-import { copy } from '../../config/site';
 
 interface Props {
   email: string;
@@ -11,7 +10,7 @@ interface Props {
 }
 
 const { email, data } = Astro.props;
-const { post } = copy.finder;
+const { post } = Astro.locals.copy.finder;
 const text = [
   { name: 'instagram', label: post.contact.instagram, max: FIELD_MAX.instagram, hint: '' },
   { name: 'discord', label: post.contact.discord, max: FIELD_MAX.discord, hint: '' },

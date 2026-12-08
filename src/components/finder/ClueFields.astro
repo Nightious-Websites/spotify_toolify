@@ -3,7 +3,6 @@
 // with the "{n} added" caption (kept current by editor.ts). Values come from the server on edit; nothing is prefilled by script.
 import { FIELD_MAX, LISTENS, SIGNS } from '../../lib/post-input';
 import type { Side } from '../../lib/post-input';
-import { copy } from '../../config/site';
 
 interface Props {
   side: 'own' | 'twin';
@@ -11,7 +10,7 @@ interface Props {
 }
 
 const { side, data } = Astro.props;
-const { post } = copy.finder;
+const { post } = Astro.locals.copy.finder;
 const id = (f: string) => `post-${side}-${f}`;
 const name = (f: string) => `${side}_${f}`;
 
@@ -22,7 +21,7 @@ const LISTEN_LABEL: Record<string, string> = {
   evening: post.listens.options.evening,
   other: post.listens.options.other,
 };
-const month = new Intl.DateTimeFormat('en', { month: 'long', timeZone: 'UTC' });
+const month = new Intl.DateTimeFormat(Astro.locals.locale, { month: 'long', timeZone: 'UTC' });
 const months = Array.from({ length: 12 }, (_, i) => ({ n: i + 1, label: month.format(Date.UTC(2000, i, 1)) }));
 const thisYear = new Date().getUTCFullYear();
 const years = Array.from({ length: thisYear - 2007 }, (_, i) => thisYear - i);

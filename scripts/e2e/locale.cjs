@@ -23,6 +23,8 @@ const ROUTES = [
   { path: '/finder/requests', name: 'requests, pending', cookie: 'viewer', has: ['[data-inbox] ol.rows article.evidence', 'form[data-decide]'], open: ['dlg-report', 'dlg-block'] },
   { path: '/finder/requests?state=accepted', name: 'requests, accepted', cookie: 'viewer', has: '[data-inbox] .details dl', open: ['dlg-report'] },
   { path: '/finder/requests?state=declined', name: 'requests, declined', cookie: 'viewer', has: '[data-inbox] ol.rows .state' },
+  { path: '/finder/post', name: 'editor, new post', cookie: 'nopost', has: 'form[data-finder-form="post"][data-mode="create"]' },
+  { path: '/finder/post', name: 'editor, edit a saved post', cookie: 'viewer', has: 'form[data-finder-form="post"][data-mode="edit"]' },
 ];
 
 // A viewer whose feed holds a mutual card with agreeing clues (so the star sign, listening time and joined month render as values), a one-way card
@@ -76,6 +78,8 @@ function allowlist(extra = []) {
     const code = String.fromCharCode(a, b);
     try { const n = regions.of(code); if (n && n !== code) add(n); } catch { /* not a region code */ }
   }
+  // The server runs in workerd, whose ICU names a few regions differently from Node's (the editor's country list renders them).
+  ['Falkland Islands (Islas Malvinas)', 'Palestine'].forEach(add);
   extra.forEach(add);
   return [...set];
 }

@@ -23,8 +23,8 @@ const existing = await getOwnPost(env.DB, viewer.id, new Date());
 const post = existing && !existing.expired ? existing : null;
 const edit = post !== null;
 
-const { post: p, errors } = copy.finder;
-const expires = post ? new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(post.expiresAt)) : '';
+const { post: p, errors } = Astro.locals.copy.finder;
+const expires = post ? new Intl.DateTimeFormat(Astro.locals.locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(post.expiresAt)) : '';
 // alreadyPosted is a string with one link; the client rebuilds it from its three parts.
 const [alreadyPre, alreadyLink, alreadyPost] = errors.alreadyPosted as [string, { text: string }, string];
 const clientCopy = {

@@ -3,7 +3,6 @@
 // blur, and (first field of the page only) the GeoNames credit. Behaviour: src/scripts/finder/cities.ts.
 import { FIELD_MAX } from '../../lib/post-input';
 import type { Side } from '../../lib/post-input';
-import { copy } from '../../config/site';
 
 interface Props {
   side: 'own' | 'twin';
@@ -12,7 +11,7 @@ interface Props {
 }
 
 const { side, data, credit = false } = Astro.props;
-const { post } = copy.finder;
+const { post } = Astro.locals.copy.finder;
 const id = `post-${side}-city`;
 ---
 
