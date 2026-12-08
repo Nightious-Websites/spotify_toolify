@@ -2,6 +2,8 @@ import { env } from 'cloudflare:workers';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ACCOUNT_EVENTS_PAGE_SIZE, ADMIN_PAGE_SIZE, AUDIT_DAYS, AUDIT_PAGE_SIZE } from '../src/config/finder';
 import { accountEvents, accountSummary, listAudit, listReports, oldestOpen, restoreWithoutReport, unban } from '../src/lib/dal/admin';
+import { handleAccountAction, type AccountActionDeps } from '../src/pages/api/admin/account-action';
+import type { Viewer } from '../src/lib/viewer';
 import { banUser, createPost, createUser, truncate } from './helpers/seed';
 
 const NOW = new Date('2026-12-08T12:00:00.000Z');
@@ -334,5 +336,77 @@ describe('no admin view model holds an email address (T-02.1-17)', () => {
     for (const o of outputs) expect(JSON.stringify(o)).not.toMatch(/[^\s"@]+@[^\s"@]+/);
     expect((await listAudit(env.DB, {}, NOW, KEY_A)).rows.length).toBeGreaterThan(2);
     expect(JSON.stringify(outputs)).not.toMatch(/reporter_id|reporterId/);
+  });
+});
+
+// POST /api/admin/account-action (T-02.1-15).
+const ORIGIN = 'https://toolify.services';
+const modViewer = (): Viewer => ({ id: 'mod', email: 'Mod@Example.com', ageConfirmedAt: null });
+const normal = (): Viewer => ({ id: 'someone', email: 'someone@example.com', ageConfirmedAt: NOW.toISOString() });
+const deps = (viewer: Viewer | null, over: Partial<AccountActionDeps> = {}): AccountActionDeps => ({ viewer, db: env.DB, moderators: env.MODERATOR_EMAILS, now: () => NOW, ...over });
+const jsonReq = (body: unknown) => new Request(`${ORIGIN}/api/admin/account-action`, { method: 'POST', headers: { 'content-type': 'application/json', origin: ORIGIN }, body: JSON.stringify(body) });
+const formReq = (body: Record<string, string>) =>
+  new Request(`${ORIGIN}/api/admin/account-action`, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', origin: ORIGIN }, body: new URLSearchParams(body).toString() });
+const bannedAccount = async () => {
+  const u = await who();
+  await banUser(env.DB, u);
+  return u;
+};
+
+describe('POST /api/admin/account-action', () => {
+  it('answers an empty 404 with no-store to a signed-out visitor and to a normal user, before reading the body', async () => {
+    const u = await bannedAccount();
+    for (const viewer of [null, normal()]) {
+      const req = formReq({ userId: u, action: 'unban' });
+      const res = await handleAccountAction(req, deps(viewer));
+      expect(res.status).toBe(404);
+      expect(await res.text()).toBe('');
+      expect(res.headers.get('cache-control')).toBe('no-store');
+      expect(req.bodyUsed).toBe(false);
+    }
+    expect(await auditRows()).toEqual([]);
+    expect((await env.DB.prepare('SELECT banned_at FROM account_state WHERE user_id = ?').bind(u).first())!.banned_at).not.toBeNull();
+  });
+
+  it('a moderator form post unbans and 303s back to the account page with status=done', async () => {
+    const u = await bannedAccount();
+    const res = await handleAccountAction(formReq({ userId: u, action: 'unban' }), deps(modViewer()));
+    expect(res.status).toBe(303);
+    expect(res.headers.get('location')).toBe(`/admin/accounts/${u}?status=done`);
+    expect(await auditRows('unban')).toEqual([{ report_id: null, moderator_email: MOD, action: 'unban', target_user_id: u }]);
+  });
+
+  it('restore unhides the post and answers JSON { ok: true }', async () => {
+    const u = await who();
+    const post = await createPost(env.DB, u, { hidden_at: ago(HOUR) });
+    const res = await handleAccountAction(jsonReq({ userId: u, action: 'restore' }), deps(modViewer()));
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: true });
+    expect((await env.DB.prepare('SELECT hidden_at FROM posts WHERE id = ?').bind(post).first())!.hidden_at).toBeNull();
+  });
+
+  it.each([
+    ['an unknown action', { userId: 'x', action: 'ban' }, 400],
+    ['a missing userId', { action: 'unban' }, 400],
+    ['an unknown account', { userId: 'no-such-user', action: 'unban' }, 404],
+  ])('%s is status=failed on a form and an error status as JSON', async (_n, body, status) => {
+    const f = await handleAccountAction(formReq(body as Record<string, string>), deps(modViewer()));
+    expect(f.status).toBe(303);
+    expect(f.headers.get('location')).toBe(`/admin/accounts/${encodeURIComponent((body as { userId?: string }).userId ?? '')}?status=failed`);
+    expect((await handleAccountAction(jsonReq(body), deps(modViewer()))).status).toBe(status);
+  });
+
+  it('an account that is already unbanned is status=failed on a form and 409 as JSON, with no audit row', async () => {
+    const u = await who();
+    expect((await handleAccountAction(formReq({ userId: u, action: 'unban' }), deps(modViewer()))).headers.get('location')).toBe(`/admin/accounts/${u}?status=failed`);
+    expect((await handleAccountAction(jsonReq({ userId: u, action: 'unban' }), deps(modViewer()))).status).toBe(409);
+    expect(await auditRows()).toEqual([]);
+  });
+
+  it('a throw is a quiet 500 that does not echo the error', async () => {
+    const boom = { prepare: () => { throw new Error('secret-detail'); } } as unknown as D1Database;
+    const res = await handleAccountAction(jsonReq({ userId: 'u', action: 'unban' }), deps(modViewer(), { db: boom }));
+    expect(res.status).toBe(500);
+    expect(await res.text()).not.toContain('secret-detail');
   });
 });
