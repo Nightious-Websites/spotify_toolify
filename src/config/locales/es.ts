@@ -464,6 +464,15 @@ export const es: Deck = {
       subject: 'Revisamos tu reporte',
       body: ['Gracias por tu reporte. Nuestra revisión terminó. Por privacidad, no compartimos qué medida tomamos.'],
     },
+    digest: {
+      subject: `Nuevas coincidencias fuertes en ${name}`,
+      body: (n, url, unsubUrl) => [
+        `Tienes ${n} ${pl(n, 'nueva coincidencia fuerte', 'nuevas coincidencias fuertes', 'de nuevas coincidencias fuertes')} en ${name}.`,
+        `Míralo todo en Solicitudes y novedades: ${url}`,
+        'Enviamos esto como máximo una vez al día y solo cuando hay algo nuevo. Nunca ponemos nombres ni datos en el correo.',
+        `Desactivar las novedades de coincidencias: ${unsubUrl}`,
+      ],
+    },
     dataRequest: copy.mail.dataRequest,
     moderatorAlert: copy.mail.moderatorAlert,
   },

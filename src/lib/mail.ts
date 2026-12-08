@@ -1,9 +1,10 @@
-import { brand, copy } from '../config/site';
+import { brand, copy, routes } from '../config/site';
 import { OTP_EXPIRES_SECONDS } from '../config/finder';
 import { getCopy } from '../config/locales';
+import { unsubToken } from './unsub';
 
-export type MailKind = 'otp' | 'request' | 'report_review' | 'data_request' | 'moderator_alert';
-export type MailMessage = { to: string; subject: string; text: string; html?: string; kind: MailKind };
+export type MailKind = 'otp' | 'request' | 'report_review' | 'data_request' | 'moderator_alert' | 'digest';
+export type MailMessage = { to: string; subject: string; text: string; html?: string; kind: MailKind; headers?: Record<string, string> };
 export type MailEnv = {
   MAIL_PRIMARY: string;
   MAIL_FALLBACK: string;
@@ -29,7 +30,7 @@ async function qbox(msg: MailMessage, env: MailEnv): Promise<Outcome> {
       method: 'POST',
       headers: { authorization: `Bearer ${env.QBOX_SEND_TOKEN}`, 'content-type': 'application/json' },
       body: JSON.stringify({
-        messages: [{ from: env.MAIL_FROM, to: [msg.to], subject: msg.subject, text_body: msg.text, html_body: msg.html, tags: [msg.kind] }],
+        messages: [{ from: env.MAIL_FROM, to: [msg.to], subject: msg.subject, text_body: msg.text, html_body: msg.html, tags: [msg.kind], ...(msg.headers && { headers: msg.headers }) }],
       }),
       signal: AbortSignal.timeout(10_000),
     });
@@ -48,7 +49,7 @@ async function cf(msg: MailMessage, env: MailEnv): Promise<Outcome> {
   const binding = env.EMAIL as { send(m: object): Promise<unknown> } | undefined;
   if (!binding) return final('mail:transport-unconfigured');
   try {
-    await binding.send({ from: env.MAIL_FROM, to: msg.to, subject: msg.subject, text: msg.text, html: msg.html });
+    await binding.send({ from: env.MAIL_FROM, to: msg.to, subject: msg.subject, text: msg.text, html: msg.html, ...(msg.headers && { headers: msg.headers }) });
     return sent;
   } catch (e) {
     const code = (e as { code?: unknown } | null)?.code;
@@ -59,7 +60,7 @@ async function cf(msg: MailMessage, env: MailEnv): Promise<Outcome> {
 
 function stub(msg: MailMessage): Outcome {
   // Local only: check-predeploy refuses a deploy config whose primary sender is the stub.
-  console.log(`MAIL_STUB ${JSON.stringify({ kind: msg.kind, to: msg.to, subject: msg.subject, text: msg.text })}`);
+  console.log(`MAIL_STUB ${JSON.stringify({ kind: msg.kind, to: msg.to, subject: msg.subject, text: msg.text, headers: msg.headers })}`);
   stubSent.push(msg);
   return sent;
 }
@@ -112,3 +113,19 @@ export const dataRequestMessage = (to: string, requestId: string) =>
   notice(to, 'data_request', copy.mail.dataRequest.subject(requestId), copy.mail.dataRequest.body(requestId));
 export const moderatorAlertMessage = (to: string, reportId: string, reasonCode: string) =>
   notice(to, 'moderator_alert', copy.mail.moderatorAlert.subject(reportId), copy.mail.moderatorAlert.body(reportId, reasonCode));
+
+/**
+ * Count, a locale and a token only, never a handle, clue, location, note or address (R-42, T-02.1-63). Both links are absolute.
+ * The one-click headers (RFC 8058) carry the same turn-off URL. shortcut: no sender or postal line; counsel decides, then it reuses {CONTROLLER}.
+ */
+export async function digestMessage(to: string, userId: string, count: number, locale: string, key: string): Promise<MailMessage> {
+  const m = getCopy(locale).mail.digest;
+  const unsubUrl = `${brand.url}${routes.unsubscribe}?t=${await unsubToken(key, userId)}`;
+  return {
+    to,
+    subject: m.subject,
+    text: [...m.body(count, `${brand.url}${routes.requests}?state=updates`, unsubUrl), '', brand.nonAffiliation].join('\n'),
+    kind: 'digest',
+    headers: { 'List-Unsubscribe': `<${unsubUrl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
+  };
+}

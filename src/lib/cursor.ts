@@ -7,9 +7,9 @@ import { CURSOR_TTL_MINUTES } from '../config/finder';
 export type CursorPos = { tier: 0 | 1 | 2; score: number; publishedAt: string; id: string };
 
 const enc = new TextEncoder();
-const b64 = (b: Uint8Array) => btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const unb64 = (s: string) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
-const hmacKey = (key: string, usage: 'sign' | 'verify') => crypto.subtle.importKey('raw', enc.encode(key), { name: 'HMAC', hash: 'SHA-256' }, false, [usage]);
+export const b64 = (b: Uint8Array) => btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+export const unb64 = (s: string) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+export const hmacKey = (key: string, usage: 'sign' | 'verify') => crypto.subtle.importKey('raw', enc.encode(key), { name: 'HMAC', hash: 'SHA-256' }, false, [usage]);
 
 /** The normalised filter set a cursor is bound to: the same string for the same filters, whatever the query order. */
 export const filterTag = (o: { tier?: 'city' | 'country'; mutualOnly?: boolean }) => `${o.tier ?? ''}|${o.mutualOnly ? 1 : 0}`;

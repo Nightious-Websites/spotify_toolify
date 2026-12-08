@@ -1,15 +1,18 @@
 import { env } from 'cloudflare:workers';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { legal } from '../src/config/site';
+import { brand, legal } from '../src/config/site';
 import { createRequest } from '../src/lib/dal/connections';
 import { stubSent } from '../src/lib/mail';
 import { drainOutbox, enqueue, requestKey, type OutboxEnv, type OutboxItem } from '../src/lib/outbox';
-import { createPost, createUser, truncate } from './helpers/seed';
+import { DIGEST_DRAIN_PER_TICK } from '../src/config/finder';
+import { evaluateDigests } from '../src/lib/dal/digest';
+import { verifyUnsubToken } from '../src/lib/unsub';
+import { createPost, createUser, optIn, strongPair, truncate } from './helpers/seed';
 
 const at = (hhmm: string, day = '06') => new Date(`2026-12-${day}T${hhmm}:00.000Z`);
 const newUser = (email = `u${crypto.randomUUID()}@example.com`) => createUser(env.DB, { email }).then((id) => ({ id, email }));
 
-beforeEach(() => truncate(env.DB, ['email_outbox', 'reports', 'connection_contacts', 'connections', 'post_contacts', 'posts']));
+beforeEach(() => truncate(env.DB, ['notification', 'email_outbox', 'notification_prefs', 'reports', 'connection_contacts', 'connections', 'post_contacts', 'posts', 'account_state']));
 
 const testEnv = (over: Partial<OutboxEnv> = {}): OutboxEnv => ({
   DB: env.DB,
@@ -17,6 +20,7 @@ const testEnv = (over: Partial<OutboxEnv> = {}): OutboxEnv => ({
   MAIL_FALLBACK: env.MAIL_FALLBACK,
   MAIL_FROM: env.MAIL_FROM,
   MODERATOR_EMAILS: env.MODERATOR_EMAILS,
+  UNSUB_HMAC_KEY: env.UNSUB_HMAC_KEY,
   ...over,
 });
 const dead = { MAIL_PRIMARY: 'none', MAIL_FALLBACK: 'none' }; // no such transport: every send fails
@@ -169,12 +173,90 @@ describe('outbox', () => {
 });
 
 describe('outbox: digest rows', () => {
-  it('the request drain leaves a digest row unsent and untried', async () => {
+  const DAY = '06';
+  const digest = (id: string, count: string, created = at('03:20', DAY)) => queue({ kind: 'digest', recipientId: id, refId: count, dedupeKey: `digest:${id}:${created.toISOString()}` }, created);
+  const optedIn = async () => {
     const u = await newUser();
-    await queue({ kind: 'digest', recipientId: u.id, refId: '2', dedupeKey: `digest:${u.id}:2026-12-06` }, at('03:20'));
+    await optIn(env.DB, u.id);
+    return u;
+  };
+  const SENTINEL = 'ZQSENTINEL9042';
+
+  it('drains to one message with the count, both absolute links, both one-click headers and no handle', async () => {
+    const u = await optedIn();
+    await createPost(env.DB, u.id, { handle: 'ZQHANDLE Fox 01' });
+    await digest(u.id, '3');
     const from = stubSent.length;
-    expect(await drainOutbox(testEnv(), at('03:30'))).toEqual({ sent: 0, failed: 0 });
+    expect(await drainOutbox(testEnv(), at('03:30', DAY))).toEqual({ sent: 1, failed: 0 });
+    const [m] = mailsTo(u.email, from);
+    expect(m).toMatchObject({ kind: 'digest' });
+    expect(m!.text).toContain('3 new strong matches');
+    expect(m!.text).toContain(`https://${brand.domain}/finder/requests?state=updates`);
+    const link = /https:\/\/\S+\/finder\/unsubscribe\?t=(\S+)/.exec(m!.text);
+    expect(link).not.toBeNull();
+    expect(await verifyUnsubToken(env.UNSUB_HMAC_KEY, link![1]!)).toBe(u.id);
+    expect(m!.headers).toEqual({
+      'List-Unsubscribe': `<https://${brand.domain}/finder/unsubscribe?t=${link![1]}>`,
+      'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+    });
+    expect(`${m!.subject}\n${m!.text}`).not.toContain('ZQHANDLE');
+    expect((await rows())[0]!.sent_at).not.toBeNull();
+  });
+
+  it('sends request rows queued after a digest row before it', async () => {
+    const d = await optedIn();
+    const r = await newUser();
+    await digest(d.id, '2', at('03:20', DAY));
+    await request(r.id, at('03:25', DAY));
+    const from = stubSent.length;
+    await drainOutbox(testEnv(), at('03:30', DAY));
+    expect(stubSent.slice(from).map((m) => [m.kind, m.to])).toEqual([['request', r.email], ['digest', d.email]]);
+  });
+
+  it('marks an opted-out, a deleted and a 37-hour-old digest row done and sends nothing', async () => {
+    const out = await optedIn();
+    await env.DB.prepare('UPDATE notification_prefs SET digest_opt_in = 0 WHERE user_id = ?').bind(out.id).run();
+    const gone = await optedIn();
+    const stale = await optedIn();
+    await digest(out.id, '1');
+    await digest(gone.id, '1');
+    await env.DB.prepare('DELETE FROM "user" WHERE id = ?').bind(gone.id).run(); // recipient_id becomes NULL
+    await digest(stale.id, '1', at('10:00', '05')); // 37 hours before the drain
+    const from = stubSent.length;
+    expect(await drainOutbox(testEnv(), at('23:00', '06'))).toEqual({ sent: 0, failed: 0 });
     expect(stubSent.length).toBe(from);
-    expect((await rows())[0]).toMatchObject({ kind: 'digest', sent_at: null, attempts: 0 });
+    expect((await rows()).map((r) => r.sent_at !== null)).toEqual([true, true, true]);
+  });
+
+  it('keeps a digest that is just inside the age limit', async () => {
+    const u = await optedIn();
+    await digest(u.id, '1', at('12:00', '05')); // 35 hours before the drain
+    const from = stubSent.length;
+    await drainOutbox(testEnv(), at('23:00', '06'));
+    expect(mailsTo(u.email, from)).toHaveLength(1);
+  });
+
+  it('sends DIGEST_DRAIN_PER_TICK digest rows per tick and the rest on the next', async () => {
+    for (let i = 0; i < DIGEST_DRAIN_PER_TICK + 50; i++) await digest((await optedIn()).id, '1');
+    const from = stubSent.length;
+    await drainOutbox(testEnv(), at('03:30', DAY));
+    expect(stubSent.length - from).toBe(DIGEST_DRAIN_PER_TICK);
+    await drainOutbox(testEnv(), at('03:31', DAY));
+    expect(stubSent.length - from).toBe(DIGEST_DRAIN_PER_TICK + 50);
+  });
+
+  it('never carries a differing clue value into the digest body (D-09)', async () => {
+    const now = new Date('2026-12-06T03:17:00.000Z');
+    const { a, b } = await strongPair(env.DB, { now, clues: 1, b: { own_song: SENTINEL, own_song_norm: SENTINEL.toLowerCase() }, a: { twin_song_norm: 'a different song' } });
+    await optIn(env.DB, a);
+    expect(await evaluateDigests(env, now)).toBeGreaterThan(0);
+    expect((await env.DB.prepare(`SELECT 1 FROM notification WHERE user_id = ? AND ref_id = ?`).bind(a, b).all()).results).toHaveLength(1); // the sentinel pair really was evaluated
+    const from = stubSent.length;
+    await drainOutbox(testEnv(), new Date(now.getTime() + 60_000));
+    const sent = stubSent.slice(from).filter((m) => m.kind === 'digest');
+    expect(sent).toHaveLength(1);
+    const dump = JSON.stringify(sent).toLowerCase();
+    expect(dump).not.toContain(SENTINEL.toLowerCase());
+    expect(dump).not.toContain('a different song');
   });
 });

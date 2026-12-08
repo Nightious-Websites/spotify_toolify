@@ -464,6 +464,15 @@ export const ptBR: Deck = {
       subject: 'Revisamos sua denúncia',
       body: ['Obrigado pela denúncia. Nossa revisão foi concluída. Por privacidade, não informamos que medida tomamos.'],
     },
+    digest: {
+      subject: `Novas combinações fortes no ${name}`,
+      body: (n, url, unsubUrl) => [
+        `Você tem ${n} ${pl(n, 'nova combinação forte', 'novas combinações fortes', 'de novas combinações fortes')} no ${name}.`,
+        `Veja em Pedidos e novidades: ${url}`,
+        'Enviamos isso no máximo uma vez por dia e só quando há algo novo. Nunca colocamos nomes nem detalhes no e-mail.',
+        `Desativar as novidades de combinações: ${unsubUrl}`,
+      ],
+    },
     dataRequest: copy.mail.dataRequest,
     moderatorAlert: copy.mail.moderatorAlert,
   },

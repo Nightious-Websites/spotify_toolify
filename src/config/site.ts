@@ -35,6 +35,7 @@ export const routes = {
   finderPost: '/finder/post',
   requests: '/finder/requests',
   settings: '/finder/settings',
+  unsubscribe: '/finder/unsubscribe',
   adminReports: '/admin/reports',
   updates: '#updates',
 } as const;
@@ -677,6 +678,16 @@ export const copy = {
     reportReview: {
       subject: 'We reviewed your report',
       body: ["Thanks for your report. Our review is complete. For privacy, we don't share what action we took."],
+    },
+    // Count and links only: never a handle, clue, location, note or address (R-42). English plural by hand, as plural() would make site.ts and locale.ts import each other.
+    digest: {
+      subject: `New strong matches on ${name}`,
+      body: (n: number, url: string, unsubUrl: string) => [
+        `You have ${n} new strong ${n === 1 ? 'match' : 'matches'} on ${name}.`,
+        `See them under Requests and updates: ${url}`,
+        'We send this at most once a day, and only when something is new. We never put names or details in the email.',
+        `Turn off match updates: ${unsubUrl}`,
+      ],
     },
     dataRequest: {
       subject: (id: string) => `Data request ${id}`,
