@@ -8,7 +8,7 @@ import { getFeed } from '../src/lib/dal/feed';
 import { getPreview } from '../src/lib/dal/preview';
 import { handleReportAction, type ReportActionDeps } from '../src/pages/api/admin/report-action';
 import { loadViewer, type Viewer } from '../src/lib/viewer';
-import { createPost, createUser, react, truncate } from './helpers/seed';
+import { createPost, createUser, notify, react, truncate } from './helpers/seed';
 
 const NOW = new Date();
 const ORIGIN = 'https://toolify.services';
@@ -17,7 +17,7 @@ const LISBON = { own_cc: 'PT', own_geoname_id: 2267057, own_city_text: 'Lisbon',
 const BARCELONA = { twin_cc: 'ES', twin_geoname_id: 3128760, twin_city_text: 'Barcelona', twin_city_norm: 'barcelona', twin_lat: 41.38879, twin_lon: 2.15899 };
 
 beforeEach(() =>
-  truncate(env.DB, ['reaction', 'moderation_audit', 'reports', 'email_outbox', 'tombstone', 'session', 'post_contacts', 'posts', 'account_state', 'rate_counter']),
+  truncate(env.DB, ['notification', 'reaction', 'moderation_audit', 'reports', 'email_outbox', 'tombstone', 'session', 'post_contacts', 'posts', 'account_state', 'rate_counter']),
 );
 afterEach(() => vi.restoreAllMocks());
 
@@ -118,6 +118,18 @@ const sessions = (...ids: string[]) =>
 const resolution = async (reportId: string) => (await env.DB.prepare('SELECT resolution, moderator_email FROM reports WHERE id = ?').bind(reportId).first())!;
 
 const kinds = async () => (await env.DB.prepare('SELECT group_concat(kind) AS k FROM (SELECT kind FROM reaction ORDER BY kind)').first<{ k: string | null }>())!.k ?? '';
+
+describe('ban notifications', () => {
+  it('removes every notification about the banned person and keeps the rest', async () => {
+    const { viewer, subject, reportId } = await scene();
+    const third = await person();
+    await notify(env.DB, viewer.id, 'accepted', subject.id);
+    await notify(env.DB, third.id, 'match', subject.id);
+    await notify(env.DB, viewer.id, 'match', third.id); // unrelated: stays
+    expect((await act(reportId, 'ban')).status).toBe(200);
+    expect(await count('notification')).toBe(1);
+  });
+});
 
 describe('ban reactions', () => {
   it('removes every reaction by and on the banned person and keeps the rest', async () => {

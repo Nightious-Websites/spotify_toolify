@@ -147,3 +147,6 @@ export const clearBulk = (db: D1Database) => db.prepare(`DELETE FROM "user" WHER
 
 export const react = (db: D1Database, postId: string, userId: string, kind: string, at = new Date().toISOString()) =>
   db.prepare('INSERT INTO reaction (post_id, user_id, kind, created_at) VALUES (?, ?, ?, ?)').bind(postId, userId, kind, at).run();
+
+export const notify = (db: D1Database, userId: string, kind: string, refId: string, at = new Date().toISOString()) =>
+  db.prepare('INSERT INTO notification (id, user_id, kind, ref_id, created_at) VALUES (?, ?, ?, ?, ?)').bind(crypto.randomUUID(), userId, kind, refId, at).run();

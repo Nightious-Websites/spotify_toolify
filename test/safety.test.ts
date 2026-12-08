@@ -12,13 +12,13 @@ import { drainOutbox } from '../src/lib/outbox';
 import { handleBlock, type BlockDeps } from '../src/pages/api/finder/block';
 import { handleReport, type ReportDeps } from '../src/pages/api/finder/report';
 import type { Viewer } from '../src/lib/viewer';
-import { createPost, createUser, openLimiter, react, truncate } from './helpers/seed';
+import { createPost, createUser, notify, openLimiter, react, truncate } from './helpers/seed';
 
 const NOW = new Date();
 const ORIGIN = 'https://toolify.services';
 const HOOK = 'https://discord.example.test/api/webhooks/1/secret-token';
 
-beforeEach(() => truncate(env.DB, ['reaction', 'reports', 'connection_contacts', 'connections', 'email_outbox', 'rate_counter', 'post_contacts', 'posts', 'blocks', 'account_state']));
+beforeEach(() => truncate(env.DB, ['notification', 'reaction', 'reports', 'connection_contacts', 'connections', 'email_outbox', 'rate_counter', 'post_contacts', 'posts', 'blocks', 'account_state']));
 afterEach(() => vi.restoreAllMocks());
 
 const newViewer = async (): Promise<Viewer> => {
@@ -201,6 +201,19 @@ const handles = async (viewerId: string) => (await getFeed(env.DB, viewerId, {},
 const count = async (table: string) => (await env.DB.prepare(`SELECT count(*) AS n FROM ${table}`).first<{ n: number }>())!.n;
 
 const kinds = async () => (await env.DB.prepare('SELECT group_concat(kind) AS k FROM (SELECT kind FROM reaction ORDER BY kind)').first<{ k: string | null }>())!.k ?? '';
+
+describe('blockUser notifications', () => {
+  it('removes both people notifications about each other and keeps notifications with third parties', async () => {
+    const { a, b, bPost } = await connectedPair();
+    const c = await newViewer();
+    // connectedPair already wrote b's 'request' about a and a's 'accepted' about b.
+    await notify(env.DB, a.id, 'match', c.id);
+    await notify(env.DB, c.id, 'request', b.id);
+    expect(await count('notification')).toBe(4);
+    expect(await blockUser(env.DB, a.id, { postId: bPost }, NOW)).toEqual({ ok: true });
+    expect(await count('notification')).toBe(2);
+  });
+});
 
 describe('blockUser reactions', () => {
   it('removes both people reactions on each other posts in the batch and keeps reactions with third parties', async () => {

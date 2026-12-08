@@ -6,7 +6,7 @@ import { tombstoneHash } from '../src/lib/dal/account';
 import { deleteInactive, hardDeleteExpired, purgeAudit, purgeEphemera, purgeTombstones } from '../src/lib/dal/lifecycle';
 import { enqueue } from '../src/lib/outbox';
 import { stubSent } from '../src/lib/mail';
-import { bulkPosts, createPost, createUser, truncate } from './helpers/seed';
+import { bulkPosts, createPost, createUser, notify, truncate } from './helpers/seed';
 
 const CRON = '*/5 * * * *';
 const DAILY = '17 3 * * *';
@@ -55,7 +55,7 @@ const DAY = 86_400_000;
 const ago = (days: number, extraMs = 0) => new Date(NOW.getTime() - days * DAY + extraMs).toISOString();
 const count = async (sql: string, ...args: unknown[]) => (await env.DB.prepare(`SELECT count(*) AS n FROM ${sql}`).bind(...args).first<{ n: number }>())!.n;
 
-const reset = () => truncate(env.DB, ['email_outbox', 'card_view', 'rate_counter', 'tombstone', 'account_state', 'session', 'verification', 'post_contacts', 'posts', 'user']);
+const reset = () => truncate(env.DB, ['notification', 'email_outbox', 'card_view', 'rate_counter', 'tombstone', 'account_state', 'session', 'verification', 'post_contacts', 'posts', 'user']);
 beforeEach(reset);
 
 describe('hardDeleteExpired', () => {
@@ -125,6 +125,18 @@ describe('purgeAudit', () => {
     ).bind(ago(30), ago(30, 1000), ago(1)).run();
     expect(await purgeAudit(env, NOW)).toBe(1);
     expect((await env.DB.prepare('SELECT id FROM moderation_audit ORDER BY id').all()).results.map((r) => r.id)).toEqual(['edge', 'new']);
+  });
+});
+
+describe('purgeEphemera: notifications', () => {
+  it('deletes notifications created at or before the 30-day cutoff and keeps a 29-day-old one', async () => {
+    const u = await createUser(env.DB, { email: 'n@example.com' });
+    await notify(env.DB, u, 'match', 'old', ago(30));
+    await notify(env.DB, u, 'match', 'edge', ago(29, -1000));
+    await notify(env.DB, u, 'match', 'new', ago(1));
+    await purgeEphemera(env, NOW);
+    const refs = (await env.DB.prepare('SELECT ref_id FROM notification ORDER BY ref_id').all<{ ref_id: string }>()).results.map((r) => r.ref_id);
+    expect(refs.join(',')).toBe('edge,new');
   });
 });
 
