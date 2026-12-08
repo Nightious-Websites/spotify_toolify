@@ -25,7 +25,10 @@ const { feed, gate, preview, post: p } = finder;
 
 // Status text is chosen by key, never echoed from the URL.
 const statusKey = Astro.url.searchParams.get('status');
-const status = statusKey === 'postDeleted' ? p.deleted : statusKey === 'deleted' ? finder.settings.deleted : undefined;
+// The three react keys come from the script-off reaction form (src/pages/api/finder/react.ts).
+const reactKeys = ['reactFailed', 'reactNoPost', 'reactLimit'] as const;
+const reactKey = reactKeys.find((k) => k === statusKey);
+const status = statusKey === 'postDeleted' ? p.deleted : statusKey === 'deleted' ? finder.settings.deleted : reactKey ? finder.errors[reactKey] : undefined;
 
 const state = viewer ? await getFinderState(env.DB, viewer.id, now) : null;
 const own = viewer && state === 'feed' ? await getOwnPost(env.DB, viewer.id, now) : null;

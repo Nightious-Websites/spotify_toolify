@@ -1,0 +1,74 @@
+---
+// The reaction row (B-07, UI-SPEC "Evidence Card additions", R-29 to R-31, R-53). Two modes: interactive is a form of five submit buttons that
+// works with script off (303 back to the card) and that src/scripts/finder/connect.ts upgrades to fetch; readonly is a list of pills for the
+// counted emoji only. The props are counts and the viewer's own kind: no reactor identity can reach this markup (T-02.1-55).
+import { REACTION_KINDS, type ReactionKind } from '../../config/finder';
+import type { ReactionCounts } from '../../lib/dal/reactions';
+
+interface Props {
+  postId: string;
+  reactions: ReactionCounts;
+  mode: 'interactive' | 'readonly';
+  /** Interactive: the page the form posts back to (a /finder or /admin path; the server checks it again). */
+  next?: string;
+  /** Readonly: show the "Reactions" caption above the pills (the editor tile has its own heading). */
+  legend?: boolean;
+}
+
+const { postId, reactions, mode, next = '/finder', legend = true } = Astro.props;
+const { locale } = Astro.locals;
+const r = Astro.locals.copy.finder.react;
+
+// Glyphs per key, outside the platform-green band (R-29); a changed emoji is an edit here, never a migration.
+const EMOJI: Record<ReactionKind, string> = { headphones: '🎧', heart: '💙', fire: '🔥', sparkles: '✨', cheer: '🙌' };
+const count = new Intl.NumberFormat(locale);
+const shown = (n: number) => (n > 99 ? '99+' : count.format(n));
+const { counts, mine } = reactions;
+const counted = REACTION_KINDS.filter((k) => counts[k] > 0);
+const name = (k: ReactionKind) => r[k];
+// aria-label and title: `{label}, {n}` (the label alone at 0). The group also carries the template so script can rebuild it without importing copy.
+const labelFor = (k: ReactionKind) => r.label(name(k), counts[k]);
+const template = r.label('{l}', 1).replace('1', '{n}');
+---
+
+{
+  mode === 'interactive' ? (
+    <div class="reactions" role="group" aria-label={r.group} data-reactions data-label-template={template}>
+      <form method="post" action="/api/finder/react" data-react>
+        <input type="hidden" name="postId" value={postId} />
+        <input type="hidden" name="next" value={next} />
+        {REACTION_KINDS.map((k) => (
+          <button
+            class:list={['reaction', { 'is-pressed': mine === k }]}
+            type="submit"
+            name="kind"
+            value={mine === k ? '' : k}
+            aria-pressed={mine === k ? 'true' : 'false'}
+            aria-label={labelFor(k)}
+            title={labelFor(k)}
+            data-kind={k}
+            data-name={name(k)}
+          >
+            <span aria-hidden="true">{EMOJI[k]}</span>
+            {counts[k] > 0 && <span class="count" aria-hidden="true">{shown(counts[k])}</span>}
+          </button>
+        ))}
+      </form>
+    </div>
+  ) : (
+    counted.length > 0 && (
+      <div class="reactions-ro">
+        {legend && <p class="caption" aria-hidden="true">{r.group}</p>}
+        <ul class="reactions" aria-label={r.group}>
+          {counted.map((k) => (
+            <li class="reaction" title={labelFor(k)}>
+              <span aria-hidden="true">{EMOJI[k]}</span>
+              <span class="count" aria-hidden="true">{shown(counts[k])}</span>
+              <span class="sr-only">{labelFor(k)}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  )
+}

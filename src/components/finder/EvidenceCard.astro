@@ -3,6 +3,7 @@
 // view model, so the redaction bar is pure markup and no conflicting value can reach this template (D-09).
 // Needs <Sprite /> on the page. The feed variant draws its own footer (Send request, Report, Block, or the state of an existing
 // request); the inbox variant fills the footer slot (InboxRow).
+import ReactionRow from './ReactionRow.astro';
 import { routes } from '../../config/site';
 import { playlistUrl } from '../../lib/playlist';
 import { SIGNS } from '../../lib/post-input';
@@ -47,9 +48,15 @@ const word = { agrees: c.agrees, differs: c.differs, missing: c.missing } as con
 
 const direction = card.tier === 0 ? { kind: 'mutual', badge: c.mutual, line: c.mutualLine } : card.tier === 1 ? { kind: 'oneway', badge: c.oneWay, line: card.location.agrees ? c.theyFit : c.youFit } : null;
 const { reverse } = card;
+
+// The reaction form posts back here (the card's own page and filters); a stale ?status= is dropped so a success never re-shows an old failure.
+// Feed cards only exist for a viewer with a live post (the page shows concealed cards otherwise), so feed is the interactive mode.
+const here = new URL(Astro.url);
+here.searchParams.delete('status');
+const back = here.pathname + here.search;
 ---
 
-<article class:list={['tile', 'evidence', { 'is-mutual': card.mutual, 'is-inbox': variant === 'inbox' }]}>
+<article id={`card-${card.postId}`} class:list={['tile', 'evidence', { 'is-mutual': card.mutual, 'is-inbox': variant === 'inbox' }]}>
   <header>
     <h2>{card.handle}</h2>
     {
@@ -137,6 +144,8 @@ const { reverse } = card;
       </dl>
     )
   }
+
+  <ReactionRow postId={card.postId} reactions={card.reactions} mode={variant === 'feed' ? 'interactive' : 'readonly'} next={back} />
 
   {
     variant === 'feed' ? (

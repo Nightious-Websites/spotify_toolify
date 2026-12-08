@@ -447,6 +447,18 @@ export const copy = {
       label: 'Playlist link',
       hint: 'Paste a playlist share link or a playlist code. Only the playlist is kept: tracking parts of a pasted link are dropped.',
     },
+    // B-07 reactions (UI-SPEC "Reactions and playlist"). The glyph per key lives in ReactionRow.astro; copy carries the names only.
+    react: {
+      group: 'Reactions',
+      headphones: 'Same sound',
+      heart: 'Love this',
+      fire: 'On fire',
+      sparkles: 'Magic',
+      cheer: 'Cheering you on',
+      label: (label: string, n: number) => (n > 0 ? `${label}, ${n}` : label),
+      ownHeading: 'Reactions on your post',
+      ownNone: 'No reactions yet.',
+    },
     request: {
       h2: (h: string) => `Ask ${h} to connect`,
       body: "If they accept, you'll each see the contact details the other chose. They never see your email unless you share it.",
@@ -574,6 +586,9 @@ export const copy = {
       requestLimit: "You've sent a lot of requests. Wait a while and try again.",
       actionFailed: "That didn't go through. Reload the page to see where things stand.",
       reasonRequired: 'Pick a reason.',
+      reactFailed: "That reaction didn't save. Reload the page and try again.",
+      reactNoPost: "Post your own clues to react to other people's posts.",
+      reactLimit: "You've reacted a lot today. Try again tomorrow.",
     },
   },
   admin: {

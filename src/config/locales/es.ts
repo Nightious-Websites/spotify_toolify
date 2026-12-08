@@ -249,6 +249,17 @@ export const es: Deck = {
       label: 'Enlace de la lista',
       hint: 'Pega un enlace para compartir una lista o su código. Solo se guarda la lista: las partes de seguimiento de un enlace pegado se descartan.',
     },
+    react: {
+      group: 'Reacciones',
+      headphones: 'Misma onda',
+      heart: 'Me encanta',
+      fire: 'En llamas',
+      sparkles: 'Magia',
+      cheer: 'Te animo',
+      label: (label, n) => (n > 0 ? `${label}, ${n}` : label),
+      ownHeading: 'Reacciones en tu publicación',
+      ownNone: 'Aún no hay reacciones.',
+    },
     request: {
       h2: (h) => `Pide conectar con ${h}`,
       body: 'Si acepta, cada persona verá los datos de contacto que eligió la otra. Nunca verá tu correo, salvo que lo compartas.',
@@ -367,6 +378,9 @@ export const es: Deck = {
       requestLimit: 'Has enviado muchas solicitudes. Espera un rato e inténtalo de nuevo.',
       actionFailed: 'No se pudo completar. Recarga la página para ver cómo está todo.',
       reasonRequired: 'Elige un motivo.',
+      reactFailed: 'Esa reacción no se guardó. Recarga la página e inténtalo de nuevo.',
+      reactNoPost: 'Publica tus propias pistas para reaccionar a las publicaciones de otras personas.',
+      reactLimit: 'Has reaccionado mucho hoy. Inténtalo de nuevo mañana.',
     },
   },
   // R-43: /admin/* resolves English, so these rows are drafts that stay unused at runtime.
