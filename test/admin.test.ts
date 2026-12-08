@@ -8,7 +8,7 @@ import { getFeed } from '../src/lib/dal/feed';
 import { getPreview } from '../src/lib/dal/preview';
 import { handleReportAction, type ReportActionDeps } from '../src/pages/api/admin/report-action';
 import { loadViewer, type Viewer } from '../src/lib/viewer';
-import { createPost, createUser, truncate } from './helpers/seed';
+import { createPost, createUser, react, truncate } from './helpers/seed';
 
 const NOW = new Date();
 const ORIGIN = 'https://toolify.services';
@@ -17,7 +17,7 @@ const LISBON = { own_cc: 'PT', own_geoname_id: 2267057, own_city_text: 'Lisbon',
 const BARCELONA = { twin_cc: 'ES', twin_geoname_id: 3128760, twin_city_text: 'Barcelona', twin_city_norm: 'barcelona', twin_lat: 41.38879, twin_lon: 2.15899 };
 
 beforeEach(() =>
-  truncate(env.DB, ['moderation_audit', 'reports', 'email_outbox', 'tombstone', 'session', 'post_contacts', 'posts', 'account_state', 'rate_counter']),
+  truncate(env.DB, ['reaction', 'moderation_audit', 'reports', 'email_outbox', 'tombstone', 'session', 'post_contacts', 'posts', 'account_state', 'rate_counter']),
 );
 afterEach(() => vi.restoreAllMocks());
 
@@ -116,6 +116,26 @@ const outbox = async () => (await env.DB.prepare(`SELECT recipient_id, ref_id FR
 const sessions = (...ids: string[]) =>
   env.DB.batch(ids.map((id, i) => env.DB.prepare(`INSERT INTO session (id, expiresAt, token, createdAt, updatedAt, userId) VALUES (?1, ?2, ?3, ?2, ?2, ?4)`).bind(`s${i}-${id}`, new Date(NOW.getTime() + 86_400_000).toISOString(), `t${i}-${id}`, id)));
 const resolution = async (reportId: string) => (await env.DB.prepare('SELECT resolution, moderator_email FROM reports WHERE id = ?').bind(reportId).first())!;
+
+const kinds = async () => (await env.DB.prepare('SELECT group_concat(kind) AS k FROM (SELECT kind FROM reaction ORDER BY kind)').first<{ k: string | null }>())!.k ?? '';
+
+describe('ban reactions', () => {
+  it('removes every reaction by and on the banned person and keeps the rest', async () => {
+    const { viewer, subject, reporter, postId, reportId } = await scene();
+    const viewerPostId = (await env.DB.prepare('SELECT id FROM posts WHERE user_id = ?').bind(viewer.id).first<{ id: string }>())!.id;
+    const third = await person();
+    const thirdPost = await createPost(env.DB, third.id, { handle: 'Third Owl 04' });
+    await react(env.DB, postId, viewer.id, 'heart'); // on the banned person's post
+    await react(env.DB, postId, third.id, 'cheer'); // on the banned person's post
+    await react(env.DB, viewerPostId, subject.id, 'fire'); // by the banned person
+    await react(env.DB, thirdPost, subject.id, 'headphones'); // by the banned person
+    await react(env.DB, thirdPost, viewer.id, 'sparkles'); // unrelated: stays
+    expect(await kinds()).toBe('cheer,fire,headphones,heart,sparkles');
+    expect((await act(reportId, 'ban')).status).toBe(200);
+    expect(await kinds()).toBe('sparkles');
+    expect(reporter.id).toBeTruthy();
+  });
+});
 
 describe('ban', () => {
   it('stamps banned_at, deletes every session of the person, hides their post, audits, and their old cookie is signed out', async () => {

@@ -4,13 +4,14 @@ import { deleteAccount, requestData, tombstoneHash } from '../src/lib/dal/accoun
 import { handleAccount } from '../src/pages/api/finder/account';
 import { handleDataRequest } from '../src/pages/api/finder/data-request';
 import type { Viewer } from '../src/lib/viewer';
-import { banUser, blockPair, createPost, createUser, truncate } from './helpers/seed';
+import { deletePost } from '../src/lib/dal/posts';
+import { banUser, blockPair, createPost, createUser, react, truncate } from './helpers/seed';
 
 const NOW = new Date('2026-12-06T12:00:00.000Z');
 const KEY = env.TOMBSTONE_HMAC_KEY;
 const ORIGIN = 'https://toolify.services';
 
-const TABLES = ['data_request', 'email_outbox', 'reports', 'card_view', 'connection_contacts', 'connections', 'blocks', 'post_contacts', 'posts', 'account_state', 'tombstone', 'rate_counter', 'verification', 'session'];
+const TABLES = ['reaction', 'data_request', 'email_outbox', 'reports', 'card_view', 'connection_contacts', 'connections', 'blocks', 'post_contacts', 'posts', 'account_state', 'tombstone', 'rate_counter', 'verification', 'session'];
 beforeEach(() => truncate(env.DB, TABLES));
 
 const newUser = async () => {
@@ -97,6 +98,30 @@ describe('deleteAccount', () => {
     const second = await createUser(env.DB, { email });
     await deleteAccount(env.DB, second, KEY, NOW);
     expect((await one('SELECT banned FROM tombstone'))!.banned).toBe(1);
+  });
+});
+
+const kinds = async () => (await env.DB.prepare('SELECT group_concat(kind) AS k FROM (SELECT kind FROM reaction ORDER BY kind)').first<{ k: string | null }>())!.k ?? '';
+
+describe('reactions and deletion', () => {
+  it('deleting an account removes its reactions and the reactions on its post, and keeps the rest', async () => {
+    const [a, b, c] = [await newUser(), await newUser(), await newUser()];
+    const [aPost, bPost, cPost] = [await createPost(env.DB, a.id), await createPost(env.DB, b.id), await createPost(env.DB, c.id)];
+    await react(env.DB, aPost, b.id, 'fire'); // by the deleted account
+    await react(env.DB, bPost, a.id, 'heart'); // on the deleted account's post
+    await react(env.DB, bPost, c.id, 'cheer'); // on the deleted account's post
+    await react(env.DB, cPost, a.id, 'sparkles'); // unrelated
+    expect(await kinds()).toBe('cheer,fire,heart,sparkles');
+    await deleteAccount(env.DB, b.id, KEY, NOW);
+    expect(await kinds()).toBe('sparkles');
+  });
+
+  it('deleting a post removes the reactions on it', async () => {
+    const [a, b] = [await newUser(), await newUser()];
+    const aPost = await createPost(env.DB, a.id);
+    await react(env.DB, aPost, b.id, 'heart');
+    expect(await deletePost(env.DB, a.id, new Date())).toBe(true);
+    expect(await kinds()).toBe('');
   });
 });
 

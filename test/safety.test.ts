@@ -12,13 +12,13 @@ import { drainOutbox } from '../src/lib/outbox';
 import { handleBlock, type BlockDeps } from '../src/pages/api/finder/block';
 import { handleReport, type ReportDeps } from '../src/pages/api/finder/report';
 import type { Viewer } from '../src/lib/viewer';
-import { createPost, createUser, openLimiter, truncate } from './helpers/seed';
+import { createPost, createUser, openLimiter, react, truncate } from './helpers/seed';
 
 const NOW = new Date();
 const ORIGIN = 'https://toolify.services';
 const HOOK = 'https://discord.example.test/api/webhooks/1/secret-token';
 
-beforeEach(() => truncate(env.DB, ['reports', 'connection_contacts', 'connections', 'email_outbox', 'rate_counter', 'post_contacts', 'posts', 'blocks', 'account_state']));
+beforeEach(() => truncate(env.DB, ['reaction', 'reports', 'connection_contacts', 'connections', 'email_outbox', 'rate_counter', 'post_contacts', 'posts', 'blocks', 'account_state']));
 afterEach(() => vi.restoreAllMocks());
 
 const newViewer = async (): Promise<Viewer> => {
@@ -199,6 +199,33 @@ async function connectedPair() {
 }
 const handles = async (viewerId: string) => (await getFeed(env.DB, viewerId, {}, NOW, feedKeys)).cards.map((c) => c.handle);
 const count = async (table: string) => (await env.DB.prepare(`SELECT count(*) AS n FROM ${table}`).first<{ n: number }>())!.n;
+
+const kinds = async () => (await env.DB.prepare('SELECT group_concat(kind) AS k FROM (SELECT kind FROM reaction ORDER BY kind)').first<{ k: string | null }>())!.k ?? '';
+
+describe('blockUser reactions', () => {
+  it('removes both people reactions on each other posts in the batch and keeps reactions with third parties', async () => {
+    const { a, b, aPost, bPost } = await connectedPair();
+    const c = await newViewer();
+    const cPost = await createPost(env.DB, c.id, { handle: 'Cedar Wren 03' });
+    await react(env.DB, bPost, a.id, 'heart');
+    await react(env.DB, aPost, b.id, 'fire');
+    await react(env.DB, cPost, a.id, 'sparkles');
+    await react(env.DB, bPost, c.id, 'cheer');
+    expect(await kinds()).toBe('cheer,fire,heart,sparkles');
+    expect(await blockUser(env.DB, a.id, { postId: bPost }, NOW)).toEqual({ ok: true });
+    expect(await kinds()).toBe('cheer,sparkles');
+  });
+
+  it('a repeat block of an already blocked person changes nothing', async () => {
+    const { a, b, bPost } = await connectedPair();
+    const c = await newViewer();
+    await blockUser(env.DB, a.id, { postId: bPost }, NOW);
+    await react(env.DB, await createPost(env.DB, c.id), a.id, 'fire');
+    expect(await blockUser(env.DB, a.id, { postId: bPost }, NOW)).toEqual({ ok: true });
+    expect(await kinds()).toBe('fire');
+    expect(b.id).toBeTruthy();
+  });
+});
 
 describe('blockUser', () => {
   it('from a card: a blocks row exists, the connection and its contact rows are gone, and each side vanishes from the other', async () => {
