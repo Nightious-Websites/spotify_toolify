@@ -70,6 +70,30 @@ describe('tracer: sign in with an emailed code (P1)', () => {
   });
 });
 
+describe('otp mail locale (B-02)', () => {
+  const sendWith = async (email: string, headers: Record<string, string>) => {
+    const before = stubSent.length;
+    const res = await handleAuth(authPost(SEND, sendBody(email), headers), authDeps());
+    expect(res.status).toBe(200);
+    return vi.waitFor(() => {
+      const m = stubSent.slice(before).findLast((x) => x.to === email);
+      if (!m) throw new Error('no mail yet');
+      return m;
+    });
+  };
+
+  it('Accept-Language en-XA under the draft switch sends the code mail in the pseudo-locale', async () => {
+    const m = await sendWith('xa@example.com', { 'accept-language': 'en-XA' });
+    expect(m.subject).toMatch(/^⟦.*⟧$/);
+    expect(m.text.trim().split('\n').at(-1)).toMatch(/^@toolify\.services #\d{6}$/);
+  });
+
+  it('no header sends English', async () => {
+    const m = await sendWith('plain@example.com', {});
+    expect(m.subject).toBe('Your Toolify sign-in code');
+  });
+});
+
 describe('spike checks', () => {
   it('P2: the sixth wrong code against one OTP answers TOO_MANY_ATTEMPTS', async () => {
     const email = 'brute@example.com';

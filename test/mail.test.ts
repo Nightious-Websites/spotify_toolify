@@ -192,3 +192,32 @@ describe('message builders', () => {
     expect(alert.text).toContain('harassment');
   });
 });
+
+describe('locale-aware builders (B-02)', () => {
+  it('otpMessage in en-XA is pseudo-localized but keeps the origin-bound last line', () => {
+    const m = otpMessage(TO, '123456', 'en-XA');
+    expect(m.subject).toMatch(/^⟦.*⟧$/);
+    expect(m.text).toContain('⟦');
+    expect(m.text.trim().split('\n').at(-1)).toBe(`@${brand.domain} #123456`);
+    expect(m.text).toContain(brand.nonAffiliation);
+  });
+
+  it('an unknown locale gives English', () => {
+    expect(otpMessage(TO, '123456', 'de')).toEqual(otpMessage(TO, '123456'));
+    expect(requestMessage(TO, 'de')).toEqual(requestMessage(TO));
+  });
+
+  it('request and report-review notices follow the locale and keep the non-affiliation line', () => {
+    for (const m of [requestMessage(TO, 'en-XA'), reportReviewMessage(TO, 'en-XA')]) {
+      expect(m.subject).toMatch(/^⟦.*⟧$/);
+      expect(m.text).toContain(brand.nonAffiliation);
+    }
+  });
+
+  it('operator and moderator builders take no locale and stay English', () => {
+    expect(dataRequestMessage.length).toBe(2);
+    expect(moderatorAlertMessage.length).toBe(3);
+    expect(dataRequestMessage(TO, 'r1').subject).not.toContain('⟦');
+    expect(moderatorAlertMessage(TO, 'r1', 'spam').text).not.toContain('⟦');
+  });
+});
