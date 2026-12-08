@@ -5,6 +5,7 @@ import {
   otpMessage,
   reportReviewMessage,
   requestMessage,
+  digestMessage,
   sendMail,
   stubSent,
   type MailEnv,
@@ -123,6 +124,50 @@ describe('cf transport', () => {
   it('a missing binding is final with mail:transport-unconfigured', async () => {
     expect(await sendMail(msg, cfPrimary({ EMAIL: undefined }))).toEqual({ ok: false, transport: 'cf' });
     expect(logged).toEqual(['mail:transport-unconfigured']);
+  });
+});
+
+describe('one-click headers on every transport', () => {
+  const headers = { 'List-Unsubscribe': '<https://toolify.services/finder/unsubscribe?t=abc>', 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' };
+  const withHeaders: MailMessage = { ...msg, kind: 'digest', headers };
+
+  it('qbox puts the headers on the message object', async () => {
+    qboxAnswers(() => new Response(null, { status: 202 }));
+    await sendMail(withHeaders, env());
+    expect((await qboxCalls[0]!.json<{ messages: Record<string, unknown>[] }>()).messages[0]!.headers).toEqual(headers);
+  });
+
+  it('cf passes the headers to send()', async () => {
+    await sendMail(withHeaders, env({ MAIL_PRIMARY: 'cf', MAIL_FALLBACK: 'cf' }));
+    expect(cfSend.mock.calls[0]![0].headers).toEqual(headers);
+  });
+
+  it('stub logs the headers in its MAIL_STUB line and keeps them on the message', async () => {
+    const before = stubSent.length;
+    await sendMail(withHeaders, env({ MAIL_PRIMARY: 'stub', MAIL_FALLBACK: 'stub' }));
+    expect(stubSent[before]!.headers).toEqual(headers);
+    const line = logged.find((l) => l.startsWith('MAIL_STUB '))!;
+    expect(JSON.parse(line.slice('MAIL_STUB '.length)).headers).toEqual(headers);
+  });
+
+  it('a message without headers sends no headers field to qbox or cf', async () => {
+    qboxAnswers(() => new Response(null, { status: 202 }));
+    await sendMail(msg, env());
+    expect(Object.keys((await qboxCalls[0]!.json<{ messages: Record<string, unknown>[] }>()).messages[0]!)).not.toContain('headers');
+    await sendMail(msg, env({ MAIL_PRIMARY: 'cf', MAIL_FALLBACK: 'cf' }));
+    expect(Object.keys(cfSend.mock.calls[0]![0])).not.toContain('headers');
+  });
+
+  it('the failover provider gets the headers too', async () => {
+    qboxAnswers(() => new Response(null, { status: 503 }));
+    await sendMail(withHeaders, env());
+    expect(cfSend.mock.calls[0]![0].headers).toEqual(headers);
+  });
+
+  it('digestMessage sets both headers from the turn-off link it puts in the body', async () => {
+    const m = await digestMessage(TO, 'u1', 2, 'en', 'k');
+    const url = /https:\/\/\S+\/finder\/unsubscribe\?t=\S+/.exec(m.text)![0];
+    expect(m.headers).toEqual({ 'List-Unsubscribe': `<${url}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' });
   });
 });
 
