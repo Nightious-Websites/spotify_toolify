@@ -225,7 +225,7 @@ Plans:
 - Finder surfaces render in every supported locale with no hard-coded strings.
 
 **Requirements**: FIND-04, FIND-06 (daily digest), SAFE-02 (admin UI), QUAL-01, QUAL-02. **UI hint:** yes.
-**Estimate:** 12–16 pd (from the Phase 2 estimate; re-estimate in research).
+**Estimate:** ≈24.5 pd (range 19–30; re-estimated in 02.1-RESEARCH.md, replacing 12–16 pd).
 **Depends on:** Phase 2
 **Plans:** 22 plans
 
