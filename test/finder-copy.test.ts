@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { LOCALE_DECKS, PSEUDO_LOCALE, getCopy } from '../src/config/locales';
 import { copy, routes } from '../src/config/site';
 
 // Copy hygiene for the finder deck (D-13, QUAL-01): every reachable string, template functions called with samples.
@@ -63,5 +64,36 @@ describe('finder copy deck', () => {
     expect(copy.mail.otp.subject).toBe('Your Toolify sign-in code');
     expect(copy.mail.request.body.join(' ')).toContain('https://toolify.services/finder/requests');
     expect(copy.mail.moderatorAlert.body('r1', 'spam').join(' ')).toContain('https://toolify.services/admin/reports');
+  });
+});
+
+// B-03: every registered deck (and the pseudo deck) mirrors English: key paths, function arity, tuple length, and the sample numbers
+// that appear in an English template result. A missing key in a later locale file fails here as well as in `npm run check`.
+const fill = (n: number, len: number) => Array(len).fill(n);
+
+function walk(en: unknown, loc: unknown, path: string, errs: string[], inFn = false): void {
+  if (typeof en === 'string') {
+    if (typeof loc !== 'string') errs.push(`${path}: expected a string`);
+    else if (inFn) for (const d of en.match(/\d+/g) ?? []) if (!loc.includes(d)) errs.push(`${path}: lost the number ${d}`);
+  } else if (typeof en === 'function') {
+    if (typeof loc !== 'function') return void errs.push(`${path}: expected a function`);
+    if (loc.length !== en.length) errs.push(`${path}: arity ${loc.length}, expected ${en.length}`);
+    for (const n of samples) walk(en(...fill(n, en.length)), loc(...fill(n, en.length)), `${path}(${n})`, errs, true);
+  } else if (Array.isArray(en)) {
+    if (!Array.isArray(loc) || loc.length !== en.length) return void errs.push(`${path}: expected an array of ${en.length}`);
+    en.forEach((x, i) => walk(x, loc[i], `${path}[${i}]`, errs, inFn));
+  } else if (en && typeof en === 'object') {
+    if (!loc || typeof loc !== 'object') return void errs.push(`${path}: expected an object`);
+    const [a, b] = [Object.keys(en).sort(), Object.keys(loc).sort()];
+    if (a.join() !== b.join()) errs.push(`${path}: keys differ (${a.filter((k) => !b.includes(k)).join()} missing, ${b.filter((k) => !a.includes(k)).join()} extra)`);
+    for (const k of a) walk((en as Record<string, unknown>)[k], (loc as Record<string, unknown>)[k], `${path}.${k}`, errs, inFn);
+  }
+}
+
+describe.each([...Object.keys(LOCALE_DECKS), PSEUDO_LOCALE])('locale deck %s', (tag) => {
+  it('mirrors the English deck', () => {
+    const errs: string[] = [];
+    walk(LOCALE_DECKS.en!.deck, getCopy(tag), tag, errs);
+    expect(errs).toEqual([]);
   });
 });
