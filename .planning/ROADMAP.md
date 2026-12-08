@@ -227,7 +227,7 @@ Plans:
 **Requirements**: FIND-04, FIND-06 (daily digest), SAFE-02 (admin UI), QUAL-01, QUAL-02. **UI hint:** yes.
 **Estimate:** ≈24.5 pd (range 19–30; re-estimated in 02.1-RESEARCH.md, replacing 12–16 pd).
 **Depends on:** Phase 2
-**Plans:** 7/22 plans executed
+**Plans:** 8/22 plans executed
 
 Plans:
 **Wave 1**
@@ -242,7 +242,7 @@ Plans:
 **Wave 3** *(blocked on Wave 2 completion)*
 - [x] 02.1-06-PLAN.md — Locale-aware sign-in code and notice mails
 - [x] 02.1-07-PLAN.md — First UI plan: locale e2e crawl, sign-in, header, feed and card localized, font preload (R-52)
-- [ ] 02.1-08-PLAN.md — Reactions server: endpoint, counts on cards, block and ban cleanup
+- [x] 02.1-08-PLAN.md — Reactions server: endpoint, counts on cards, block and ban cleanup
 - [ ] 02.1-09-PLAN.md — Self-serve data export endpoint and smoke probes
 
 **Wave 4** *(blocked on Wave 3 completion)*

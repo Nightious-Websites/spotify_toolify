@@ -4,14 +4,14 @@ milestone: v1.0
 current_phase: "02.1"
 current_phase_name: Finder slice 1B
 status: executing
-stopped_at: Completed 02.1-07-PLAN.md
-last_updated: "2026-12-08T20:30:17.447Z"
-state_head: 7a63d1d4f57884cac38fafb9a07f6f2d72ac6852
+stopped_at: Completed 02.1-08-PLAN.md
+last_updated: "2026-12-08T20:37:19.770Z"
+state_head: d82c247742b7956ecf5abdd07c5dbb7bbc88ca7d
 progress:
   total_phases: 7
   completed_phases: 1
   total_plans: 72
-  completed_plans: 57
+  completed_plans: 58
 milestone_name: Toolify launch
 ---
 
@@ -27,7 +27,7 @@ See `.planning/PROJECT.md` for product decisions, `.planning/REQUIREMENTS.md` fo
 ## Current Position
 
 Phase: 02.1 (Finder slice 1B) â€” EXECUTING
-Plan: 8 of 22
+Plan: 9 of 22
 Status: Ready to execute
 
 ## Next Action
@@ -139,8 +139,8 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 
 ## Session
 
-**Last session:** 2026-12-08T20:30:17.016Z
-**Stopped at:** Completed 02.1-07-PLAN.md
+**Last session:** 2026-12-08T20:37:19.389Z
+**Stopped at:** Completed 02.1-08-PLAN.md
 **Resume file:** None
 
 ## Accumulated Context
@@ -213,6 +213,7 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 | Phase 02.1 P05 | 25 min | 3 tasks | 8 files |
 | Phase 02.1 P06 | 15min | 2 tasks | 6 files |
 | Phase 02.1 P07 | 25 min | 3 tasks | 15 files |
+| Phase 02.1 P08 | 8 min | 3 tasks | 12 files |
 
 ## Decisions
 
@@ -311,3 +312,4 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 - [Phase 02.1]: 02.1-06: OTP mail locale read from Better Auth hook ctx.request headers; mail builders take a locale validated by the caller against enabledLocales(env)
 - [Phase 02.1]: 02.1-07: no font face swaps after first paint on the finder routes (FONTSWAP 0 late), so FinderLayout adds no preload and the a11y CLS ceiling stays 0
 - [Phase 02.1]: 02.1-07: the en-XA crawl checks all rendered text (hidden and closed-dialog text included) and allowlists seeded user text read from the local D1; the skip link, header and footer carry lang=en
+- [Phase 02.1]: 02.1-08: toCard starts CardView.reactions at zero and feed reads overwrite it after scoring; removal needs only a visible target, setting needs an own live post
