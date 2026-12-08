@@ -1,14 +1,18 @@
 ---
 // /finder/requests (UI-SPEC section 7): pending, accepted and declined requests, in either direction. The accept and decline buttons are plain
 // POST forms to /api/finder/decide (they work without script and 303 back here); the state is chosen by key, never echoed from the URL.
+// The Updates segment (B-11, UI-SPEC section 2) is the notification centre: listUpdates rows, and Mark all as read as a plain POST form.
 import { env } from 'cloudflare:workers';
 import FinderLayout from '../../layouts/FinderLayout.astro';
 import Sprite from '../../components/Sprite.astro';
 import CardDialogs from '../../components/finder/CardDialogs.astro';
 import InboxRow from '../../components/finder/InboxRow.astro';
+import UpdateRow from '../../components/finder/UpdateRow.astro';
 import { brand, routes } from '../../config/site';
-import { getInbox, type InboxItem } from '../../lib/dal/connections';
+import { NOTIFICATION_DAYS } from '../../config/finder';
+import { getInbox, pendingCount, type InboxItem } from '../../lib/dal/connections';
 import { cardsByPostId } from '../../lib/dal/feed';
+import { listUpdates, unreadCount, type UpdateView } from '../../lib/dal/notifications';
 import { getOwnPost } from '../../lib/dal/posts';
 
 export const prerender = false;
@@ -17,21 +21,33 @@ const viewer = Astro.locals.viewer;
 if (!viewer) return Astro.redirect(`${routes.signIn}?next=%2Ffinder%2Frequests`, 302);
 
 const finder = Astro.locals.copy.finder;
-const { inbox: ib } = finder;
-const tabs = ['pending', 'accepted', 'declined'] as const;
+const { inbox: ib, updates: up } = finder;
+const tabs = ['updates', 'pending', 'accepted', 'declined'] as const;
 type Tab = (typeof tabs)[number];
 
 // ?status= comes from the decide redirect: it names the outcome and, with no ?state=, the tab that shows it.
 const statusKey = Astro.url.searchParams.get('status');
-const status = statusKey === 'accepted' ? ib.doneAccepted : statusKey === 'declined' ? ib.doneDeclined : statusKey === 'failed' ? finder.errors.actionFailed : undefined;
+const status =
+  statusKey === 'accepted' ? ib.doneAccepted : statusKey === 'declined' ? ib.doneDeclined : statusKey === 'updatesRead' ? up.markedAll : statusKey === 'failed' || statusKey === 'updatesFailed' ? finder.errors.actionFailed : undefined;
 const asked = Astro.url.searchParams.get('state');
-const tab: Tab = tabs.find((t) => t === asked) ?? (statusKey === 'accepted' || statusKey === 'declined' ? statusKey : 'pending');
 
 const now = new Date();
+// The badge numbers (the Updates segment's unread count) and the default segment: Pending when a request waits, else Updates when anything is unread, else Pending.
+// A failed count reads as 0, so the page still opens on Pending.
+const [waiting, unread] = await Promise.all([pendingCount(env.DB, viewer.id).catch(() => 0), unreadCount(env.DB, viewer.id).catch(() => 0)]);
+const fallback: Tab = waiting > 0 ? 'pending' : unread > 0 ? 'updates' : 'pending';
+const tab: Tab = tabs.find((t) => t === asked) ?? (statusKey === 'accepted' || statusKey === 'declined' ? statusKey : statusKey === 'updatesRead' || statusKey === 'updatesFailed' ? 'updates' : fallback);
+
+let updates: UpdateView[] = [];
+let nextCursor: string | null = null;
 let items: InboxItem[] = [];
 let failed = false;
+const cursor = Astro.url.searchParams.get('cursor');
 try {
-  items = await getInbox(env.DB, viewer.id, now);
+  if (tab === 'updates') {
+    // The cursor is signed per viewer; a bad or stale one restarts at page 1 (T-02.1-59).
+    ({ updates, nextCursor } = await listUpdates(env.DB, viewer.id, { cursor: cursor && cursor.length <= 400 ? cursor : null }, now, `${env.CURSOR_HMAC_KEY}:${viewer.id}`));
+  } else items = await getInbox(env.DB, viewer.id, now);
 } catch (e) {
   console.error('inbox load failed', e instanceof Error ? e.name : 'unknown');
   failed = true;
@@ -40,7 +56,8 @@ const shown = items.filter((i) => i.state === tab);
 const own = await getOwnPost(env.DB, viewer.id, now).catch(() => null);
 const ids = shown.flatMap((i) => ('postId' in i && i.postId ? [i.postId] : []));
 const cards = await cardsByPostId(env.DB, viewer.id, ids, now).catch(() => new Map());
-const empty = { pending: ib.emptyPending, accepted: ib.emptyAccepted, declined: ib.emptyDeclined }[tab];
+const empty = { pending: ib.emptyPending, accepted: ib.emptyAccepted, declined: ib.emptyDeclined }[tab as Exclude<Tab, 'updates'>];
+const nextHref = (c: string) => `${routes.requests}?${new URLSearchParams({ state: 'updates', cursor: c })}`;
 ---
 
 <FinderLayout title={ib.title} description={brand.description} path={routes.requests} status={status}>
@@ -59,6 +76,12 @@ const empty = { pending: ib.emptyPending, accepted: ib.emptyAccepted, declined: 
                 <li>
                   <a class="chip" href={`${routes.requests}?state=${t}`} aria-current={t === tab ? 'page' : undefined}>
                     {ib[t]}
+                    {t === 'updates' && unread > 0 && (
+                      <>
+                        <span class="badge" aria-hidden="true">{unread}</span>
+                        <span class="sr-only">{finder.nav.new(unread)}</span>
+                      </>
+                    )}
                   </a>
                 </li>
               ))
@@ -69,9 +92,31 @@ const empty = { pending: ib.emptyPending, accepted: ib.emptyAccepted, declined: 
         {
           failed ? (
             <div class="tile note-tile">
-              <p>{ib.error}</p>
+              <p>{tab === 'updates' ? up.error : ib.error}</p>
               <a class="textlink" href={`${Astro.url.pathname}${Astro.url.search}`}>{finder.common.reload}</a>
             </div>
+          ) : tab === 'updates' ? (
+            updates.length === 0 ? (
+              <div class="tile note-tile">
+                <h2>{up.emptyH}</h2>
+                <p>{up.emptyBody}</p>
+                <a class="textlink" href={routes.settings}>{up.emptyCta}</a>
+              </div>
+            ) : (
+              <>
+                {unread > 0 && (
+                  <form class="mark-all" method="post" action="/api/finder/updates-read">
+                    <button class="textlink linkbtn" type="submit">{up.markAll}</button>
+                  </form>
+                )}
+                <ol class="updates">{updates.map((u) => <UpdateRow update={u} now={now} />)}</ol>
+                {nextCursor ? (
+                  <a class="btn btn-primary next" rel="next" href={nextHref(nextCursor)}>{finder.feed.next}</a>
+                ) : (
+                  <p class="caption">{up.retention(NOTIFICATION_DAYS)}</p>
+                )}
+              </>
+            )
           ) : shown.length === 0 ? (
             <div class="tile note-tile">
               <h2>{empty.heading}</h2>
@@ -95,6 +140,10 @@ const empty = { pending: ib.emptyPending, accepted: ib.emptyAccepted, declined: 
 
 <script>
   import '../../scripts/finder/connect.ts';
+
+  // Paging reloads the page, so the h1 takes focus (UI-SPEC interaction contract). Back and reload keep the browser's own restoration.
+  const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+  if (nav?.type === 'navigate' && new URLSearchParams(location.search).has('cursor')) document.getElementById('requests-h1')?.focus();
 </script>
 
 <style>
@@ -141,6 +190,15 @@ const empty = { pending: ib.emptyPending, accepted: ib.emptyAccepted, declined: 
 
   .rows > li {
     min-inline-size: 0;
+  }
+
+  .mark-all {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .next {
+    align-self: flex-start;
   }
 
   .note-tile {

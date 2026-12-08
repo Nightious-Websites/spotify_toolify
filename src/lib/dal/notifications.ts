@@ -40,6 +40,13 @@ export async function badgeCount(db: D1Database, viewerId: string): Promise<numb
   return (await pendingCount(db, viewerId)) + (r?.n ?? 0);
 }
 
+/** Unread updates of every kind under the list's visibility filter: the Updates segment's badge, its Mark all as read button and the default segment. */
+export async function unreadCount(db: D1Database, viewerId: string): Promise<number> {
+  const vis = visibleTo(viewerId, 'n.ref_id');
+  const r = await db.prepare(`SELECT count(*) AS n FROM notification n WHERE n.user_id = ? AND n.read_at IS NULL AND ${vis.sql}`).bind(viewerId, ...vis.binds).first<{ n: number }>();
+  return r?.n ?? 0;
+}
+
 /** Marks every unread update of the viewer read (B-11). Only the viewer's own rows, so it needs no other check. */
 export async function markAllRead(db: D1Database, viewerId: string, now: Date): Promise<void> {
   await db.prepare('UPDATE notification SET read_at = ? WHERE user_id = ? AND read_at IS NULL').bind(now.toISOString(), viewerId).run();

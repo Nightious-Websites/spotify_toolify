@@ -3,7 +3,7 @@
 import { routes } from '../../config/site';
 
 interface Props {
-  /** The viewer's pending incoming requests; 0 or undefined hides the badge. */
+  /** Pending incoming requests plus unread accepted and match updates; 0 or undefined hides the badge. */
   pending?: number;
 }
 
@@ -29,7 +29,7 @@ const links = [
               {l.badge && pending > 0 && (
                 <>
                   <span class="badge" aria-hidden="true">{pending}</span>
-                  <span class="sr-only">{nav.pending(pending)}</span>
+                  <span class="sr-only">{nav.new(pending)}</span>
                 </>
               )}
             </a>

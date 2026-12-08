@@ -160,7 +160,7 @@ describe('mark all read', () => {
     await seed(other.id, 'match', 'm3', iso(3));
     const res = await post(v, true);
     expect(res.status).toBe(303);
-    expect(res.headers.get('location')).toBe('/finder/requests?state=updates');
+    expect(res.headers.get('location')).toBe('/finder/requests?state=updates&status=updatesRead');
     expect(await unread(v.id)).toBe(0);
     expect(await unread(other.id)).toBe(1);
   });

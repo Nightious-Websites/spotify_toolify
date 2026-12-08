@@ -77,11 +77,11 @@ async function inbox(t, a, b) {
   const page = await t.page({ cookie: b.cookie, viewport: { width: 1280, height: 900 } });
   for (const path of ['/finder', '/finder/settings']) {
     await page.goto(t.base + path);
-    t.check((await text(page, '.finder-nav .badge')) === '1' && (await text(page, '.finder-nav .sr-only')) === '(1 pending)', `the Requests badge reads 1 on ${path}`);
+    t.check((await text(page, '.finder-nav .badge')) === '1' && (await text(page, '.finder-nav .sr-only')) === '(1 new)', `the Requests badge reads 1 on ${path}`);
   }
   await page.goto(`${t.base}/finder/requests`);
-  t.check((await page.locator('h1').count()) === 1 && (await text(page, 'h1')) === 'Requests', 'one h1, Requests');
-  t.check((await text(page, 'nav[aria-label="Request status"] [aria-current="page"]')) === 'Pending' && (await page.locator('nav[aria-label="Request status"] a').count()) === 3, 'three segment links, Pending is current by default');
+  t.check((await page.locator('h1').count()) === 1 && (await text(page, 'h1')) === 'Requests and updates', 'one h1, Requests and updates');
+  t.check((await text(page, 'nav[aria-label="Request status"] [aria-current="page"]')) === 'Pending' && (await page.locator('nav[aria-label="Request status"] a').count()) === 4, 'four segment links, Pending is current by default while a request waits');
   const row = page.locator('ol.rows > li').first();
   t.check((await text(row, 'h2')) === 'Reed Wren 733' && (await row.locator('article.is-inbox .direction').textContent()).trim() === 'Mutual', 'the row is an inbox-variant evidence card for the sender');
   const body = await row.textContent();
@@ -116,7 +116,7 @@ async function inbox(t, a, b) {
   const ra = pa.locator('ol.rows > li').first();
   t.check((await text(ra, 'h2')) === 'Cedar Finch 611' && JSON.stringify(await dts(ra.locator('dl').last())) === JSON.stringify(['Discord', 'Something else']), "A sees B's chosen fields only");
   t.check((await ra.locator('a[href^="mailto:"]').count()) === 0 && (await ra.textContent()).includes('b#1234') && (await ra.textContent()).includes('b on signal'), 'there is no email link when B did not share one');
-  await pa.goto(`${t.base}/finder/requests`);
+  await pa.goto(`${t.base}/finder/requests?state=pending`); // no state would open Updates now: B's acceptance is unread (02.1-16)
   t.check((await text(pa, 'h2')) === 'No pending requests.', 'the pending tab is empty for A now');
   await pa.goto(`${t.base}/finder/requests?state=declined`);
   t.check((await text(pa, 'h2')) === 'Nothing declined.', 'the declined tab has its own empty state');

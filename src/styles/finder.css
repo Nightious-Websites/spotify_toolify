@@ -398,3 +398,56 @@ li.reaction {
     border-width: 3px;
   }
 }
+
+/* Notification centre (UI-SPEC section 2): one dense case tile per update. Unread = the word New plus a 2px inline-start rule, never colour alone;
+   read rows are the same tile, not dimmed. User-visible handles wrap anywhere. */
+.updates {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.update {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-xs) var(--space-md);
+  overflow-wrap: anywhere;
+}
+
+.update > .new,
+.update > a {
+  flex-basis: 100%;
+}
+
+.update .sentence {
+  flex: 1 1 12rem;
+  margin: 0;
+  font: 600 var(--fs-body) / 1.4 var(--font-ui);
+}
+
+.update .sentence .icon {
+  inline-size: 14px;
+  block-size: 14px;
+  vertical-align: -0.1em;
+  margin-inline-end: var(--space-xs);
+}
+
+.update > .new {
+  color: var(--heading);
+  font-weight: 600;
+}
+
+.unread {
+  border-inline-start: 2px solid var(--heading);
+}
+
+@media (forced-colors: active) {
+  .unread {
+    border-inline-start-color: CanvasText;
+  }
+}

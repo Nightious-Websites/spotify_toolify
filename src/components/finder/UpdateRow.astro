@@ -1,0 +1,36 @@
+---
+// One row of the notification centre (UI-SPEC section 2): kind icon, sentence, time, one action. An unread row carries the word New and the
+// inline-start rule (`.unread`, finder.css). A person with no live post is "No longer available" with no handle and no action. Handles are plain text.
+import { routes } from '../../config/site';
+import type { UpdateView } from '../../lib/dal/notifications';
+
+interface Props {
+  update: UpdateView;
+  now: Date;
+}
+
+const { update, now } = Astro.props;
+const { updates: u, inbox } = Astro.locals.copy.finder;
+const h = update.handle;
+const sentence = h === null ? inbox.gone : u[update.kind](h);
+const action = { request: [u.reviewRequest, `${routes.requests}?state=pending`], accepted: [u.seeDetails, `${routes.requests}?state=accepted`], match: [u.seeMatches, routes.finder] }[update.kind];
+const icon = { request: 's-oneway', accepted: 's-mutual', match: 's-agrees' }[update.kind];
+const hours = Math.max(0, Math.floor((now.getTime() - Date.parse(update.createdAt)) / 3_600_000));
+---
+
+<li class:list={['tile', 'update', { unread: !update.read }]}>
+  {!update.read && <span class="label new">{u.new}</span>}
+  <p class="sentence">
+    <svg class="icon" aria-hidden="true" focusable="false"><use href={`#${icon}`} /></svg>
+    {sentence}
+  </p>
+  <time class="caption" datetime={update.createdAt}>{u.received(hours)}</time>
+  {
+    h !== null && (
+      <a class="textlink" href={action![1]}>
+        {action![0]}
+        <span class="sr-only">{u.forHandle(h)}</span>
+      </a>
+    )
+  }
+</li>

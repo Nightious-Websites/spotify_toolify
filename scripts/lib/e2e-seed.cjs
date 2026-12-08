@@ -183,7 +183,32 @@ async function statesScenario(t) {
   return { viewer_cookie: viewer, nopost_cookie: await t.signIn(em('nopost')), expired_cookie: seeded[em('expired')].cookie, quiet_cookie: seeded[em('quiet')].cookie, mod_cookie: mod };
 }
 
-module.exports = { seedPosts, execSql, reactSql, statesScenario };
+
+// The Updates states of the notification centre (02.1-16), one signed-in user per state: empty (none), unread (a request, an accepted, a match and a
+// gone row), read (the same four, all read), one (a single unread accepted), paged (45 rows, so page 3 holds the retention caption) and long (a
+// 60-character handle). `tag` keeps the emails and handles of two callers apart in one database. Own countries (CZ, PL) are used by no other flow.
+async function updatesScenario(t, tag) {
+  const em = (n) => `${tag}-upd-${n}@example.com`;
+  const person = (n, handle) => ({ email: em(n), handle, own: { cc: 'CZ', city: 'Prague' }, twin: { cc: 'PL', city: 'Warsaw' } });
+  const LONG = `Extraordinarilylongadjective Extraordinarilylongnoun ${tag}`.padEnd(60, '7').slice(0, 60); // one 60-character handle, unique per tag
+  const seeded = await seedPosts(t, [
+    ...['empty', 'unread', 'read', 'one', 'paged', 'long'].map((n) => ({ ...person(n, `Updates Viewer ${tag}-${n}`), signIn: true })),
+    person('p1', `Quiet Heron ${tag} 482`),
+    person('p2', `Calm Otter ${tag} 120`),
+    person('p3', `Bright Finch ${tag} 305`),
+    person('plong', LONG),
+  ]);
+  const id = (n) => seeded[em(n)].id;
+  const now = Date.now();
+  const iso = (hoursAgo) => new Date(now - hoursAgo * 3_600_000).toISOString();
+  const row = (user, kind, ref, hoursAgo, read) => `INSERT INTO notification (id, user_id, kind, ref_id, created_at, read_at) VALUES (${q(`n-${tag}-${user}-${kind}-${ref}`)}, ${q(id(user))}, ${q(kind)}, ${q(ref)}, ${q(iso(hoursAgo))}, ${read ? q(iso(0)) : 'NULL'});`;
+  const four = (user, read) => [row(user, 'request', id('p1'), 2, read), row(user, 'match', id('p3'), 5, read), row(user, 'accepted', id('p2'), 72, read), row(user, 'match', `gone-${tag}-user`, 216, read)];
+  const paged = Array.from({ length: 45 }, (_, i) => (i < 3 ? row('paged', 'accepted', id(['p1', 'p2', 'p3'][i]), i + 1, false) : row('paged', 'accepted', `gone-${tag}-${i}`, i + 1, false)));
+  execSql(t, [...four('unread', false), ...four('read', true), row('one', 'accepted', id('p2'), 3, false), ...paged, row('long', 'accepted', id('plong'), 1, false)].join(' '));
+  return Object.fromEntries(['empty', 'unread', 'read', 'one', 'paged', 'long'].map((n) => [n, seeded[em(n)].cookie]));
+}
+
+module.exports = { seedPosts, execSql, reactSql, statesScenario, updatesScenario };
 
 // CLI (02-14): node scripts/lib/e2e-seed.cjs --base URL --log FILE --scenario sentinel|states [--persist-to DIR]
 // Prints key=value lines; without --persist-to it seeds .wrangler/state, which a plain `wrangler dev` serves.
