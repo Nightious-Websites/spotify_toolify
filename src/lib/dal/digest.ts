@@ -113,3 +113,9 @@ export async function setMatchUpdates(db: D1Database, viewerId: string, on: bool
         ],
   );
 }
+
+/** The viewer's own match-update state for Settings: on, and when they consented (null while off or never set). */
+export async function matchPrefs(db: D1Database, viewerId: string): Promise<{ on: boolean; since: string | null }> {
+  const r = await db.prepare('SELECT digest_opt_in, consented_at FROM notification_prefs WHERE user_id = ?').bind(viewerId).first<{ digest_opt_in: number; consented_at: string | null }>();
+  return r?.digest_opt_in === 1 ? { on: true, since: r.consented_at } : { on: false, since: null };
+}

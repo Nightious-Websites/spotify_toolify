@@ -94,6 +94,13 @@ function walk(en: unknown, loc: unknown, path: string, errs: string[], inFn = fa
   }
 }
 
+// B-02: the consent line is frozen English in every registered deck (Settings renders it from site.ts, in lang="en", beside Turn on).
+describe('match updates consent line', () => {
+  it.each(Object.keys(LOCALE_DECKS))('is identical English in deck %s', (tag) => {
+    expect(LOCALE_DECKS[tag]!.deck.finder.match.consent).toBe(copy.finder.match.consent);
+  });
+});
+
 describe.each([...Object.keys(LOCALE_DECKS), PSEUDO_LOCALE])('locale deck %s', (tag) => {
   it('mirrors the English deck', () => {
     const errs: string[] = [];

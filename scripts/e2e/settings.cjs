@@ -8,6 +8,29 @@ const active = (page) => page.evaluate(() => document.activeElement?.textContent
 module.exports = async (t) => {
   const { base } = t;
 
+  // Match updates, script off (a plain form post each way): Off with the English consent line directly above the button, then On with today's date, then Off again.
+  const cookieM = await t.signIn('settings-e2e-m@example.com');
+  const bare = await t.browser.newContext({ viewport: VIEWPORT, javaScriptEnabled: false });
+  const i = cookieM.indexOf('=');
+  await bare.addCookies([{ name: cookieM.slice(0, i), value: cookieM.slice(i + 1), url: base }]);
+  const plain = await bare.newPage();
+  await plain.goto(`${base}/finder/settings`);
+  const panel = plain.locator('.finder-case', { has: plain.getByRole('heading', { name: 'Match updates' }) });
+  const consent = 'When this is on, we email you at most once a day, only when you have new strong matches. The email gives a number and a link, never a name. You can turn this off here at any time, or with the link in every email.';
+  t.check(((await panel.locator('.state').textContent()) ?? '').includes('Off'), 'match: off at first');
+  t.check((await panel.locator('p.consent').textContent()).trim() === consent, 'match: the consent line is the exact English text');
+  t.check(await panel.locator('p.consent + form button.btn-primary').count() === 1, 'match: the consent line sits directly above the primary Turn on button');
+  await Promise.all([plain.waitForURL(`${base}/finder/settings?status=matchOnDone`), plain.getByRole('button', { name: 'Turn on match updates' }).click()]);
+  t.check((await status(plain)) === 'Match updates are on.', 'match: the on status shows');
+  const today = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date());
+  t.check(((await panel.locator('.state').textContent()) ?? '').includes(`Turned on ${today}.`), `match: On with today's date (${today})`);
+  t.check((await panel.locator('p.consent').count()) === 0, 'match: no consent line while on');
+  t.check((await panel.locator('button.btn-outline:not(.btn-outline-danger)', { hasText: 'Turn off match updates' }).count()) === 1, 'match: Turn off is outlined, never danger');
+  await Promise.all([plain.waitForURL(`${base}/finder/settings?status=matchOffDone`), plain.getByRole('button', { name: 'Turn off match updates' }).click()]);
+  t.check((await status(plain)) === 'Match updates are off.', 'match: the off status shows');
+  t.check((await panel.locator('p.consent').count()) === 1, 'match: the consent line is back while off');
+  await bare.close();
+
   // Request my data (a plain form post: the status shows after the 303 back) and sign out.
   const cookie = await t.signIn('settings-e2e-a@example.com');
   const page = await t.page({ cookie, viewport: VIEWPORT });

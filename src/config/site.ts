@@ -578,6 +578,22 @@ export const copy = {
       deleteDialog: { h2: 'Delete your account?', confirm: 'Delete my account', cancel: 'Keep my account' },
       deleted: 'Your account is deleted.',
     },
+    // Settings, Match updates panel (UI-SPEC section 3, R-39). `consent` is frozen English in every deck (B-02): the locale files reuse this string.
+    match: {
+      h: 'Match updates',
+      stateLabel: 'Match updates',
+      on: 'On',
+      off: 'Off',
+      since: (d: string) => `Turned on ${d}.`,
+      body: "Get told when someone is a strong match for your post: each of you is close to where the other's twin was, and at least one clue agrees. Strong matches appear under Requests and updates, and we email you at most one summary a day.",
+      consent:
+        'When this is on, we email you at most once a day, only when you have new strong matches. The email gives a number and a link, never a name. You can turn this off here at any time, or with the link in every email.',
+      turnOn: 'Turn on match updates',
+      turnOff: 'Turn off match updates',
+      saving: 'Saving…',
+      onDone: 'Match updates are on.',
+      offDone: 'Match updates are off.',
+    },
     // Signed-out unsubscribe page (UI-SPEC section 4, R-41): the link in every digest email.
     unsub: {
       title: `Turn off match updates | ${name}`,

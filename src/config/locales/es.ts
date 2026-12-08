@@ -372,6 +372,20 @@ export const es: Deck = {
       deleteDialog: { h2: '¿Eliminar tu cuenta?', confirm: 'Eliminar mi cuenta', cancel: 'Conservar mi cuenta' },
       deleted: 'Tu cuenta se eliminó.',
     },
+    match: {
+      h: 'Avisos de coincidencias',
+      stateLabel: 'Avisos de coincidencias',
+      on: 'Activados',
+      off: 'Desactivados',
+      since: (d) => `Activados desde el ${d}.`,
+      body: 'Te avisamos cuando alguien es una coincidencia fuerte con tu publicación: cada uno está cerca de donde estaba el gemelo del otro y al menos una pista coincide. Las coincidencias fuertes aparecen en Solicitudes y novedades, y te enviamos como máximo un resumen al día.',
+      consent: copy.finder.match.consent, // frozen English (B-02)
+      turnOn: 'Activar los avisos de coincidencias',
+      turnOff: 'Desactivar los avisos de coincidencias',
+      saving: 'Guardando…',
+      onDone: 'Los avisos de coincidencias están activados.',
+      offDone: 'Los avisos de coincidencias están desactivados.',
+    },
     unsub: {
       title: `Desactivar los avisos de coincidencias | ${name}`,
       h1: '¿Desactivar los avisos de coincidencias?',

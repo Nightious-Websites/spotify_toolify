@@ -2,20 +2,25 @@
 import FinderLayout from '../../layouts/FinderLayout.astro';
 import ConfirmDialog from '../../components/finder/ConfirmDialog.astro';
 import { brand, copy, routes } from '../../config/site';
+import { env } from 'cloudflare:workers';
+import { matchPrefs } from '../../lib/dal/digest';
 
 export const prerender = false;
 
 const viewer = Astro.locals.viewer;
 if (!viewer) return Astro.redirect(`${routes.signIn}?next=%2Ffinder%2Fsettings`, 302);
 
-const { settings } = Astro.locals.copy.finder;
-const confirmedOn = viewer.ageConfirmedAt
-  ? new Intl.DateTimeFormat(Astro.locals.locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(viewer.ageConfirmedAt))
-  : null;
+const { settings, match } = Astro.locals.copy.finder;
+const locale = Astro.locals.locale;
+const dateOf = (iso: string) => new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(iso));
+const confirmedOn = viewer.ageConfirmedAt ? dateOf(viewer.ageConfirmedAt) : null;
+const prefs = await matchPrefs(env.DB, viewer.id);
 
 // Status text is chosen by key, never echoed from the URL: the data-request form posts, then redirects back here.
 const key = Astro.url.searchParams.get('status');
-const status = key === 'dataDone' ? settings.dataDone : key === 'rateLimited' ? copy.errors.rateLimited : undefined;
+const status = { dataDone: settings.dataDone, matchOnDone: match.onDone, matchOffDone: match.offDone }[key ?? ''];
+// The failures of a preference post show in the Match updates alert (role=alert), not the polite status region.
+const matchError = key === 'rateLimited' ? copy.errors.rateLimited : key === 'server' ? copy.errors.server : '';
 ---
 
 <FinderLayout title={settings.title} description={brand.description} path={routes.settings} status={status} clientCopy={{ signingOut: settings.signingOut }}>
@@ -34,6 +39,23 @@ const status = key === 'dataDone' ? settings.dataDone : key === 'rateLimited' ? 
           </form>
         </div>
         <div class="panel finder-case">
+          <h2>{match.h}</h2>
+          <p class="state">
+            <span class="caption state-label">{match.stateLabel}</span>
+            <svg class="icon" aria-hidden="true" focusable="false"><use href={prefs.on ? '#s-agrees' : '#s-missing'} /></svg>
+            <strong>{prefs.on ? match.on : match.off}</strong>
+            {prefs.on && prefs.since && <span class="caption">{match.since(dateOf(prefs.since))}</span>}
+          </p>
+          <p>{match.body}</p>
+          <p role="alert" tabindex="-1" data-alert="match">{matchError}</p>
+          {/* The consent text is the frozen English sentence from site.ts (B-02), never the locale deck, and sits directly above the consent button. */}
+          {!prefs.on && <p class="consent" lang={locale === 'en' ? undefined : 'en'}>{copy.finder.match.consent}</p>}
+          <form method="post" action="/api/finder/match-updates" data-busy={match.saving}>
+            <input type="hidden" name="on" value={prefs.on ? '0' : '1'} />
+            <button class={prefs.on ? 'btn btn-outline' : 'btn btn-primary'} type="submit">{prefs.on ? match.turnOff : match.turnOn}</button>
+          </form>
+        </div>
+        <div class="panel finder-case">
           <h2>{settings.dataH}</h2>
           <p>{settings.dataBody}</p>
           <form method="post" action="/api/finder/data-request">
@@ -43,7 +65,7 @@ const status = key === 'dataDone' ? settings.dataDone : key === 'rateLimited' ? 
         <div class="panel finder-case danger-tile">
           <h2>{settings.deleteH}</h2>
           <p>{settings.deleteBody}</p>
-          <p role="alert" tabindex="-1" data-alert></p>
+          <p role="alert" tabindex="-1" data-alert="delete"></p>
           <div>
             <button class="btn btn-outline-danger" type="button" data-opens="dlg-delete-account">{settings.deleteCta}</button>
           </div>
@@ -73,6 +95,26 @@ const status = key === 'dataDone' ? settings.dataDone : key === 'rateLimited' ? 
 
   /* Stays in the tree so an insert is announced, but takes no gap while empty. */
   .danger-tile > [role='alert']:empty {
+    margin-block-end: calc(-1 * var(--space-md));
+  }
+
+  .state {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+
+  .state .state-label {
+    font-weight: 600;
+  }
+
+  .consent {
+    font-style: italic;
+  }
+
+  /* Same trick as the delete alert: in the tree for the announcement, no gap while empty. */
+  [data-alert='match']:empty {
     margin-block-end: calc(-1 * var(--space-md));
   }
 

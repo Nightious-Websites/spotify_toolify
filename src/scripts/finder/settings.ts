@@ -21,7 +21,7 @@ bindDialogs(document, {
       location.assign('/finder/sign-in?status=deleted');
       return;
     }
-    const alertEl = document.querySelector<HTMLElement>('[data-alert]');
+    const alertEl = document.querySelector<HTMLElement>('[data-alert="delete"]');
     if (alertEl && reply.status !== 401) {
       alertEl.textContent = copy[errorKey(reply)] ?? copy.server!;
       alertEl.focus();

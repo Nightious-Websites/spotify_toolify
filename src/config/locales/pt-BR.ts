@@ -372,6 +372,20 @@ export const ptBR: Deck = {
       deleteDialog: { h2: 'Excluir sua conta?', confirm: 'Excluir minha conta', cancel: 'Manter minha conta' },
       deleted: 'Sua conta foi excluída.',
     },
+    match: {
+      h: 'Avisos de correspondências',
+      stateLabel: 'Avisos de correspondências',
+      on: 'Ativados',
+      off: 'Desativados',
+      since: (d) => `Ativados em ${d}.`,
+      body: 'Avisamos quando alguém é uma correspondência forte com a sua publicação: cada um está perto de onde estava o gêmeo do outro e pelo menos uma pista coincide. As correspondências fortes aparecem em Pedidos e novidades, e enviamos no máximo um resumo por dia.',
+      consent: copy.finder.match.consent, // frozen English (B-02)
+      turnOn: 'Ativar os avisos de correspondências',
+      turnOff: 'Desativar os avisos de correspondências',
+      saving: 'Salvando…',
+      onDone: 'Os avisos de correspondências estão ativados.',
+      offDone: 'Os avisos de correspondências estão desativados.',
+    },
     unsub: {
       title: `Desativar os avisos de combinações | ${name}`,
       h1: 'Desativar os avisos de combinações?',
