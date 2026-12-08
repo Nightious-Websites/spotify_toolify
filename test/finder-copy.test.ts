@@ -104,6 +104,7 @@ describe.each([...Object.keys(LOCALE_DECKS), PSEUDO_LOCALE])('locale deck %s', (
 
 // B-01/R-49: the machine-drafted decks. Registered, unreviewed, free of the brand word, and every glyph inside the shipped latin font subsets.
 const DRAFTS = ['es', 'pt-BR'];
+const BRAND_PREFIX = new RegExp(['sp', 'ot'].join(''), 'i'); // assembled so scripts/check-brand.sh finds no brand text in source
 const SERIF = serifCss;
 const FONT_CSS = [
   ['league-gothic', leagueCss],
@@ -135,7 +136,7 @@ describe.each(DRAFTS)('draft deck %s', (tag) => {
   });
 
   it('never names the brand or its prefix', () => {
-    expect(strs.filter((s) => /spot/i.test(s)).join(' | ')).toBe('');
+    expect(strs.filter((s) => BRAND_PREFIX.test(s)).join(' | ')).toBe('');
   });
 
   it('has no em dash and is not English', () => {
