@@ -320,6 +320,8 @@ expect out-post /finder/post "" 302 "/finder/sign-in\?next=%2Ffinder%2Fpost$"
 expect out-requests /finder/requests "" 302 "/finder/sign-in\?next=%2Ffinder%2Frequests$"
 expect out-settings /finder/settings "" 302 "/finder/sign-in\?next=%2Ffinder%2Fsettings$"
 expect out-admin /admin/reports "" 404
+expect out-admin-audit /admin/audit "" 404
+expect out-admin-acct /admin/accounts/any-id "" 404
 for who in v:"$VIEWER" o:"$OTHER"; do
   p=${who%%:*}; c=${who#*:}
   expect $p-finder /finder "$c" 200
@@ -328,6 +330,8 @@ for who in v:"$VIEWER" o:"$OTHER"; do
   expect $p-settings /finder/settings "$c" 200
   expect $p-signin /finder/sign-in "$c" 302 "/finder(/post)?$"
   expect $p-admin /admin/reports "$c" 404
+  expect $p-admin-audit /admin/audit "$c" 404
+  expect $p-admin-acct /admin/accounts/any-id "$c" 404
 done
 
 # Every 200 page: the static-page rules plus the finder ones. Names ending in "!" are indexable (signed-out /finder only).
@@ -379,8 +383,8 @@ for href in $(grep -oE 'href="/[^"#?]*"' "$PAGES_DIR/out-finder.html" | sed 's/^
   [ "$code" -lt 400 ] || fail "signed-out /finder links to $href which answers $code"
 done
 # Admin 404 is the site 404 page, for signed out and for a non-moderator.
-for n in out-admin v-admin o-admin; do
-  grep -q "That page doesn&#39;t exist\.\|That page doesn't exist\." "$PAGES_DIR/$n.html" && grep -q 'The link may be old or mistyped.' "$PAGES_DIR/$n.html" || fail "$n: /admin/reports 404 body is not the site 404 page"
+for n in out-admin out-admin-audit out-admin-acct v-admin v-admin-audit v-admin-acct o-admin o-admin-audit o-admin-acct; do
+  grep -q "That page doesn&#39;t exist\.\|That page doesn't exist\." "$PAGES_DIR/$n.html" && grep -q 'The link may be old or mistyped.' "$PAGES_DIR/$n.html" || fail "$n: the admin 404 body is not the site 404 page"
 done
 # Positive control for the probe below: the candidate really is in the viewer's feed, with the conflict redacted.
 grep -q 'Dusk Harp 404' "$PAGES_DIR/v-finder.html" || fail "the sentinel candidate is not in the viewer feed, so the sentinel probe would prove nothing"

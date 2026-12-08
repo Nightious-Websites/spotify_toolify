@@ -1,0 +1,94 @@
+---
+// /admin/audit (UI-SPEC section 6, R-47): the moderation trail of the last 30 days, newest first, a stacked list (no table). Moderators only,
+// English whatever the locale (R-43). A row shows the moderator's name and links by internal id; never an email, a reporter or free text.
+import { env } from 'cloudflare:workers';
+import FinderLayout from '../../layouts/FinderLayout.astro';
+import AdminNav from '../../components/AdminNav.astro';
+import { AUDIT_DAYS, AUDIT_PAGE_SIZE } from '../../config/finder';
+import { brand, copy, routes } from '../../config/site';
+import { isModerator } from '../../lib/admin';
+import { siteNotFound } from '../../lib/not-found';
+import { AUDIT_ACTIONS, listAudit, type AuditView } from '../../lib/dal/admin';
+
+export const prerender = false;
+
+const viewer = Astro.locals.viewer;
+if (!viewer || !isModerator(viewer.email, env.MODERATOR_EMAILS)) return siteNotFound(env.ASSETS, Astro.url);
+
+const t = copy.admin.audit;
+const rp = copy.admin.reports;
+const ac = copy.admin.account;
+// Checked against the fixed list; the select shows the key's label, never the typed text.
+const actionRaw = Astro.url.searchParams.get('action') ?? '';
+const action = AUDIT_ACTIONS.includes(actionRaw) ? actionRaw : '';
+const cursor = Astro.url.searchParams.get('cursor');
+
+let rows: AuditView[] | null = null;
+let nextCursor: string | null = null;
+try {
+  ({ rows, nextCursor } = await listAudit(env.DB, { action, cursor }, new Date(), `${env.CURSOR_HMAC_KEY}:${viewer.id}`));
+} catch (e) {
+  console.error('admin_audit_error', e instanceof Error ? e.name : 'unknown');
+}
+const when = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' });
+const nextHref = (c: string) => `${routes.adminAudit}?${new URLSearchParams({ ...(action && { action }), cursor: c })}`;
+---
+
+<FinderLayout title={t.title} description={brand.description} path={routes.adminAudit} nav={false}>
+  <section class="finder-page">
+    <div class="container">
+      <div class="admin-col">
+        <header class="finder-head">
+          <h1 id="admin-h1" tabindex="-1">{t.h1}</h1>
+        </header>
+        <AdminNav current="audit" />
+        <form class="tile admin-filters" method="get" action={routes.adminAudit}>
+          <fieldset>
+            <legend>{t.filterLegend}</legend>
+            <div class="fields">
+              <div class="field">
+                <label class="label" for="f-action">{t.actionLabel}</label>
+                <span class="sel">
+                  <select id="f-action" name="action">
+                    <option value="" selected={action === ''}>{t.anyAction}</option>
+                    {AUDIT_ACTIONS.map((k, i) => <option value={k} selected={action === k}>{t.actions[i]}</option>)}
+                  </select>
+                </span>
+              </div>
+            </div>
+          </fieldset>
+          <div class="actions">
+            <button class="btn btn-primary" type="submit">{copy.finder.filters.apply}</button>
+            {action && <a class="textlink" href={routes.adminAudit}>{copy.finder.filters.clear}</a>}
+          </div>
+        </form>
+        {rows === null && <p role="alert">{t.error}</p>}
+        {rows?.length === 0 && <p>{t.empty(AUDIT_DAYS)}</p>}
+        {
+          rows && rows.length > 0 && (
+            <ol class="admin-list">
+              {rows.map((r) => (
+                <li class="tile admin-row">
+                  <time class="caption" datetime={r.at}>{when.format(new Date(r.at))} UTC</time>
+                  <span class="strong">{t.actions[AUDIT_ACTIONS.indexOf(r.action)] ?? r.action}</span>
+                  <span>{t.by(r.moderator ?? '')}</span>
+                  <span class="links">
+                    {r.target ? <a class="textlink" href={`/admin/accounts/${encodeURIComponent(r.target)}`}>{rp.history}</a> : <span>{t.deleted}</span>}
+                    {/* A row with a report is always resolved (the action resolved it). */}
+                    {r.reportId && <a class="textlink" href={`${routes.adminReports}?state=resolved#report-${r.reportId}`}>{ac.viewReport}</a>}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          )
+        }
+        {rows && <p class="caption">{t.retention(AUDIT_DAYS)}</p>}
+        {nextCursor && <a class="btn btn-primary next" rel="next" href={nextHref(nextCursor)}>{t.next(AUDIT_PAGE_SIZE)}</a>}
+      </div>
+    </div>
+  </section>
+</FinderLayout>
+
+<script>
+  import '../../scripts/finder/admin.ts';
+</script>

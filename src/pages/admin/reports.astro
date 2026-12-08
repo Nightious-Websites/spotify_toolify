@@ -255,15 +255,6 @@ const statusLabel = { live: t.statuses[0], hidden: t.statuses[1], banned: t.stat
 </script>
 
 <style>
-  /* The moderator column is wider than the finder's 36rem panel column (UI-SPEC section 10: one 56rem column). */
-  .admin-col {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-lg);
-    max-inline-size: 56rem;
-    margin-inline: auto;
-  }
-
   .reports {
     display: flex;
     flex-direction: column;
@@ -308,10 +299,6 @@ const statusLabel = { live: t.statuses[0], hidden: t.statuses[1], banned: t.stat
   .meta dd + dt,
   .sides dd + dt {
     margin-block-start: var(--space-xs);
-  }
-
-  .next {
-    align-self: flex-start;
   }
 
   .actions {

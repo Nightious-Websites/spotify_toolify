@@ -1,0 +1,117 @@
+---
+// /admin/accounts/<id> (UI-SPEC section 6, R-46): one account's last 30 days, with Unban and Restore. Moderators only: everyone else, and an unknown id,
+// gets the same site 404 (T-02.1-74, T-02.1-75). English whatever the locale (R-43, the middleware forces it). No email, no reporter, no free text.
+import { env } from 'cloudflare:workers';
+import FinderLayout from '../../../layouts/FinderLayout.astro';
+import AdminNav from '../../../components/AdminNav.astro';
+import ConfirmDialog from '../../../components/finder/ConfirmDialog.astro';
+import { ACCOUNT_EVENTS_PAGE_SIZE, AUDIT_DAYS } from '../../../config/finder';
+import { brand, copy, routes } from '../../../config/site';
+import { isModerator } from '../../../lib/admin';
+import { siteNotFound } from '../../../lib/not-found';
+import { accountEvents, accountSummary, AUDIT_ACTIONS, type AccountEvent } from '../../../lib/dal/admin';
+
+export const prerender = false;
+
+const viewer = Astro.locals.viewer;
+if (!viewer || !isModerator(viewer.email, env.MODERATOR_EMAILS)) return siteNotFound(env.ASSETS, Astro.url);
+
+const id = Astro.params.id ?? '';
+const now = new Date();
+const summary = await accountSummary(env.DB, id, now);
+if (!summary) return siteNotFound(env.ASSETS, Astro.url);
+
+const a = copy.admin.account;
+const au = copy.admin.audit;
+const rp = copy.admin.reports;
+const cursor = Astro.url.searchParams.get('cursor');
+let events: AccountEvent[] | null = null;
+let nextCursor: string | null = null;
+try {
+  ({ events, nextCursor } = await accountEvents(env.DB, id, { cursor }, now, `${env.CURSOR_HMAC_KEY}:${viewer.id}`));
+} catch (e) {
+  console.error('admin_account_error', e instanceof Error ? e.name : 'unknown');
+}
+
+// The endpoint answers ?status=done for both actions, so the newest event (the audit row the action just wrote) says which one it was.
+const key = Astro.url.searchParams.get('status');
+const status = key === 'failed' ? copy.finder.errors.actionFailed : key === 'done' ? (events?.[0]?.label === 'restore' ? a.restored : a.unbanned) : undefined;
+
+const when = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' });
+const actionLabel = (code: string) => au.actions[AUDIT_ACTIONS.indexOf(code)] ?? code;
+const postLabel = summary.post === 'live' ? rp.statuses[0] : summary.post === 'hidden' ? rp.statuses[1] : a.noPost;
+---
+
+<FinderLayout title={a.title} description={brand.description} path={Astro.url.pathname} nav={false} status={status}>
+  <section class="finder-page">
+    <div class="container">
+      <div class="admin-col">
+        <a class="textlink" href={routes.adminReports}>{a.back}</a>
+        <header class="finder-head">
+          <h1 id="admin-h1" tabindex="-1">{a.h1}</h1>
+        </header>
+        <AdminNav />
+        <div class="tile">
+          <dl class="admin-summary">
+            <dt class="label">{a.state}</dt>
+            <dd>{summary.banned ? a.banned : a.active}</dd>
+            <dt class="label">{a.post}</dt>
+            <dd>{postLabel}</dd>
+            <dt class="label">{rp.countLabel}</dt>
+            <dd>{summary.reports}</dd>
+          </dl>
+          <p class="caption">{a.window(AUDIT_DAYS)}</p>
+        </div>
+        {
+          (summary.banned || summary.post === 'hidden') && (
+            <div class="actions">
+              {summary.banned && (
+                <form method="post" action="/api/admin/account-action">
+                  <input type="hidden" name="userId" value={id} />
+                  <button class="btn btn-primary" type="submit" name="action" value="unban" data-opens="dlg-unban">{a.unban}</button>
+                </form>
+              )}
+              {summary.post === 'hidden' && (
+                <form method="post" action="/api/admin/account-action">
+                  <input type="hidden" name="userId" value={id} />
+                  <button class="btn btn-primary" type="submit" name="action" value="restore">{rp.restore}</button>
+                </form>
+              )}
+            </div>
+          )
+        }
+        {events === null && <p role="alert">{au.error}</p>}
+        {events?.length === 0 && <p>{a.empty(AUDIT_DAYS)}</p>}
+        {
+          events && events.length > 0 && (
+            <ol class="admin-list">
+              {events.map((e) => (
+                <li class="tile admin-row" id={`event-${e.id}`}>
+                  <time class="caption" datetime={e.at}>{when.format(new Date(e.at))} UTC</time>
+                  {
+                    e.kind === 'report' ? (
+                      <>
+                        <span class="strong">{a.eventReport(rp.reasons[e.label as keyof typeof rp.reasons] ?? e.label)}</span>
+                        <span class="caption">{e.resolution ? rp.resolved : rp.open}</span>
+                        {/* shortcut: the anchor only lands when the report is on the queue's first page; upgrade with an id lookup if reports pile up. */}
+                        <a class="textlink" href={`${routes.adminReports}?state=${e.resolution ? 'resolved' : 'open'}#report-${e.id}`}>{a.viewReport}</a>
+                      </>
+                    ) : (
+                      <span class="strong">{a.eventAction(actionLabel(e.label), e.moderator ?? '')}</span>
+                    )
+                  }
+                </li>
+              ))}
+            </ol>
+          )
+        }
+        {nextCursor && <a class="btn btn-primary next" rel="next" href={`${Astro.url.pathname}?${new URLSearchParams({ cursor: nextCursor })}`}>{au.next(ACCOUNT_EVENTS_PAGE_SIZE)}</a>}
+      </div>
+    </div>
+  </section>
+  <ConfirmDialog id="dlg-unban" title={a.unbanDialog.h2} body={a.unbanDialog.body} confirmLabel={a.unbanDialog.confirm} dismissLabel={a.unbanDialog.cancel} />
+</FinderLayout>
+
+<script>
+  import '../../../scripts/finder/admin.ts';
+</script>

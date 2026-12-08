@@ -623,6 +623,10 @@ li.reaction {
   overflow-wrap: anywhere;
 }
 
+.admin-summary + .caption {
+  margin-block: var(--space-md) 0;
+}
+
 .admin-summary dd + dt {
   margin-block-start: var(--space-xs);
 }
@@ -632,4 +636,24 @@ li.reaction {
     border-color: Highlight;
     border-width: 2px;
   }
+}
+
+/* The moderator column is wider than the finder's 36rem panel column (UI-SPEC section 10: one 56rem column). Shared by the three admin pages. */
+.admin-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  max-inline-size: 56rem;
+  margin-inline: auto;
+}
+
+.admin-col > .next {
+  align-self: flex-start;
+}
+
+.admin-col > .actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
 }
