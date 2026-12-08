@@ -4,14 +4,14 @@ milestone: v1.0
 current_phase: "02.1"
 current_phase_name: Finder slice 1B
 status: executing
-stopped_at: Completed 02.1-13-PLAN.md
-last_updated: "2026-12-08T21:49:04.243Z"
-state_head: c384401064cae8624834d0c0f55266b056086ba8
+stopped_at: Completed 02.1-15-PLAN.md
+last_updated: "2026-12-08T22:06:53.912Z"
+state_head: 6709769e6dcc3da096cf500af21719fc75834af6
 progress:
   total_phases: 7
   completed_phases: 1
   total_plans: 72
-  completed_plans: 64
+  completed_plans: 65
 milestone_name: Toolify launch
 ---
 
@@ -27,7 +27,7 @@ See `.planning/PROJECT.md` for product decisions, `.planning/REQUIREMENTS.md` fo
 ## Current Position
 
 Phase: 02.1 (Finder slice 1B) â€” EXECUTING
-Plan: 15 of 22
+Plan: 16 of 22
 Status: Ready to execute
 
 ## Next Action
@@ -139,8 +139,8 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 
 ## Session
 
-**Last session:** 2026-12-08T21:49:03.887Z
-**Stopped at:** Completed 02.1-13-PLAN.md
+**Last session:** 2026-12-08T22:06:53.577Z
+**Stopped at:** Completed 02.1-15-PLAN.md
 **Resume file:** None
 
 ## Accumulated Context
@@ -220,6 +220,7 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 | Phase 02.1 P11 | 10min | 2 tasks | 8 files |
 | Phase 02.1 P14 | 25 min | 3 tasks | 9 files |
 | Phase 02.1 P13 | 12 min | 2 tasks | 13 files |
+| Phase 02.1 P15 | 25 min | 3 tasks | 14 files |
 
 ## Decisions
 
@@ -325,3 +326,4 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 - [Phase 02.1]: 02.1-11: es and pt-BR drafts keep Wrapped, Audio Twin and Listening Age untranslated, avoid the platform name, and phrase possibly-zero counts as 'Label: n'
 - [Phase 02.1]: 02.1-14: strong match = tier 0 plus >= ALERT_MIN_CLUES agreeing clues summed over both directions; re-opting in clears opted_out_at
 - [Phase 02.1]: 02.1-13: playlist panel strings live in copy.finder.playlist; the card row strings in copy.finder.card; the link is a server-built canonical href with fixed text
+- [Phase 02.1]: 02.1-15: reaction row is interactive in the feed variant and read-only in the inbox variant with no extra flag; success clears the status region first and returns focus to the pressed chip

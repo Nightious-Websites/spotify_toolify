@@ -227,7 +227,7 @@ Plans:
 **Requirements**: FIND-04, FIND-06 (daily digest), SAFE-02 (admin UI), QUAL-01, QUAL-02. **UI hint:** yes.
 **Estimate:** ≈24.5 pd (range 19–30; re-estimated in 02.1-RESEARCH.md, replacing 12–16 pd).
 **Depends on:** Phase 2
-**Plans:** 14/22 plans executed
+**Plans:** 15/22 plans executed
 
 Plans:
 **Wave 1**
@@ -257,7 +257,7 @@ Plans:
 - [x] 02.1-13-PLAN.md — Playlist UI: editor panel and card row
 
 **Wave 7** *(blocked on Wave 6 completion)*
-- [ ] 02.1-15-PLAN.md — Reactions UI: reaction row, editor tile and live updates
+- [x] 02.1-15-PLAN.md — Reactions UI: reaction row, editor tile and live updates
 
 **Wave 8** *(blocked on Wave 7 completion)*
 - [ ] 02.1-16-PLAN.md — Updates centre: segment, rows and nav badge
