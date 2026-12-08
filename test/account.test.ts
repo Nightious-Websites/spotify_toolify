@@ -216,11 +216,14 @@ describe('POST /api/finder/data-request', () => {
   });
 });
 
-describe('no bulk export', () => {
-  it('no finder API route exports or dumps data: requests are fulfilled by the operator', () => {
+describe('export routes (B-13 supersedes the Phase 2 no-export rule)', () => {
+  it('only the self-serve export route exists, it is POST-only, and no other finder API route exports or dumps data', () => {
     const routes = Object.keys(import.meta.glob('../src/pages/api/finder/*.ts'));
     expect(routes.length).toBeGreaterThan(0);
-    expect(routes.filter((f) => /export|download|dump/i.test(f))).toEqual([]);
+    expect(routes.filter((f) => /export|download|dump/i.test(f))).toEqual(['../src/pages/api/finder/export.ts']);
+    const src = Object.values(import.meta.glob('../src/pages/api/finder/export.ts', { query: '?raw', import: 'default', eager: true }))[0] as string;
+    expect(src).toMatch(/export const POST\b/);
+    expect(src).not.toMatch(/export (const|async function|function) (GET|ALL|PUT|PATCH|DELETE|HEAD)\b/);
   });
 });
 
