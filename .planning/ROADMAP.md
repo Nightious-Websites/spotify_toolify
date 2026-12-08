@@ -227,7 +227,7 @@ Plans:
 **Requirements**: FIND-04, FIND-06 (daily digest), SAFE-02 (admin UI), QUAL-01, QUAL-02. **UI hint:** yes.
 **Estimate:** ≈24.5 pd (range 19–30; re-estimated in 02.1-RESEARCH.md, replacing 12–16 pd).
 **Depends on:** Phase 2
-**Plans:** 17/22 plans executed
+**Plans:** 18/22 plans executed
 
 Plans:
 **Wave 1**
@@ -266,7 +266,7 @@ Plans:
 - [x] 02.1-17-PLAN.md — Digest mail with signed unsubscribe link and one-click headers
 
 **Wave 10** *(blocked on Wave 9 completion)*
-- [ ] 02.1-18-PLAN.md — Unsubscribe page and one-click endpoint
+- [x] 02.1-18-PLAN.md — Unsubscribe page and one-click endpoint
 
 **Wave 11** *(blocked on Wave 10 completion)*
 - [ ] 02.1-19-PLAN.md — Settings: match updates, language and data export panels

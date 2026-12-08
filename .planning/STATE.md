@@ -4,14 +4,14 @@ milestone: v1.0
 current_phase: "02.1"
 current_phase_name: Finder slice 1B
 status: executing
-stopped_at: Completed 02.1-17-PLAN.md
-last_updated: "2026-12-08T22:43:15.826Z"
-state_head: 890e4e173b35a69d38f56881283cda1fea3e1424
+stopped_at: Completed 02.1-18-PLAN.md
+last_updated: "2026-12-08T23:02:43.590Z"
+state_head: de5e4a88ac238f1e57aae4e99c63cca0a3d98aae
 progress:
   total_phases: 7
   completed_phases: 1
   total_plans: 72
-  completed_plans: 67
+  completed_plans: 68
 milestone_name: Toolify launch
 ---
 
@@ -27,7 +27,7 @@ See `.planning/PROJECT.md` for product decisions, `.planning/REQUIREMENTS.md` fo
 ## Current Position
 
 Phase: 02.1 (Finder slice 1B) â€” EXECUTING
-Plan: 18 of 22
+Plan: 19 of 22
 Status: Ready to execute
 
 ## Next Action
@@ -139,8 +139,8 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 
 ## Session
 
-**Last session:** 2026-12-08T22:43:15.438Z
-**Stopped at:** Completed 02.1-17-PLAN.md
+**Last session:** 2026-12-08T23:02:43.154Z
+**Stopped at:** Completed 02.1-18-PLAN.md
 **Resume file:** None
 
 ## Accumulated Context
@@ -223,6 +223,7 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 | Phase 02.1 P15 | 25 min | 3 tasks | 14 files |
 | Phase 02.1 P16 | 45 min | 3 tasks | 17 files |
 | Phase 02.1 P17 | 10 min | 3 tasks | 10 files |
+| Phase 02.1 P18 | 75 min | 3 tasks | 15 files |
 
 ## Decisions
 
@@ -331,3 +332,4 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 - [Phase 02.1]: 02.1-15: reaction row is interactive in the feed variant and read-only in the inbox variant with no extra flag; success clears the status region first and returns focus to the pressed chip
 - [Phase 02.1]: 02.1-16: Updates badge and Mark all as read use unreadCount (all kinds); chip badge stays badgeCount; updates-read form 303 carries status=updatesRead
 - [Phase 02.1]: 17: digest unsubscribe token is canonical-only (decode, re-encode, compare) because atob ignores spare trailing bits; digestMessage is async; no sender/postal line in the digest pending counsel
+- [Phase 02.1]: 02.1-18: unsubscribe body cap is measured after buffering (formData parsed from the buffered copy), and the invalid redirect carries no token
