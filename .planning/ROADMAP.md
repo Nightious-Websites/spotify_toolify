@@ -227,10 +227,58 @@ Plans:
 **Requirements**: FIND-04, FIND-06 (daily digest), SAFE-02 (admin UI), QUAL-01, QUAL-02. **UI hint:** yes.
 **Estimate:** 12–16 pd (from the Phase 2 estimate; re-estimate in research).
 **Depends on:** Phase 2
-**Plans:** 0 plans
+**Plans:** 22 plans
 
 Plans:
-- [ ] TBD (run /gsd-plan-phase 02.1 to break down)
+**Wave 1**
+- [ ] 02.1-01-PLAN.md — Schema (migration 0007), constants, fake secrets and seed helpers
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 02.1-02-PLAN.md — Locale mechanism: decks, registry, pseudo-locale, resolver, draft gating
+- [ ] 02.1-03-PLAN.md — Playlist link server side: parser, post input, storage, card field
+- [ ] 02.1-04-PLAN.md — Admin data layer: keyset queue, SLA figure, account history, unban, restore, audit
+- [ ] 02.1-05-PLAN.md — Restore drill script, re-erasure and owner runbook
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 02.1-06-PLAN.md — Locale-aware sign-in code and notice mails
+- [ ] 02.1-07-PLAN.md — First UI plan: locale e2e crawl, sign-in, header, feed and card localized, font preload (R-52)
+- [ ] 02.1-08-PLAN.md — Reactions server: endpoint, counts on cards, block and ban cleanup
+- [ ] 02.1-09-PLAN.md — Self-serve data export endpoint and smoke probes
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 02.1-10-PLAN.md — Requests, post and settings pages localized
+- [ ] 02.1-12-PLAN.md — Notifications server: writes, read marker, cleanup
+
+**Wave 5** *(blocked on Wave 4 completion)*
+- [ ] 02.1-11-PLAN.md — es and pt-BR draft decks, enabled behind the draft switch
+- [ ] 02.1-14-PLAN.md — Digest evaluator, digest outbox kind and match-updates preference
+
+**Wave 6** *(blocked on Wave 5 completion)*
+- [ ] 02.1-13-PLAN.md — Playlist UI: editor panel and card row
+
+**Wave 7** *(blocked on Wave 6 completion)*
+- [ ] 02.1-15-PLAN.md — Reactions UI: reaction row, editor tile and live updates
+
+**Wave 8** *(blocked on Wave 7 completion)*
+- [ ] 02.1-16-PLAN.md — Updates centre: segment, rows and nav badge
+
+**Wave 9** *(blocked on Wave 8 completion)*
+- [ ] 02.1-17-PLAN.md — Digest mail with signed unsubscribe link and one-click headers
+
+**Wave 10** *(blocked on Wave 9 completion)*
+- [ ] 02.1-18-PLAN.md — Unsubscribe page and one-click endpoint
+
+**Wave 11** *(blocked on Wave 10 completion)*
+- [ ] 02.1-19-PLAN.md — Settings: match updates, language and data export panels
+
+**Wave 12** *(blocked on Wave 11 completion)*
+- [ ] 02.1-20-PLAN.md — Admin pages: queue filters and SLA tile, account history, audit
+
+**Wave 13** *(blocked on Wave 12 completion)*
+- [ ] 02.1-21-PLAN.md — Legal text, consent version, DPIA rows and copy baseline
+
+**Wave 14** *(blocked on Wave 13 completion)*
+- [ ] 02.1-22-PLAN.md — Phase close: full gates, isolated reviews, owner shot review
 
 ## Phase 3: Partner Network
 
