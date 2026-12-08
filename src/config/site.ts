@@ -461,7 +461,8 @@ export const copy = {
       declined: 'Declined',
       theyAsked: 'They asked you',
       youAsked: 'You asked them',
-      asked: (t: string) => `Asked ${t}`,
+      // Whole hours since the request: its own row, so a translation can phrase it without stripping a prefix.
+      asked: (h: number) => hoursAgo(h).replace(/^Posted /, 'Asked '),
       note: 'Their note',
       yourNote: 'Your note',
       helper:

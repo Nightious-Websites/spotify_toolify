@@ -3,7 +3,6 @@
 // card can be drawn (declined, the post is gone, or you have no live post to compare), a plain case tile with the same context.
 import EvidenceCard from './EvidenceCard.astro';
 import InboxContext from './InboxContext.astro';
-import { copy } from '../../config/site';
 import type { InboxItem } from '../../lib/dal/connections';
 import type { CardView } from '../../lib/disclose';
 
@@ -13,6 +12,7 @@ interface Props {
 }
 
 const { item, card } = Astro.props;
+const finder = Astro.locals.copy.finder;
 const handle = 'handle' in item ? item.handle : null;
 ---
 
@@ -23,7 +23,7 @@ const handle = 'handle' in item ? item.handle : null;
     </EvidenceCard>
   ) : (
     <article class="tile plain">
-      {item.state !== 'declined' && <h2>{handle ?? copy.finder.inbox.gone}</h2>}
+      {item.state !== 'declined' && <h2>{handle ?? finder.inbox.gone}</h2>}
       <footer>
         <InboxContext item={item} />
       </footer>

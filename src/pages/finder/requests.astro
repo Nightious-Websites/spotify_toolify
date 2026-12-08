@@ -6,7 +6,7 @@ import FinderLayout from '../../layouts/FinderLayout.astro';
 import Sprite from '../../components/Sprite.astro';
 import CardDialogs from '../../components/finder/CardDialogs.astro';
 import InboxRow from '../../components/finder/InboxRow.astro';
-import { brand, copy, routes } from '../../config/site';
+import { brand, routes } from '../../config/site';
 import { getInbox, type InboxItem } from '../../lib/dal/connections';
 import { cardsByPostId } from '../../lib/dal/feed';
 import { getOwnPost } from '../../lib/dal/posts';
@@ -16,13 +16,14 @@ export const prerender = false;
 const viewer = Astro.locals.viewer;
 if (!viewer) return Astro.redirect(`${routes.signIn}?next=%2Ffinder%2Frequests`, 302);
 
-const { inbox: ib } = copy.finder;
+const finder = Astro.locals.copy.finder;
+const { inbox: ib } = finder;
 const tabs = ['pending', 'accepted', 'declined'] as const;
 type Tab = (typeof tabs)[number];
 
 // ?status= comes from the decide redirect: it names the outcome and, with no ?state=, the tab that shows it.
 const statusKey = Astro.url.searchParams.get('status');
-const status = statusKey === 'accepted' ? ib.doneAccepted : statusKey === 'declined' ? ib.doneDeclined : statusKey === 'failed' ? copy.finder.errors.actionFailed : undefined;
+const status = statusKey === 'accepted' ? ib.doneAccepted : statusKey === 'declined' ? ib.doneDeclined : statusKey === 'failed' ? finder.errors.actionFailed : undefined;
 const asked = Astro.url.searchParams.get('state');
 const tab: Tab = tabs.find((t) => t === asked) ?? (statusKey === 'accepted' || statusKey === 'declined' ? statusKey : 'pending');
 
@@ -69,7 +70,7 @@ const empty = { pending: ib.emptyPending, accepted: ib.emptyAccepted, declined: 
           failed ? (
             <div class="tile note-tile">
               <p>{ib.error}</p>
-              <a class="textlink" href={`${Astro.url.pathname}${Astro.url.search}`}>{copy.finder.common.reload}</a>
+              <a class="textlink" href={`${Astro.url.pathname}${Astro.url.search}`}>{finder.common.reload}</a>
             </div>
           ) : shown.length === 0 ? (
             <div class="tile note-tile">

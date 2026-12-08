@@ -1,7 +1,6 @@
 ---
 // What an inbox row says about its request (UI-SPEC section 7): who asked, when, the note, the actions of the state, and the contact
 // block, which exists only for an accepted connection. Every contact value comes from contactsFor via getInbox (the other side's snapshot).
-import { copy } from '../../config/site';
 import type { InboxItem } from '../../lib/dal/connections';
 
 interface Props {
@@ -9,15 +8,15 @@ interface Props {
 }
 
 const { item } = Astro.props;
-const { inbox: ib, card: c, request: rq, report: rp, block: bk } = copy.finder;
+const { inbox: ib, card: c, request: rq, report: rp, block: bk } = Astro.locals.copy.finder;
 const handle = 'handle' in item ? item.handle : null;
 const incoming = item.direction === 'incoming';
-const ago = (iso: string) => c.posted(Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 3_600_000))).replace(/^Posted /, '');
-const day = (iso: string) => new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(iso));
+const hoursSince = (iso: string) => Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 3_600_000));
+const day = (iso: string) => new Intl.DateTimeFormat(Astro.locals.locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(iso));
 // The stored address becomes the href only after URL-encoding; the visible text is the plain value.
 const mailto = (v: string) => `mailto:${encodeURIComponent(v).replace('%40', '@')}`;
 const trigger = { 'data-connection-id': item.id, ...(handle && { 'data-handle': handle }) };
-const name = handle ?? 'this person';
+const name = handle ?? Astro.locals.copy.finder.common.thisPerson;
 ---
 
 <div class="ctx">
@@ -32,7 +31,7 @@ const name = handle ?? 'this person';
       {item.state === 'pending' && (
         <>
           <p class="label">{incoming ? ib.theyAsked : ib.youAsked}</p>
-          <p class="caption">{ib.asked(ago(item.createdAt))}</p>
+          <p class="caption">{ib.asked(hoursSince(item.createdAt))}</p>
           {item.note && (
             <div class="note">
               <h3 class="label">{incoming ? ib.note : ib.yourNote}</h3>

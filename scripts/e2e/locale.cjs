@@ -6,19 +6,23 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { seedPosts } = require('../lib/e2e-seed.cjs');
+const { seedPosts, execSql } = require('../lib/e2e-seed.cjs');
 
 const root = path.join(__dirname, '..', '..');
 const LOCALE = 'en-XA';
 const SIZES = [{ width: 320, height: 800 }, { width: 390, height: 844 }];
 
 // Routes the crawl renders. `cookie` names a key of the seed below (none: signed out); `open` lists dialog ids to open one at a time and check;
-// `has` is a selector (or a list) the page must hold (so a crawl never passes on an empty or wrong page). 02.1-10 appends the requests, editor and settings routes.
+// `has` is a selector (or a list) the page must hold (so a crawl never passes on an empty or wrong page).
 const ROUTES = [
   { path: '/finder/sign-in', name: 'sign-in signed out', has: 'form[data-finder-form="sign-in"]' },
   { path: '/finder', name: 'signed-out preview, concealed cards', has: 'article.concealed' },
   { path: '/finder', name: 'gate, no post, concealed cards', cookie: 'nopost', has: 'article.concealed' },
   { path: '/finder', name: 'feed, evidence cards and filters', cookie: 'viewer', has: ['article.evidence.is-mutual', 'form.filters'], open: ['dlg-request', 'dlg-report', 'dlg-block'] },
+  // 02.1-10: the inbox (one incoming and one outgoing pending request, one accepted connection, one declined; seeded below), the editor and settings.
+  { path: '/finder/requests', name: 'requests, pending', cookie: 'viewer', has: ['[data-inbox] ol.rows article.evidence', 'form[data-decide]'], open: ['dlg-report', 'dlg-block'] },
+  { path: '/finder/requests?state=accepted', name: 'requests, accepted', cookie: 'viewer', has: '[data-inbox] .details dl', open: ['dlg-report'] },
+  { path: '/finder/requests?state=declined', name: 'requests, declined', cookie: 'viewer', has: '[data-inbox] ol.rows .state' },
 ];
 
 // A viewer whose feed holds a mutual card with agreeing clues (so the star sign, listening time and joined month render as values), a one-way card
@@ -29,7 +33,30 @@ const SEED = [
   { email: 'locale-mutual@example.com', handle: 'Slate Heron 872', own: { cc: 'NO', city: 'Oslo', genre: 'pop', ...clues }, twin: { cc: 'DK', city: 'Copenhagen', genre: 'jazz', ...clues } },
   { email: 'locale-oneway@example.com', handle: 'Coral Swift 643', own: { cc: 'NO', city: 'Oslo' }, twin: { cc: 'DK', city: 'Aarhus' } },
   { email: 'locale-country@example.com', handle: 'Amber Wren 517', own: { cc: 'NO', city: 'Bergen' }, twin: { cc: 'DK', city: 'Aarhus' } },
+  { email: 'locale-declined@example.com', handle: 'Fern Pike 204', own: { cc: 'NO', city: 'Oslo' }, twin: { cc: 'DK', city: 'Copenhagen' } },
 ];
+
+// Connections for the inbox, written after the seed: the viewer is asked by the mutual user (incoming, with a note) and asks the one-way user
+// (outgoing); the country-only user has accepted the viewer (the contact block); the fifth declined. Their note and contact values are user text.
+const NOTE = 'Hello from Bergen, long time listener';
+const CONTACTS = { instagram: 'locale_insta', discord: 'locale#1234', other: 'locale on signal' };
+const inboxSql = (seeded) => {
+  const v = seeded['locale-viewer@example.com'].id;
+  const at = new Date().toISOString();
+  const rows = [];
+  const conn = (email, i, from, state, note) => {
+    const o = seeded[email].id;
+    const [lo, hi] = v < o ? [v, o] : [o, v];
+    const [s, r] = from === 'them' ? [o, v] : [v, o];
+    rows.push(`INSERT INTO connections (id, user_lo, user_hi, sender_id, recipient_id, state, note, created_at, decided_at) VALUES ('locale-conn-${i}', '${lo}', '${hi}', '${s}', '${r}', '${state}', ${note ? `'${note}'` : 'NULL'}, '${at}', ${state === 'pending' ? 'NULL' : `'${at}'`});`);
+  };
+  conn('locale-mutual@example.com', 1, 'them', 'pending', NOTE);
+  conn('locale-oneway@example.com', 2, 'me', 'pending', NOTE);
+  conn('locale-country@example.com', 3, 'me', 'accepted', null);
+  conn('locale-declined@example.com', 4, 'them', 'declined', null);
+  for (const [kind, value] of Object.entries(CONTACTS)) for (const side of ['sender', 'recipient']) rows.push(`INSERT INTO connection_contacts (connection_id, side, kind, value) VALUES ('locale-conn-3', '${side}', '${kind}', '${value}');`);
+  return rows.join(' ');
+};
 
 // What may legitimately appear outside ⟦ ⟧: words of the public handles, the brand name and domain, Intl's English month, weekday and region
 // names (generated here, in Node), and whatever user text the route's seed holds (a city, a genre). Numerals have no letters, so they pass.
@@ -171,7 +198,8 @@ async function fontSwap(t, routes) {
 
 module.exports = async function locale(t) {
   const seeded = await seedPosts(t, SEED);
-  const allow = allowlist(userText(t));
+  execSql(t, inboxSql(seeded));
+  const allow = allowlist([...userText(t), NOTE, ...Object.values(CONTACTS), 'locale-viewer@example.com']);
   const cookies = { viewer: seeded['locale-viewer@example.com'].cookie, nopost: await t.signIn('locale-nopost@example.com') };
 
   // The detector must be live: a literal injected into the page is reported, or the crawl proves nothing.
