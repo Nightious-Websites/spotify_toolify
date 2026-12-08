@@ -13,7 +13,7 @@ import { banUser, blockPair, bulkPosts, clearBulk, createPost, createUser, openL
 const NOW = new Date();
 const ORIGIN = 'https://toolify.services';
 
-beforeEach(() => truncate(env.DB, ['connection_contacts', 'connections', 'email_outbox', 'rate_counter', 'post_contacts', 'posts', 'blocks', 'account_state']));
+beforeEach(() => truncate(env.DB, ['notification', 'connection_contacts', 'connections', 'email_outbox', 'rate_counter', 'post_contacts', 'posts', 'blocks', 'account_state']));
 
 const newViewer = async (): Promise<Viewer> => {
   const email = `u${crypto.randomUUID()}@example.com`;
@@ -36,6 +36,16 @@ const idOf = async (r: ReturnType<typeof createRequest>) => {
 };
 
 const connectionOf = (userId: string) => env.DB.prepare('SELECT * FROM connections WHERE sender_id = ?').bind(userId).first<Record<string, any>>();
+
+describe('connect notifications', () => {
+  it('request and accept each add one notification row in their own batch', async () => {
+    const { a, b, bPost } = await pair();
+    const id = await idOf(createRequest(env.DB, a.id, bPost, null, NOW));
+    expect((await env.DB.prepare('SELECT count(*) AS n FROM notification').first<{ n: number }>())!.n).toBe(1);
+    await decideRequest(env.DB, b.id, id, 'accept', NOW);
+    expect((await env.DB.prepare('SELECT count(*) AS n FROM notification').first<{ n: number }>())!.n).toBe(2);
+  });
+});
 
 describe('connect tracer', () => {
   it('request, accept, both sides see only the other side chosen contacts frozen at snapshot time', async () => {

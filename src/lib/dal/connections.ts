@@ -51,6 +51,8 @@ export async function createRequest(db: D1Database, viewerId: string, postId: st
         .bind(id, lo, hi, viewerId, target.userId, note?.trim() || null, at),
       snapshot(db, id, 'sender', viewerId, at, 'pending', ''),
       enqueue(db, { kind: 'request', toRole: 'user', recipientId: target.userId, refId: id, dedupeKey: requestKey(target.userId, now) }, now),
+      // In-app update for the recipient (B-11): ref_id is the sender, UNIQUE (user, kind, ref) keeps one row per cause.
+      db.prepare(`INSERT OR IGNORE INTO notification (id, user_id, kind, ref_id, created_at) VALUES (?1, ?2, 'request', ?3, ?4)`).bind(crypto.randomUUID(), target.userId, viewerId, at),
     ]);
   } catch (e) {
     // A parallel request for the same pair won UNIQUE (user_lo, user_hi): the batch rolled back.
@@ -83,7 +85,14 @@ export async function decideRequest(db: D1Database, viewerId: string, connection
   const dropSender = db
     .prepare(`DELETE FROM connection_contacts WHERE connection_id = ?1 AND EXISTS (SELECT 1 FROM connections WHERE id = ?1 AND state = 'declined' AND decided_at = ?2)`)
     .bind(connectionId, at);
-  const [res] = await db.batch(accept ? [update, snapshot(db, connectionId, 'recipient', viewerId, at, 'accepted', at)] : [update, dropSender]);
+  // The sender's 'accepted' update is guarded like the snapshot, so a lost race writes none; `update` stays first (res[0] below).
+  const notify = db
+    .prepare(
+      `INSERT OR IGNORE INTO notification (id, user_id, kind, ref_id, created_at)
+       SELECT ?1, c.sender_id, 'accepted', c.recipient_id, ?2 FROM connections c WHERE c.id = ?3 AND c.state = 'accepted' AND c.decided_at = ?2`,
+    )
+    .bind(crypto.randomUUID(), at, connectionId);
+  const [res] = await db.batch(accept ? [update, snapshot(db, connectionId, 'recipient', viewerId, at, 'accepted', at), notify] : [update, dropSender]);
   return res!.meta.changes === 1 ? { ok: true, state } : { ok: false, code: 'action_failed' };
 }
 
