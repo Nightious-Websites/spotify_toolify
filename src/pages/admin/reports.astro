@@ -23,7 +23,7 @@ const status = key === 'done' ? t.done : key === 'failed' ? copy.finder.errors.a
 
 let reports: ReportView[] | null = null;
 try {
-  reports = await listReports(env.DB, tab, new Date());
+  reports = (await listReports(env.DB, { tab }, new Date(), `${env.CURSOR_HMAC_KEY}:${viewer.id}`)).reports;
 } catch (e) {
   console.error('admin_reports_error', e instanceof Error ? e.name : 'unknown');
 }

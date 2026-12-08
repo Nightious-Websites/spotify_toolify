@@ -1,3 +1,5 @@
+import { ADMIN_PAGE_SIZE, REPORT_SLA_HOURS } from '../../config/finder';
+import { decodeCursor, encodeCursor } from '../cursor';
 import { enqueue } from '../outbox';
 
 // Moderator review (SAFE-02, D-16). The only place report review SQL is built. View models carry no email, contact or reporter id.
@@ -40,8 +42,41 @@ const side = (r: Row, p: 'own' | 'twin'): SideView => ({
   joinedMonth: r[`${p}_joined_month`], joinedYear: r[`${p}_joined_year`], artists: r[`${p}_artists_display`], genre: r[`${p}_genre`], song: r[`${p}_song`],
 });
 
-/** Open reports oldest first, resolved newest first. */
-export async function listReports(db: D1Database, tab: Tab, _now: Date): Promise<ReportView[]> {
+const REASONS = ['impersonation', 'harassment', 'spam', 'under18', 'other', 'scraping'];
+const BANNED = 'EXISTS (SELECT 1 FROM account_state s WHERE s.user_id = p.user_id AND s.banned_at IS NOT NULL)';
+// The state ReportView derives, as a predicate: a report with no post matches none of them.
+const STATUS_SQL = {
+  banned: `p.id IS NOT NULL AND ${BANNED}`,
+  hidden: `p.hidden_at IS NOT NULL AND NOT ${BANNED}`,
+  live: `p.id IS NOT NULL AND p.hidden_at IS NULL AND NOT ${BANNED}`,
+} as const;
+export type ReportStatus = keyof typeof STATUS_SQL;
+export type ReportPage = { reports: ReportView[]; nextCursor: string | null };
+
+/**
+ * One page of open reports (oldest first) or resolved ones (newest first), keyset paged: a row inserted between two page loads cannot shift
+ * the next page. `key` must be per moderator (CURSOR_HMAC_KEY + ':' + viewer id); a cursor from another moderator, other filters or past its
+ * TTL fails to decode and the list restarts at page 1. No totals are read. Reason and status outside their fixed lists are ignored.
+ * The OR-form predicate is used rather than row values (A14), which is exact on any SQLite.
+ */
+export async function listReports(db: D1Database, opts: { tab: Tab; reason?: string; status?: string; cursor?: string | null }, now: Date, key: string): Promise<ReportPage> {
+  const { tab } = opts;
+  const reason = REASONS.includes(opts.reason ?? '') ? opts.reason! : '';
+  const status = opts.status && opts.status in STATUS_SQL ? (opts.status as ReportStatus) : '';
+  const tag = `admin|${tab}|${reason}|${status}`;
+  const at = tab === 'open' ? 'r.created_at' : 'r.resolved_at';
+  const pos = opts.cursor ? await decodeCursor(opts.cursor, key, tag, now) : null;
+  const where = [`r.resolved_at IS ${tab === 'open' ? '' : 'NOT '}NULL`];
+  const binds: unknown[] = [];
+  if (reason) {
+    where.push('r.reason = ?');
+    binds.push(reason);
+  }
+  if (status) where.push(`(${STATUS_SQL[status]})`);
+  if (pos) {
+    where.push(tab === 'open' ? `(${at} > ? OR (${at} = ? AND r.id > ?))` : `(${at} < ? OR (${at} = ? AND r.id < ?))`);
+    binds.push(pos.publishedAt, pos.publishedAt, pos.id);
+  }
   const cols = (['own', 'twin'] as const).flatMap((p) => [...SIDE.map((c) => `p.${p}_${c} AS ${p}_${c}`), `COALESCE(p.${p}_city_text, ${p}c.name) AS ${p}_city`]).join(', ');
   const { results } = await db
     .prepare(
@@ -49,17 +84,22 @@ export async function listReports(db: D1Database, tab: Tab, _now: Date): Promise
         MAX(1, (SELECT count(*) FROM reports x WHERE (r.reported_user_id IS NOT NULL AND x.reported_user_id = r.reported_user_id)
                                                   OR (r.reported_user_id IS NULL AND x.reported_email_hmac = r.reported_email_hmac))) AS account_reports,
         p.id AS post_id, p.handle, p.hidden_at,
-        EXISTS (SELECT 1 FROM account_state s WHERE s.user_id = p.user_id AND s.banned_at IS NOT NULL) AS banned, ${cols}
+        ${BANNED} AS banned, ${cols}
        FROM reports r
        LEFT JOIN posts p ON p.id = ${POST_ID}
        LEFT JOIN cities ownc ON ownc.geoname_id = p.own_geoname_id
        LEFT JOIN cities twinc ON twinc.geoname_id = p.twin_geoname_id
-       WHERE r.resolved_at IS ${tab === 'open' ? '' : 'NOT '}NULL
-       ORDER BY r.${tab === 'open' ? 'created_at ASC' : 'resolved_at DESC'}, r.id
-       LIMIT 200`,
+       WHERE ${where.join(' AND ')}
+       ORDER BY ${at} ${tab === 'open' ? 'ASC' : 'DESC'}, r.id ${tab === 'open' ? 'ASC' : 'DESC'}
+       LIMIT ${ADMIN_PAGE_SIZE + 1}`,
     )
+    .bind(...binds)
     .all<Row>();
-  return results.map((r) => ({
+  const more = results.length > ADMIN_PAGE_SIZE;
+  const rows = results.slice(0, ADMIN_PAGE_SIZE);
+  const last = rows.at(-1);
+  const nextCursor = more && last ? await encodeCursor({ tier: 0, score: 0, publishedAt: last[tab === 'open' ? 'created_at' : 'resolved_at'], id: last.id }, key, tag, now) : null;
+  const reports = rows.map((r): ReportView => ({
     id: r.id,
     reason: r.reason,
     createdAt: r.created_at,
@@ -70,6 +110,15 @@ export async function listReports(db: D1Database, tab: Tab, _now: Date): Promise
     resolvedAt: r.resolved_at,
     moderator: r.moderator_email ? String(r.moderator_email).split('@')[0]! : null,
   }));
+  return { reports, nextCursor };
+}
+
+/** The SLA figure: how many reports are open and how old the oldest is. Over target only when strictly older than REPORT_SLA_HOURS. */
+export async function oldestOpen(db: D1Database, now: Date): Promise<{ count: number; oldestHours: number | null; over: boolean }> {
+  const r = await db.prepare('SELECT min(created_at) AS oldest, count(*) AS n FROM reports WHERE resolved_at IS NULL').first<{ oldest: string | null; n: number }>();
+  if (!r?.oldest) return { count: 0, oldestHours: null, over: false };
+  const ageMs = now.getTime() - Date.parse(r.oldest);
+  return { count: r.n, oldestHours: ageMs / 3_600_000, over: ageMs > REPORT_SLA_HOURS * 3_600_000 };
 }
 
 export type ActResult = { ok: true } | { ok: false; code: 'not_found' | 'already_resolved' | 'no_post' | 'invalid' };
