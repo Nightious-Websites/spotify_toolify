@@ -4,14 +4,14 @@ milestone: v1.0
 current_phase: "02.1"
 current_phase_name: Finder slice 1B
 status: executing
-stopped_at: Completed 02.1-14-PLAN.md
-last_updated: "2026-12-08T21:35:05.996Z"
-state_head: 14a5961a0c8a2b4f2b9c3b35e0524ea2184c47f6
+stopped_at: Completed 02.1-13-PLAN.md
+last_updated: "2026-12-08T21:49:04.243Z"
+state_head: c384401064cae8624834d0c0f55266b056086ba8
 progress:
   total_phases: 7
   completed_phases: 1
   total_plans: 72
-  completed_plans: 63
+  completed_plans: 64
 milestone_name: Toolify launch
 ---
 
@@ -27,7 +27,7 @@ See `.planning/PROJECT.md` for product decisions, `.planning/REQUIREMENTS.md` fo
 ## Current Position
 
 Phase: 02.1 (Finder slice 1B) â€” EXECUTING
-Plan: 14 of 22
+Plan: 15 of 22
 Status: Ready to execute
 
 ## Next Action
@@ -139,8 +139,8 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 
 ## Session
 
-**Last session:** 2026-12-08T21:35:05.614Z
-**Stopped at:** Completed 02.1-14-PLAN.md
+**Last session:** 2026-12-08T21:49:03.887Z
+**Stopped at:** Completed 02.1-13-PLAN.md
 **Resume file:** None
 
 ## Accumulated Context
@@ -219,6 +219,7 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 | Phase 02.1 P12 | 20 min | 3 tasks | 12 files |
 | Phase 02.1 P11 | 10min | 2 tasks | 8 files |
 | Phase 02.1 P14 | 25 min | 3 tasks | 9 files |
+| Phase 02.1 P13 | 12 min | 2 tasks | 13 files |
 
 ## Decisions
 
@@ -323,3 +324,4 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 - [Phase 02.1]: 02.1-12: accepted notification is an INSERT OR IGNORE SELECT guarded by state and decided_at, after update and snapshot so res[0] stays the UPDATE; purge cutoff is created_at <= now - 30 days
 - [Phase 02.1]: 02.1-11: es and pt-BR drafts keep Wrapped, Audio Twin and Listening Age untranslated, avoid the platform name, and phrase possibly-zero counts as 'Label: n'
 - [Phase 02.1]: 02.1-14: strong match = tier 0 plus >= ALERT_MIN_CLUES agreeing clues summed over both directions; re-opting in clears opted_out_at
+- [Phase 02.1]: 02.1-13: playlist panel strings live in copy.finder.playlist; the card row strings in copy.finder.card; the link is a server-built canonical href with fixed text
