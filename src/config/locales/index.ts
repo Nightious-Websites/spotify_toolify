@@ -1,5 +1,6 @@
 import { ENABLED_LOCALES } from '../finder';
 import { copy } from '../site';
+import { es, reviewed as esReviewed } from './es';
 
 // B-01: one typed deck per locale. Widen keeps a deck's shape (keys, function arity, tuple length) but not its literal strings,
 // so a locale file with a missing key or a wrong arity fails `astro check`.
@@ -10,8 +11,8 @@ const en: Deck = { finder: copy.finder, admin: copy.admin, mail: copy.mail };
 
 export const PSEUDO_LOCALE = 'en-XA';
 
-/** Every registered locale and its review status. 02.1-11 adds es and pt-BR (reviewed = false until the owner's native-speaker stop). */
-export const LOCALE_DECKS: Record<string, { deck: Deck; reviewed: boolean }> = { en: { deck: en, reviewed: true } };
+/** Every registered locale and its review status; each draft file's `reviewed` stays false until the owner's native-speaker stop. */
+export const LOCALE_DECKS: Record<string, { deck: Deck; reviewed: boolean }> = { en: { deck: en, reviewed: true }, es: { deck: es, reviewed: esReviewed } };
 
 const ACCENT: Record<string, string> = { a: 'á', e: 'é', i: 'í', o: 'ó', u: 'ú', A: 'Á', E: 'É', I: 'Í', O: 'Ó', U: 'Ú' };
 const KEEP = /\{[^}]*\}|https?:\/\/[^\s)]+/g; // placeholders and URLs pass through untouched

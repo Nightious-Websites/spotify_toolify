@@ -11,6 +11,9 @@ const { seedPosts, execSql } = require('../lib/e2e-seed.cjs');
 const root = path.join(__dirname, '..', '..');
 const LOCALE = 'en-XA';
 const SIZES = [{ width: 320, height: 800 }, { width: 390, height: 844 }];
+// 02.1-11: the machine-drafted decks. They are real languages, so there is no literal detector; each crawls every route at 320, 390 and 1440.
+const DRAFTS = ['es'];
+const DRAFT_SIZES = [{ width: 320, height: 800 }, { width: 390, height: 844 }, { width: 1440, height: 900 }];
 
 // Routes the crawl renders. `cookie` names a key of the seed below (none: signed out); `open` lists dialog ids to open one at a time and check;
 // `has` is a selector (or a list) the page must hold (so a crawl never passes on an empty or wrong page).
@@ -145,8 +148,10 @@ function overflow() {
 // Opens one dialog, runs the same checks on it, and closes it.
 async function inDialog(t, page, id, where, allow) {
   await page.evaluate((d) => document.getElementById(d).showModal(), id);
-  const found = await page.evaluate(literals, allow);
-  t.check(found.length === 0, `${where} #${id}: hard-coded text outside the marks: ${found.slice(0, 6).join(' | ')}`);
+  if (allow) {
+    const found = await page.evaluate(literals, allow);
+    t.check(found.length === 0, `${where} #${id}: hard-coded text outside the marks: ${found.slice(0, 6).join(' | ')}`);
+  }
   const small = await page.evaluate(undersized, FOCUSABLE);
   t.check(small.length === 0, `${where} #${id}: targets under 48x48: ${small.join('; ')}`);
   await page.evaluate((d) => document.getElementById(d).close(), id);
@@ -201,6 +206,30 @@ async function fontSwap(t, routes) {
   for (const [face, c] of [...faces].sort()) console.log(`FONTSWAP ${face} ${c.late}/${c.loads} ${c.shift.toFixed(4)}`);
 }
 
+// A drafted locale over every route: <html lang>, overflow, 48px targets (dialogs too) and axe (zero serious or critical).
+async function draftPass(t, tag, routes, cookies) {
+  for (const route of routes) {
+    for (const viewport of DRAFT_SIZES) {
+      const page = await t.page({ locale: tag, viewport, cookie: route.cookie && cookies[route.cookie] });
+      const res = await page.goto(t.base + route.path, { waitUntil: 'load' });
+      const where = `${tag} ${route.path} (${route.name}) ${viewport.width}`;
+      t.check(res.status() === 200, `${where}: answered ${res.status()}`);
+      await page.evaluate(() => document.fonts.ready);
+      for (const sel of [].concat(route.has)) t.check((await page.locator(sel).count()) > 0, `${where}: expected ${sel} on the page`);
+      t.check((await page.evaluate(() => document.documentElement.lang)) === tag, `${where}: <html lang> is not ${tag}`);
+      const o = await page.evaluate(overflow);
+      t.check(!o.sideways, `${where}: scrolls sideways`);
+      t.check(o.clipped.length === 0, `${where}: reaches past the viewport edge: ${o.clipped.slice(0, 4).join('; ')}`);
+      const small = await page.evaluate(undersized, FOCUSABLE);
+      t.check(small.length === 0, `${where}: targets under 48x48: ${small.join('; ')}`);
+      for (const id of route.open ?? []) await inDialog(t, page, id, where, null);
+      await t.axe(page, where);
+      console.log(`LOCALE ${tag} ${route.path} ${viewport.width} ok`);
+      await page.context().close();
+    }
+  }
+}
+
 module.exports = async function locale(t) {
   const seeded = await seedPosts(t, SEED);
   execSql(t, inboxSql(seeded));
@@ -237,6 +266,8 @@ module.exports = async function locale(t) {
       await page.context().close();
     }
   }
+
+  for (const tag of DRAFTS) await draftPass(t, tag, ROUTES, cookies);
 
   await fontSwap(t, [{ path: '/finder/sign-in' }, { path: '/finder' }, { path: '/finder', cookie: cookies.viewer }]);
 };

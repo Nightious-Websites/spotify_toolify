@@ -55,4 +55,4 @@ export const DIGEST_DRAIN_PER_TICK = 100;
 export const DIGEST_MAX_AGE_HOURS = 36; // an unsent digest older than this is stale and dropped
 export const PREF_CHANGES_PER_DAY = 20; // cap on settings writes: language and match updates
 // Slice 1B (02.1-02). Locales offered to visitors; each locale file holds its own review status. 02.1-11 adds es and pt-BR.
-export const ENABLED_LOCALES: readonly string[] = ['en'];
+export const ENABLED_LOCALES: readonly string[] = ['en', 'es'];
