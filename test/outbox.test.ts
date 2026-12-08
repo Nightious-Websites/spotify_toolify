@@ -125,4 +125,45 @@ describe('outbox', () => {
     const body = `${mail[0]!.subject}\n${mail[0]!.text}`;
     for (const secret of ['ZQHANDLE', 'ZQNOTE', 'ZQCLUE', 'zq_insta', a.email]) expect(body).not.toContain(secret);
   });
+  describe('locale (B-02)', () => {
+    const draft = { LOCALES_DRAFT: '1' };
+    const withLocale = (id: string, locale: string) =>
+      env.DB.prepare('INSERT INTO account_state (user_id, last_seen_day, locale) VALUES (?, ?, ?)').bind(id, '2026-12-06', locale).run();
+    const drainOne = async (id: string, e: Partial<OutboxEnv>) => {
+      const from = stubSent.length;
+      await request(id, at('12:00'));
+      await drainOutbox(testEnv(e), at('12:30'));
+      return stubSent.slice(from);
+    };
+
+    it('a recipient with locale en-XA gets a pseudo-localized request notice', async () => {
+      const u = await newUser();
+      await withLocale(u.id, 'en-XA');
+      const [m] = await drainOne(u.id, draft);
+      expect(m!.subject).toMatch(/^⟦.*⟧$/);
+    });
+
+    it('a locale outside enabledLocales gets English, so does en-XA without the draft switch', async () => {
+      const de = await newUser();
+      await withLocale(de.id, 'de');
+      expect((await drainOne(de.id, draft))[0]!.subject).not.toContain('⟦');
+      const xa = await newUser();
+      await withLocale(xa.id, 'en-XA');
+      expect((await drainOne(xa.id, { LOCALES_DRAFT: '0' }))[0]!.subject).not.toContain('⟦');
+    });
+
+    it('a recipient with no account_state row gets English', async () => {
+      const u = await newUser();
+      expect((await drainOne(u.id, draft))[0]!.subject).not.toContain('⟦');
+    });
+
+    it('moderator alert and data-request mails stay English whatever the draft switch', async () => {
+      await env.DB.prepare("INSERT INTO reports (id, reason, details, created_at) VALUES ('rep-loc', 'spam', NULL, ?)").bind(at('12:00').toISOString()).run();
+      await queue({ kind: 'data_request', toRole: 'operator', refId: 'req1', dedupeKey: 'dr:locale' }, at('12:00'));
+      await queue({ kind: 'moderator_alert', toRole: 'moderators', refId: 'rep-loc', dedupeKey: 'ma:locale' }, at('12:01'));
+      const from = stubSent.length;
+      await drainOutbox(testEnv({ ...draft, MODERATOR_EMAILS: 'mod@example.com' }), at('12:30'));
+      expect(stubSent.slice(from).map((m) => m.subject)).toEqual(['Data request req1', 'New report rep-loc']);
+    });
+  });
 });
