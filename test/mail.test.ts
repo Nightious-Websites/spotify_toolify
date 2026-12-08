@@ -266,3 +266,36 @@ describe('locale-aware builders (B-02)', () => {
     expect(moderatorAlertMessage(TO, 'r1', 'spam').text).not.toContain('⟦');
   });
 });
+
+describe('digest in every locale (B-02, R-42)', () => {
+  const FIRST: Record<string, [number, string][]> = {
+    en: [[0, '0 new strong matches'], [1, '1 new strong match on'], [2, '2 new strong matches'], [1_000_000, '1000000 new strong matches']],
+    es: [[0, '0 nuevas coincidencias fuertes'], [1, '1 nueva coincidencia fuerte'], [2, '2 nuevas coincidencias fuertes'], [1_000_000, '1000000 de nuevas coincidencias fuertes']],
+    'pt-BR': [[0, '0 nova combinação forte'], [1, '1 nova combinação forte'], [2, '2 novas combinações fortes'], [1_000_000, '1000000 de novas combinações fortes']],
+  };
+
+  it.each(Object.entries(FIRST).flatMap(([locale, rows]) => rows.map(([n, text]) => [locale, n, text] as const)))('%s with %i uses the right plural form', async (locale, n, text) => {
+    const m = await digestMessage(TO, 'u1', n, locale, 'k');
+    expect(m.text.split('\n')[0]).toContain(text);
+  });
+
+  it.each(['en', 'es', 'pt-BR'])('%s: four lines, absolute links, no personal detail, English non-affiliation last', async (locale) => {
+    // The builder takes a count, a locale and a token: nothing below can reach it, and the assertion pins that.
+    const seeded = ['ZQHANDLE', 'Lisbon', 'Barcelona', 'ZQCLUE', 'blue', 'leo', 'zq_insta', 'ZQNOTE'];
+    const m = await digestMessage(TO, 'u1', 3, locale, 'k');
+    const lines = m.text.split('\n');
+    expect(lines).toHaveLength(6); // count, link, frequency, turn-off link, blank, non-affiliation
+    const links = lines.flatMap((l) => l.match(/\S+:\/\/\S+/g) ?? []);
+    expect(links).toHaveLength(2);
+    for (const l of links) expect(l).toMatch(/^https:\/\/toolify\.services\//);
+    const body = `${m.subject}\n${m.text}`;
+    for (const x of seeded) expect(body).not.toContain(x);
+    expect(body).not.toMatch(/[^\s@]+@[^\s@]+/);
+    expect(body).not.toContain(TO);
+    expect(lines.at(-1)).toBe(brand.nonAffiliation);
+  });
+
+  it('an unregistered locale falls back to English', async () => {
+    expect((await digestMessage(TO, 'u1', 2, 'de', 'k')).text).toContain('2 new strong matches');
+  });
+});

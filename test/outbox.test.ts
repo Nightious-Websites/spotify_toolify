@@ -245,6 +245,29 @@ describe('outbox: digest rows', () => {
     expect(stubSent.length - from).toBe(DIGEST_DRAIN_PER_TICK + 50);
   });
 
+  it('writes the digest in the stored locale when enabled, else English', async () => {
+    const withLocale = (id: string, locale: string) => env.DB.prepare('INSERT INTO account_state (user_id, last_seen_day, locale) VALUES (?, ?, ?)').bind(id, '2026-12-06', locale).run();
+    const [es, de, none] = [await optedIn(), await optedIn(), await optedIn()] as const;
+    await withLocale(es.id, 'es');
+    await withLocale(de.id, 'de');
+    for (const u of [es, de, none]) await digest(u.id, '2');
+    const from = stubSent.length;
+    await drainOutbox(testEnv({ LOCALES_DRAFT: '1' }), at('03:30', DAY));
+    const body = (u: { email: string }) => mailsTo(u.email, from)[0]!.text;
+    expect(body(es)).toContain('2 nuevas coincidencias fuertes');
+    expect(body(de)).toContain('2 new strong matches');
+    expect(body(none)).toContain('2 new strong matches');
+  });
+
+  it('writes English for a draft locale when the draft switch is off', async () => {
+    const u = await optedIn();
+    await env.DB.prepare('INSERT INTO account_state (user_id, last_seen_day, locale) VALUES (?, ?, ?)').bind(u.id, '2026-12-06', 'pt-BR').run();
+    await digest(u.id, '2');
+    const from = stubSent.length;
+    await drainOutbox(testEnv({ LOCALES_DRAFT: '0' }), at('03:30', DAY));
+    expect(mailsTo(u.email, from)[0]!.text).toContain('2 new strong matches');
+  });
+
   it('never carries a differing clue value into the digest body (D-09)', async () => {
     const now = new Date('2026-12-06T03:17:00.000Z');
     const { a, b } = await strongPair(env.DB, { now, clues: 1, b: { own_song: SENTINEL, own_song_norm: SENTINEL.toLowerCase() }, a: { twin_song_norm: 'a different song' } });
