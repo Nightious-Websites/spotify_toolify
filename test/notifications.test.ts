@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { UPDATES_PAGE_SIZE } from '../src/config/finder';
 import { createRequest, decideRequest } from '../src/lib/dal/connections';
 import { badgeCount, listUpdates } from '../src/lib/dal/notifications';
+import * as route from '../src/pages/api/finder/updates-read';
+import { handleUpdatesRead } from '../src/pages/api/finder/updates-read';
 import type { Viewer } from '../src/lib/viewer';
 import { blockPair, createPost, createUser, truncate } from './helpers/seed';
 
@@ -131,5 +133,49 @@ describe('badgeCount', () => {
     await blockPair(env.DB, v.id, other.id);
     expect(await badgeCount(env.DB, v.id)).toBe(0);
     expect((await listUpdates(env.DB, v.id, {}, at(5), KEY)).updates.length).toBe(0);
+  });
+});
+
+describe('mark all read', () => {
+  const post = (viewer: Viewer | null, form = false) =>
+    handleUpdatesRead(
+      new Request('https://toolify.services/api/finder/updates-read', {
+        method: 'POST',
+        headers: { 'content-type': form ? 'application/x-www-form-urlencoded' : 'application/json' },
+        body: form ? '' : '{}',
+      }),
+      { viewer, db: env.DB, now: () => NOW },
+    );
+  const unread = (userId: string) => count('notification WHERE user_id = ? AND read_at IS NULL', userId);
+
+  it('answers 401 signed out', async () => {
+    expect((await post(null)).status).toBe(401);
+  });
+
+  it('a form post reads every unread row of the viewer, leaves others, and returns 303 to the updates view', async () => {
+    const v = await newViewer();
+    const other = await newViewer();
+    await seed(v.id, 'match', 'm1', iso(1));
+    await seed(v.id, 'match', 'm2', iso(2));
+    await seed(other.id, 'match', 'm3', iso(3));
+    const res = await post(v, true);
+    expect(res.status).toBe(303);
+    expect(res.headers.get('location')).toBe('/finder/requests?state=updates');
+    expect(await unread(v.id)).toBe(0);
+    expect(await unread(other.id)).toBe(1);
+  });
+
+  it('a JSON post answers ok with the new badge count', async () => {
+    const { a, b, bPost } = await pair();
+    await createRequest(env.DB, a.id, bPost, null, NOW);
+    await seed(b.id, 'match', 'm1', iso(1));
+    const body = (await (await post(b)).json()) as { ok: boolean; badge: number };
+    expect(body.ok).toBe(true);
+    expect(body.badge).toBe(1); // the pending request still counts
+    expect(await unread(b.id)).toBe(0);
+  });
+
+  it('exports no GET handler, so a GET cannot change read state', () => {
+    expect('GET' in route).toBe(false);
   });
 });
