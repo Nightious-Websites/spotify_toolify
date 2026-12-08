@@ -7,6 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { seedPosts, execSql, reactSql, updatesScenario } = require('../lib/e2e-seed.cjs');
+const { unsubToken } = require('../lib/unsub-token.cjs');
 
 const root = path.join(__dirname, '..', '..');
 const LOCALE = 'en-XA';
@@ -32,6 +33,9 @@ const ROUTES = [
   { path: '/finder/post', name: 'editor, new post', cookie: 'nopost', has: ['form[data-finder-form="post"][data-mode="create"]', '#post-playlist-panel'] },
   { path: '/finder/post', name: 'editor, edit a saved post', cookie: 'viewer', has: ['form[data-finder-form="post"][data-mode="edit"]', '#post-playlist-panel input[name="playlist"]', '.own-reactions ul.reactions > li'] },
   { path: '/finder/settings', name: 'settings', cookie: 'viewer', has: 'form[data-signout]', open: ['dlg-delete-account'] },
+  // 02.1-18: the signed-out unsubscribe page, which takes its language from Accept-Language (a GET only verifies the token's signature).
+  { path: `/finder/unsubscribe?t=${encodeURIComponent(unsubToken('locale-unsub'))}`, name: 'unsubscribe, confirm', has: 'form[data-unsub] button' },
+  { path: '/finder/unsubscribe?done=1', name: 'unsubscribe, done', has: 'h1[data-focus]' },
 ];
 
 // A viewer whose feed holds a mutual card with agreeing clues (so the star sign, listening time and joined month render as values), a one-way card

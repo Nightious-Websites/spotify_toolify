@@ -50,6 +50,7 @@ async function startServer() {
     BETTER_AUTH_SECRET: 'test-only-fake-secret-0123456789abcdefghij',
     CURSOR_HMAC_KEY: 'test-only-fake-cursor-key',
     TOMBSTONE_HMAC_KEY: 'test-only-fake-tombstone-key',
+    UNSUB_HMAC_KEY: 'test-only-fake-unsub-key',
     MAIL_PRIMARY: 'stub',
     MAIL_FALLBACK: 'stub',
     LOCALES_DRAFT: '1', // drafts and the en-XA pseudo-locale resolve in the crawl (R-48); never set outside this script and smoke.sh

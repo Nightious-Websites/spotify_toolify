@@ -10,6 +10,7 @@
 // (The playlist error state needs a server round trip, so scripts/e2e/playlist.cjs runs axe, overflow and the 48px check on it.)
 // Prints `A11Y <route> <state> ok` per route and state; the runner prints `FLOW OK a11y`. Runs last (see finder-e2e.cjs).
 const { statesScenario, updatesScenario } = require('../lib/e2e-seed.cjs');
+const { unsubToken } = require('../lib/unsub-token.cjs');
 
 const VIEWPORTS = [{ width: 390, height: 844 }, { width: 1280, height: 900 }];
 // Exactly 0: FinderLayout preloads the italic serif, so the italic `.locked` line no longer re-wraps when the face arrives (02-15).
@@ -170,6 +171,10 @@ module.exports = async function a11y(t) {
     ['/finder/requests?state=updates', 'updates, page 3 with the retention caption', u.paged, async () => nextPath(t, u.paged, await nextPath(t, u.paged, '/finder/requests?state=updates'))],
     ['/finder/requests?state=updates', 'updates, 60-character handle', u.long],
     ['/finder/settings', 'settings', v],
+    // 02.1-18: signed out; a GET only verifies the signature, so the token needs no account behind it.
+    [`/finder/unsubscribe?t=${encodeURIComponent(unsubToken('a11y-unsub'))}`, 'confirm', undefined],
+    ['/finder/unsubscribe?done=1', 'done', undefined],
+    ['/finder/unsubscribe?t=not-a-token', 'invalid', undefined],
     ['/admin/reports', 'pending reports', s.mod_cookie],
     ['/admin/reports?state=resolved', 'resolved reports', s.mod_cookie],
   ].map(([path, name, cookie, resolve]) => ({ route: path.split('?')[0], path, name, cookie, resolve }));
