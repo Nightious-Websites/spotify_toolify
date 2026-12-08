@@ -25,6 +25,7 @@ const ROUTES = [
   { path: '/finder/requests?state=declined', name: 'requests, declined', cookie: 'viewer', has: '[data-inbox] ol.rows .state' },
   { path: '/finder/post', name: 'editor, new post', cookie: 'nopost', has: 'form[data-finder-form="post"][data-mode="create"]' },
   { path: '/finder/post', name: 'editor, edit a saved post', cookie: 'viewer', has: 'form[data-finder-form="post"][data-mode="edit"]' },
+  { path: '/finder/settings', name: 'settings', cookie: 'viewer', has: 'form[data-signout]', open: ['dlg-delete-account'] },
 ];
 
 // A viewer whose feed holds a mutual card with agreeing clues (so the star sign, listening time and joined month render as values), a one-way card

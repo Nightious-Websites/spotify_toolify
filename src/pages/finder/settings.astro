@@ -8,9 +8,9 @@ export const prerender = false;
 const viewer = Astro.locals.viewer;
 if (!viewer) return Astro.redirect(`${routes.signIn}?next=%2Ffinder%2Fsettings`, 302);
 
-const { settings } = copy.finder;
+const { settings } = Astro.locals.copy.finder;
 const confirmedOn = viewer.ageConfirmedAt
-  ? new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(viewer.ageConfirmedAt))
+  ? new Intl.DateTimeFormat(Astro.locals.locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(viewer.ageConfirmedAt))
   : null;
 
 // Status text is chosen by key, never echoed from the URL: the data-request form posts, then redirects back here.
@@ -49,8 +49,8 @@ const status = key === 'dataDone' ? settings.dataDone : key === 'rateLimited' ? 
           </div>
         </div>
         <p class="links">
-          <a class="textlink" href={routes.privacy}>{copy.footer.privacy}</a>
-          <a class="textlink" href={routes.terms}>{copy.footer.terms}</a>
+          <a class="textlink" href={routes.privacy}>{settings.privacyLink}</a>
+          <a class="textlink" href={routes.terms}>{settings.termsLink}</a>
         </p>
       </div>
     </div>

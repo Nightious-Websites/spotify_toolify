@@ -516,6 +516,8 @@ export const copy = {
     settings: {
       title: `Settings | ${name}`,
       h1: 'Settings',
+      privacyLink: 'Privacy notice',
+      termsLink: 'Terms of use',
       accountH: 'Account',
       signedInAs: (e: string) => `Signed in as ${e}`,
       confirmed: (d: string) => `You confirmed you're 18 or older on ${d}.`,
