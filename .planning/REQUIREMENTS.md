@@ -9,28 +9,28 @@ Status: revised 2026-12-03 after the plan review (`.planning/research/2026-12-03
 
 ## Finder launch
 
-- [ ] FIND-01 (amended): Adults register by email OTP and create, edit and delete one post. The post holds their own details and the Wrapped clues about their twin, using the verified field set: "close to" city + country for both sides (required); and optionally Age as shown (account age, not Listening Age), Star sign, Usually listens, Joined month/year, and shared artists, genre and gift song. City input uses GeoNames cities15000 with a free-text fallback.
-- [ ] FIND-02: Visitors see a 3-card real-post preview that shows no clue, location, contact or playlist data. Authentication and a post are required for further scrolling and filtering, enforced on the server.
-- [ ] FIND-03 (amended): Browse cards ranked by directional matching (each direction scored separately; "Mutual" only when both agree). Filter only by location tier and "mutual only". Show a candidate's city and country, and their other clue values only where they agree with the viewer's own twin clues. Show agreeing, conflicting and missing evidence without claiming identity verification.
-- [ ] FIND-04 (amended): Posts may include a validated Spotify playlist link, shown as a plain link with no Spotify embed or other Spotify-hosted content. Signed-in users with a post can add emoji reactions.
-- [ ] FIND-05: Users can send a connection request with an optional note. The recipient accepts or declines. Only the contact details the owner chose are revealed upon acceptance.
-- [ ] FIND-06: Notify recipients of requests on site and by email (batched to at most 1 per recipient per hour). Users may opt in to a daily digest of strong new matches (both directions match on city + country, plus at least K agreeing clues).
-- [ ] SAFE-01: Participation is restricted to adults (18+ confirmation). Users can decline, block and report, and a repeat request after a decline is prevented.
-- [ ] SAFE-02: Named moderators review reports (24-hour target) and act on content or accounts. Moderators are notified by email and Discord webhook, with no PII in either.
-- [ ] ABUSE-01 (new): Anti-scraping and re-identification controls:
+- [x] FIND-01 (amended): Adults register by email OTP and create, edit and delete one post. The post holds their own details and the Wrapped clues about their twin, using the verified field set: "close to" city + country for both sides (required); and optionally Age as shown (account age, not Listening Age), Star sign, Usually listens, Joined month/year, and shared artists, genre and gift song. City input uses GeoNames cities15000 with a free-text fallback.
+- [x] FIND-02: Visitors see a 3-card real-post preview that shows no clue, location, contact or playlist data. Authentication and a post are required for further scrolling and filtering, enforced on the server.
+- [x] FIND-03 (amended): Browse cards ranked by directional matching (each direction scored separately; "Mutual" only when both agree). Filter only by location tier and "mutual only". Show a candidate's city and country, and their other clue values only where they agree with the viewer's own twin clues. Show agreeing, conflicting and missing evidence without claiming identity verification.
+- [ ] FIND-04 (amended): Posts may include a validated Spotify playlist link, shown as a plain link with no Spotify embed or other Spotify-hosted content. Signed-in users with a post can add emoji reactions. *Slice 1B (not built in 1A).*
+- [x] FIND-05: Users can send a connection request with an optional note. The recipient accepts or declines. Only the contact details the owner chose are revealed upon acceptance.
+- [ ] FIND-06: Notify recipients of requests on site and by email (batched to at most 1 per recipient per hour). Users may opt in to a daily digest of strong new matches (both directions match on city + country, plus at least K agreeing clues). *Phase 2 slice 1A (2026-12-07): on-site badge and hourly-batched request mail built; the daily digest is slice 1B, so left open.*
+- [x] SAFE-01: Participation is restricted to adults (18+ confirmation). Users can decline, block and report, and a repeat request after a decline is prevented.
+- [x] SAFE-02: Named moderators review reports (24-hour target) and act on content or accounts. Moderators are notified by email and Discord webhook, with no PII in either. *Phase 2 slice 1A (2026-12-07): built; naming the moderators and the 24-hour commitment is an owner deploy stop.*
+- [ ] ABUSE-01 (new): Anti-scraping and re-identification controls: *Finder scope done in Phase 2 slice 1A (2026-12-07; per-IP WAF rules are an owner deploy stop); partner-API scope is Phase 3, so left open.*
   - Turnstile on sign-in and post creation.
   - Per-account view and filter quotas, and capped cursor paging with no totals.
   - Evidence-only clue disclosure (FIND-03).
   - New posts are delayed before they appear.
   - Gated routes are `noindex`, with per-IP WAF limits and no bulk export.
   - Partner APIs expose no list endpoint and are capped per key.
-- [ ] DATA-01 (new): Each post expires 60 days after creation and is hard-deleted 30 days later. Posts carry `season` and `clue_schema_version`, and matching never crosses seasons. A deleted account leaves only the locked 30-day abuse tombstone, and backups age out within 30 days (D1 Time Travel on Workers Paid; D-07).
-- [ ] OPS-01 (new): Email and cost capacity:
+- [x] DATA-01 (new): Each post expires 60 days after creation and is hard-deleted 30 days later. Posts carry `season` and `clue_schema_version`, and matching never crosses seasons. A deleted account leaves only the locked 30-day abuse tombstone, and backups age out within 30 days (D1 Time Travel on Workers Paid; D-07).
+- [x] OPS-01 (new): Email and cost capacity: *Phase 2 slice 1A (2026-12-07): built (OTP, mail failover, cost model in README); budget alarms and a real mail sender are owner deploy stops.*
   - OTP sign-in with long sessions.
   - The Supabase auth email limit is raised above the expected peak hour, with an overflow provider ready.
   - Budget alarms are in place.
   - A low/base/spike cost model is maintained (about $65/month at the floor; $480–1,050 in a 200k-signup spike month).
-- [ ] LEGAL-01 (new): Privacy and legal set, live before any data is collected:
+- [ ] LEGAL-01 (new): Privacy and legal set, live before any data is collected: *Finder drafts and rights flow built in Phase 2 slice 1A (2026-12-07); not live until counsel review (02-QUAL02-REVIEW section 6, `{CONTROLLER}`, `{GOVERNING_LAW}`); partner disclosures are Phase 3. Left open.*
   - Privacy policy covering the controller, the data collected, lawful bases, processors with DPAs, US transfers, retention and rights.
   - Terms of service, a short DPIA, and a decision on the Art 27 EU/UK representatives (US operator).
   - A rights-request flow: self-serve deletion, plus export within one month.
@@ -52,8 +52,8 @@ Status: revised 2026-12-03 after the plan review (`.planning/research/2026-12-03
 
 ## Cross-cutting
 
-- [ ] QUAL-01 (amended): Responsive, accessible (WCAG 2.2 AA) mobile-first design inspired by the supplied Wrapped references, with a distinct Toolify identity (no Spotify green or Wrapped wordmark). English at launch with all copy externalized; more languages follow traffic.
-- [ ] QUAL-02: Review upstream licenses, platform terms, content rights, privacy, abuse prevention and operational needs before each release.
+- [x] QUAL-01 (amended): Responsive, accessible (WCAG 2.2 AA) mobile-first design inspired by the supplied Wrapped references, with a distinct Toolify identity (no Spotify green or Wrapped wordmark). English at launch with all copy externalized; more languages follow traffic.
+- [ ] QUAL-02: Review upstream licenses, platform terms, content rights, privacy, abuse prevention and operational needs before each release. *Done for Phase 1 and Phase 2 slice 1A (02-QUAL02-REVIEW.md); repeats before each release, so left open.*
 
 ## Backlog (v2)
 

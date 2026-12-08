@@ -1,12 +1,12 @@
 ---
 gsd_state_version: "1.0"
 milestone: v1.0
-current_phase: 02
-current_phase_name: Free Audio Twin Finder
-status: verifying
-stopped_at: Completed 02-15-PLAN.md
-last_updated: "2026-12-07T17:52:35.563Z"
-state_head: 584bf3f8ad98a757d33298be58fd709f01b0d4cd
+current_phase: 03
+current_phase_name: Partner Network
+status: planning
+stopped_at: Phase 02 complete, ready to plan Phase 03
+last_updated: "2026-12-08T01:55:03.728Z"
+state_head: 8fbdd9d4b8742ca050f5d2016663e261d50a393b
 progress:
   total_phases: 6
   completed_phases: 1
@@ -26,9 +26,9 @@ See `.planning/PROJECT.md` for product decisions, `.planning/REQUIREMENTS.md` fo
 
 ## Current Position
 
-Phase: 02 (Free Audio Twin Finder) — EXECUTING
-Plan: 22 of 22
-Status: Phase complete — ready for verification
+Phase: 03 — Partner Network
+Plan: Not started
+Status: Ready to plan
 
 ## Next Action
 
@@ -46,7 +46,10 @@ Status: Phase complete — ready for verification
      - privacy "On this page" nav;
      - the Wave B art repeats (accepted).
    - Deploy blockers: `{CONTROLLER}`, `{GOVERNING_LAW}`, counsel notes, art licences, domain, trademark, and the Turnstile test key. `scripts/check-predeploy.sh` now fails on all of them.
-1. **Next phase:** Phase 2 (free Audio Twin finder). Re-research it for Workers at plan time; `.planning/research/pre-workers/` is input only. Start with `/gsd-discuss-phase 2` when the owner says go.
+1. **Phase 2 slice 1A is complete (2026-12-07).** Verification passed 8/8; UAT `02-UAT.md` 118 passed, 6 deferred, 0 issues. The owner approved the finder shot set, the D-14 amendment and the "Usually listens" labels ("approved"), and the iPhone/WebKit check ("looks good!").
+   - Deferred owner deploy stops (not gaps; `scripts/check-predeploy.sh` fails until done): LEGAL-01 counsel review and the six privacy-text mismatches (02-QUAL02-REVIEW section 6); `{CONTROLLER}`, `{GOVERNING_LAW}`; real mail sender; production Turnstile keys; wrangler login, D1, secrets, Workers Paid; WAF rules and budget alerts; moderators and Cloudflare Access; trademark, domain, legal entity, art licences.
+   - Still open in Phase 2: slice 1B (FIND-04, FIND-06 digest, notification centre, admin UI, extra locales, JSON export), planned for Jan 2027.
+2. **Next phase:** Phase 3 (partner network), per `phase.complete` routing. Start with `/gsd-discuss-phase 3` when the owner says go; slice 1B may be taken first instead.
 
 ## Decisions (2026-12-05, user): variant pick (sketch 002)
 
@@ -137,7 +140,7 @@ Name Toolify / `toolify.services`. Order: landing → finder (launches alone) �
 ## Session
 
 **Last session:** 2026-12-07T17:52:35.270Z
-**Stopped at:** Completed 02-15-PLAN.md
+**Stopped at:** Phase 02 complete, ready to plan Phase 03
 **Resume file:** None
 
 ## Accumulated Context

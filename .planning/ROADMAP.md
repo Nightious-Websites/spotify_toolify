@@ -1,6 +1,6 @@
 # Toolify Roadmap
 
-Revised 2026-12-03 after the plan review (`.planning/research/2026-12-03-PLAN-REVIEW.md`). The order agreed with the user is: landing page → finder (launches on its own) → partner network → paid tools, with billing folded into the first paid tool. Estimates are for a solo developer and are not commitments. On 2026-12-03 the landing page was split out of the finder phase into its own Phase 1, so it ships in days and isn't blocked by finder decisions. Later that day Phase 1 became an Audio Twin teaser; the Phase 1 discussion then replaced the teaser-first deploy with a joint launch: Phase 1 is built now and deploys together with the Phase 2 finder (`phases/01-toolify-landing-and-waitlist/01-CONTEXT.md`). Stack: Astro on Cloudflare Workers (`PRODUCT.md`). Phase 1 was built and verified on 2026-12-04 (not deployed).
+Revised 2026-12-03 after the plan review (`.planning/research/2026-12-03-PLAN-REVIEW.md`). The order agreed with the user is: landing page → finder (launches on its own) → partner network → paid tools, with billing folded into the first paid tool. Estimates are for a solo developer and are not commitments. On 2026-12-03 the landing page was split out of the finder phase into its own Phase 1, so it ships in days and isn't blocked by finder decisions. Later that day Phase 1 became an Audio Twin teaser; the Phase 1 discussion then replaced the teaser-first deploy with a joint launch: Phase 1 is built now and deploys together with the Phase 2 finder (`phases/01-toolify-landing-and-waitlist/01-CONTEXT.md`). Stack: Astro on Cloudflare Workers (`PRODUCT.md`). Phase 1 was built and verified on 2026-12-04 (not deployed). Phase 2 slice 1A was built and verified on 2026-12-07 (not deployed; slice 1B still open).
 
 ## Phase 1: Toolify Landing and Waitlist
 
@@ -158,7 +158,7 @@ Plans:
 
 **Requirements:** BRAND-01 (finder surfaces), FIND-01–06, SAFE-01–02, ABUSE-01, DATA-01, OPS-01, LEGAL-01 (finder), QUAL-01, QUAL-02. **UI hint:** yes.
 
-**Plans:** 22/22 plans executed in 10 waves (slice 1A; FIND-04 is 1B)
+**Plans:** 22/22 plans complete in 10 waves (slice 1A; FIND-04 is 1B)
 
 Plans:
 **Wave 1**
