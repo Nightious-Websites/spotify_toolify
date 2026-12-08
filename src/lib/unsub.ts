@@ -29,3 +29,8 @@ export async function verifyUnsubToken(key: string, token: string): Promise<stri
     return null;
   }
 }
+
+// RED stub (02.1-18): replaced by the real handler in the GREEN commit.
+export async function handleUnsubscribe(_request: Request, _deps: { db: D1Database; key: string; limiter: RateLimit; now(): Date }): Promise<Response> {
+  return new Response(null, { status: 501 });
+}
