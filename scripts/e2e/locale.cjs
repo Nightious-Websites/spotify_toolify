@@ -6,7 +6,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { seedPosts, execSql } = require('../lib/e2e-seed.cjs');
+const { seedPosts, execSql, reactSql } = require('../lib/e2e-seed.cjs');
 
 const root = path.join(__dirname, '..', '..');
 const LOCALE = 'en-XA';
@@ -21,13 +21,13 @@ const ROUTES = [
   { path: '/finder/sign-in', name: 'sign-in signed out', has: 'form[data-finder-form="sign-in"]' },
   { path: '/finder', name: 'signed-out preview, concealed cards', has: 'article.concealed' },
   { path: '/finder', name: 'gate, no post, concealed cards', cookie: 'nopost', has: 'article.concealed' },
-  { path: '/finder', name: 'feed, evidence cards and filters', cookie: 'viewer', has: ['article.evidence.is-mutual a.playlist-link', 'form.filters'], open: ['dlg-request', 'dlg-report', 'dlg-block'] },
+  { path: '/finder', name: 'feed, evidence cards and filters', cookie: 'viewer', has: ['article.evidence.is-mutual a.playlist-link', 'form.filters', 'button.reaction[aria-pressed="true"]', 'button.reaction .count'], open: ['dlg-request', 'dlg-report', 'dlg-block'] },
   // 02.1-10: the inbox (one incoming and one outgoing pending request, one accepted connection, one declined; seeded below), the editor and settings.
-  { path: '/finder/requests', name: 'requests, pending', cookie: 'viewer', has: ['[data-inbox] ol.rows article.evidence', 'form[data-decide]'], open: ['dlg-report', 'dlg-block'] },
+  { path: '/finder/requests', name: 'requests, pending', cookie: 'viewer', has: ['[data-inbox] ol.rows article.evidence', 'form[data-decide]', '[data-inbox] ul.reactions > li.reaction'], open: ['dlg-report', 'dlg-block'] },
   { path: '/finder/requests?state=accepted', name: 'requests, accepted', cookie: 'viewer', has: '[data-inbox] .details dl', open: ['dlg-report'] },
   { path: '/finder/requests?state=declined', name: 'requests, declined', cookie: 'viewer', has: '[data-inbox] ol.rows .state' },
   { path: '/finder/post', name: 'editor, new post', cookie: 'nopost', has: ['form[data-finder-form="post"][data-mode="create"]', '#post-playlist-panel'] },
-  { path: '/finder/post', name: 'editor, edit a saved post', cookie: 'viewer', has: ['form[data-finder-form="post"][data-mode="edit"]', '#post-playlist-panel input[name="playlist"]'] },
+  { path: '/finder/post', name: 'editor, edit a saved post', cookie: 'viewer', has: ['form[data-finder-form="post"][data-mode="edit"]', '#post-playlist-panel input[name="playlist"]', '.own-reactions ul.reactions > li'] },
   { path: '/finder/settings', name: 'settings', cookie: 'viewer', has: 'form[data-signout]', open: ['dlg-delete-account'] },
 ];
 
@@ -239,6 +239,9 @@ async function draftPass(t, tag, routes, cookies) {
 module.exports = async function locale(t) {
   const seeded = await seedPosts(t, SEED);
   execSql(t, inboxSql(seeded));
+  // 02.1-15: counts on the mutual card (feed and the pending inbox row), the viewer's own pressed chip on the country card, two reactions on the viewer's own post.
+  const [post, user] = [(n) => seeded[`locale-${n}@example.com`].postId, (n) => seeded[`locale-${n}@example.com`].id];
+  execSql(t, reactSql([[post('mutual'), user('oneway'), 'heart'], [post('mutual'), user('country'), 'fire'], [post('country'), user('viewer'), 'sparkles'], [post('viewer'), user('mutual'), 'headphones'], [post('viewer'), user('oneway'), 'cheer']]));
   const allow = allowlist([...userText(t), NOTE, ...Object.values(CONTACTS), 'locale-viewer@example.com']);
   const cookies = { viewer: seeded['locale-viewer@example.com'].cookie, nopost: await t.signIn('locale-nopost@example.com') };
 

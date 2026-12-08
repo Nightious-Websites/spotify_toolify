@@ -2,6 +2,7 @@
 // Reactions UI (02.1-15; FIND-04, B-07, R-29 to R-31, R-53, QUAL-01). Viewer B (a live post) reacts to A's card; a viewer with no post never gets a card. Script off: the form posts natively and the 303 lands on #card-<id> with the new state rendered. Countries EE and LV are used by no
 // other flow, so the other flows' feeds are untouched.
 const { seedPosts, execSql } = require('../lib/e2e-seed.cjs');
+const { context, decodePng, greenCount } = require('../lib/browser.cjs');
 
 const HANDLE_A = 'Linden Cello 417';
 const HANDLE_C = 'Maple Oboe 905';
@@ -68,6 +69,7 @@ module.exports = async (t) => {
 
   await scriptOn(t, B);
   await ownAndInbox(t, A, B);
+  await backstop(t, B, seeded['react-c@example.com']);
 };
 
 const MSG = { reactLimit: "You've reacted a lot today. Try again tomorrow.", reactNoPost: "Post your own clues to react to other people's posts.", reactFailed: "That reaction didn't save. Reload the page and try again." };
@@ -176,4 +178,50 @@ async function ownAndInbox(t, A, B) {
   await none.goto(`${t.base}/finder/post`);
   t.check((await none.locator('.own-reactions .caption').textContent()).trim() === 'No reactions yet.' && (await none.locator('.own-reactions ul').count()) === 0, 'a post nobody reacted to says No reactions yet.');
   await none.context().close();
+}
+
+// The tightest case (UI-SPEC "Text expansion", the plan's backstop truth): 600 other people react to C's post, 120 per kind, so every chip carries a
+// three-digit count (shown as 99+, named with the exact number). At 320px the five chips wrap to two rows, none is clipped or under 48px, and the page does
+// not scroll sideways. Then the row is rendered with this host's emoji font (Noto Color Emoji) and the pixels in the playlist host's green band are counted
+// (RESEARCH Open Question 12: hue 125 to 160, S above 0.45, V above 0.35): there must be none. Apple and Segoe glyphs are the owner's device check.
+async function backstop(t, B, C) {
+  const at = new Date().toISOString();
+  const users = `WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 600)`;
+  execSql(t, `${users} INSERT INTO "user" (id, name, email, emailVerified, createdAt, updatedAt, ageConfirmedAt) SELECT 'react-bulk-' || i, '', 'react-bulk-' || i || '@example.com', 1, '${at}', '${at}', '${at}' FROM n;`);
+  execSql(t, `${users} INSERT INTO reaction (post_id, user_id, kind, created_at) SELECT '${C.postId}', 'react-bulk-' || i, CASE i % 5 WHEN 0 THEN 'headphones' WHEN 1 THEN 'heart' WHEN 2 THEN 'fire' WHEN 3 THEN 'sparkles' ELSE 'cheer' END, '${at}' FROM n;`);
+
+  const page = await t.page({ cookie: B.cookie, viewport: { width: 320, height: 800 } });
+  await page.goto(`${t.base}/finder`);
+  const card = cardOf(page, HANDLE_C);
+  t.check((await card.count()) === 1, `${HANDLE_C}'s card is in B's feed`);
+  const counts = await card.locator('button.reaction').evaluateAll((bs) => bs.map((b) => [b.querySelector('.count')?.textContent, b.getAttribute('aria-label'), b.getAttribute('aria-pressed')]));
+  t.check(counts.every(([c, l, p]) => c === '99+' && l.endsWith(', 120') && p === 'false'), `every chip shows 99+ and is named with 120, got ${JSON.stringify(counts)}`);
+
+  const box = await card.locator('button.reaction').evaluateAll((bs) => bs.map((b) => {
+    const r = b.getBoundingClientRect();
+    return { top: Math.round(r.top), left: r.left, right: r.right, w: r.width, h: r.height, clipped: b.scrollWidth > b.clientWidth };
+  }));
+  const rows = new Set(box.map((b) => b.top)).size;
+  t.check(rows === 2, `five three-digit chips wrap to two rows at 320px, got ${rows}`);
+  t.check(box.every((b) => !b.clipped), 'no chip clips its content (scrollWidth <= clientWidth)');
+  t.check(box.every((b) => b.w >= 47.5 && b.h >= 47.5), `no chip is under 48px, smallest ${Math.min(...box.map((b) => Math.min(b.w, b.h))).toFixed(1)}`);
+  t.check(box.every((b) => b.left >= 0 && b.right <= 320), 'every chip sits inside the 320px viewport');
+  t.check(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), 'no horizontal scroll at 320');
+
+  const ctx = await context(t.browser, { viewport: { width: 320, height: 800 } });
+  const blank = await ctx.newPage();
+  const png = await card.locator('[data-reactions]').screenshot();
+  const img = await decodePng(blank, png);
+  await ctx.close();
+  const { n } = greenCount(img);
+  let colourful = 0; // saturated, bright pixels: proof the glyphs drew (a missing font would show grey boxes)
+  for (let i = 0; i < img.data.length; i += 4) {
+    const [r, g, b] = [img.data[i], img.data[i + 1], img.data[i + 2]].map((x) => x / 255);
+    const mx = Math.max(r, g, b);
+    if (mx > 0.35 && (mx - Math.min(r, g, b)) / mx > 0.45) colourful++;
+  }
+  console.log(`EMOJI GREEN ${n} (${colourful} saturated glyph pixels of ${img.width * img.height})`);
+  t.check(colourful > 200, `the emoji rendered in colour (${colourful} saturated pixels)`);
+  t.check(n === 0, `EMOJI GREEN ${n}: pixels in the playlist host's green band`);
+  await page.context().close();
 }

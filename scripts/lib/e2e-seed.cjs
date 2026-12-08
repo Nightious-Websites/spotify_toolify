@@ -84,6 +84,9 @@ async function seedPosts(t, specs) {
   return out;
 }
 
+/** SQL for reactions: rows are [postId, userId, kind]. Run it with execSql. */
+const reactSql = (rows) => rows.map(([post, user, kind]) => `INSERT INTO reaction (post_id, user_id, kind, created_at) VALUES (${q(post)}, ${q(user)}, ${q(kind)}, ${q(new Date().toISOString())});`).join(' ');
+
 /** Runs SQL against the same local D1 (a quota fixture, for instance). */
 const execSql = (t, sql) => wrangler([...t.persist, '--command', sql]);
 
@@ -137,8 +140,11 @@ async function statesScenario(t) {
     person('accepted', 'Wick Dove 318', { city: 'Vienna' }, { city: 'Brussels' }, { shareEmail: true, instagram: null, discord: 'wick#1234' }),
     person('declined', 'Pine Crow 214', { city: 'Salzburg' }, { city: 'Ghent' }),
     { ...person('expired', 'Moss Lark 512', { city: 'Vienna' }, { city: 'Brussels' }), signIn: true, post: past },
+    // 02.1-15: a live post nobody reacted to, far from the viewer's countries (no card in the viewer's feed): the editor's empty reactions tile.
+    { email: em('quiet'), signIn: true, handle: 'Ash Fiddle 606', own: { cc: 'HR', city: 'Zagreb' }, twin: { cc: 'SI', city: 'Ljubljana' } },
   ]);
   const id = (n) => seeded[em(n)].id;
+  const post = (n) => seeded[em(n)].postId;
   const at = new Date().toISOString();
   let k = 0;
   const conn = (from, to, state, note, contacts = []) => {
@@ -155,6 +161,14 @@ async function statesScenario(t) {
     ...conn('accepted', 'viewer', 'accepted', 'Hi there.', [['sender', 'email', 'wick@example.com'], ['sender', 'discord', 'wick#1234'], ['recipient', 'email', em('viewer')], ['recipient', 'instagram', 'viewer_insta']]),
     ...conn('declined', 'viewer', 'declined', null),
     ...conn('expired', 'viewer', 'pending', 'You may have seen my post.'),
+    // 02.1-15 reactions: the mutual card has counts (nobody pressed for the viewer), the one-way card carries the viewer's own heart (pressed), the
+    // country-only card has none; the viewer's own post has two (the editor tile); the pending incoming sender's post has one (the read-only inbox pills).
+    reactSql([
+      [post('mutual'), id('oneway'), 'heart'], [post('mutual'), id('country'), 'heart'], [post('mutual'), id('accepted'), 'fire'],
+      [post('oneway'), id('viewer'), 'heart'],
+      [post('viewer'), id('mutual'), 'headphones'], [post('viewer'), id('oneway'), 'sparkles'],
+      [post('in-pending'), id('country'), 'cheer'],
+    ]),
   ].join(' '));
 
   const viewer = seeded[em('viewer')].cookie;
@@ -166,10 +180,10 @@ async function statesScenario(t) {
     body: JSON.stringify({ postId: seeded[em('mutual')].postId, reason: 'spam', details: 'Seeded by the states scenario.' }),
   });
   if (filed.status !== 201) throw new Error(`report answered ${filed.status}`);
-  return { viewer_cookie: viewer, nopost_cookie: await t.signIn(em('nopost')), expired_cookie: seeded[em('expired')].cookie, mod_cookie: mod };
+  return { viewer_cookie: viewer, nopost_cookie: await t.signIn(em('nopost')), expired_cookie: seeded[em('expired')].cookie, quiet_cookie: seeded[em('quiet')].cookie, mod_cookie: mod };
 }
 
-module.exports = { seedPosts, execSql, statesScenario };
+module.exports = { seedPosts, execSql, reactSql, statesScenario };
 
 // CLI (02-14): node scripts/lib/e2e-seed.cjs --base URL --log FILE --scenario sentinel|states [--persist-to DIR]
 // Prints key=value lines; without --persist-to it seeds .wrangler/state, which a plain `wrangler dev` serves.
