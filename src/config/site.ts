@@ -549,6 +549,8 @@ export const copy = {
       contactNone: 'Add at least one way to reach you.',
       tooLong: "That's too long. Shorten it and try again.",
       contactInvalid: "That doesn't look right. Check it and try again.",
+      playlistInvalid: "That doesn't look like a playlist link. Paste a playlist share link, or leave this empty.",
+      playlistKind: 'That link is for something other than a playlist, such as an album or a track. Paste a playlist link instead.',
       postFailed: "Your post didn't go through. Nothing was lost. Try again in a minute.",
       alreadyPosted: [
         'You already have a post this season. ',

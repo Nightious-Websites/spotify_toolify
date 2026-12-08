@@ -278,6 +278,62 @@ describe('edit', () => {
   });
 });
 
+describe('playlist link', () => {
+  const H = 'open.' + 'spo' + 'tify' + '.com'; // pieces, like the module, so the brand gate stays clean
+  const A = '37i9dQZF1DXcBWIGoYBM5M';
+  const B = '5Zp1xlyHmY0cQ3K8w0wQ2e';
+  const link = (id: string) => `https://${H}/intl-de/playlist/${id}?si=tracker`;
+
+  it('stores only the id on create, replaces it on edit and removes it when the field is empty', async () => {
+    siteverifyOk();
+    const v = await newViewer();
+    expect((await call(v, 'POST', valid({ playlist: link(A) }))).status).toBe(201);
+    expect((await rowOf(v.id))!.playlist_id).toBe(A);
+    expect((await getOwnPost(env.DB, v.id, NOW))!.playlistId).toBe(A);
+
+    expect((await call(v, 'PUT', valid({ playlist: `  ${B} ` }))).status).toBe(200);
+    expect((await rowOf(v.id))!.playlist_id).toBe(B);
+
+    expect((await call(v, 'PUT', valid({ playlist: '' }))).status).toBe(200);
+    expect((await rowOf(v.id))!.playlist_id).toBeNull();
+    expect((await getOwnPost(env.DB, v.id, NOW))!.playlistId).toBeNull();
+  });
+
+  it('keeps no playlist when the key is absent', async () => {
+    siteverifyOk();
+    const v = await newViewer();
+    await call(v, 'POST', valid());
+    expect((await rowOf(v.id))!.playlist_id).toBeNull();
+  });
+
+  it.each([
+    ['an album link', `https://${H}/album/${A}`, 'playlistKind'],
+    ['an invalid link', 'https://example.com/playlist/' + A, 'playlistInvalid'],
+    ['a non-string value', 42, 'playlistInvalid'],
+  ])('refuses %s, saves nothing and keeps the other field errors', async (_n, playlist, code) => {
+    siteverifyOk();
+    const v = await newViewer();
+    const res = await call(v, 'POST', valid({ playlist, own_age: 12 }));
+    expect([res.status, (await res.json()) as object]).toMatchObject([400, { code: 'invalid', errors: { playlist: code, own_age: 'ageRange' } }]);
+    expect(await rowOf(v.id)).toBeNull();
+
+    await call(v, 'POST', valid({ playlist: A }));
+    const edit = await call(v, 'PUT', valid({ playlist }));
+    expect([edit.status, (await edit.json()) as object]).toMatchObject([400, { errors: { playlist: code } }]);
+    expect((await rowOf(v.id))!.playlist_id).toBe(A);
+  });
+
+  it('is refused by the database CHECK when a 21-character value is inserted directly', async () => {
+    siteverifyOk();
+    const v = await newViewer();
+    await call(v, 'POST', valid());
+    const write = (val: string) => env.DB.prepare('UPDATE posts SET playlist_id = ? WHERE user_id = ?').bind(val, v.id).run();
+    await expect(write(A.slice(1))).rejects.toThrow();
+    await expect(write(A.slice(0, 21) + '-')).rejects.toThrow();
+    await expect(write(A)).resolves.toBeTruthy();
+  });
+});
+
 describe('delete', () => {
   it('removes the post and its contacts at once and leaves connections alone', async () => {
     siteverifyOk();

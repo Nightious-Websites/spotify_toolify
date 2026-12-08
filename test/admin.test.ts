@@ -227,7 +227,7 @@ describe('the audit trail and account deletion', () => {
 // WR-05: the hide belongs to the user and season, not to the row, so the owner cannot undo it by deleting and writing again.
 describe('a hide survives delete and recreate', () => {
   const side = (cc: string, city: string) => ({ cc, geonameId: null, cityText: city, cityNorm: city.toLowerCase(), lat: null, lon: null, age: null, sign: null, listens: null, listensOther: null, joinedMonth: null, joinedYear: null, artists: null, artistsDisplay: null, genre: null, genreNorm: null, song: null, songNorm: null });
-  const input = { own: side('PT', 'Lisbon'), twin: side('ES', 'Barcelona'), contacts: { shareEmail: true, instagram: null, discord: null, other: null } };
+  const input = { own: side('PT', 'Lisbon'), twin: side('ES', 'Barcelona'), contacts: { shareEmail: true, instagram: null, discord: null, other: null }, playlist: null };
   const hiddenAt = async (userId: string) => (await env.DB.prepare('SELECT hidden_at FROM posts WHERE user_id = ?').bind(userId).first<{ hidden_at: string | null }>())?.hidden_at;
   const rewrite = async (userId: string) => {
     expect(await deletePost(env.DB, userId, NOW)).toBe(true);

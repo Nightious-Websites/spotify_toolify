@@ -10,10 +10,13 @@ const SIDE_COLUMNS = [
   ['genre_norm', 'genreNorm'], ['song', 'song'], ['song_norm', 'songNorm'],
 ] as const;
 
-const clueColumns = (i: PostInput): [string, unknown][] =>
-  (['own', 'twin'] as const).flatMap((p) =>
+// playlist_id rides with the clue columns so create and edit write it in the same statement; an empty field is NULL, which removes it.
+const clueColumns = (i: PostInput): [string, unknown][] => [
+  ...(['own', 'twin'] as const).flatMap((p) =>
     SIDE_COLUMNS.map(([col, key]): [string, unknown] => [`${p}_${col}`, key === 'artists' ? (i[p].artists && JSON.stringify(i[p].artists)) : i[p][key]]),
-  );
+  ),
+  ['playlist_id', i.playlist],
+];
 
 const contactValues = (c: Contacts) => [c.shareEmail ? 1 : 0, c.instagram, c.discord, c.other];
 const notExpired = (n: number) => `expires_at > ?${n}`;
@@ -32,6 +35,7 @@ export type OwnerPost = {
   own: Side;
   twin: Side;
   contacts: Contacts;
+  playlistId: string | null;
 };
 
 type Row = Record<string, any>;
@@ -64,6 +68,7 @@ export async function getOwnPost(db: D1Database, viewerId: string, now: Date): P
     own: sideFromRow(r, 'own'),
     twin: sideFromRow(r, 'twin'),
     contacts: { shareEmail: r.share_email === 1, instagram: r.instagram, discord: r.discord, other: r.other },
+    playlistId: r.playlist_id,
   };
 }
 

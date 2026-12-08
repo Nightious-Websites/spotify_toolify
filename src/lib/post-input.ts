@@ -1,5 +1,6 @@
 import { isCountry } from '../config/countries';
 import { lookupCity, normalizeCity } from './cities';
+import { parsePlaylist } from './playlist';
 
 // Shared by the API and the editor: these are the UI-SPEC section 5 maxlengths.
 export const FIELD_MAX = { city: 80, artists: 120, genre: 80, song: 80, listensOther: 40, instagram: 40, discord: 40, other: 80 } as const;
@@ -27,7 +28,7 @@ export type Side = {
   songNorm: string | null;
 };
 export type Contacts = { shareEmail: boolean; instagram: string | null; discord: string | null; other: string | null };
-export type PostInput = { own: Side; twin: Side; contacts: Contacts };
+export type PostInput = { own: Side; twin: Side; contacts: Contacts; playlist: string | null }; // playlist: the 22-character id, never the pasted link
 export type ParseResult = { ok: true; value: PostInput } | { ok: false; errors: Record<string, string> };
 
 type Body = Record<string, unknown>;
@@ -124,7 +125,7 @@ async function parseSide(p: 'own' | 'twin', b: Body, db: D1Database, now: Date, 
   };
 }
 
-/** Validates one post body (flat keys `own_*`, `twin_*`, `share_email`, `instagram`, `discord`, `other`). Error codes equal the UI-SPEC error keys. */
+/** Validates one post body (flat keys `own_*`, `twin_*`, `share_email`, `instagram`, `discord`, `other`, `playlist`). Error codes equal the UI-SPEC error keys. */
 export async function parsePostInput(body: Body, db: D1Database, now = new Date()): Promise<ParseResult> {
   const errs: Errors = {};
   const [own, twin] = await Promise.all([parseSide('own', body, db, now, errs), parseSide('twin', body, db, now, errs)]);
@@ -134,9 +135,18 @@ export async function parsePostInput(body: Body, db: D1Database, now = new Date(
   const discord = text(body, 'discord', FIELD_MAX.discord, errs)?.toLowerCase() ?? null;
   if (discord && !/^[a-z0-9._]{2,32}$/.test(discord)) errs.discord = 'invalid';
   const other = text(body, 'other', FIELD_MAX.other, errs);
+  // Validated on every save and never trusted from storage; only the bare id is kept (B-05).
+  const rawPlaylist = body.playlist;
+  let playlist: string | null = null;
+  if (rawPlaylist != null && typeof rawPlaylist !== 'string') errs.playlist = 'playlistInvalid';
+  else {
+    const pl = parsePlaylist(rawPlaylist ?? '');
+    if (pl.ok) playlist = pl.id;
+    else errs.playlist = pl.error === 'kind' ? 'playlistKind' : 'playlistInvalid';
+  }
   const shareEmail = body.share_email === true;
   if (!shareEmail && !insta && !discord && !other && !errs.instagram && !errs.discord && !errs.other) errs.contact = 'contactNone';
 
   if (Object.keys(errs).length) return { ok: false, errors: errs };
-  return { ok: true, value: { own, twin, contacts: { shareEmail, instagram: insta, discord, other } } };
+  return { ok: true, value: { own, twin, contacts: { shareEmail, instagram: insta, discord, other }, playlist } };
 }
