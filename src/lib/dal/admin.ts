@@ -1,4 +1,4 @@
-import { ADMIN_PAGE_SIZE, REPORT_SLA_HOURS } from '../../config/finder';
+import { ACCOUNT_EVENTS_PAGE_SIZE, ADMIN_PAGE_SIZE, AUDIT_DAYS, AUDIT_PAGE_SIZE, REPORT_SLA_HOURS } from '../../config/finder';
 import { decodeCursor, encodeCursor } from '../cursor';
 import { enqueue } from '../outbox';
 
@@ -51,6 +51,15 @@ const STATUS_SQL = {
   live: `p.id IS NOT NULL AND p.hidden_at IS NULL AND NOT ${BANNED}`,
 } as const;
 export type ReportStatus = keyof typeof STATUS_SQL;
+// Keyset tail shared by the admin lists: queries read size + 1 rows, so an extra row means a next page, and the cursor holds the last returned row.
+async function cut(results: Row[], size: number, time: string, key: string, tag: string, now: Date) {
+  const rows = results.slice(0, size);
+  const last = rows.at(-1);
+  const nextCursor = results.length > size && last ? await encodeCursor({ tier: 0, score: 0, publishedAt: last[time], id: last.id }, key, tag, now) : null;
+  return { rows, nextCursor };
+}
+const modName = (email: unknown) => (email ? String(email).split('@')[0]! : null); // a name for the Handled line, never an address
+
 export type ReportPage = { reports: ReportView[]; nextCursor: string | null };
 
 /**
@@ -95,10 +104,7 @@ export async function listReports(db: D1Database, opts: { tab: Tab; reason?: str
     )
     .bind(...binds)
     .all<Row>();
-  const more = results.length > ADMIN_PAGE_SIZE;
-  const rows = results.slice(0, ADMIN_PAGE_SIZE);
-  const last = rows.at(-1);
-  const nextCursor = more && last ? await encodeCursor({ tier: 0, score: 0, publishedAt: last[tab === 'open' ? 'created_at' : 'resolved_at'], id: last.id }, key, tag, now) : null;
+  const { rows, nextCursor } = await cut(results, ADMIN_PAGE_SIZE, tab === 'open' ? 'created_at' : 'resolved_at', key, tag, now);
   const reports = rows.map((r): ReportView => ({
     id: r.id,
     reason: r.reason,
@@ -108,7 +114,7 @@ export async function listReports(db: D1Database, opts: { tab: Tab; reason?: str
     post: r.post_id ? { id: r.post_id, handle: r.handle, status: r.banned ? 'banned' : r.hidden_at ? 'hidden' : 'live', own: side(r, 'own'), twin: side(r, 'twin') } : null,
     resolution: r.resolution,
     resolvedAt: r.resolved_at,
-    moderator: r.moderator_email ? String(r.moderator_email).split('@')[0]! : null,
+    moderator: modName(r.moderator_email),
   }));
   return { reports, nextCursor };
 }
@@ -189,4 +195,103 @@ export async function actOnReport(db: D1Database, moderatorEmail: string, report
       : []),
   ]);
   return { ok: true };
+}
+
+export type AccountSummary = { handle: string | null; banned: boolean; post: 'live' | 'hidden' | null; reports: number };
+
+/** The header of an account page: null for an unknown id. The post is the person's latest one; a ban hides it, so a banned account reads hidden. */
+export async function accountSummary(db: D1Database, userId: string, _now: Date): Promise<AccountSummary | null> {
+  const r = await db
+    .prepare(
+      `SELECT p.handle, p.hidden_at, EXISTS (SELECT 1 FROM account_state s WHERE s.user_id = u.id AND s.banned_at IS NOT NULL) AS banned,
+              (SELECT count(*) FROM reports x WHERE x.reported_user_id = u.id) AS reports
+       FROM "user" u LEFT JOIN posts p ON p.id = (SELECT id FROM posts WHERE user_id = u.id ORDER BY created_at DESC LIMIT 1) WHERE u.id = ?`,
+    )
+    .bind(userId)
+    .first<Row>();
+  return r ? { handle: r.handle ?? null, banned: !!r.banned, post: r.handle === null ? null : r.hidden_at ? 'hidden' : 'live', reports: r.reports } : null;
+}
+
+export type AccountEvent = { id: string; kind: 'report' | 'audit'; label: string; resolution: string | null; moderator: string | null; at: string };
+
+/**
+ * Reports about the account and audit rows on it from the last AUDIT_DAYS (the window the purge keeps), newest first, keyset paged. The cursor is
+ * bound to the account and the moderator's key. A report shows no reporter, an audit row shows the moderator's name only.
+ */
+export async function accountEvents(db: D1Database, userId: string, opts: { cursor?: string | null }, now: Date, key: string): Promise<{ events: AccountEvent[]; nextCursor: string | null }> {
+  const tag = `account|${userId}`;
+  const pos = opts.cursor ? await decodeCursor(opts.cursor, key, tag, now) : null;
+  const since = new Date(now.getTime() - AUDIT_DAYS * 86_400_000).toISOString();
+  const { results } = await db
+    .prepare(
+      `SELECT * FROM (
+         SELECT id, 'report' AS kind, reason AS label, resolution, NULL AS moderator_email, created_at AS at FROM reports WHERE reported_user_id = ?1
+         UNION ALL
+         SELECT id, 'audit', action, NULL, moderator_email, created_at FROM moderation_audit WHERE target_user_id = ?1
+       ) WHERE at > ?2 ${pos ? 'AND (at < ?3 OR (at = ?3 AND id < ?4))' : ''}
+       ORDER BY at DESC, id DESC LIMIT ${ACCOUNT_EVENTS_PAGE_SIZE + 1}`,
+    )
+    .bind(userId, since, ...(pos ? [pos.publishedAt, pos.id] : []))
+    .all<Row>();
+  const { rows, nextCursor } = await cut(results, ACCOUNT_EVENTS_PAGE_SIZE, 'at', key, tag, now);
+  return { events: rows.map((r) => ({ id: r.id, kind: r.kind, label: r.label, resolution: r.resolution, moderator: modName(r.moderator_email), at: r.at })), nextCursor };
+}
+
+export type UndoResult = { ok: true } | { ok: false; code: 'not_found' | 'already' };
+
+const auditRow = (db: D1Database, moderatorEmail: string, action: string, userId: string, at: string, guard: string, ...guardBinds: unknown[]) =>
+  db
+    .prepare(`INSERT INTO moderation_audit (id, report_id, moderator_email, action, target_user_id, created_at) SELECT ?1, NULL, ?2, ?3, ?4, ?5 WHERE ${guard}`)
+    .bind(crypto.randomUUID(), moderatorEmail, action, userId, at, ...guardBinds);
+
+/**
+ * Lifts a ban. The audit row goes first in the batch, guarded by the state the UPDATE then clears, so exactly one of two simultaneous unbans
+ * writes it (the batch is one transaction) and no changes() across statements is needed. The post stays hidden: restore is its own action.
+ */
+export async function unban(db: D1Database, moderatorEmail: string, userId: string, now: Date): Promise<UndoResult> {
+  const r = await db.prepare('SELECT s.banned_at FROM "user" u LEFT JOIN account_state s ON s.user_id = u.id WHERE u.id = ?').bind(userId).first<Row>();
+  if (!r) return { ok: false, code: 'not_found' };
+  if (!r.banned_at) return { ok: false, code: 'already' };
+  const banned = 'EXISTS (SELECT 1 FROM account_state WHERE user_id = ?6 AND banned_at IS NOT NULL)';
+  const [, cleared] = await db.batch([
+    auditRow(db, moderatorEmail, 'unban', userId, now.toISOString(), banned, userId),
+    db.prepare('UPDATE account_state SET banned_at = NULL WHERE user_id = ? AND banned_at IS NOT NULL').bind(userId),
+  ]);
+  return cleared!.meta.changes ? { ok: true } : { ok: false, code: 'already' };
+}
+
+/** Unhides the account's latest post with no report behind it, clearing the marker a recreate would inherit. Same audit-first batch as unban. */
+export async function restoreWithoutReport(db: D1Database, moderatorEmail: string, userId: string, now: Date): Promise<UndoResult> {
+  const p = await db.prepare('SELECT id, hidden_at FROM posts WHERE user_id = ? ORDER BY created_at DESC LIMIT 1').bind(userId).first<Row>();
+  if (!p) return { ok: false, code: 'not_found' };
+  if (!p.hidden_at) return { ok: false, code: 'already' };
+  const hidden = 'EXISTS (SELECT 1 FROM posts WHERE id = ?6 AND hidden_at IS NOT NULL)';
+  const [, , cleared] = await db.batch([
+    auditRow(db, moderatorEmail, 'restore', userId, now.toISOString(), hidden, p.id),
+    db.prepare('DELETE FROM post_hidden WHERE (user_id, season) IN (SELECT user_id, season FROM posts WHERE id = ?)').bind(p.id),
+    db.prepare('UPDATE posts SET hidden_at = NULL WHERE id = ? AND hidden_at IS NOT NULL').bind(p.id),
+  ]);
+  return cleared!.meta.changes ? { ok: true } : { ok: false, code: 'already' };
+}
+
+export const AUDIT_ACTIONS = ['hide', 'restore', 'ban', 'unban', 'dismiss'];
+export type AuditView = { id: string; action: string; moderator: string | null; reportId: string | null; target: string | null; at: string };
+
+/** The audit trail, newest first. `target` is the account's id while it exists and null once deleted (or never known), so a page can link only live ones. */
+export async function listAudit(db: D1Database, opts: { action?: string; cursor?: string | null }, now: Date, key: string): Promise<{ rows: AuditView[]; nextCursor: string | null }> {
+  const action = AUDIT_ACTIONS.includes(opts.action ?? '') ? opts.action! : '';
+  const tag = `audit|${action}`;
+  const pos = opts.cursor ? await decodeCursor(opts.cursor, key, tag, now) : null;
+  const where = [action && 'a.action = ?', pos && '(a.created_at < ? OR (a.created_at = ? AND a.id < ?))'].filter(Boolean);
+  const { results } = await db
+    .prepare(
+      `SELECT a.id, a.action, a.moderator_email, a.report_id, u.id AS target, a.created_at
+       FROM moderation_audit a LEFT JOIN "user" u ON u.id = a.target_user_id
+       ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
+       ORDER BY a.created_at DESC, a.id DESC LIMIT ${AUDIT_PAGE_SIZE + 1}`,
+    )
+    .bind(...(action ? [action] : []), ...(pos ? [pos.publishedAt, pos.publishedAt, pos.id] : []))
+    .all<Row>();
+  const { rows, nextCursor } = await cut(results, AUDIT_PAGE_SIZE, 'created_at', key, tag, now);
+  return { rows: rows.map((r) => ({ id: r.id, action: r.action, moderator: modName(r.moderator_email), reportId: r.report_id, target: r.target, at: r.created_at })), nextCursor };
 }
