@@ -210,6 +210,19 @@ describe('scheduled crons', () => {
     expect(log.mock.calls.map((c) => c[0])).toEqual(['cron:hardDeleteExpired:0', 'cron:purgeTombstones:0', 'cron:purgeReports:0', 'cron:purgeAudit:0', 'cron:deleteInactive:0', 'cron:purgeEphemera:0', 'cron:drainOutbox:0', 'cron:evaluateDigests:0']);
   });
 
+  it('17 3 * * * drains request mail before it evaluates digests', async () => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    const order: string[] = [];
+    JOBS[DAILY] = JOBS[DAILY]!.map((j) => ({ name: j.name, run: async (e, n) => { order.push(j.name); await j.run(e, n); } }));
+    const email = `daily-${crypto.randomUUID()}@example.com`;
+    const recipient = await createUser(env.DB, { email });
+    await env.DB.batch([enqueue(env.DB, { kind: 'request', toRole: 'user', recipientId: recipient, refId: null, dedupeKey: `request:${recipient}:daily` }, NOW)]);
+    const before = stubSent.length;
+    await fire(DAILY);
+    expect(order.slice(-2)).toEqual(['drainOutbox', 'evaluateDigests']);
+    expect(stubSent.slice(before).filter((m) => m.to === email)).toHaveLength(1);
+  });
+
   it('a daily job that throws is logged by name and the next jobs still run', async () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {});
     const err = vi.spyOn(console, 'error').mockImplementation(() => {});

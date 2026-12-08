@@ -134,3 +134,120 @@ describe('seed sanity', () => {
     expect(await evaluateDigests(env, NOW)).toBe(0);
   });
 });
+
+// ---- 02.1-14 task 2: window, purge trap, cap, order, budget, concurrency ----
+const DAY = 86_400_000;
+const daysAgo = (n: number) => new Date(NOW.getTime() - n * DAY).toISOString();
+const prefDay = (userId: string) => env.DB.prepare('SELECT last_eval_day AS d FROM notification_prefs WHERE user_id = ?').bind(userId).first<{ d: string | null }>().then((r) => r!.d);
+const alerts = (userId: string) => count('notification WHERE user_id = ?', userId);
+
+describe('evaluateDigests: the 29-day pair window', () => {
+  it('skips a pair whose later post was published 30 days ago', async () => {
+    const { a } = await strongPair(env.DB, { now: NOW, a: { published_at: daysAgo(30) }, b: { published_at: daysAgo(30) } });
+    await optIn(env.DB, a);
+    await evaluateDigests(env, NOW);
+    expect(await alerts(a)).toBe(0);
+  });
+
+  it('alerts a pair whose later post was published 28 days ago', async () => {
+    const { a } = await strongPair(env.DB, { now: NOW, a: { published_at: daysAgo(28) }, b: { published_at: daysAgo(40) } });
+    await optIn(env.DB, a);
+    await evaluateDigests(env, NOW);
+    expect(await alerts(a)).toBe(1);
+  });
+
+  it('alerts a viewer who posted today against a candidate posted 40 days ago, the later post being today\'s', async () => {
+    const { a } = await strongPair(env.DB, { now: NOW, b: { published_at: daysAgo(40) } });
+    await optIn(env.DB, a);
+    await evaluateDigests(env, NOW);
+    expect(await alerts(a)).toBe(1);
+  });
+
+  it('does not recreate a match row the 30-day purge removed while both posts stay live', async () => {
+    const { a } = await strongPair(env.DB, { now: NOW, a: { published_at: daysAgo(31) }, b: { published_at: daysAgo(31) } });
+    await optIn(env.DB, a);
+    await evaluateDigests(env, NOW); // the purged row is simply absent: nothing may bring it back
+    expect(await alerts(a)).toBe(0);
+    expect(await count('email_outbox')).toBe(0);
+  });
+});
+
+describe('evaluateDigests: cap and fairness', () => {
+  const dueViewers = async (n: number) => {
+    const ids: string[] = [];
+    while (ids.length < n) {
+      const p = await strongPair(env.DB, { now: NOW });
+      ids.push(p.a, p.b);
+    }
+    for (const id of ids.slice(0, n)) await optIn(env.DB, id);
+    return ids.slice(0, n).sort();
+  };
+
+  it('evaluates at most the cap and the unreached viewers are evaluated by the next run', async () => {
+    const ids = await dueViewers(5);
+    expect(await evaluateDigests(env, NOW, 3)).toBe(3);
+    const done = (await Promise.all(ids.map(prefDay))).filter(Boolean);
+    expect(done).toHaveLength(3);
+    expect(await evaluateDigests(env, NOW, 3)).toBe(2);
+    expect(await evaluateDigests(env, NOW, 3)).toBe(0);
+  });
+
+  it('takes never-evaluated viewers first, then the longest-unevaluated', async () => {
+    const [u1, u2, u3] = await dueViewers(3);
+    await env.DB.prepare('UPDATE notification_prefs SET last_eval_day = ? WHERE user_id = ?').bind('2026-12-05', u1).run();
+    await env.DB.prepare('UPDATE notification_prefs SET last_eval_day = ? WHERE user_id = ?').bind('2026-12-03', u2).run();
+    await evaluateDigests(env, NOW, 1);
+    expect([await prefDay(u1!), await prefDay(u2!), await prefDay(u3!)]).toEqual(['2026-12-05', '2026-12-03', '2026-12-06']);
+    await evaluateDigests(env, NOW, 1);
+    expect([await prefDay(u1!), await prefDay(u2!)]).toEqual(['2026-12-05', '2026-12-06']);
+  });
+
+  it('costs a small, recorded amount per viewer (A5)', async () => {
+    const t = NOW.toISOString();
+    const per = 60;
+    const rows = 'WITH RECURSIVE n(i) AS (SELECT 0 UNION ALL SELECT i + 1 FROM n WHERE i < ?1 - 1)';
+    const post = (own: [string, string, number], twin: [string, string, number], pre: string) =>
+      `${rows} INSERT INTO posts (id, user_id, season, clue_schema_version, handle, created_at, published_at, expires_at, own_cc, own_geoname_id, own_city_text, own_city_norm, twin_cc, twin_geoname_id, twin_city_text, twin_city_norm)
+       SELECT '${pre}p' || i, '${pre}' || i, '2026', 1, 'H ' || i, ?2, ?2, ?3, '${own[0]}', ${own[2]}, '${own[1]}', lower('${own[1]}'), '${twin[0]}', ${twin[2]}, '${twin[1]}', lower('${twin[1]}') FROM n`;
+    const exp = new Date(NOW.getTime() + 30 * DAY).toISOString();
+    for (const pre of ['pt', 'es']) {
+      await env.DB.prepare(`${rows} INSERT INTO "user" (id, name, email, emailVerified, createdAt, updatedAt, ageConfirmedAt) SELECT '${pre}' || i, '', '${pre}' || i || '@example.com', 1, ?2, ?2, ?2 FROM n`).bind(per, t).run();
+    }
+    await env.DB.batch([
+      env.DB.prepare(post(['PT', 'Lisbon', 2267057], ['ES', 'Barcelona', 3128760], 'pt')).bind(per, daysAgo(0.1), exp),
+      env.DB.prepare(post(['ES', 'Barcelona', 3128760], ['PT', 'Lisbon', 2267057], 'es')).bind(per, daysAgo(0.1), exp),
+      env.DB.prepare(`INSERT INTO notification_prefs (user_id, digest_opt_in, consented_at, consent_version) SELECT id, 1, ?1, 'test' FROM "user"`).bind(t),
+    ]);
+    const t0 = Date.now();
+    expect(await evaluateDigests(env, NOW)).toBe(per * 2);
+    const ms = (Date.now() - t0) / (per * 2);
+    console.info(`digest cost: ${ms.toFixed(2)} ms wall per viewer, pool of ${per}`);
+    expect(ms).toBeLessThan(200);
+  });
+});
+
+describe('evaluateDigests: call budget', () => {
+  it('stops after the group that fills the budget', async () => {
+    const ids: string[] = [];
+    for (let i = 0; i < 3; i++) {
+      const p = await strongPair(env.DB, { now: NOW });
+      ids.push(p.a, p.b);
+    }
+    for (const id of ids) await optIn(env.DB, id);
+    // One call for the due list plus at most three per group: a budget of 4 fits one group of 2, not two.
+    expect(await evaluateDigests(env, NOW, 1000, 2, 4)).toBe(2);
+    expect(await count('notification_prefs WHERE last_eval_day IS NOT NULL')).toBe(2);
+  });
+});
+
+describe('evaluateDigests: overlapping runs', () => {
+  it('leaves one digest per user and one notification per pair when two runs start together', async () => {
+    const { a, b } = await strongPair(env.DB, { now: NOW });
+    await optIn(env.DB, a);
+    await optIn(env.DB, b);
+    await Promise.all([evaluateDigests(env, NOW), evaluateDigests(env, NOW)]);
+    expect(await alerts(a)).toBe(1);
+    expect(await alerts(b)).toBe(1);
+    expect((await digests()).map((d) => d.recipient_id).sort()).toEqual([a, b].sort());
+  });
+});
