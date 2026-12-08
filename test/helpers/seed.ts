@@ -144,3 +144,6 @@ export async function bulkPosts(db: D1Database, n: number, now: Date) {
 }
 
 export const clearBulk = (db: D1Database) => db.prepare(`DELETE FROM "user" WHERE id LIKE 'bulk%'`).run();
+
+export const react = (db: D1Database, postId: string, userId: string, kind: string, at = new Date().toISOString()) =>
+  db.prepare('INSERT INTO reaction (post_id, user_id, kind, created_at) VALUES (?, ?, ?, ?)').bind(postId, userId, kind, at).run();

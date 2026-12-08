@@ -21,6 +21,7 @@ export default defineConfig({
             REQUEST_WRITE: { namespace_id: '2004', simple: { limit: 2, period: 60 } },
             REPORT_WRITE: { namespace_id: '2005', simple: { limit: 2, period: 60 } },
             CITIES_READ: { namespace_id: '2006', simple: { limit: 3, period: 60 } },
+            REACTION_WRITE: { namespace_id: '2007', simple: { limit: 2, period: 60 } },
           },
           // Every value below is obviously fake; real secrets are set with `wrangler secret put` at deploy.
           bindings: {
@@ -38,6 +39,8 @@ export default defineConfig({
             MODERATOR_EMAILS: 'mod@example.com',
             DISCORD_WEBHOOK_URL: '',
             QBOX_SEND_TOKEN: 'test-token',
+            UNSUB_HMAC_KEY: 'test-only-fake-unsub-key',
+            LOCALES_DRAFT: '1', // tests run as dev: draft locales render
           },
         },
       };

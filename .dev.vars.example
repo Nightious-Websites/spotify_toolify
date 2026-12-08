@@ -9,3 +9,7 @@ TOMBSTONE_HMAC_KEY=fake-tombstone-hmac-key-local-only
 QBOX_SEND_TOKEN=fake-qbox-send-token-local-only
 DISCORD_WEBHOOK_URL=
 MODERATOR_EMAILS=mod@example.com
+# Unsubscribe-link signing key (B-10). Dev only; production gets the real secret from the owner.
+UNSUB_HMAC_KEY=test-only-fake-unsub-key
+# Renders the machine-drafted es and pt-BR decks. Dev only; never set in production (R-48).
+LOCALES_DRAFT=1

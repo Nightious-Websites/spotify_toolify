@@ -1,7 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { REACTION_KINDS } from '../src/config/finder';
-import { createPost, createUser, truncate } from './helpers/seed';
+import { createPost, createUser, react as reactAt, truncate } from './helpers/seed';
 
 const NOW = '2026-12-08T10:00:00.000Z';
 const run = (sql: string, ...v: unknown[]) => env.DB.prepare(sql).bind(...v).run();
@@ -9,8 +9,7 @@ const count = (table: string, where = '1=1', ...v: unknown[]) =>
   env.DB.prepare(`SELECT count(*) AS n FROM ${table} WHERE ${where}`).bind(...v).first<{ n: number }>().then((r) => r!.n);
 const outbox = (id: string, kind: string, key: string) =>
   run('INSERT INTO email_outbox (id, kind, to_role, dedupe_key, created_at) VALUES (?, ?, ?, ?, ?)', id, kind, 'user', key, NOW);
-const react = (post: string, user: string, kind: string) =>
-  run('INSERT INTO reaction (post_id, user_id, kind, created_at) VALUES (?, ?, ?, ?)', post, user, kind, NOW);
+const react = (post: string, user: string, kind: string) => reactAt(env.DB, post, user, kind, NOW);
 const notify = (id: string, user: string, kind: string, ref: string) =>
   run('INSERT INTO notification (id, user_id, kind, ref_id, created_at) VALUES (?, ?, ?, ?, ?)', id, user, kind, ref, NOW);
 const sqlOf = (table: string) => env.DB.prepare('SELECT sql FROM sqlite_master WHERE name = ?').bind(table).first<{ sql: string }>().then((r) => r!.sql);
