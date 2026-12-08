@@ -5,13 +5,13 @@ import { handleAccount } from '../src/pages/api/finder/account';
 import { handleDataRequest } from '../src/pages/api/finder/data-request';
 import type { Viewer } from '../src/lib/viewer';
 import { deletePost } from '../src/lib/dal/posts';
-import { banUser, blockPair, createPost, createUser, react, truncate } from './helpers/seed';
+import { banUser, blockPair, createPost, createUser, notify, react, truncate } from './helpers/seed';
 
 const NOW = new Date('2026-12-06T12:00:00.000Z');
 const KEY = env.TOMBSTONE_HMAC_KEY;
 const ORIGIN = 'https://toolify.services';
 
-const TABLES = ['reaction', 'data_request', 'email_outbox', 'reports', 'card_view', 'connection_contacts', 'connections', 'blocks', 'post_contacts', 'posts', 'account_state', 'tombstone', 'rate_counter', 'verification', 'session'];
+const TABLES = ['notification', 'reaction', 'data_request', 'email_outbox', 'reports', 'card_view', 'connection_contacts', 'connections', 'blocks', 'post_contacts', 'posts', 'account_state', 'tombstone', 'rate_counter', 'verification', 'session'];
 beforeEach(() => truncate(env.DB, TABLES));
 
 const newUser = async () => {
@@ -102,6 +102,18 @@ describe('deleteAccount', () => {
 });
 
 const kinds = async () => (await env.DB.prepare('SELECT group_concat(kind) AS k FROM (SELECT kind FROM reaction ORDER BY kind)').first<{ k: string | null }>())!.k ?? '';
+
+describe('notifications and deletion', () => {
+  it('deleting an account removes other users notifications about it and keeps the rest', async () => {
+    const [a, b, c] = [await newUser(), await newUser(), await newUser()];
+    await notify(env.DB, a.id, 'accepted', b.id); // about the deleted account
+    await notify(env.DB, c.id, 'match', b.id); // about the deleted account
+    await notify(env.DB, b.id, 'request', a.id); // the deleted account's own: cascades
+    await notify(env.DB, a.id, 'match', c.id); // unrelated: stays
+    await deleteAccount(env.DB, b.id, KEY, NOW);
+    expect((await env.DB.prepare('SELECT count(*) AS n FROM notification').first<{ n: number }>())!.n).toBe(1);
+  });
+});
 
 describe('reactions and deletion', () => {
   it('deleting an account removes its reactions and the reactions on its post, and keeps the rest', async () => {

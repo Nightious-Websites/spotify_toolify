@@ -53,6 +53,8 @@ export async function deleteAccount(db: D1Database, userId: string, key: string,
     db.prepare('UPDATE moderation_audit SET target_user_id = ?1 WHERE target_user_id = ?2').bind(hash, userId),
     db.prepare('UPDATE moderation_audit SET moderator_email = ?1 WHERE moderator_email = ?2').bind(hash, address),
     db.prepare('UPDATE reports SET moderator_email = ?1 WHERE moderator_email = ?2').bind(hash, address),
+    // Other people's notifications about this account go with it (B-11); the account's own rows cascade with the user row.
+    db.prepare('DELETE FROM notification WHERE ref_id = ?').bind(userId),
     db.prepare('DELETE FROM "user" WHERE id = ?').bind(userId),
   ]);
   return { ok: true };
