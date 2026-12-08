@@ -2,6 +2,8 @@ import { env, waitUntil } from 'cloudflare:workers';
 import { betterAuth } from 'better-auth';
 import { emailOTP } from 'better-auth/plugins';
 import { OTP_ATTEMPTS, OTP_EXPIRES_SECONDS, OTP_LENGTH, SESSION_DAYS, SESSION_REFRESH_DAYS } from '../config/finder';
+import { enabledLocales } from '../config/locales';
+import { resolveLocale } from './locale';
 import { otpMessage, sendMail } from './mail';
 
 const DAY = 60 * 60 * 24;
@@ -33,8 +35,10 @@ export const auth = betterAuth({
       allowedAttempts: OTP_ATTEMPTS,
       storeOTP: 'hashed',
       // Never awaited: the response must not wait on (or reveal the speed of) the mail transport.
-      sendVerificationOTP: async ({ email, otp }) => {
-        waitUntil(sendMail(otpMessage(email, otp), env));
+      sendVerificationOTP: async ({ email, otp }, ctx) => {
+        const acceptLanguage = ctx?.request?.headers.get('accept-language') ?? ctx?.headers?.get('accept-language') ?? null;
+        const locale = resolveLocale({ user: null, acceptLanguage, enabled: enabledLocales(env) });
+        waitUntil(sendMail(otpMessage(email, otp, locale), env));
       },
     }),
   ],

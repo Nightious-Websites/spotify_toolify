@@ -1,5 +1,6 @@
 import { brand, copy } from '../config/site';
 import { OTP_EXPIRES_SECONDS } from '../config/finder';
+import { getCopy } from '../config/locales';
 
 export type MailKind = 'otp' | 'request' | 'report_review' | 'data_request' | 'moderator_alert';
 export type MailMessage = { to: string; subject: string; text: string; html?: string; kind: MailKind };
@@ -83,10 +84,12 @@ export async function sendMail(msg: MailMessage, env: MailEnv): Promise<{ ok: bo
 }
 
 // The last line is the origin-bound OTP line (UI-SPEC): "@host #code".
-export function otpMessage(email: string, code: string): MailMessage {
+// The caller passes a locale already checked against enabledLocales(env). nonAffiliation and the last line stay outside the deck.
+export function otpMessage(email: string, code: string, locale = 'en'): MailMessage {
   const minutes = Math.round(OTP_EXPIRES_SECONDS / 60);
-  const text = [...copy.mail.otp.body(code, minutes), brand.nonAffiliation, '', `@${brand.domain} #${code}`].join('\n');
-  return { to: email, subject: copy.mail.otp.subject, text, kind: 'otp' };
+  const otp = getCopy(locale).mail.otp;
+  const text = [...otp.body(code, minutes), brand.nonAffiliation, '', `@${brand.domain} #${code}`].join('\n');
+  return { to: email, subject: otp.subject, text, kind: 'otp' };
 }
 
 // Builders take ids and codes only, never a handle, note, clue or report detail (SAFE-02, FIND-06).
@@ -97,8 +100,14 @@ const notice = (to: string, kind: MailKind, subject: string, body: readonly stri
   kind,
 });
 
-export const requestMessage = (to: string) => notice(to, 'request', copy.mail.request.subject, copy.mail.request.body);
-export const reportReviewMessage = (to: string) => notice(to, 'report_review', copy.mail.reportReview.subject, copy.mail.reportReview.body);
+export const requestMessage = (to: string, locale = 'en') => {
+  const m = getCopy(locale).mail.request;
+  return notice(to, 'request', m.subject, m.body);
+};
+export const reportReviewMessage = (to: string, locale = 'en') => {
+  const m = getCopy(locale).mail.reportReview;
+  return notice(to, 'report_review', m.subject, m.body);
+};
 export const dataRequestMessage = (to: string, requestId: string) =>
   notice(to, 'data_request', copy.mail.dataRequest.subject(requestId), copy.mail.dataRequest.body(requestId));
 export const moderatorAlertMessage = (to: string, reportId: string, reasonCode: string) =>
