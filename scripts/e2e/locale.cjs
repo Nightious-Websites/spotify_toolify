@@ -129,6 +129,46 @@ function userText(t) {
   return JSON.parse(r.stdout.slice(r.stdout.indexOf('[')))[0].results.flatMap((row) => Object.values(row));
 }
 
+// R-52: per font face, did it finish loading after first paint, and did a layout shift follow it? Measured on cold contexts (an empty HTTP cache each).
+// A face is `family/style/weight`; "late" is its `loadingdone` time after the first-paint entry; a shift is attributed to the face whose load finished
+// within the 250 ms before it (the swap re-lays out in the next frame). Prints `FONTSWAP <face> <late>/<loads> <max-shift>` per face; informative, the
+// a11y flow holds the layout-shift gate at exactly 0.
+const SWAP_RUNS = 5;
+const watchFonts = () => {
+  window.__fonts = [];
+  window.__shifts = [];
+  document.fonts.addEventListener('loadingdone', (e) => {
+    for (const f of e.fontfaces) window.__fonts.push({ face: `${f.family.replace(/["\s]+/g, '-')}/${f.style}/${f.weight.replace(/\s+/g, '-')}`, at: e.timeStamp });
+  });
+  new PerformanceObserver((l) => {
+    for (const e of l.getEntries()) if (!e.hadRecentInput) window.__shifts.push({ value: e.value, at: e.startTime });
+  }).observe({ type: 'layout-shift', buffered: true });
+};
+async function fontSwap(t, routes) {
+  const faces = new Map();
+  for (const r of routes) {
+    for (let i = 0; i < SWAP_RUNS; i++) {
+      const page = await t.page({ cookie: r.cookie, viewport: { width: 390, height: 844 } });
+      await page.addInitScript(watchFonts);
+      await page.goto(t.base + r.path, { waitUntil: 'load' });
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(800);
+      const m = await page.evaluate(() => ({ fonts: window.__fonts, shifts: window.__shifts, paint: performance.getEntriesByName('first-paint')[0]?.startTime ?? 0 }));
+      await page.context().close();
+      t.check(m.paint > 0, `${r.path}: no first-paint entry`);
+      for (const f of m.fonts) {
+        const c = faces.get(f.face) ?? { loads: 0, late: 0, shift: 0 };
+        c.loads++;
+        if (f.at > m.paint) c.late++;
+        for (const s of m.shifts) if (s.at >= f.at && s.at - f.at <= 250) c.shift = Math.max(c.shift, s.value);
+        faces.set(f.face, c);
+      }
+    }
+  }
+  t.check(faces.size > 0, 'FONTSWAP: no font face finished loading in any run');
+  for (const [face, c] of [...faces].sort()) console.log(`FONTSWAP ${face} ${c.late}/${c.loads} ${c.shift.toFixed(4)}`);
+}
+
 module.exports = async function locale(t) {
   const seeded = await seedPosts(t, SEED);
   const allow = allowlist(userText(t));
@@ -164,4 +204,6 @@ module.exports = async function locale(t) {
       await page.context().close();
     }
   }
+
+  await fontSwap(t, [{ path: '/finder/sign-in' }, { path: '/finder' }, { path: '/finder', cookie: cookies.viewer }]);
 };
