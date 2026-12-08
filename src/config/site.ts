@@ -578,6 +578,14 @@ export const copy = {
       deleteDialog: { h2: 'Delete your account?', confirm: 'Delete my account', cancel: 'Keep my account' },
       deleted: 'Your account is deleted.',
     },
+    // Settings, Language panel (UI-SPEC section 3, R-38). The panel renders only with two or more enabled and reviewed locales.
+    locale: {
+      h: 'Language',
+      label: 'Language',
+      helper: 'Changes the language of the finder. Legal pages and a few safety messages stay in English.',
+      save: 'Save language',
+      done: 'Language saved.',
+    },
     // Settings, Match updates panel (UI-SPEC section 3, R-39). `consent` is frozen English in every deck (B-02): the locale files reuse this string.
     match: {
       h: 'Match updates',

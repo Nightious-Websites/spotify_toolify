@@ -372,6 +372,13 @@ export const es: Deck = {
       deleteDialog: { h2: '¿Eliminar tu cuenta?', confirm: 'Eliminar mi cuenta', cancel: 'Conservar mi cuenta' },
       deleted: 'Tu cuenta se eliminó.',
     },
+    locale: {
+      h: 'Idioma',
+      label: 'Idioma (Language)',
+      helper: 'Cambia el idioma del buscador. Las páginas legales y algunos mensajes de seguridad siguen en inglés.',
+      save: 'Guardar idioma',
+      done: 'Idioma guardado.',
+    },
     match: {
       h: 'Avisos de coincidencias',
       stateLabel: 'Avisos de coincidencias',

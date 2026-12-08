@@ -372,6 +372,13 @@ export const ptBR: Deck = {
       deleteDialog: { h2: 'Excluir sua conta?', confirm: 'Excluir minha conta', cancel: 'Manter minha conta' },
       deleted: 'Sua conta foi excluída.',
     },
+    locale: {
+      h: 'Idioma',
+      label: 'Idioma (Language)',
+      helper: 'Muda o idioma do buscador. As páginas legais e algumas mensagens de segurança continuam em inglês.',
+      save: 'Salvar idioma',
+      done: 'Idioma salvo.',
+    },
     match: {
       h: 'Avisos de correspondências',
       stateLabel: 'Avisos de correspondências',

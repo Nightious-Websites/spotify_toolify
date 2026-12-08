@@ -31,6 +31,24 @@ module.exports = async (t) => {
   t.check((await panel.locator('p.consent').count()) === 1, 'match: the consent line is back while off');
   await bare.close();
 
+  // Language: the panel order, a choice that does not submit on change, then Save language lands on the Spanish page (stored, so no Accept-Language needed).
+  const cookieL = await t.signIn('settings-e2e-l@example.com');
+  const lp = await t.page({ cookie: cookieL, viewport: VIEWPORT });
+  await lp.goto(`${base}/finder/settings`);
+  const heads = (await lp.locator('.finder-case > h2').allTextContents()).map((h) => h.trim());
+  t.check(heads.join('|') === 'Account|Language|Match updates|Your data|Delete your account', `panel order, got ${heads.join('|')}`);
+  t.check((await lp.locator('select[name="locale"] option').allTextContents()).join('|') === 'English|Español|Português (Brasil)', 'the language options are named in their own language');
+  t.check((await lp.locator('select[name="locale"] option[lang="es"]').count()) === 1, 'each option carries its lang');
+  await lp.selectOption('select[name="locale"]', 'es');
+  await lp.waitForTimeout(300);
+  t.check(new URL(lp.url()).pathname === '/finder/settings' && !lp.url().includes('status='), 'choosing a language does not submit');
+  await Promise.all([lp.waitForURL(`${base}/finder/settings?status=localeDone`), lp.getByRole('button', { name: 'Save language' }).click()]);
+  t.check((await lp.getAttribute('html', 'lang')) === 'es', 'html lang is es after saving');
+  t.check((await status(lp)) === 'Idioma guardado.', `the Spanish done message, got ${await status(lp)}`);
+  t.check((await lp.locator('label[for="locale-select"]').textContent()).trim() === 'Idioma (Language)', 'the label reads Idioma (Language) in es');
+  t.check((await lp.locator('p.consent').getAttribute('lang')) === 'en', 'the consent line is wrapped in lang="en" on the es page');
+  await lp.context().close();
+
   // Request my data (a plain form post: the status shows after the 303 back) and sign out.
   const cookie = await t.signIn('settings-e2e-a@example.com');
   const page = await t.page({ cookie, viewport: VIEWPORT });

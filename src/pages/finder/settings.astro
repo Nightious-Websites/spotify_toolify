@@ -2,6 +2,7 @@
 import FinderLayout from '../../layouts/FinderLayout.astro';
 import ConfirmDialog from '../../components/finder/ConfirmDialog.astro';
 import { brand, copy, routes } from '../../config/site';
+import { enabledLocales, PSEUDO_LOCALE } from '../../config/locales';
 import { env } from 'cloudflare:workers';
 import { matchPrefs } from '../../lib/dal/digest';
 
@@ -10,15 +11,18 @@ export const prerender = false;
 const viewer = Astro.locals.viewer;
 if (!viewer) return Astro.redirect(`${routes.signIn}?next=%2Ffinder%2Fsettings`, 302);
 
-const { settings, match } = Astro.locals.copy.finder;
+const { settings, match, locale: lang } = Astro.locals.copy.finder;
 const locale = Astro.locals.locale;
+// Only reviewed (or draft-switched) languages count, and the pseudo-locale is a test aid, never offered. In production before the native review this is just English, so no panel.
+const choices = enabledLocales(env).filter((t) => t !== PSEUDO_LOCALE);
+const OWN_NAME: Record<string, string> = { en: 'English', es: 'Español', 'pt-BR': 'Português (Brasil)' };
 const dateOf = (iso: string) => new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(iso));
 const confirmedOn = viewer.ageConfirmedAt ? dateOf(viewer.ageConfirmedAt) : null;
 const prefs = await matchPrefs(env.DB, viewer.id);
 
 // Status text is chosen by key, never echoed from the URL: the data-request form posts, then redirects back here.
 const key = Astro.url.searchParams.get('status');
-const status = { dataDone: settings.dataDone, matchOnDone: match.onDone, matchOffDone: match.offDone }[key ?? ''];
+const status = { dataDone: settings.dataDone, matchOnDone: match.onDone, matchOffDone: match.offDone, localeDone: lang.done }[key ?? ''];
 // The failures of a preference post show in the Match updates alert (role=alert), not the polite status region.
 const matchError = key === 'rateLimited' ? copy.errors.rateLimited : key === 'server' ? copy.errors.server : '';
 ---
@@ -38,6 +42,23 @@ const matchError = key === 'rateLimited' ? copy.errors.rateLimited : key === 'se
             <button class="btn btn-primary" type="submit">{settings.signOut}</button>
           </form>
         </div>
+        {choices.length >= 2 && (
+          <div class="panel finder-case">
+            <h2>{lang.h}</h2>
+            <form method="post" action="/api/finder/locale" class="lang-form" data-busy={match.saving}>
+              <div class="field">
+                <label for="locale-select">{lang.label}</label>
+                <span class="sel">
+                  <select id="locale-select" name="locale" autocomplete="off">
+                    {choices.map((t) => <option value={t} lang={t} selected={t === locale}>{OWN_NAME[t] ?? t}</option>)}
+                  </select>
+                </span>
+                <p class="caption">{lang.helper}</p>
+              </div>
+              <button class="btn btn-primary" type="submit">{lang.save}</button>
+            </form>
+          </div>
+        )}
         <div class="panel finder-case">
           <h2>{match.h}</h2>
           <p class="state">
