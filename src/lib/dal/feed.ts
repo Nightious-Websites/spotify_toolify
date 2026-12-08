@@ -5,6 +5,7 @@ import { compareRanked, scoreCandidate, type ScoreSide } from '../score';
 import { liveWhere, livePreviewWhere } from './live';
 import { admitCards, admitFilter, flagRepeatOffender } from '../quota';
 import { getOwnPost, type OwnerPost } from './posts';
+import { reactionCounts } from './reactions';
 
 // Scoring columns of a side, plus the display columns of the candidate's own side (names it may show when a clue agrees).
 const SCORE_COLS = ['cc', 'geoname_id', 'city_norm', 'lat', 'lon', 'age', 'sign', 'listens', 'listens_other', 'joined_month', 'joined_year', 'artists', 'genre_norm', 'song_norm'];
@@ -80,8 +81,12 @@ export async function getFeed(db: D1Database, viewerId: string, opts: FeedOpts, 
     return { cards: [], nextCursor: null, quota: 'cards', ...filters };
   }
   const last = page.at(-1);
+  // Counts join after scoring and ordering, so ranking never sees them (B-07).
+  const cards = page.filter((r) => admitted.has(r.id)).map((r) => toCard(r.s, r.c, own.twin, now));
+  const counts = await reactionCounts(db, viewerId, cards.map((c) => c.postId));
+  for (const c of cards) c.reactions = counts.get(c.postId) ?? c.reactions;
   return {
-    cards: page.filter((r) => admitted.has(r.id)).map((r) => toCard(r.s, r.c, own.twin, now)),
+    cards,
     nextCursor: ranked.length > PAGE_SIZE && last ? await encodeCursor({ tier: last.s.tier, score: last.score, publishedAt: last.publishedAt, id: last.id }, cursorKey, tag, now) : null,
     quota: 'ok',
     ...filters,
@@ -109,5 +114,7 @@ export async function cardsByPostId(db: D1Database, viewerId: string, postIds: s
       out.set(c.id, toCard(scoreCandidate(own, c, CITY_RADIUS_KM), c, own.twin, now));
     }
   }
+  const counts = await reactionCounts(db, viewerId, [...out.keys()]);
+  for (const [id, card] of out) card.reactions = counts.get(id) ?? card.reactions;
   return out;
 }

@@ -1,3 +1,4 @@
+import { noReactions, type ReactionCounts } from './dal/reactions';
 import { CLUE_KEYS, type ClueKey, type Scored, type ScoreSide, type Status } from './score';
 
 // The only place a candidate becomes a card (D-09). A value is copied only for an agreeing clue; differing and
@@ -18,6 +19,7 @@ export type CardView = {
   agreeCount: number;
   comparableCount: number; // rows.length
   reverse: { agrees: number; comparable: number; differs: number; missing: number }; // counts only: their twin clues against the viewer's own
+  reactions: ReactionCounts; // anonymous counts and the viewer's own kind; toCard starts it empty and the feed reads fill it (never part of scoring)
 };
 
 const HOUR = 3_600_000;
@@ -63,5 +65,6 @@ export function toCard(scored: Scored, cand: Candidate, viewerTwin: ScoreSide, n
     agreeCount: rows.filter((r) => r.status === 'agrees').length,
     comparableCount: rows.length,
     reverse: { agrees, comparable: agrees + differs, differs, missing: rev.length - agrees - differs },
+    reactions: noReactions(),
   };
 }
