@@ -1,8 +1,9 @@
+import { enabledLocales } from '../config/locales';
 import { legal } from '../config/site';
 import { windowStart } from './limits';
 import { dataRequestMessage, moderatorAlertMessage, reportReviewMessage, requestMessage, sendMail, type MailEnv, type MailMessage } from './mail';
 
-export type OutboxEnv = MailEnv & { DB: D1Database; MODERATOR_EMAILS: string };
+export type OutboxEnv = MailEnv & { DB: D1Database; MODERATOR_EMAILS: string; LOCALES_DRAFT?: string };
 export type OutboxItem = {
   kind: 'request' | 'report_review' | 'data_request' | 'moderator_alert';
   toRole: 'user' | 'operator' | 'moderators';
@@ -33,16 +34,22 @@ async function messagesFor(env: OutboxEnv, r: Row): Promise<MailMessage[] | null
     if (!reason) return null;
   }
   let to: string[];
+  let locale = 'en'; // operator and moderator mails stay English (R-43)
   if (r.to_role === 'operator') to = [legal.contactEmail];
   else if (r.to_role === 'moderators') to = (env.MODERATOR_EMAILS ?? '').split(',').map((a) => a.trim()).filter(Boolean);
   else {
-    const u = r.recipient_id ? await env.DB.prepare('SELECT email FROM "user" WHERE id = ?').bind(r.recipient_id).first<{ email: string }>() : null;
+    const u = r.recipient_id
+      ? await env.DB.prepare('SELECT u.email, s.locale FROM "user" u LEFT JOIN account_state s ON s.user_id = u.id WHERE u.id = ?')
+          .bind(r.recipient_id)
+          .first<{ email: string; locale: string | null }>()
+      : null;
     if (!u) return null;
     to = [u.email];
+    if (u.locale && enabledLocales(env).includes(u.locale)) locale = u.locale;
   }
   const ref = r.ref_id ?? '';
   return to.map((a) =>
-    r.kind === 'request' ? requestMessage(a) : r.kind === 'report_review' ? reportReviewMessage(a) : r.kind === 'data_request' ? dataRequestMessage(a, ref) : moderatorAlertMessage(a, ref, reason),
+    r.kind === 'request' ? requestMessage(a, locale) : r.kind === 'report_review' ? reportReviewMessage(a, locale) : r.kind === 'data_request' ? dataRequestMessage(a, ref) : moderatorAlertMessage(a, ref, reason),
   );
 }
 
