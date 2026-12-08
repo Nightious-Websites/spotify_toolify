@@ -227,11 +227,11 @@ Plans:
 **Requirements**: FIND-04, FIND-06 (daily digest), SAFE-02 (admin UI), QUAL-01, QUAL-02. **UI hint:** yes.
 **Estimate:** ≈24.5 pd (range 19–30; re-estimated in 02.1-RESEARCH.md, replacing 12–16 pd).
 **Depends on:** Phase 2
-**Plans:** 22 plans
+**Plans:** 1/22 plans executed
 
 Plans:
 **Wave 1**
-- [ ] 02.1-01-PLAN.md — Schema (migration 0007), constants, fake secrets and seed helpers
+- [x] 02.1-01-PLAN.md — Schema (migration 0007), constants, fake secrets and seed helpers
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 02.1-02-PLAN.md — Locale mechanism: decks, registry, pseudo-locale, resolver, draft gating

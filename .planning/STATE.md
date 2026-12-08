@@ -4,14 +4,14 @@ milestone: v1.0
 current_phase: "02.1"
 current_phase_name: Finder slice 1B
 status: executing
-stopped_at: Phase 02.1 UI-SPEC approved
-last_updated: "2026-12-08T19:15:04.541Z"
-state_head: ccab4fc04bc885d79b4b7748f7bd3d44e850492c
+stopped_at: Completed 02.1-01-PLAN.md
+last_updated: "2026-12-08T19:21:42.612Z"
+state_head: a8376d9b97aef632c7e05e9b3382b9237c47aa29
 progress:
   total_phases: 7
   completed_phases: 1
   total_plans: 72
-  completed_plans: 50
+  completed_plans: 51
 milestone_name: Toolify launch
 ---
 
@@ -22,12 +22,12 @@ milestone_name: Toolify launch
 See `.planning/PROJECT.md` for product decisions, `.planning/REQUIREMENTS.md` for requirements, and `.planning/research/2026-12-03-PLAN-REVIEW.md` for the plan review: ranked findings, the user's decisions and the BLOCK ledger.
 
 **Core value:** Help people find and safely connect with their Audio Twin through explainable community matching, then offer privacy-first tools for their own Spotify data.
-**Current focus:** Phase 02 — Free Audio Twin Finder
+**Current focus:** Phase 02.1 — Finder slice 1B
 
 ## Current Position
 
-Phase: 02.1 (Finder slice 1B) — READY TO EXECUTE
-Plan: Not started
+Phase: 02.1 (Finder slice 1B) — EXECUTING
+Plan: 2 of 22
 Status: Ready to execute
 
 ## Next Action
@@ -139,9 +139,9 @@ Name Toolify / `toolify.services`. Order: landing → finder (launches alone) �
 
 ## Session
 
-**Last session:** 2026-12-08T18:01:52.172Z
-**Stopped at:** Phase 02.1 UI-SPEC approved
-**Resume file:** .planning/phases/02.1-finder-slice-1b/02.1-UI-SPEC.md
+**Last session:** 2026-12-08T19:21:41.565Z
+**Stopped at:** Completed 02.1-01-PLAN.md
+**Resume file:** None
 
 ## Accumulated Context
 
@@ -206,6 +206,7 @@ Name Toolify / `toolify.services`. Order: landing → finder (launches alone) �
 | Phase 02 P13 | 17 min | 3 tasks | 15 files |
 | Phase 02 P14 | 130 min | 3 tasks | 16 files |
 | Phase 02 P15 | 14.5h wall | 3 tasks | 19 files |
+| Phase 02.1 P01 | 9 min | 2 tasks | 7 files |
 
 ## Decisions
 
@@ -295,3 +296,4 @@ Name Toolify / `toolify.services`. Order: landing → finder (launches alone) �
 - [Phase 02]: 02-21 dialog scroll chaining is not fixable in CSS (guide CSS already applied; root overflow lock forbidden by the guide): flagged for 02-15 as a dialogs.ts wheel/touchmove guard
 - [Phase 02]: 02-15: dialog scroll chaining fixed with a wheel/touchmove guard (WebKit ignores overscroll-behavior on a non-scrolling dialog); owner iPhone/WebKit check still open
 - [Phase 02]: 02-15: finder labels and controls scoped to UI-SPEC type in finder.css; global.css untouched; owner approved the shot set, D-14 copy, Usually listens labels and the four taste calls as built
+- [Phase 02.1]: 02.1-01: notification.ref_id is the other user's id for all kinds; MATCH_WINDOW_DAYS = 29 keeps alert-once inside the 30-day purge; locale column has no CHECK
