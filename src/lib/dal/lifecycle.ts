@@ -1,6 +1,6 @@
 // The daily retention jobs (D-06, DATA-01). Each takes (env, now), uses bound parameters and returns the rows it removed: counts only, never an identifier.
 // Every window comes from src/config/finder.ts, the same numbers the privacy text quotes (src/config/legal-text.ts).
-import { AUDIT_DAYS, CARD_VIEW_DAYS, HARD_DELETE_DAYS, INACTIVITY_DAYS, OUTBOX_SENT_DAYS, POST_TTL_DAYS, RATE_COUNTER_DAYS, TOMBSTONE_DAYS } from '../../config/finder';
+import { AUDIT_DAYS, CARD_VIEW_DAYS, HARD_DELETE_DAYS, INACTIVITY_DAYS, NOTIFICATION_DAYS, OUTBOX_SENT_DAYS, POST_TTL_DAYS, RATE_COUNTER_DAYS, TOMBSTONE_DAYS } from '../../config/finder';
 import { deleteAccount } from './account';
 
 const DAY = 86_400_000;
@@ -48,7 +48,7 @@ export async function deleteInactive(env: Env, now: Date): Promise<number> {
   return deleted;
 }
 
-/** Counters, card views, sent mail, sessions and verifications past their expiry, and the sender's contact copy of a pending request nobody can accept any more (older than a post's life, or the recipient has no unexpired post). shortcut: unbounded deletes, add a LIMIT loop if a day's counters ever outgrow one statement. */
+/** Counters, card views, sent mail, notifications past NOTIFICATION_DAYS, sessions and verifications past their expiry, and the sender's contact copy of a pending request nobody can accept any more (older than a post's life, or the recipient has no unexpired post). shortcut: unbounded deletes, add a LIMIT loop if a day's counters ever outgrow one statement. */
 export async function purgeEphemera(env: Env, now: Date): Promise<number> {
   const db = env.DB;
   const window = before(now, RATE_COUNTER_DAYS).toISOString().slice(0, 19) + 'Z'; // the counter windows' own format (limits.ts windowStart)
@@ -59,6 +59,8 @@ export async function purgeEphemera(env: Env, now: Date): Promise<number> {
     db.prepare('DELETE FROM rate_counter WHERE window < ?').bind(window),
     db.prepare('DELETE FROM card_view WHERE day < ?').bind(day),
     db.prepare('DELETE FROM email_outbox WHERE sent_at IS NOT NULL AND sent_at <= ?').bind(sent),
+    // In-app updates live NOTIFICATION_DAYS; the 29-day match window (02.1-14) keeps "alert once" true after this purge.
+    db.prepare('DELETE FROM notification WHERE created_at <= ?').bind(before(now, NOTIFICATION_DAYS).toISOString()),
     db.prepare('DELETE FROM session WHERE expiresAt < ?').bind(at),
     db.prepare('DELETE FROM verification WHERE expiresAt < ?').bind(at),
     db

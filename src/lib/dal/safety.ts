@@ -79,6 +79,8 @@ export async function blockUser(db: D1Database, viewerId: string, target: Target
     db
       .prepare('DELETE FROM reaction WHERE (user_id = ?1 AND post_id IN (SELECT id FROM posts WHERE user_id = ?2)) OR (user_id = ?2 AND post_id IN (SELECT id FROM posts WHERE user_id = ?1))')
       .bind(viewerId, t.userId),
+    // Notifications about each other go too, in both directions (B-11): a block leaves nothing in either update list.
+    db.prepare('DELETE FROM notification WHERE (user_id = ?1 AND ref_id = ?2) OR (user_id = ?2 AND ref_id = ?1)').bind(viewerId, t.userId),
   ]);
   return { ok: true };
 }

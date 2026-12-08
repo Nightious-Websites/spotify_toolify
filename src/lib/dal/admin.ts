@@ -175,6 +175,8 @@ export async function actOnReport(db: D1Database, moderatorEmail: string, report
       db.prepare('UPDATE posts SET hidden_at = COALESCE(hidden_at, ?1) WHERE user_id = ?2').bind(at, r.reported_user_id),
       // Every reaction by the banned person and on their posts goes with the ban (B-07).
       db.prepare('DELETE FROM reaction WHERE user_id = ?1 OR post_id IN (SELECT id FROM posts WHERE user_id = ?1)').bind(r.reported_user_id),
+      // Every notification about the banned person goes too (B-11); their own list is unreachable while banned.
+      db.prepare('DELETE FROM notification WHERE ref_id = ?1').bind(r.reported_user_id),
     );
   } else if (action === 'ban' && r.reported_email_hmac) {
     // The account is already deleted: the ban holds through its tombstone for the tombstone window.
