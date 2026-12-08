@@ -4,14 +4,14 @@ milestone: v1.0
 current_phase: "02.1"
 current_phase_name: Finder slice 1B
 status: executing
-stopped_at: Completed 02.1-02-PLAN.md
-last_updated: "2026-12-08T19:33:02.970Z"
-state_head: cfde22a648aedba27279b9b7ca80a7ee759d98f8
+stopped_at: Completed 02.1-03-PLAN.md
+last_updated: "2026-12-08T19:44:02.971Z"
+state_head: 057fdf0d0db675429a53f548585db8c6acd14d1c
 progress:
   total_phases: 7
   completed_phases: 1
   total_plans: 72
-  completed_plans: 52
+  completed_plans: 53
 milestone_name: Toolify launch
 ---
 
@@ -27,7 +27,7 @@ See `.planning/PROJECT.md` for product decisions, `.planning/REQUIREMENTS.md` fo
 ## Current Position
 
 Phase: 02.1 (Finder slice 1B) â€” EXECUTING
-Plan: 3 of 22
+Plan: 4 of 22
 Status: Ready to execute
 
 ## Next Action
@@ -139,8 +139,8 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 
 ## Session
 
-**Last session:** 2026-12-08T19:33:02.651Z
-**Stopped at:** Completed 02.1-02-PLAN.md
+**Last session:** 2026-12-08T19:44:02.613Z
+**Stopped at:** Completed 02.1-03-PLAN.md
 **Resume file:** None
 
 ## Accumulated Context
@@ -208,6 +208,7 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 | Phase 02 P15 | 14.5h wall | 3 tasks | 19 files |
 | Phase 02.1 P01 | 9 min | 2 tasks | 7 files |
 | Phase 02.1 P02 | 25 min | 3 tasks | 14 files |
+| Phase 02.1 P03 | 8 min | 2 tasks | 11 files |
 
 ## Decisions
 
@@ -299,3 +300,4 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 - [Phase 02]: 02-15: finder labels and controls scoped to UI-SPEC type in finder.css; global.css untouched; owner approved the shot set, D-14 copy, Usually listens labels and the four taste calls as built
 - [Phase 02.1]: 02.1-01: notification.ref_id is the other user's id for all kinds; MATCH_WINDOW_DAYS = 29 keeps alert-once inside the 30-day purge; locale column has no CHECK
 - [Phase 02.1]: Locale resolved once in middleware onto Astro.locals (locale, copy); Viewer.locale optional in type; smoke passes LOCALES_DRAFT explicitly because .dev.vars carries it
+- [Phase 02.1]: 02.1-03: only the 22-character playlist id is stored; the card link is rebuilt from a constant; playlistId exists only on CardView behind mayBrowse
