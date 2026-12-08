@@ -109,3 +109,51 @@ if (document.querySelector('[data-inbox]') && new URLSearchParams(location.searc
   el?.setAttribute('tabindex', '-1');
   el?.focus();
 }
+
+// Reactions: the form works without script (303 back to the card); this upgrades it to fetch. While it saves the group is aria-busy and its chips are
+// disabled. Success rewrites every chip from the reply (counts, own pressed chip, value, names) and announces nothing: aria-pressed is the announcement
+// while focus stays on the chip. Failure leaves the chips as they were and writes the fixed message for the code into the status region.
+const count = new Intl.NumberFormat(document.documentElement.lang || undefined);
+const REACT_ERRORS: Record<string, string> = { react_no_post: 'reactNoPost', react_limit: 'reactLimit' };
+
+for (const form of document.querySelectorAll<HTMLFormElement>('form[data-react]')) {
+  const group = form.closest<HTMLElement>('[data-reactions]')!;
+  const chips = [...form.querySelectorAll<HTMLButtonElement>('button.reaction')];
+  form.addEventListener('submit', async (e) => {
+    const submitter = (e as SubmitEvent).submitter as HTMLButtonElement | null;
+    e.preventDefault();
+    if (!submitter || group.getAttribute('aria-busy') === 'true') return;
+    const focused = document.activeElement === submitter;
+    announce(''); // a stale failure goes, and the same failure twice is announced twice
+    group.setAttribute('aria-busy', 'true');
+    for (const c of chips) c.disabled = true;
+
+    const reply = await postJson('/api/finder/react', { postId: form.querySelector<HTMLInputElement>('[name="postId"]')!.value, kind: submitter.value });
+    const reactions = reply.body?.reactions as { counts: Record<string, number>; mine: string | null } | undefined;
+    if (reply.status === 200 && reply.body?.ok === true && reactions) {
+      for (const c of chips) {
+        const kind = c.dataset.kind!;
+        const n = reactions.counts[kind] ?? 0;
+        const mine = reactions.mine === kind;
+        let badge = c.querySelector<HTMLElement>('.count');
+        if (n > 0 && !badge) {
+          badge = document.createElement('span');
+          badge.className = 'count';
+          badge.setAttribute('aria-hidden', 'true');
+          c.appendChild(badge);
+        }
+        if (badge) n > 0 ? (badge.textContent = n > 99 ? '99+' : count.format(n)) : badge.remove();
+        const label = n > 0 ? group.dataset.labelTemplate!.replace('{l}', c.dataset.name!).replace('{n}', String(n)) : c.dataset.name!;
+        c.setAttribute('aria-label', label);
+        c.title = label;
+        c.setAttribute('aria-pressed', String(mine));
+        c.classList.toggle('is-pressed', mine);
+        c.value = mine ? '' : kind;
+      }
+    } else if (reply.status !== 401) announce(copy[REACT_ERRORS[String(reply.body?.code ?? '')] ?? 'reactFailed']!);
+
+    for (const c of chips) c.disabled = false;
+    group.removeAttribute('aria-busy');
+    if (focused) submitter.focus(); // a disabled control drops focus in some engines
+  });
+}

@@ -308,3 +308,93 @@ main :is(.btn, .chip, .textlink) {
   rotate: -135deg;
   translate: 0 0.15em;
 }
+
+/* Reactions (ReactionRow.astro, UI-SPEC "Evidence Card additions", R-29 to R-31). Interactive chips are 48px pills that wrap to a second row at 320px
+   and never shrink under 48px; read-only pills are 24px, hairline, no button. Pressed (the viewer's own) is the neutral pressed-chip look, never ice.
+   Counts are Caption 600 with tabular numerals. Only the existing colour transition, no filter effects. */
+.reactions,
+.reactions > form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  min-inline-size: 0;
+  margin: 0;
+}
+
+ul.reactions {
+  padding: 0;
+  list-style: none;
+}
+
+.reactions-ro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.reaction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-block-size: 3rem;
+  min-inline-size: 3rem;
+  padding-inline: var(--space-sm);
+  background: var(--case);
+  color: var(--heading);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-pill);
+  font: 400 var(--fs-body) / 1 var(--font-ui);
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+}
+
+.reaction .count {
+  color: var(--text-2);
+  font: 600 var(--fs-caption) / 1.5 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.reaction.is-pressed {
+  background: var(--surface-3);
+  border-color: var(--heading);
+}
+
+.reaction.is-pressed .count {
+  color: var(--heading);
+}
+
+.reactions[aria-busy='true'] .reaction {
+  cursor: progress;
+}
+
+@media (hover: hover) {
+  button.reaction:hover:not(:disabled) {
+    background: var(--surface-3);
+    border-color: var(--heading);
+  }
+}
+
+li.reaction {
+  min-block-size: 24px;
+  min-inline-size: 0;
+  border-color: var(--hairline-strong);
+  cursor: default;
+}
+
+@media (forced-colors: active) {
+  .reaction {
+    border-color: ButtonBorder;
+  }
+
+  .reaction .count {
+    color: ButtonText;
+  }
+
+  .reaction.is-pressed {
+    border-color: Highlight;
+    border-width: 3px;
+  }
+}

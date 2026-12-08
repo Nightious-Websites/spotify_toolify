@@ -12,6 +12,8 @@ import CountrySelect from '../../components/finder/CountrySelect.astro';
 import ErrorSummary from '../../components/finder/ErrorSummary.astro';
 import { brand, copy, routes } from '../../config/site';
 import { getOwnPost } from '../../lib/dal/posts';
+import ReactionRow from '../../components/finder/ReactionRow.astro';
+import { reactionCounts } from '../../lib/dal/reactions';
 import { playlistUrl } from '../../lib/playlist';
 
 export const prerender = false;
@@ -24,7 +26,10 @@ const existing = await getOwnPost(env.DB, viewer.id, new Date());
 const post = existing && !existing.expired ? existing : null;
 const edit = post !== null;
 
-const { post: p, errors, playlist: pl } = Astro.locals.copy.finder;
+const { post: p, errors, playlist: pl, react } = Astro.locals.copy.finder;
+// Edit mode: the counts on the viewer's own post (B-07 shows them to the owner). A failed read hides the tile rather than the editor.
+const own = post ? ((await reactionCounts(env.DB, viewer.id, [post.id]).catch(() => null))?.get(post.id) ?? null) : null;
+const anyReaction = own ? Object.values(own.counts).some((n) => n > 0) : false;
 const expires = post ? new Intl.DateTimeFormat(Astro.locals.locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(post.expiresAt)) : '';
 // alreadyPosted is a string with one link; the client rebuilds it from its three parts.
 const [alreadyPre, alreadyLink, alreadyPost] = errors.alreadyPosted as [string, { text: string }, string];
@@ -58,6 +63,15 @@ const clientCopy = {
         {edit ? <p class="caption">{p.expires(expires)}</p> : <p class="caption">{p.publishNote}</p>}
         {!edit && <p class="caption">{p.draftNote}</p>}
       </header>
+
+      {
+        own && (
+          <div class="tile own-reactions">
+            <p class="label">{react.ownHeading}</p>
+            {anyReaction ? <ReactionRow postId={post!.id} reactions={own} mode="readonly" legend={false} /> : <p class="caption">{react.ownNone}</p>}
+          </div>
+        )
+      }
 
       <form class="post" method="post" novalidate data-finder-form="post" data-mode={edit ? 'edit' : 'create'}>
         <ErrorSummary />
@@ -154,6 +168,14 @@ const clientCopy = {
   }
 
   .finder-head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    max-inline-size: 44rem;
+    margin-block-end: var(--space-lg);
+  }
+
+  .own-reactions {
     display: flex;
     flex-direction: column;
     gap: var(--space-sm);
