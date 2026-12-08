@@ -7,6 +7,7 @@
 //     Tab reaches every control and each shows a focus indicator (outline or box-shadow differs from unfocused);
 //   - under prefers-reduced-motion: reduce, document.getAnimations() is empty after load;
 //   - at 320, 390, 768, 1024, 1280, 1440, 1920 and 2560: no horizontal overflow and a cumulative layout shift of at most CLS_MAX.
+// (The playlist error state needs a server round trip, so scripts/e2e/playlist.cjs runs axe, overflow and the 48px check on it.)
 // Prints `A11Y <route> <state> ok` per route and state; the runner prints `FLOW OK a11y`. Runs last (see finder-e2e.cjs).
 const { statesScenario } = require('../lib/e2e-seed.cjs');
 
@@ -144,10 +145,10 @@ module.exports = async function a11y(t) {
     ['/finder', 'preview', undefined],
     ['/finder', 'gate no post', s.nopost_cookie],
     ['/finder', 'gate expired', s.expired_cookie],
-    ['/finder', 'feed', v],
+    ['/finder', 'feed, card with playlist', v],
     ['/finder/sign-in', 'signed out', undefined],
-    ['/finder/post', 'create', s.nopost_cookie],
-    ['/finder/post', 'edit', v],
+    ['/finder/post', 'create, playlist empty', s.nopost_cookie],
+    ['/finder/post', 'edit, playlist saved', v],
     ['/finder/requests', 'pending', v],
     ['/finder/requests?state=accepted', 'accepted', v],
     ['/finder/requests?state=declined', 'declined', v],

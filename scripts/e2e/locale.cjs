@@ -21,22 +21,24 @@ const ROUTES = [
   { path: '/finder/sign-in', name: 'sign-in signed out', has: 'form[data-finder-form="sign-in"]' },
   { path: '/finder', name: 'signed-out preview, concealed cards', has: 'article.concealed' },
   { path: '/finder', name: 'gate, no post, concealed cards', cookie: 'nopost', has: 'article.concealed' },
-  { path: '/finder', name: 'feed, evidence cards and filters', cookie: 'viewer', has: ['article.evidence.is-mutual', 'form.filters'], open: ['dlg-request', 'dlg-report', 'dlg-block'] },
+  { path: '/finder', name: 'feed, evidence cards and filters', cookie: 'viewer', has: ['article.evidence.is-mutual a.playlist-link', 'form.filters'], open: ['dlg-request', 'dlg-report', 'dlg-block'] },
   // 02.1-10: the inbox (one incoming and one outgoing pending request, one accepted connection, one declined; seeded below), the editor and settings.
   { path: '/finder/requests', name: 'requests, pending', cookie: 'viewer', has: ['[data-inbox] ol.rows article.evidence', 'form[data-decide]'], open: ['dlg-report', 'dlg-block'] },
   { path: '/finder/requests?state=accepted', name: 'requests, accepted', cookie: 'viewer', has: '[data-inbox] .details dl', open: ['dlg-report'] },
   { path: '/finder/requests?state=declined', name: 'requests, declined', cookie: 'viewer', has: '[data-inbox] ol.rows .state' },
-  { path: '/finder/post', name: 'editor, new post', cookie: 'nopost', has: 'form[data-finder-form="post"][data-mode="create"]' },
-  { path: '/finder/post', name: 'editor, edit a saved post', cookie: 'viewer', has: 'form[data-finder-form="post"][data-mode="edit"]' },
+  { path: '/finder/post', name: 'editor, new post', cookie: 'nopost', has: ['form[data-finder-form="post"][data-mode="create"]', '#post-playlist-panel'] },
+  { path: '/finder/post', name: 'editor, edit a saved post', cookie: 'viewer', has: ['form[data-finder-form="post"][data-mode="edit"]', '#post-playlist-panel input[name="playlist"]'] },
   { path: '/finder/settings', name: 'settings', cookie: 'viewer', has: 'form[data-signout]', open: ['dlg-delete-account'] },
 ];
 
 // A viewer whose feed holds a mutual card with agreeing clues (so the star sign, listening time and joined month render as values), a one-way card
 // and a country-only card, plus a signed-in user with no post. Own countries (DK, NO) are used by no other flow.
 const clues = { age: 30, sign: 'aries', listens: 'late_night', joined_month: 5, joined_year: 2019 };
+// 02.1-13: the viewer's own post and the mutual card carry a playlist, so the playlist panel (saved) and the card row render in every locale.
+const playlist = { playlist_id: '37i9dQZF1DXcBWIGoYBM5M' };
 const SEED = [
-  { email: 'locale-viewer@example.com', signIn: true, handle: 'Violet Lark 931', own: { cc: 'DK', city: 'Copenhagen', genre: 'jazz', ...clues }, twin: { cc: 'NO', city: 'Oslo', genre: 'pop', ...clues } },
-  { email: 'locale-mutual@example.com', handle: 'Slate Heron 872', own: { cc: 'NO', city: 'Oslo', genre: 'pop', ...clues }, twin: { cc: 'DK', city: 'Copenhagen', genre: 'jazz', ...clues } },
+  { email: 'locale-viewer@example.com', signIn: true, handle: 'Violet Lark 931', own: { cc: 'DK', city: 'Copenhagen', genre: 'jazz', ...clues }, twin: { cc: 'NO', city: 'Oslo', genre: 'pop', ...clues }, post: playlist },
+  { email: 'locale-mutual@example.com', handle: 'Slate Heron 872', own: { cc: 'NO', city: 'Oslo', genre: 'pop', ...clues }, twin: { cc: 'DK', city: 'Copenhagen', genre: 'jazz', ...clues }, post: playlist },
   { email: 'locale-oneway@example.com', handle: 'Coral Swift 643', own: { cc: 'NO', city: 'Oslo' }, twin: { cc: 'DK', city: 'Aarhus' } },
   { email: 'locale-country@example.com', handle: 'Amber Wren 517', own: { cc: 'NO', city: 'Bergen' }, twin: { cc: 'DK', city: 'Aarhus' } },
   { email: 'locale-declined@example.com', handle: 'Fern Pike 204', own: { cc: 'NO', city: 'Oslo' }, twin: { cc: 'DK', city: 'Copenhagen' } },

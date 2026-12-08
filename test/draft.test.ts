@@ -26,6 +26,15 @@ describe('the editor draft key', () => {
     expect(source('signin')).toMatch(/\['signedOut', 'deleted'\]\.includes\(.*get\('status'\).*\)\) dropDraft\(\)/);
   });
 
+  // 02.1-13 (R-32, T-02.1-49): the allowlist gains the playlist and nothing that holds a contact, the email or the Turnstile token.
+  it('the editor draft allowlist holds the playlist and no contact, email or Turnstile field', () => {
+    const allow = source('editor').match(/const DRAFT_FIELDS = [^;]*;/)![0];
+    expect(allow).toContain("'playlist'");
+    expect(allow).not.toMatch(/instagram|discord|share_email|email|turnstile|cf-/);
+    // The per-side names the allowlist is built from are clue and location fields only.
+    expect(source('editor').match(/const SIDE_FIELDS = \[[^\]]*\]/)![0]).not.toMatch(/instagram|discord|email|turnstile|cf-|contact/);
+  });
+
   it('the editor shares the one key and clear function instead of its own copy', () => {
     expect(source('editor')).toMatch(/import \{[^}]*DRAFT_KEY, dropDraft[^}]*\} from '\.\/forms'/);
     expect(source('editor')).not.toMatch(/const DRAFT_KEY/);

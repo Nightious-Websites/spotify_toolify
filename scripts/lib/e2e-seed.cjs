@@ -122,13 +122,14 @@ async function sentinelScenario(t) {
 // a signed-in user without a post; one with an expired post; a moderator with a pending report. Countries BE and AT are used by no other flow,
 // so the feed order other flows assert is untouched. Returns the session cookies.
 async function statesScenario(t) {
+  const playlist = { playlist_id: '37i9dQZF1DXcBWIGoYBM5M' }; // 02.1-13: the viewer's own post (editor, saved) and the mutual card (feed) carry a playlist
   const em = (n) => `states-${n}@example.com`;
   const day = 86_400_000;
   const past = { published_at: new Date(Date.now() - 40 * day).toISOString(), expires_at: new Date(Date.now() - day).toISOString() };
   const person = (n, handle, own, twin, more) => ({ email: em(n), handle, own: { cc: 'AT', ...own }, twin: { cc: 'BE', ...twin }, ...more });
   const seeded = await seedPosts(t, [
-    { email: em('viewer'), signIn: true, handle: 'Quiet Heron 482', own: { cc: 'BE', city: 'Brussels', genre: 'jazz' }, twin: { cc: 'AT', city: 'Vienna', genre: 'pop' }, shareEmail: true, instagram: 'viewer_insta' },
-    person('mutual', 'Amber Piano 101', { city: 'Vienna', genre: 'pop' }, { city: 'Brussels', genre: 'jazz' }),
+    { email: em('viewer'), signIn: true, handle: 'Quiet Heron 482', own: { cc: 'BE', city: 'Brussels', genre: 'jazz' }, twin: { cc: 'AT', city: 'Vienna', genre: 'pop' }, shareEmail: true, instagram: 'viewer_insta', post: playlist },
+    person('mutual', 'Amber Piano 101', { city: 'Vienna', genre: 'pop' }, { city: 'Brussels', genre: 'jazz' }, { post: playlist }),
     person('oneway', 'Blue Lute 202', { city: 'Vienna' }, { city: 'Antwerp' }),
     person('country', 'Coral Oboe 303', { city: 'Graz' }, { city: 'Antwerp' }),
     person('in-pending', 'Reed Wren 733', { city: 'Vienna' }, { city: 'Brussels' }),
