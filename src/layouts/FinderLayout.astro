@@ -6,7 +6,7 @@ import '../styles/finder.css';
 import serifItalicUrl from '@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-italic.woff2?url';
 import { env } from 'cloudflare:workers';
 import { copy } from '../config/site';
-import { pendingCount } from '../lib/dal/connections';
+import { badgeCount } from '../lib/dal/notifications';
 
 interface Props {
   title: string;
@@ -37,9 +37,9 @@ const strings = Object.fromEntries(
     ...clientCopy,
   }).filter(([, v]) => typeof v === 'string'),
 );
-// The Requests badge: once per request, for every signed-in page that shows the nav. A failed count hides the badge, never the page.
+// The Requests badge (pending incoming requests plus unread accepted and match updates, R-35): once per request, for every signed-in page that shows the nav. A failed count hides the badge, never the page.
 const viewer = Astro.locals.viewer;
-const pending = nav && viewer ? await pendingCount(env.DB, viewer.id).catch(() => 0) : 0;
+const pending = nav && viewer ? await badgeCount(env.DB, viewer.id).catch(() => 0) : 0;
 const data = JSON.stringify(strings).replace(/</g, '\\u003c');
 ---
 

@@ -65,6 +65,63 @@ async function tracer(t) {
   console.log('UPDATES tracer ok');
 }
 
+const q = (v) => (v == null ? 'NULL' : `'${String(v).replace(/'/g, "''")}'`);
+
+// The chip badge equals pending incoming requests plus unread accepted and match updates; the Updates segment counts unread rows of every kind.
+// A blocked person's update is neither listed nor counted, nor is there any hint that a row was left out (T-02.1-58).
+async function badge(t) {
+  const day = 86_400_000;
+  const person = (n, handle, more) => ({ email: `updates-${n}@example.com`, handle, own: { cc: 'CZ', city: 'Brno' }, twin: { cc: 'PL', city: 'Gdansk' }, ...more });
+  const past = { published_at: new Date(Date.now() - 40 * day).toISOString(), expires_at: new Date(Date.now() - day).toISOString() };
+  const ids = await seedPosts(t, [
+    person('v', 'Pale Sparrow 640', { signIn: true }),
+    person('p1', 'Moss Linnet 218'),
+    person('p2', 'Opal Crane 391'),
+    person('p3', 'Dune Pipit 455'),
+    person('p4', 'Hazel Newt 777'),
+    person('p5', 'Ash Bunting 903', { post: past }),
+  ]);
+  const id = (n) => ids[`updates-${n}@example.com`].id;
+  const now = Date.now();
+  const iso = (h) => new Date(now - h * 3_600_000).toISOString();
+  const [lo, hi] = id('p1') < id('v') ? [id('p1'), id('v')] : [id('v'), id('p1')];
+  const note = (kind, who, h, read) => `INSERT INTO notification (id, user_id, kind, ref_id, created_at, read_at) VALUES ('n-badge-${who}', ${q(id('v'))}, '${kind}', ${q(id(who))}, ${q(iso(h))}, ${read ? q(iso(0)) : 'NULL'});`;
+  execSql(t, [
+    `INSERT INTO connections (id, user_lo, user_hi, sender_id, recipient_id, state, note, created_at) VALUES ('badge-conn', ${q(lo)}, ${q(hi)}, ${q(id('p1'))}, ${q(id('v'))}, 'pending', NULL, ${q(iso(2))});`,
+    `INSERT INTO blocks (blocker_id, blocked_id, created_at) VALUES (${q(id('v'))}, ${q(id('p4'))}, ${q(iso(0))});`,
+    note('request', 'p1', 2, true), note('accepted', 'p2', 3, false), note('match', 'p3', 4, false), note('accepted', 'p4', 5, false), note('match', 'p5', 6, false),
+  ].join(' '));
+
+  const page = await t.page({ cookie: ids['updates-v@example.com'].cookie, viewport: { width: 1280, height: 900 } });
+  await page.goto(`${t.base}/finder/requests`);
+  t.check((await current(page)) === 'Pending', 'one request waits, so the default segment is Pending even with unread updates');
+  // One pending request + unread accepted (p2) + unread match (p3) + unread match about a gone person (p5); the blocked person's accepted update is not counted.
+  t.check((await text(page, '.finder-nav .badge')) === '4' && (await text(page, '.finder-nav .sr-only')) === '(4 new)', 'the Requests chip counts 1 pending + 3 unread accepted and match = 4');
+  t.check((await text(page, `${SEG} .badge`)) === '3', 'the Updates segment counts the 3 unread rows that can be seen (the read request row and the blocked row are not in it)');
+
+  await page.goto(`${t.base}/finder/requests?state=updates`);
+  const sentences = (await page.locator('ol.updates .sentence').allTextContents()).map((x) => x.trim());
+  t.check(JSON.stringify(sentences) === JSON.stringify(['Moss Linnet 218 asked to connect.', 'Opal Crane 391 accepted your request.', 'Dune Pipit 455 is a strong match for your post.', 'No longer available']), `four rows, newest first, the blocked person absent (${JSON.stringify(sentences)})`);
+  const html = await page.content();
+  const main = await text(page, '[data-inbox]'); // the page's own content (the card dialogs below it say "blocked" for the Block action)
+  t.check(!html.includes('Hazel Newt 777') && !/hidden|blocked|removed|omitted/i.test(main), `the blocked person is not in the page and nothing says a row was hidden (${/hidden|blocked|removed|omitted/i.exec(main)?.[0] ?? html.includes('Hazel Newt 777')})`);
+  const rows = page.locator('ol.updates > li');
+  t.check((await rows.nth(0).locator('.new').count()) === 0 && (await rows.nth(1).locator('.new').count()) === 1 && (await rows.nth(2).locator('.new').count()) === 1 && (await rows.nth(3).locator('.new').count()) === 1, 'the New marker shows only on unread rows (the read request row has none)');
+  t.check((await rows.nth(0).locator('a').getAttribute('href')) === '/finder/requests?state=pending' && (await text(rows.nth(0), 'a')) === 'Review request (Moss Linnet 218)', 'a request row links to Pending');
+  t.check((await rows.nth(2).locator('a').getAttribute('href')) === '/finder' && (await text(rows.nth(2), 'a')) === 'See your matches (Dune Pipit 455)', 'a match row links to the matches');
+  t.check((await rows.nth(3).locator('a').count()) === 0 && (await rows.nth(3).locator('time').count()) === 1, 'a gone row shows No longer available with its time and no action');
+  t.check((await page.locator('form[action="/api/finder/updates-read"]').count()) === 1, 'Mark all as read shows while any row is unread');
+  t.check((await page.locator('a[rel="next"]').count()) === 0 && (await text(page, 'main')).includes('Updates are kept for 30 days.'), 'one short page: no paging link, the retention caption');
+
+  await Promise.all([page.waitForURL((u) => u.searchParams.get('status') === 'updatesRead'), page.click('form[action="/api/finder/updates-read"] button')]);
+  t.check((await text(page, '[data-finder-status]')) === 'All updates marked as read.' && (await statusFocused(page)), 'the status region announces it and holds focus');
+  t.check((await text(page, '.finder-nav .badge')) === '1' && (await text(page, '.finder-nav .sr-only')) === '(1 new)', 'the chip falls to the pending count (1)');
+  t.check((await page.locator(`${SEG} .badge`).count()) === 0 && (await page.locator('.unread').count()) === 0 && (await page.locator('form[action="/api/finder/updates-read"]').count()) === 0, 'the Updates badge, the markers and the button are gone');
+  await page.context().close();
+  console.log('UPDATES badge ok');
+}
+
 module.exports = async (t) => {
   await tracer(t);
+  await badge(t);
 };
