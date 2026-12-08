@@ -9,7 +9,7 @@
 //   - at 320, 390, 768, 1024, 1280, 1440, 1920 and 2560: no horizontal overflow and a cumulative layout shift of at most CLS_MAX.
 // (The playlist error state needs a server round trip, so scripts/e2e/playlist.cjs runs axe, overflow and the 48px check on it.)
 // Prints `A11Y <route> <state> ok` per route and state; the runner prints `FLOW OK a11y`. Runs last (see finder-e2e.cjs).
-const { statesScenario } = require('../lib/e2e-seed.cjs');
+const { statesScenario, updatesScenario } = require('../lib/e2e-seed.cjs');
 
 const VIEWPORTS = [{ width: 390, height: 844 }, { width: 1280, height: 900 }];
 // Exactly 0: FinderLayout preloads the italic serif, so the italic `.locked` line no longer re-wraps when the face arrives (02-15).
@@ -137,9 +137,18 @@ async function sweepState(t, state) {
   console.log(`A11Y ${state.route} ${state.name} ok`);
 }
 
+// The next page of a list, followed the way a reader would: the rel="next" link in the served page (its signed cursor lasts an hour, longer than one state's sweep).
+async function nextPath(t, cookie, path) {
+  const html = await (await fetch(t.base + path, { headers: { cookie } })).text();
+  const href = /<a[^>]*rel="next"[^>]*>/.exec(html)?.[0].match(/href="([^"]+)"/)?.[1];
+  if (!href) throw new Error(`${path}: no rel="next" link to follow`);
+  return href.replace(/&amp;/g, '&');
+}
+
 module.exports = async function a11y(t) {
   const s = await statesScenario(t);
   const v = s.viewer_cookie;
+  const u = await updatesScenario(t, 'a11y'); // 02.1-16: the notification centre in each of its states
   // Signed out with posts, then every signed-in state of every route.
   const states = [
     ['/finder', 'preview', undefined],
@@ -153,10 +162,20 @@ module.exports = async function a11y(t) {
     ['/finder/requests', 'pending, read-only reactions', v],
     ['/finder/requests?state=accepted', 'accepted', v],
     ['/finder/requests?state=declined', 'declined', v],
+    ['/finder/requests?state=updates', 'updates, empty', u.empty],
+    ['/finder/requests?state=updates', 'updates, unread rows with Mark all as read', u.unread],
+    ['/finder/requests?state=updates', 'updates, all read', u.read],
+    ['/finder/requests?state=updates', 'updates, one row', u.one],
+    ['/finder/requests?state=updates', 'updates, 45 rows, first page and paging link', u.paged],
+    ['/finder/requests?state=updates', 'updates, page 3 with the retention caption', u.paged, async () => nextPath(t, u.paged, await nextPath(t, u.paged, '/finder/requests?state=updates'))],
+    ['/finder/requests?state=updates', 'updates, 60-character handle', u.long],
     ['/finder/settings', 'settings', v],
     ['/admin/reports', 'pending reports', s.mod_cookie],
     ['/admin/reports?state=resolved', 'resolved reports', s.mod_cookie],
-  ].map(([path, name, cookie]) => ({ route: path.split('?')[0], path, name, cookie }));
+  ].map(([path, name, cookie, resolve]) => ({ route: path.split('?')[0], path, name, cookie, resolve }));
   // A11Y_ONLY=<substring of "route name"> narrows the sweep while fixing one state; unset, every state runs.
-  for (const state of states.filter((x) => !process.env.A11Y_ONLY || `${x.route} ${x.name}`.includes(process.env.A11Y_ONLY))) await sweepState(t, state);
+  for (const state of states.filter((x) => !process.env.A11Y_ONLY || `${x.route} ${x.name}`.includes(process.env.A11Y_ONLY))) {
+    if (state.resolve) state.path = await state.resolve(); // resolved just before its sweep, so a signed cursor is fresh
+    await sweepState(t, state);
+  }
 };

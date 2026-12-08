@@ -6,7 +6,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { seedPosts, execSql, reactSql } = require('../lib/e2e-seed.cjs');
+const { seedPosts, execSql, reactSql, updatesScenario } = require('../lib/e2e-seed.cjs');
 
 const root = path.join(__dirname, '..', '..');
 const LOCALE = 'en-XA';
@@ -26,6 +26,9 @@ const ROUTES = [
   { path: '/finder/requests', name: 'requests, pending', cookie: 'viewer', has: ['[data-inbox] ol.rows article.evidence', 'form[data-decide]', '[data-inbox] ul.reactions > li.reaction'], open: ['dlg-report', 'dlg-block'] },
   { path: '/finder/requests?state=accepted', name: 'requests, accepted', cookie: 'viewer', has: '[data-inbox] .details dl', open: ['dlg-report'] },
   { path: '/finder/requests?state=declined', name: 'requests, declined', cookie: 'viewer', has: '[data-inbox] ol.rows .state' },
+  // 02.1-16: the notification centre, unread rows with the button, and a 45-row list with the paging link.
+  { path: '/finder/requests?state=updates', name: 'updates, unread', cookie: 'updUnread', has: ['[data-inbox] ol.updates > li.unread .new', '[data-inbox] ol.updates time[datetime]', 'form[action="/api/finder/updates-read"] button', 'nav[aria-label] .badge'] },
+  { path: '/finder/requests?state=updates', name: 'updates, paged', cookie: 'updPaged', has: ['[data-inbox] ol.updates > li', 'a[rel="next"]'] },
   { path: '/finder/post', name: 'editor, new post', cookie: 'nopost', has: ['form[data-finder-form="post"][data-mode="create"]', '#post-playlist-panel'] },
   { path: '/finder/post', name: 'editor, edit a saved post', cookie: 'viewer', has: ['form[data-finder-form="post"][data-mode="edit"]', '#post-playlist-panel input[name="playlist"]', '.own-reactions ul.reactions > li'] },
   { path: '/finder/settings', name: 'settings', cookie: 'viewer', has: 'form[data-signout]', open: ['dlg-delete-account'] },
@@ -242,8 +245,9 @@ module.exports = async function locale(t) {
   // 02.1-15: counts on the mutual card (feed and the pending inbox row), the viewer's own pressed chip on the country card, two reactions on the viewer's own post.
   const [post, user] = [(n) => seeded[`locale-${n}@example.com`].postId, (n) => seeded[`locale-${n}@example.com`].id];
   execSql(t, reactSql([[post('mutual'), user('oneway'), 'heart'], [post('mutual'), user('country'), 'fire'], [post('country'), user('viewer'), 'sparkles'], [post('viewer'), user('mutual'), 'headphones'], [post('viewer'), user('oneway'), 'cheer']]));
+  const upd = await updatesScenario(t, 'locale'); // before userText: its handles are data, not deck text
   const allow = allowlist([...userText(t), NOTE, ...Object.values(CONTACTS), 'locale-viewer@example.com']);
-  const cookies = { viewer: seeded['locale-viewer@example.com'].cookie, nopost: await t.signIn('locale-nopost@example.com') };
+  const cookies = { viewer: seeded['locale-viewer@example.com'].cookie, nopost: await t.signIn('locale-nopost@example.com'), updUnread: upd.unread, updPaged: upd.paged };
 
   // The detector must be live: a literal injected into the page is reported, or the crawl proves nothing.
   const probe = await t.page({ locale: LOCALE, viewport: SIZES[1] });

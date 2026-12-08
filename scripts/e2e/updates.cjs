@@ -1,7 +1,7 @@
 'use strict';
 // The notification centre in a real browser (02.1-16; B-11, UI-SPEC section 2). Real requests between two seeded users, then rows seeded by SQL.
 // Seeds through scripts/lib/e2e-seed.cjs (real sign-in plus local D1 inserts).
-const { seedPosts, execSql } = require('../lib/e2e-seed.cjs');
+const { seedPosts, execSql, updatesScenario } = require('../lib/e2e-seed.cjs');
 
 const SEG = 'nav[aria-label="Request status"]';
 const text = async (scope, sel) => ((await scope.locator(sel).first().textContent()) ?? '').trim();
@@ -121,7 +121,41 @@ async function badge(t) {
   console.log('UPDATES badge ok');
 }
 
+// The backstop truth (02.1-16): with a two-digit Updates badge the four segment chips wrap to two rows of 48px chips at 320px in every locale,
+// nothing overflows, and a 60-character handle wraps at 320px and at 400% text size (the root font size at 400%).
+async function backstop(t) {
+  const u = await updatesScenario(t, 'upd');
+  for (const locale of ['en', 'es', 'pt-BR', 'en-XA']) {
+    const page = await t.page({ cookie: u.paged, viewport: { width: 320, height: 800 }, locale });
+    await page.goto(`${t.base}/finder/requests?state=updates`);
+    t.check((await text(page, 'ul.segments .badge')) === '45', `${locale}: the Updates badge is two digits (45)`);
+    const chips = await page.locator('ul.segments .chip').evaluateAll((e) => e.map((c) => c.getBoundingClientRect()).map((r) => ({ top: Math.round(r.top), h: r.height })));
+    // en-XA pads every label by 40% and brackets it (about 150-190px a chip against a 288px row), so it can only fit one chip per row: it must still wrap, stay 48px and not overflow.
+    const rows = new Set(chips.map((c) => c.top)).size;
+    t.check(chips.length === 4 && (locale === 'en-XA' ? rows >= 2 : rows === 2) && chips.every((c) => c.h >= 48 && c.h < 49), `${locale}: four segment chips wrap (${locale === 'en-XA' ? 'one per row at most' : 'to two rows'}) and stay 48px tall at 320px (${JSON.stringify(chips)})`);
+    t.check(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), `${locale}: no sideways scroll at 320px`);
+    await page.context().close();
+  }
+
+  const page = await t.page({ cookie: u.long, viewport: { width: 320, height: 800 } });
+  await page.goto(`${t.base}/finder/requests?state=updates`);
+  const fits = () =>
+    page.evaluate(() => {
+      const r = document.querySelector('ol.updates .sentence').getBoundingClientRect();
+      return { sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth, right: r.right, lines: Math.round(r.height / parseFloat(getComputedStyle(document.querySelector('ol.updates .sentence')).lineHeight)), vw: innerWidth };
+    });
+  const normal = await fits();
+  t.check(!normal.sideways && normal.right <= normal.vw && normal.lines >= 2, `a 60-character handle wraps at 320px (${JSON.stringify(normal)})`);
+  await page.evaluate(() => (document.documentElement.style.fontSize = '400%'));
+  const zoomed = await fits();
+  // The row itself must stay inside the viewport and wrap further; the page chrome around it (wordmark, rail, one-word chips) cannot wrap at a 64px root size, so `sideways` is not asserted here.
+  t.check(zoomed.right <= zoomed.vw && zoomed.lines > normal.lines, `and at 400% text size (${JSON.stringify(zoomed)})`);
+  await page.context().close();
+  console.log('UPDATES backstop ok');
+}
+
 module.exports = async (t) => {
   await tracer(t);
   await badge(t);
+  await backstop(t);
 };

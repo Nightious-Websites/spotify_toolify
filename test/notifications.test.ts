@@ -2,7 +2,7 @@ import { env } from 'cloudflare:workers';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { UPDATES_PAGE_SIZE } from '../src/config/finder';
 import { createRequest, decideRequest } from '../src/lib/dal/connections';
-import { badgeCount, listUpdates } from '../src/lib/dal/notifications';
+import { badgeCount, listUpdates, unreadCount } from '../src/lib/dal/notifications';
 import * as route from '../src/pages/api/finder/updates-read';
 import { handleUpdatesRead } from '../src/pages/api/finder/updates-read';
 import type { Viewer } from '../src/lib/viewer';
@@ -133,6 +133,19 @@ describe('badgeCount', () => {
     await blockPair(env.DB, v.id, other.id);
     expect(await badgeCount(env.DB, v.id)).toBe(0);
     expect((await listUpdates(env.DB, v.id, {}, at(5), KEY)).updates.length).toBe(0);
+  });
+});
+
+describe('unreadCount', () => {
+  it('counts unread rows of every kind but not read rows or a blocked person', async () => {
+    const v = await newViewer();
+    const other = await newViewer();
+    await seed(v.id, 'request', 'r1', iso(1));
+    await seed(v.id, 'match', 'm1', iso(2));
+    await seed(v.id, 'accepted', 'a1', iso(3), iso(4)); // read
+    await seed(v.id, 'accepted', other.id, iso(5));
+    await blockPair(env.DB, v.id, other.id);
+    expect(await unreadCount(env.DB, v.id)).toBe(2);
   });
 });
 
