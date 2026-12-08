@@ -150,6 +150,10 @@ module.exports = async function a11y(t) {
   const s = await statesScenario(t);
   const v = s.viewer_cookie;
   const u = await updatesScenario(t, 'a11y'); // 02.1-16: the notification centre in each of its states
+  // 02.1-19: a viewer with match updates on (the real endpoint, so the state is what a person gets), for the On state of the panel.
+  const matchOn = await t.signIn('a11y-match-on@example.com');
+  const turnedOn = await fetch(`${t.base}/api/finder/match-updates`, { method: 'POST', redirect: 'manual', headers: { cookie: matchOn, origin: t.base, 'content-type': 'application/x-www-form-urlencoded' }, body: 'on=1' });
+  if (turnedOn.status !== 303) throw new Error(`a11y: turning match updates on answered ${turnedOn.status}`);
   // Signed out with posts, then every signed-in state of every route.
   const states = [
     ['/finder', 'preview', undefined],
@@ -170,7 +174,10 @@ module.exports = async function a11y(t) {
     ['/finder/requests?state=updates', 'updates, 45 rows, first page and paging link', u.paged],
     ['/finder/requests?state=updates', 'updates, page 3 with the retention caption', u.paged, async () => nextPath(t, u.paged, await nextPath(t, u.paged, '/finder/requests?state=updates'))],
     ['/finder/requests?state=updates', 'updates, 60-character handle', u.long],
-    ['/finder/settings', 'settings', v],
+    ['/finder/settings', 'settings, language visible, match updates off with the consent line, your data', v],
+    ['/finder/settings', 'settings, match updates on', matchOn],
+    ['/finder/settings?status=exportLimit', 'settings, export limit in the status region', v],
+    ['/finder/settings?status=rateLimited', 'settings, match updates alert', v],
     // 02.1-18: signed out; a GET only verifies the signature, so the token needs no account behind it.
     [`/finder/unsubscribe?t=${encodeURIComponent(unsubToken('a11y-unsub'))}`, 'confirm', undefined],
     ['/finder/unsubscribe?done=1', 'done', undefined],

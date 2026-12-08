@@ -379,6 +379,12 @@ export const ptBR: Deck = {
       save: 'Salvar idioma',
       done: 'Idioma salvo.',
     },
+    export: {
+      body: 'Baixe um arquivo JSON com o que guardamos sobre você: sua conta, sua publicação, seus pedidos, suas reações, suas novidades e as denúncias que você enviou. Ele é gerado quando você pede e nunca é enviado por e-mail. Para o que não estiver no arquivo, use o pedido por e-mail abaixo.',
+      cta: 'Baixar meus dados',
+      busy: 'Preparando…',
+      started: 'O download começou.',
+    },
     match: {
       h: 'Avisos de correspondências',
       stateLabel: 'Avisos de correspondências',
@@ -437,6 +443,8 @@ export const ptBR: Deck = {
       reactFailed: 'Essa reação não foi salva. Recarregue a página e tente de novo.',
       reactNoPost: 'Publique suas próprias pistas para reagir às publicações de outras pessoas.',
       reactLimit: 'Você reagiu bastante hoje. Tente de novo amanhã.',
+      exportLimit: 'Você pode baixar seus dados 3 vezes por dia. Tente de novo amanhã.',
+      exportFailed: 'Não conseguimos gerar seu arquivo. Tente de novo em um minuto ou use o pedido por e-mail.',
     },
   },
   // R-43: /admin/* resolves English, so these rows are drafts that stay unused at runtime.

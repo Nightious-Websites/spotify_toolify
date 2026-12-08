@@ -32,7 +32,11 @@ const ROUTES = [
   { path: '/finder/requests?state=updates', name: 'updates, paged', cookie: 'updPaged', has: ['[data-inbox] ol.updates > li', 'a[rel="next"]'] },
   { path: '/finder/post', name: 'editor, new post', cookie: 'nopost', has: ['form[data-finder-form="post"][data-mode="create"]', '#post-playlist-panel'] },
   { path: '/finder/post', name: 'editor, edit a saved post', cookie: 'viewer', has: ['form[data-finder-form="post"][data-mode="edit"]', '#post-playlist-panel input[name="playlist"]', '.own-reactions ul.reactions > li'] },
-  { path: '/finder/settings', name: 'settings', cookie: 'viewer', has: 'form[data-signout]', open: ['dlg-delete-account'] },
+  // 02.1-19: the language, match updates (off with the English consent line, on with the date) and export panels, and the two failure states.
+  { path: '/finder/settings', name: 'settings', cookie: 'viewer', has: ['form[data-signout]', 'form.lang-form select[name="locale"]', 'form[action="/api/finder/match-updates"] .btn-primary', 'p.consent[lang="en"]', 'form[action="/api/finder/export"] .btn-primary'], open: ['dlg-delete-account'] },
+  { path: '/finder/settings', name: 'settings, match updates on', cookie: 'matchOn', has: ['form[action="/api/finder/match-updates"] .btn-outline', '.state .caption:not(.state-label)'] },
+  { path: '/finder/settings?status=exportLimit', name: 'settings, export limit', cookie: 'viewer', has: '[data-finder-status]:not(:empty)' },
+  { path: '/finder/settings?status=rateLimited', name: 'settings, match updates alert', cookie: 'viewer', has: '[data-alert="match"]:not(:empty)' },
   // 02.1-18: the signed-out unsubscribe page, which takes its language from Accept-Language (a GET only verifies the token's signature).
   { path: `/finder/unsubscribe?t=${encodeURIComponent(unsubToken('locale-unsub'))}`, name: 'unsubscribe, confirm', has: 'form[data-unsub] button' },
   { path: '/finder/unsubscribe?done=1', name: 'unsubscribe, done', has: 'h1[data-focus]' },
@@ -147,7 +151,9 @@ function overflow() {
   document.getAnimations().forEach((x) => x.cancel()); // a scroll-driven reveal holds an entry transform on text below the fold (as a11y.cjs)
   return {
     sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth,
-    clipped: [...document.querySelectorAll('main h1, main h2, main h3, main p, main dt, main dd, main a[href], main button, main input, main select, main textarea, main summary')]
+    // 02.1-19 backstop: a button, label, select or panel whose content is wider than its own box is text clipped inside it.
+    spilled: [...document.querySelectorAll('main button, main label, main select, main .panel')].filter((e) => e.checkVisibility() && !e.closest('dialog') && e.scrollWidth > e.clientWidth + 1).map((e) => `${e.tagName.toLowerCase()}.${String(e.className).split(' ')[0]} "${e.textContent.trim().slice(0, 20)}" ${e.scrollWidth}>${e.clientWidth}`),
+    clipped: [...document.querySelectorAll('main h1, main h2, main h3, main p, main dt, main dd, main a[href], main button, main input, main select, main textarea, main summary, main label, main .panel')]
       .filter((e) => e.checkVisibility() && !e.closest('.sr-only, dialog') && e.getBoundingClientRect().width > 0)
       .filter((e) => e.getBoundingClientRect().left < -1 || e.getBoundingClientRect().right > innerWidth + 1)
       .map((e) => `${e.tagName.toLowerCase()}.${String(e.className).split(' ')[0]} "${e.textContent.trim().slice(0, 20)}" ${Math.round(e.getBoundingClientRect().left)}..${Math.round(e.getBoundingClientRect().right)} of ${innerWidth}`),
@@ -231,6 +237,7 @@ async function draftPass(t, tag, routes, cookies) {
       const o = await page.evaluate(overflow);
       t.check(!o.sideways, `${where}: scrolls sideways`);
       t.check(o.clipped.length === 0, `${where}: reaches past the viewport edge: ${o.clipped.slice(0, 4).join('; ')}`);
+      t.check(o.spilled.length === 0, `${where}: text clipped inside its box: ${o.spilled.slice(0, 4).join('; ')}`);
       const small = await page.evaluate(undersized, FOCUSABLE);
       t.check(small.length === 0, `${where}: targets under 48x48: ${small.join('; ')}`);
       for (const id of route.open ?? []) await inDialog(t, page, id, where, null);
@@ -250,8 +257,11 @@ module.exports = async function locale(t) {
   const [post, user] = [(n) => seeded[`locale-${n}@example.com`].postId, (n) => seeded[`locale-${n}@example.com`].id];
   execSql(t, reactSql([[post('mutual'), user('oneway'), 'heart'], [post('mutual'), user('country'), 'fire'], [post('country'), user('viewer'), 'sparkles'], [post('viewer'), user('mutual'), 'headphones'], [post('viewer'), user('oneway'), 'cheer']]));
   const upd = await updatesScenario(t, 'locale'); // before userText: its handles are data, not deck text
-  const allow = allowlist([...userText(t), NOTE, ...Object.values(CONTACTS), 'locale-viewer@example.com']);
-  const cookies = { viewer: seeded['locale-viewer@example.com'].cookie, nopost: await t.signIn('locale-nopost@example.com'), updUnread: upd.unread, updPaged: upd.paged };
+  const allow = allowlist([...userText(t), NOTE, ...Object.values(CONTACTS), 'locale-viewer@example.com', 'English Español Português Brasil']); // the language options are each named in their own language, never translated
+  const matchOn = await t.signIn('locale-match-on@example.com');
+  const turnedOn = await fetch(`${t.base}/api/finder/match-updates`, { method: 'POST', redirect: 'manual', headers: { cookie: matchOn, origin: t.base, 'content-type': 'application/x-www-form-urlencoded' }, body: 'on=1' });
+  if (turnedOn.status !== 303) throw new Error(`locale: turning match updates on answered ${turnedOn.status}`);
+  const cookies = { viewer: seeded['locale-viewer@example.com'].cookie, nopost: await t.signIn('locale-nopost@example.com'), updUnread: upd.unread, updPaged: upd.paged, matchOn };
 
   // The detector must be live: a literal injected into the page is reported, or the crawl proves nothing.
   const probe = await t.page({ locale: LOCALE, viewport: SIZES[1] });
@@ -276,6 +286,7 @@ module.exports = async function locale(t) {
       const o = await page.evaluate(overflow);
       t.check(!o.sideways, `${where}: scrolls sideways`);
       t.check(o.clipped.length === 0, `${where}: reaches past the viewport edge: ${o.clipped.slice(0, 4).join('; ')}`);
+      t.check(o.spilled.length === 0, `${where}: text clipped inside its box: ${o.spilled.slice(0, 4).join('; ')}`);
       const small = await page.evaluate(undersized, FOCUSABLE);
       t.check(small.length === 0, `${where}: targets under 48x48: ${small.join('; ')}`);
       for (const id of route.open ?? []) await inDialog(t, page, id, where, allow);

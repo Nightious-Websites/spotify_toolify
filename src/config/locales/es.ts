@@ -379,6 +379,12 @@ export const es: Deck = {
       save: 'Guardar idioma',
       done: 'Idioma guardado.',
     },
+    export: {
+      body: 'Descarga un archivo JSON con lo que guardamos sobre ti: tu cuenta, tu publicación, tus solicitudes, tus reacciones, tus novedades y los reportes que enviaste. Se genera cuando lo pides y nunca se envía por correo. Para lo que no esté en el archivo, usa la solicitud por correo de abajo.',
+      cta: 'Descargar mis datos',
+      busy: 'Preparando…',
+      started: 'La descarga ha comenzado.',
+    },
     match: {
       h: 'Avisos de coincidencias',
       stateLabel: 'Avisos de coincidencias',
@@ -437,6 +443,8 @@ export const es: Deck = {
       reactFailed: 'Esa reacción no se guardó. Recarga la página e inténtalo de nuevo.',
       reactNoPost: 'Publica tus propias pistas para reaccionar a las publicaciones de otras personas.',
       reactLimit: 'Has reaccionado mucho hoy. Inténtalo de nuevo mañana.',
+      exportLimit: 'Puedes descargar tus datos 3 veces al día. Inténtalo de nuevo mañana.',
+      exportFailed: 'No pudimos generar tu archivo. Inténtalo de nuevo en un minuto o usa la solicitud por correo.',
     },
   },
   // R-43: /admin/* resolves English, so these rows are drafts that stay unused at runtime.

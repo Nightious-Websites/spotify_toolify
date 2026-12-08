@@ -586,6 +586,13 @@ export const copy = {
       save: 'Save language',
       done: 'Language saved.',
     },
+    // Settings, Your data panel: the JSON download (UI-SPEC section 3, R-40; a plain form post, so the attachment saves without leaving the page).
+    export: {
+      body: "Download a JSON file of what we hold about you: your account, your post, your requests, your reactions, your updates and the reports you filed. It's made when you ask and is never emailed. For anything not in the file, use the email request below.",
+      cta: 'Download my data',
+      busy: 'Preparing…',
+      started: 'Your download has started.',
+    },
     // Settings, Match updates panel (UI-SPEC section 3, R-39). `consent` is frozen English in every deck (B-02): the locale files reuse this string.
     match: {
       h: 'Match updates',
@@ -652,6 +659,8 @@ export const copy = {
       reactFailed: "That reaction didn't save. Reload the page and try again.",
       reactNoPost: "Post your own clues to react to other people's posts.",
       reactLimit: "You've reacted a lot today. Try again tomorrow.",
+      exportLimit: 'You can download your data 3 times a day. Try again tomorrow.',
+      exportFailed: "We couldn't make your file. Try again in a minute, or use the email request.",
     },
   },
   admin: {

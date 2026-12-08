@@ -110,6 +110,47 @@
   margin-block-start: var(--space-sm);
 }
 
+/* Settings language select: the editor's select (pill, 48px, masked chevron; post.astro scopes its copy under .post). */
+.lang-form select {
+  appearance: none;
+  display: block;
+  inline-size: 100%;
+  min-block-size: 3rem;
+  margin-block-start: var(--space-sm);
+  padding: var(--space-sm) calc(var(--space-lg) + 1.5rem) var(--space-sm) var(--space-lg);
+  background: rgb(8 8 11 / 0.85);
+  color: var(--heading);
+  border: 2px solid var(--control-border);
+  border-radius: var(--radius-pill);
+  font: 600 var(--fs-body) / 1.5 var(--font-ui);
+}
+
+.lang-form .sel {
+  position: relative;
+  display: block;
+}
+
+.lang-form .sel::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: var(--space-lg);
+  inline-size: 20px;
+  background: var(--heading);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E") center / 20px no-repeat;
+  pointer-events: none;
+}
+
+.lang-form button {
+  margin-block-start: var(--space-lg);
+}
+
+@media (forced-colors: active) {
+  .lang-form .sel::after {
+    background: CanvasText;
+  }
+}
+
 @media (forced-colors: active) {
   .finder-nav .chip[aria-current='page'] {
     border-color: Highlight;
@@ -192,11 +233,15 @@ dialog:is(.confirm, .finder-dialog) .actions {
   gap: var(--space-md);
 }
 
-/* Neutral dismiss for a confirm that is not destructive. */
-dialog:is(.confirm, .finder-dialog) .btn-outline {
+/* Neutral outlined button: the dismiss in a confirm that is not destructive, and the secondary action in a Settings panel (one primary per panel, R-55). */
+.btn-outline {
   background: transparent;
   border-color: var(--control-border);
   color: var(--heading);
+}
+
+.btn-outline:hover {
+  background: var(--surface-3);
 }
 
 dialog:is(.confirm, .finder-dialog)::backdrop {

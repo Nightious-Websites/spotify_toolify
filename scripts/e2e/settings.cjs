@@ -49,6 +49,39 @@ module.exports = async (t) => {
   t.check((await lp.locator('p.consent').getAttribute('lang')) === 'en', 'the consent line is wrapped in lang="en" on the es page');
   await lp.context().close();
 
+  // Your data: one primary, the download is a plain post that saves in place, and the fourth export of the day shows the limit.
+  const cookieX = await t.signIn('settings-e2e-x@example.com');
+  const xp = await t.page({ cookie: cookieX, viewport: VIEWPORT });
+  await xp.goto(`${base}/finder/settings`);
+  const data = xp.locator('.finder-case', { has: xp.getByRole('heading', { name: 'Your data' }) });
+  t.check((await data.locator('.btn-primary').count()) === 1 && (await data.locator('.btn-primary').textContent()).trim() === 'Download my data', 'data: Download my data is the only primary');
+  t.check((await data.locator('form[action="/api/finder/data-request"] .btn-outline').count()) === 1, 'data: Request my data is the outlined button');
+  const fileDay = new Date().toISOString().slice(0, 10);
+  for (let n = 1; n <= 3; n++) {
+    const [dl] = await Promise.all([xp.waitForEvent('download'), data.getByRole('button', { name: 'Download my data' }).click()]);
+    t.check(dl.suggestedFilename() === `toolify-data-${fileDay}.json`, `data: file name, got ${dl.suggestedFilename()}`);
+    const doc = JSON.parse(require('node:fs').readFileSync(await dl.path(), 'utf8'));
+    t.check(typeof doc === 'object' && doc !== null, 'data: the download parses as JSON');
+    t.check(new URL(xp.url()).pathname === '/finder/settings' && !xp.url().includes('status='), 'data: the page did not navigate');
+    t.check((await status(xp)) === 'Your download has started.', 'data: the started message shows');
+    const busy = data.locator('form[action="/api/finder/export"] button');
+    t.check((await busy.getAttribute('aria-busy')) === 'true' && (await busy.textContent()).trim() === 'Preparing…', 'data: busy while preparing');
+    await xp.waitForFunction(() => !document.querySelector('form[action="/api/finder/export"] button[aria-busy]'), null, { timeout: 8000 });
+    t.check((await busy.textContent()).trim() === 'Download my data', 'data: the button is re-enabled after the download');
+  }
+  await Promise.all([xp.waitForURL(`${base}/finder/settings?status=exportLimit`), data.getByRole('button', { name: 'Download my data' }).click()]);
+  t.check((await status(xp)) === 'You can download your data 3 times a day. Try again tomorrow.', 'data: the limit message shows');
+  t.check((await xp.locator('form[action="/api/finder/export"] button[aria-busy]').count()) === 0, 'data: the button is usable after the limit');
+  await xp.goto(`${base}/finder/settings?status=exportFailed`);
+  t.check((await status(xp)) === "We couldn't make your file. Try again in a minute, or use the email request.", 'data: the failed message shows');
+  // Preference failures land in the Match updates alert.
+  await xp.goto(`${base}/finder/settings?status=rateLimited`);
+  t.check((await xp.locator('[data-alert="match"]').textContent()).trim() === 'Too many attempts from this connection. Wait a minute and try again.', 'match: rate-limited alert');
+  await xp.goto(`${base}/finder/settings?status=server`);
+  t.check((await xp.locator('[data-alert="match"]').textContent()).trim().startsWith('Something went wrong on our side'), 'match: server alert');
+  await t.axe(xp, 'settings, server alert');
+  await xp.context().close();
+
   // Request my data (a plain form post: the status shows after the 303 back) and sign out.
   const cookie = await t.signIn('settings-e2e-a@example.com');
   const page = await t.page({ cookie, viewport: VIEWPORT });
