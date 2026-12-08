@@ -9,7 +9,7 @@
 //   - at 320, 390, 768, 1024, 1280, 1440, 1920 and 2560: no horizontal overflow and a cumulative layout shift of at most CLS_MAX.
 // (The playlist error state needs a server round trip, so scripts/e2e/playlist.cjs runs axe, overflow and the 48px check on it.)
 // Prints `A11Y <route> <state> ok` per route and state; the runner prints `FLOW OK a11y`. Runs last (see finder-e2e.cjs).
-const { statesScenario, updatesScenario } = require('../lib/e2e-seed.cjs');
+const { execSql, seedPosts, statesScenario, updatesScenario } = require('../lib/e2e-seed.cjs');
 const { unsubToken } = require('../lib/unsub-token.cjs');
 
 const VIEWPORTS = [{ width: 390, height: 844 }, { width: 1280, height: 900 }];
@@ -146,8 +146,70 @@ async function nextPath(t, cookie, path) {
   return href.replace(/&amp;/g, '&');
 }
 
+// 02.1-20: the admin states in one database. The moderator is statesScenario's. Countries LI and SM are used by no other flow; the queue gets one report
+// 26 hours old (over target) and 11 recent ones (so page 2 is the last page), an account banned with a hidden post (both actions), one reported (history
+// without actions), one with no history, and the five audit actions plus a row about an account that no longer exists. Seeds no `ban` audit row: the empty
+// audit state filters on it.
+async function adminScenario(t) {
+  const em = (n) => `a11y-adm-${n}@example.com`;
+  const place = { own: { cc: 'LI', city: 'Vaduz' }, twin: { cc: 'SM', city: 'Serravalle' } };
+  const now = Date.now();
+  const iso = (ms) => new Date(ms).toISOString();
+  const seeded = await seedPosts(t, [
+    { email: em('banned'), handle: 'Banned Wren 31', ...place, post: { hidden_at: iso(now) } },
+    { email: em('reported'), handle: 'Pale Lark 74', ...place },
+    { email: em('empty'), handle: 'Calm Finch 52', ...place },
+  ]);
+  const [banned, reported, empty] = ['banned', 'reported', 'empty'].map((n) => seeded[em(n)]);
+  const report = (id, minutesAgo, reason) => `INSERT INTO reports (id, reported_user_id, reported_email_hmac, reason, details, created_at) VALUES ('${id}', '${reported.id}', 'h', '${reason}', 'Seeded for the admin sweep.', '${iso(now - minutesAgo * 60_000)}');`;
+  const audit = (id, action, target, minutesAgo, reportId) => `INSERT INTO moderation_audit (id, report_id, moderator_email, action, target_user_id, created_at) VALUES ('${id}', ${reportId ? `'${reportId}'` : 'NULL'}, 'mod@example.com', '${action}', '${target}', '${iso(now - minutesAgo * 60_000)}');`;
+  execSql(t, [
+    `INSERT INTO account_state (user_id, banned_at, last_seen_day) VALUES ('${banned.id}', '${iso(now)}', '${iso(now).slice(0, 10)}');`,
+    report('a11y-q-old', 26 * 60, 'spam'),
+    ...Array.from({ length: 11 }, (_, i) => report(`a11y-q-${String(i).padStart(2, '0')}`, 60 - i, 'spam')),
+    audit('a11y-au-1', 'hide', reported.id, 50, 'a11y-q-old'),
+    audit('a11y-au-2', 'restore', reported.id, 40),
+    audit('a11y-au-3', 'unban', banned.id, 30),
+    audit('a11y-au-4', 'dismiss', 'a11y-deleted-account', 20, 'a11y-q-00'),
+  ].join(' '));
+  return { banned: banned.id, reported: reported.id, empty: empty.id };
+}
+
+// The unban dialog open: not a sweepState (a modal makes the rest of the page unreachable by Tab, which that sweep asserts), so the dialog's own
+// checks run here: 48px targets, focus on the safe action, a visible indicator on both buttons, axe plain, forced colours and contrast, and Esc closes.
+async function sweepUnban(t, path, cookie) {
+  for (const viewport of VIEWPORTS) {
+    const at = `/admin/accounts unban dialog open ${viewport.width}x${viewport.height}`;
+    const page = await t.page({ cookie, viewport });
+    await page.goto(t.base + path);
+    await page.evaluate(() => document.fonts.ready);
+    // By keyboard, so :focus-visible applies to the autofocused button the way it does for a keyboard user.
+    await page.locator('button[data-opens="dlg-unban"]').focus();
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('dialog#dlg-unban[open]');
+    const small = await page.evaluate(undersized, 'dialog[open] button');
+    t.check(small.length === 0, `${at}: targets under 48x48: ${small.join('; ')}`);
+    const shown = () => page.evaluate(() => {
+      const cs = getComputedStyle(document.activeElement);
+      return { name: document.activeElement.textContent.trim(), ring: cs.outlineStyle !== 'none' || cs.boxShadow !== 'none' };
+    });
+    const first = await shown();
+    await page.keyboard.press('Tab');
+    const second = await shown();
+    t.check(first.name === 'Keep the account banned' && second.name === 'Unban account' && first.ring && second.ring, `${at}: focus starts on the safe action and both buttons show an indicator (${JSON.stringify([first, second])})`);
+    await t.axe(page, at);
+    await t.axe(page, `${at} forced colours`, { forcedColors: 'active' });
+    await t.axe(page, `${at} contrast more, reduced transparency`, { media: CONTRAST });
+    await page.keyboard.press('Escape');
+    t.check((await page.locator('dialog[open]').count()) === 0, `${at}: Esc closes the dialog`);
+    await page.context().close();
+  }
+  console.log('A11Y /admin/accounts unban dialog open ok');
+}
+
 module.exports = async function a11y(t) {
   const s = await statesScenario(t);
+  const adm = await adminScenario(t);
   const v = s.viewer_cookie;
   const u = await updatesScenario(t, 'a11y'); // 02.1-16: the notification centre in each of its states
   // 02.1-19: a viewer with match updates on (the real endpoint, so the state is what a person gets), for the On state of the panel.
@@ -184,10 +246,20 @@ module.exports = async function a11y(t) {
     ['/finder/unsubscribe?t=not-a-token', 'invalid', undefined],
     ['/admin/reports', 'pending reports', s.mod_cookie],
     ['/admin/reports?state=resolved', 'resolved reports', s.mod_cookie],
+    // 02.1-20: the queue over target with the filters, a filter matching nothing, the last page, history with and without actions, empty, and the audit list.
+    ['/admin/reports', 'queue, over-target tile, filters, ten tiles and the paging link', s.mod_cookie],
+    ['/admin/reports?reason=impersonation', 'queue, filter matches nothing', s.mod_cookie],
+    ['/admin/reports', 'queue, last page', s.mod_cookie, async () => nextPath(t, s.mod_cookie, '/admin/reports')],
+    [`/admin/accounts/${adm.banned}`, 'history, banned account with Unban and Restore', s.mod_cookie],
+    [`/admin/accounts/${adm.reported}`, 'history, events and no actions', s.mod_cookie],
+    [`/admin/accounts/${adm.empty}`, 'history, empty', s.mod_cookie],
+    ['/admin/audit', 'audit, populated', s.mod_cookie],
+    ['/admin/audit?action=ban', 'audit, empty', s.mod_cookie],
   ].map(([path, name, cookie, resolve]) => ({ route: path.split('?')[0], path, name, cookie, resolve }));
   // A11Y_ONLY=<substring of "route name"> narrows the sweep while fixing one state; unset, every state runs.
   for (const state of states.filter((x) => !process.env.A11Y_ONLY || `${x.route} ${x.name}`.includes(process.env.A11Y_ONLY))) {
     if (state.resolve) state.path = await state.resolve(); // resolved just before its sweep, so a signed cursor is fresh
     await sweepState(t, state);
   }
+  if (!process.env.A11Y_ONLY || '/admin/accounts unban dialog'.includes(process.env.A11Y_ONLY)) await sweepUnban(t, `/admin/accounts/${adm.banned}`, s.mod_cookie);
 };

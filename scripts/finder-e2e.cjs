@@ -122,7 +122,18 @@ async function main() {
     persist: server.persist,
     // The real OTP sign-in; returns the `name=value` session cookie. Each call comes from its own client IP (documentation range
     // 198.51.100.0/24), so the per-IP burst limiter (5 per 60 s) never throttles a harness that signs in many times.
-    signIn: async (email) => (await session.signIn({ base, logPath, email, ip: `198.51.100.${++signIns}` })).cookie,
+    // A second sign-in for one address inside the 60 s resend window answers 429 (`--only admin,a11y` signs the moderator in twice back to back), so one
+    // retry waits the window out; any other 429 (an hourly cap) fails on the second try.
+    signIn: async (email) => {
+      const go = async () => (await session.signIn({ base, logPath, email, ip: `198.51.100.${++signIns}` })).cookie;
+      try {
+        return await go();
+      } catch (e) {
+        if (!/answered 429/.test(String(e.message))) throw e;
+        await new Promise((r) => setTimeout(r, 61_000));
+        return go();
+      }
+    },
     // A page in its own context; `cookie` is a `name=value` string from signIn.
     async page({ cookie, viewport, reducedMotion, forcedColors, locale } = {}) {
       const ctx = await browserLib.context(browser, { viewport, reducedMotion, forcedColors, locale });

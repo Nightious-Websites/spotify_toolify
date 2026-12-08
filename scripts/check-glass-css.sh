@@ -94,7 +94,7 @@ if grep -Eq 'backdrop-filter:[^;{}]*brightness' <<<"$css"; then fail 12 "brightn
 # 13 FINDER_VOCAB: the classes the finder pages and components style (02-14). The plan's expected set was `finder-nav evidence is-mutual redact
 # badge concealed filters contacts`; there is no `.contacts` (the contact block is `.theirs`), and `.is-inbox` is a markup hook with no rule, so
 # neither is listed. The rest are the real names, plus the shell and dialog classes the gates below rely on.
-FINDER_VOCAB="finder-nav finder-status finder-page finder-col finder-head finder-case evidence is-mutual redact badge concealed filters direction linkbtn finder-dialog confirm theirs shares segments rows reports reactions reaction is-pressed updates unread"
+FINDER_VOCAB="finder-nav finder-status finder-page finder-col finder-head finder-case evidence is-mutual redact badge concealed filters direction linkbtn finder-dialog confirm theirs shares segments rows reports reactions reaction is-pressed updates unread sla admin-nav"
 for c in $FINDER_VOCAB; do
   grep -Eq "\.$c([^a-zA-Z0-9_-]|\$)" <<<"$css" || fail 13 "finder class .$c is in FINDER_VOCAB but not defined in the built CSS"
 done

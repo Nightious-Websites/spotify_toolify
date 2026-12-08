@@ -90,6 +90,7 @@ module.exports = async (t) => {
   await queue(t, page, subject);
   await history(t, page, reporter, subject, cookie);
   await audit(t, page, reporter);
+  await longText(t, subject, cookie);
   await page.context().close();
 };
 
@@ -286,4 +287,39 @@ async function audit(t, page) {
   // A tampered filter is ignored.
   await page.goto(`${base}/admin/audit?action=%3Cb%3Ex&cursor=garbage`);
   t.check((await page.locator('ol.admin-list > li').count()) === 50 && (await page.locator('main b').count()) === 0, 'a tampered filter and cursor restart at page 1');
+}
+
+// Backstop truth (02.1-20): a 500-character report detail and long unbroken free text in every clue field wrap inside the moderator tile at 320px and
+// at 400% zoom (1280 CSS px / 4 = 320 wide and 256 tall, the WCAG 1.4.10 reflow box) without sideways scroll, overflow or a clipped box.
+async function longText(t, subject, cookie) {
+  const { base } = t;
+  const long = (c, n) => c.repeat(n);
+  const side = (p) => `${p}_genre = '${long('G', 200)}', ${p}_song = '${long('S', 200)}', ${p}_artists_display = '${long('A', 300)}', ${p}_listens = 'other', ${p}_listens_other = '${long('L', 150)}', ${p}_city_text = '${long('C', 120)}'`;
+  execSql(t, [
+    `UPDATE posts SET ${side('own')}, ${side('twin')} WHERE id = '${subject.postId}';`,
+    `INSERT INTO reports (id, reported_user_id, reported_email_hmac, reason, details, created_at) VALUES ('qr-long', '${subject.id}', 'h', 'other', '${long('X', 500)}', '${new Date(Date.now() - 27 * 3_600_000).toISOString()}');`,
+  ].join(' '));
+  const fits = (page) =>
+    page.evaluate(() => {
+      const tile = document.querySelector('#report-qr-long');
+      const box = tile.getBoundingClientRect();
+      const w = document.documentElement.clientWidth;
+      const bad = [];
+      for (const e of [tile, ...tile.querySelectorAll('*:not(.sr-only)')]) {
+        const r = e.getBoundingClientRect();
+        if (!r.width && !r.height) continue;
+        if (r.left < -1 || r.right > w + 1 || r.right > box.right + 1 || r.left < box.left - 1) bad.push(`${e.tagName.toLowerCase()}.${String(e.className).split(' ')[0]} ${Math.round(r.left)}..${Math.round(r.right)}`);
+        if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== 'visible') bad.push(`clipped ${e.tagName.toLowerCase()}`);
+      }
+      return { bad: [...new Set(bad)].slice(0, 5), sideways: document.documentElement.scrollWidth > w, detail: tile.querySelector('blockquote')?.textContent.length };
+    });
+  for (const [name, viewport] of [['320 wide', { width: 320, height: 568 }], ['400% zoom (320x256)', { width: 320, height: 256 }]]) {
+    const page = await t.page({ cookie, viewport });
+    await page.goto(`${base}/admin/reports`);
+    const r = await fits(page);
+    t.check(r.detail === 500, `the seeded detail is 500 characters, got ${r.detail}`);
+    t.check(!r.sideways && r.bad.length === 0, `${name}: the long-text tile overflows or clips: ${JSON.stringify(r)}`);
+    await t.axe(page, `admin report tile with long text, ${name}`);
+    await page.context().close();
+  }
 }
