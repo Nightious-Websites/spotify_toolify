@@ -4,14 +4,14 @@ milestone: v1.0
 current_phase: "02.1"
 current_phase_name: Finder slice 1B
 status: executing
-stopped_at: Completed 02.1-12-PLAN.md
-last_updated: "2026-12-08T21:09:48.697Z"
-state_head: d3285d4e5964f682be0f551e8ac1f89073c7c312
+stopped_at: Completed 02.1-11-PLAN.md
+last_updated: "2026-12-08T21:24:58.620Z"
+state_head: d0397f9f612eb533f850e2edddd17c7c3a273565
 progress:
   total_phases: 7
   completed_phases: 1
   total_plans: 72
-  completed_plans: 61
+  completed_plans: 62
 milestone_name: Toolify launch
 ---
 
@@ -27,7 +27,7 @@ See `.planning/PROJECT.md` for product decisions, `.planning/REQUIREMENTS.md` fo
 ## Current Position
 
 Phase: 02.1 (Finder slice 1B) â€” EXECUTING
-Plan: 12 of 22
+Plan: 13 of 22
 Status: Ready to execute
 
 ## Next Action
@@ -139,8 +139,8 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 
 ## Session
 
-**Last session:** 2026-12-08T21:09:48.373Z
-**Stopped at:** Completed 02.1-12-PLAN.md
+**Last session:** 2026-12-08T21:24:58.309Z
+**Stopped at:** Completed 02.1-11-PLAN.md
 **Resume file:** None
 
 ## Accumulated Context
@@ -217,6 +217,7 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 | Phase 02.1 P09 | 12 min | 2 tasks | 4 files |
 | Phase 02.1 P10 | 25min | 3 tasks | 11 files |
 | Phase 02.1 P12 | 20 min | 3 tasks | 12 files |
+| Phase 02.1 P11 | 10min | 2 tasks | 8 files |
 
 ## Decisions
 
@@ -319,3 +320,4 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 - [Phase 02.1]: Export omits the accepted counterpart's email-kind contact (their account address); other contact kinds stay
 - [Phase 02.1]: 02.1-10: inbox.asked takes whole hours; settings privacy/terms links are settings rows; copy.errors stays English
 - [Phase 02.1]: 02.1-12: accepted notification is an INSERT OR IGNORE SELECT guarded by state and decided_at, after update and snapshot so res[0] stays the UPDATE; purge cutoff is created_at <= now - 30 days
+- [Phase 02.1]: 02.1-11: es and pt-BR drafts keep Wrapped, Audio Twin and Listening Age untranslated, avoid the platform name, and phrase possibly-zero counts as 'Label: n'
