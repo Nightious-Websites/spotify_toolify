@@ -71,3 +71,7 @@ export async function requestData(db: D1Database, userId: string, now: Date): Pr
   ]);
   return { ok: true, id };
 }
+
+export async function reErase(_db: D1Database, _key: string, _now: Date): Promise<number> {
+  return 0; // RED stub
+}
