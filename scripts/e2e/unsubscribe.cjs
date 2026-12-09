@@ -65,11 +65,20 @@ module.exports = async (t) => {
   await page.goto(link(ids[1]));
   await t.axe(page, 'unsubscribe, confirm');
   await tabToPrimary(t, page, 'script on');
+  // The busy state is recorded inside the page at submit time (after the page's own listener, so it sees the swap) and read back from window.name
+  // once the done page loads: a Playwright call made while the submit navigation is pending intermittently never matches the old document.
+  await page.evaluate(() =>
+    document.querySelector('form[data-unsub]').addEventListener('submit', () => {
+      const b = document.querySelector('form[data-unsub] button');
+      window.name = JSON.stringify({ busy: b.getAttribute('aria-busy'), label: b.textContent.trim() });
+    }, { once: true }),
+  );
   await page.keyboard.press('Enter');
-  t.check((await page.getAttribute('form[data-unsub] button', 'aria-busy')) === 'true', 'the button is aria-busy while saving');
-  t.check((await page.textContent('form[data-unsub] button')).trim() === 'Saving…', 'the busy label is Saving…');
   await page.keyboard.press('Enter');
   await page.waitForURL(`${base}/finder/unsubscribe?done=1`);
+  const saving = JSON.parse(await page.evaluate(() => window.name));
+  t.check(saving.busy === 'true', 'the button is aria-busy while saving');
+  t.check(saving.label === 'Saving…', 'the busy label is Saving…');
   await page.waitForFunction(() => document.activeElement?.tagName === 'H1');
   t.check(posts.length === 1, `a second press is ignored, saw ${posts.length} posts`);
   t.check((await page.evaluate(() => document.activeElement.textContent.trim())) === 'Match updates are off.', 'the done h1 takes focus');
