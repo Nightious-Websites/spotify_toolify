@@ -129,7 +129,7 @@ async function queue(t, page, subject) {
   await Promise.all([page.waitForURL(/reason=spam/), page.getByRole('button', { name: 'Apply filters' }).click()]);
   t.check((await page.evaluate(() => document.activeElement?.id)) === 'admin-h1', 'filtering lands focus on the h1');
   const reasons = await page.locator('ol.reports > li > h2').allTextContents();
-  t.check(reasons.length === 10 && reasons.every((r) => r === 'Spam or a scam'), 'the reason filter keeps only that reason');
+  t.check(reasons.length === 10 && reasons.every((r) => r.startsWith('Spam or a scam (Report ')), 'the reason filter keeps only that reason');
   t.check((await page.locator('ol.reports > li').first().getAttribute('id')) === 'report-qr-00', 'filtered, still oldest first');
   t.check((await page.getByRole('link', { name: 'Clear filters' }).count()) === 1, 'Clear filters shows only while a filter is set');
   await Promise.all([page.waitForURL(/cursor=/), page.locator('a[rel="next"]').click()]);

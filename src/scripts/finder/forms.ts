@@ -127,6 +127,29 @@ export function errorSummary(form: HTMLElement, errors: Record<string, string>):
   h.focus();
 }
 
+/** Sets an alert from a copy key (`server` when the key is unknown). A key that is frozen English inside an es or pt-BR page is marked lang="en". */
+export function setAlert(el: HTMLElement, key: string): void {
+  const copy = readCopy();
+  const known = key in copy;
+  el.textContent = known ? copy[key]! : copy.server!;
+  const english = (copy.enKeys ?? '').split(',').includes(known ? key : 'server') && document.documentElement.lang !== 'en';
+  if (english) el.lang = 'en';
+  else el.removeAttribute('lang');
+}
+
+/**
+ * After a full reload with ?status=, moves focus to the result: a filled alert, else the polite status region. A live region that is already filled
+ * at load is not announced, so focus is what makes a screen reader say it.
+ */
+export function focusResult(): void {
+  if (!new URLSearchParams(location.search).has('status')) return;
+  const alert = [...document.querySelectorAll<HTMLElement>('[role="alert"]')].find((el) => el.textContent?.trim());
+  const status = document.querySelector<HTMLElement>('[data-finder-status]');
+  const el = alert ?? (status?.textContent?.trim() ? status : null);
+  el?.setAttribute('tabindex', '-1');
+  el?.focus();
+}
+
 /** The one polite status region of the page. */
 export function announce(message: string): void {
   const el = document.querySelector<HTMLElement>('[data-finder-status]');

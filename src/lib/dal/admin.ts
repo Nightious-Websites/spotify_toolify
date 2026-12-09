@@ -281,7 +281,7 @@ export async function restoreWithoutReport(db: D1Database, moderatorEmail: strin
 }
 
 export const AUDIT_ACTIONS = ['hide', 'restore', 'ban', 'unban', 'dismiss'];
-export type AuditView = { id: string; action: string; moderator: string | null; reportId: string | null; target: string | null; at: string };
+export type AuditView = { id: string; action: string; moderator: string | null; reportId: string | null; target: string | null; /** The handle of the account's latest post (a public handle, never an email), so a row says whom it touched. */ handle: string | null; at: string };
 
 /** The audit trail, newest first. `target` is the account's id while it exists and null once deleted (or never known), so a page can link only live ones. */
 export async function listAudit(db: D1Database, opts: { action?: string; cursor?: string | null }, now: Date, key: string): Promise<{ rows: AuditView[]; nextCursor: string | null }> {
@@ -291,7 +291,8 @@ export async function listAudit(db: D1Database, opts: { action?: string; cursor?
   const where = [action && 'a.action = ?', pos && '(a.created_at < ? OR (a.created_at = ? AND a.id < ?))'].filter(Boolean);
   const { results } = await db
     .prepare(
-      `SELECT a.id, a.action, a.moderator_email, a.report_id, u.id AS target, a.created_at
+      `SELECT a.id, a.action, a.moderator_email, a.report_id, u.id AS target, a.created_at,
+              (SELECT p.handle FROM posts p WHERE p.user_id = u.id ORDER BY p.created_at DESC LIMIT 1) AS handle
        FROM moderation_audit a LEFT JOIN "user" u ON u.id = a.target_user_id
        ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
        ORDER BY a.created_at DESC, a.id DESC LIMIT ${AUDIT_PAGE_SIZE + 1}`,
@@ -299,5 +300,5 @@ export async function listAudit(db: D1Database, opts: { action?: string; cursor?
     .bind(...(action ? [action] : []), ...(pos ? [pos.publishedAt, pos.publishedAt, pos.id] : []))
     .all<Row>();
   const { rows, nextCursor } = await cut(results, AUDIT_PAGE_SIZE, 'created_at', key, tag, now);
-  return { rows: rows.map((r) => ({ id: r.id, action: r.action, moderator: modName(r.moderator_email), reportId: r.report_id, target: r.target, at: r.created_at })), nextCursor };
+  return { rows: rows.map((r) => ({ id: r.id, action: r.action, moderator: modName(r.moderator_email), reportId: r.report_id, target: r.target, handle: r.handle ?? null, at: r.created_at })), nextCursor };
 }

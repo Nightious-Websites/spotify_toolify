@@ -92,6 +92,13 @@ const statusLabel = { live: t.statuses[0], hidden: t.statuses[1], banned: t.stat
           <h1 id="admin-h1" tabindex="-1">{t.h1}</h1>
         </header>
         <AdminNav current="reports" />
+        {/* Open and Resolved bind the state the filter below applies to, so they come first. */}
+        <nav class="finder-nav" aria-label={t.filter}>
+          <ul>
+            <li><a class="chip" href={`${routes.adminReports}${tab === 'open' ? '' : '?state=open'}`} aria-current={tab === 'open' ? 'page' : undefined}>{t.open}</a></li>
+            <li><a class="chip" href={`${routes.adminReports}?state=resolved`} aria-current={tab === 'resolved' ? 'page' : undefined}>{t.resolved}</a></li>
+          </ul>
+        </nav>
         {
           sla && (
             <div class:list={['tile', 'sla', { 'is-over': sla.over }]}>
@@ -143,12 +150,6 @@ const statusLabel = { live: t.statuses[0], hidden: t.statuses[1], banned: t.stat
             {filtered && <a class="textlink" href={`${routes.adminReports}?state=${tab}`}>{copy.finder.filters.clear}</a>}
           </div>
         </form>
-        <nav class="finder-nav" aria-label={t.filter}>
-          <ul>
-            <li><a class="chip" href={`${routes.adminReports}${tab === 'open' ? '' : '?state=open'}`} aria-current={tab === 'open' ? 'page' : undefined}>{t.open}</a></li>
-            <li><a class="chip" href={`${routes.adminReports}?state=resolved`} aria-current={tab === 'resolved' ? 'page' : undefined}>{t.resolved}</a></li>
-          </ul>
-        </nav>
         {reports === null && <p role="alert">{t.error}</p>}
         {
           reports?.length === 0 && (
@@ -167,7 +168,7 @@ const statusLabel = { live: t.statuses[0], hidden: t.statuses[1], banned: t.stat
             <ol class="reports">
               {reports.map((r) => (
                 <li class="panel finder-case report" id={`report-${r.id}`}>
-                  <h2>{t.reasons[r.reason as keyof typeof t.reasons] ?? r.reason}</h2>
+                  <h2>{t.reasons[r.reason as keyof typeof t.reasons] ?? r.reason}<span class="sr-only"> ({t.reportId(r.id)})</span></h2>
                   <p class="caption">
                     {t.reportId(r.id)}<br /><time datetime={r.createdAt}>{when.format(new Date(r.createdAt))} UTC</time>
                   </p>
@@ -183,17 +184,17 @@ const statusLabel = { live: t.statuses[0], hidden: t.statuses[1], banned: t.stat
                       <p>{r.post.handle}</p>
                       <div class="sides">
                         {([[t.own, r.post.own], [t.twin, r.post.twin]] as const).map(([name, side]) => (
-                          <section aria-label={name}>
-                            <h4 class="caption">{name}</h4>
+                          <div>
+                            <h4 class="label">{name}</h4>
                             <dl>
                               {rows(side).map(([k, v]) => (
                                 <>
-                                  <dt class="caption">{k}</dt>
+                                  <dt class="label">{k}</dt>
                                   <dd>{v}</dd>
                                 </>
                               ))}
                             </dl>
-                          </section>
+                          </div>
                         ))}
                       </div>
                     </>
@@ -299,6 +300,21 @@ const statusLabel = { live: t.statuses[0], hidden: t.statuses[1], banned: t.stat
   .meta dd + dt,
   .sides dd + dt {
     margin-block-start: var(--space-xs);
+  }
+
+  /* From 48rem a field name and its value share a line: an open report is about half as tall (the stacked pairs made a 700px tile at 1440). */
+  @media (min-width: 48rem) {
+    .sides dl,
+    .meta {
+      grid-template-columns: max-content minmax(0, 1fr);
+      column-gap: var(--space-md);
+      align-items: baseline;
+    }
+
+    .meta dd + dt,
+    .sides dd + dt {
+      margin-block-start: 0;
+    }
   }
 
   .actions {

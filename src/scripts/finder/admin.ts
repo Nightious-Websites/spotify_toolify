@@ -3,6 +3,7 @@
 // guardScroll keeps the page still behind them. A cancelled unban returns focus to its button (native); a confirmed one removes the button, so
 // dialogs.ts moves focus to the status region.
 import { bindDialogs, type CloseHandler } from './dialogs';
+import { focusResult } from './forms';
 
 // The click would submit the form before the moderator answered, so it only opens the dialog.
 for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-opens]')) button.addEventListener('click', (e) => e.preventDefault());
@@ -18,3 +19,5 @@ bindDialogs(document, { 'dlg-hide': confirmed, 'dlg-ban': confirmed, 'dlg-unban'
 const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
 const q = new URLSearchParams(location.search);
 if (nav?.type === 'navigate' && ['cursor', 'reason', 'post', 'action'].some((k) => q.has(k))) document.getElementById('admin-h1')?.focus();
+// An action redirects back with ?status=: the result (unbanned, restored, hidden, failed) is what the moderator needs to hear.
+else focusResult();

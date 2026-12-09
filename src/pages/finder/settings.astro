@@ -22,8 +22,12 @@ const prefs = await matchPrefs(env.DB, viewer.id);
 
 // Status text is chosen by key, never echoed from the URL: the data-request form posts, then redirects back here.
 const key = Astro.url.searchParams.get('status');
-const status = { dataDone: settings.dataDone, matchOnDone: match.onDone, matchOffDone: match.offDone, localeDone: lang.done, exportLimit: errors.exportLimit, exportFailed: errors.exportFailed }[key ?? ''];
+const status = { dataDone: settings.dataDone, matchOnDone: match.onDone, matchOffDone: match.offDone, localeDone: lang.done }[key ?? ''];
 // The failures of a preference post show in the Match updates alert (role=alert), not the polite status region.
+// The failures of the Your data panel (export limit, export failure, a data request over its limit) show in its own alert, above its buttons.
+const dataError = key === 'exportLimit' ? errors.exportLimit : key === 'exportFailed' ? errors.exportFailed : key === 'dataLimited' ? copy.errors.rateLimited : '';
+// The signed-in line puts the address in its own span, so a long address moves to the next line whole instead of breaking at its hyphen.
+const [signedPre = '', signedPost = ''] = settings.signedInAs('\u0000').split('\u0000');
 const matchError = key === 'rateLimited' ? copy.errors.rateLimited : key === 'server' ? copy.errors.server : '';
 ---
 
@@ -36,7 +40,7 @@ const matchError = key === 'rateLimited' ? copy.errors.rateLimited : key === 'se
         </header>
         <div class="panel finder-case">
           <h2>{settings.accountH}</h2>
-          <p>{settings.signedInAs(viewer.email)}</p>
+          <p>{signedPre}<strong class="who">{viewer.email}</strong>{signedPost}</p>
           {confirmedOn && <p>{settings.confirmed(confirmedOn)}</p>}
           <form method="post" action="/api/auth/sign-out" data-signout>
             <button class="btn btn-primary" type="submit">{settings.signOut}</button>
@@ -62,7 +66,7 @@ const matchError = key === 'rateLimited' ? copy.errors.rateLimited : key === 'se
         <div class="panel finder-case">
           <h2>{match.h}</h2>
           <p class="state">
-            <span class="caption state-label">{match.stateLabel}</span>
+            <span class="label state-label">{match.stateLabel}</span>
             <svg class="icon" aria-hidden="true" focusable="false"><use href={prefs.on ? '#s-agrees' : '#s-missing'} /></svg>
             <strong>{prefs.on ? match.on : match.off}</strong>
             {prefs.on && prefs.since && <span class="caption">{match.since(dateOf(prefs.since))}</span>}
@@ -79,15 +83,18 @@ const matchError = key === 'rateLimited' ? copy.errors.rateLimited : key === 'se
         </div>
         <div class="panel finder-case">
           <h2>{settings.dataH}</h2>
+          <p id="data-alert" role="alert" tabindex="-1" data-alert="data" lang={key === 'dataLimited' && locale !== 'en' ? 'en' : undefined}>{dataError}</p>
           <p>{exp.body}</p>
           {/* A plain post: the attachment saves in place. The script only shows the busy label and the started message. */}
           <form method="post" action="/api/finder/export" data-busy={exp.busy} data-started={exp.started}>
             <button class="btn btn-primary" type="submit">{exp.cta}</button>
           </form>
-          <p>{settings.dataBody}</p>
-          <form method="post" action="/api/finder/data-request">
-            <button class="btn btn-outline" type="submit">{settings.dataCta}</button>
-          </form>
+          <div class="data-action">
+            <p>{settings.dataBody}</p>
+            <form method="post" action="/api/finder/data-request">
+              <button class="btn btn-outline" type="submit">{settings.dataCta}</button>
+            </form>
+          </div>
         </div>
         <div class="panel finder-case danger-tile">
           <h2>{settings.deleteH}</h2>
@@ -96,6 +103,8 @@ const matchError = key === 'rateLimited' ? copy.errors.rateLimited : key === 'se
           <div>
             <button class="btn btn-outline-danger" type="button" data-opens="dlg-delete-account">{settings.deleteCta}</button>
           </div>
+          {/* Erasure goes through a confirm dialog and a JSON call, so without script the button does nothing: say so and point at the plain-post route. */}
+          <noscript><p>{settings.deleteNoscript}</p></noscript>
         </div>
         <p class="links">
           <a class="textlink" href={routes.privacy}>{settings.privacyLink}</a>
@@ -121,8 +130,23 @@ const matchError = key === 'rateLimited' ? copy.errors.rateLimited : key === 'se
   }
 
   /* Stays in the tree so an insert is announced, but takes no gap while empty. */
-  .danger-tile > [role='alert']:empty {
+  .danger-tile > [role='alert']:empty,
+  [data-alert='data']:empty {
     margin-block-end: calc(-1 * var(--space-md));
+  }
+
+  .who {
+    display: inline-block;
+    overflow-wrap: anywhere;
+  }
+
+  /* The two data actions are separate things: a hairline groups each sentence with its own button. */
+  .data-action {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    padding-block-start: var(--space-md);
+    border-block-start: 1px solid var(--hairline);
   }
 
   .state {

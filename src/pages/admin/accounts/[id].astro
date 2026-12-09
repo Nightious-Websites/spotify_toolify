@@ -39,6 +39,8 @@ const status = key === 'failed' ? copy.finder.errors.actionFailed : key === 'don
 
 const when = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' });
 const actionLabel = (code: string) => au.actions[AUDIT_ACTIONS.indexOf(code)] ?? code;
+// The moderator confirms against a name: the handle of the account's latest post (a public handle, never an email) with the internal id beside it.
+const who = summary.handle ?? id;
 const postLabel = summary.post === 'live' ? rp.statuses[0] : summary.post === 'hidden' ? rp.statuses[1] : a.noPost;
 ---
 
@@ -52,9 +54,18 @@ const postLabel = summary.post === 'live' ? rp.statuses[0] : summary.post === 'h
         </header>
         <AdminNav />
         <div class="tile">
+          <h2 class="label">{a.summaryH}</h2>
           <dl class="admin-summary">
+            <dt class="label">{a.handle}</dt>
+            <dd>
+              {summary.handle ?? a.noPost}
+              <span class="caption id-line">{a.idLine(id)}</span>
+            </dd>
             <dt class="label">{a.state}</dt>
-            <dd>{summary.banned ? a.banned : a.active}</dd>
+            <dd class="state">
+              <svg class="icon" aria-hidden="true" focusable="false"><use href={summary.banned ? '#s-differs' : '#s-agrees'} /></svg>
+              {summary.banned ? a.banned : a.active}
+            </dd>
             <dt class="label">{a.post}</dt>
             <dd>{postLabel}</dd>
             <dt class="label">{rp.countLabel}</dt>
@@ -74,12 +85,13 @@ const postLabel = summary.post === 'live' ? rp.statuses[0] : summary.post === 'h
               {summary.post === 'hidden' && (
                 <form method="post" action="/api/admin/account-action">
                   <input type="hidden" name="userId" value={id} />
-                  <button class="btn btn-primary" type="submit" name="action" value="restore">{rp.restore}</button>
+                  <button class:list={['btn', summary.banned ? 'btn-outline' : 'btn-primary']} type="submit" name="action" value="restore">{rp.restore}</button>
                 </form>
               )}
             </div>
           )
         }
+        <h2 class="label">{a.historyH}</h2>
         {events === null && <p role="alert">{au.error}</p>}
         {events?.length === 0 && <p>{a.empty(AUDIT_DAYS)}</p>}
         {
@@ -109,7 +121,7 @@ const postLabel = summary.post === 'live' ? rp.statuses[0] : summary.post === 'h
       </div>
     </div>
   </section>
-  <ConfirmDialog id="dlg-unban" title={a.unbanDialog.h2} body={a.unbanDialog.body} confirmLabel={a.unbanDialog.confirm} dismissLabel={a.unbanDialog.cancel} />
+  <ConfirmDialog id="dlg-unban" title={a.unbanDialog.h2} body={a.unbanDialog.body(who)} confirmLabel={a.unbanDialog.confirm} dismissLabel={a.unbanDialog.cancel} />
 </FinderLayout>
 
 <script>

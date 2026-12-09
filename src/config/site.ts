@@ -571,6 +571,7 @@ export const copy = {
       dataH: 'Your data',
       dataBody: "Ask and we'll email you everything we hold about you, within one month.",
       dataCta: 'Request my data',
+      deleteNoscript: 'Deleting your account needs JavaScript. Turn it on and reload this page, or use Request my data and ask us to delete everything.',
       dataDone: "Request received. We'll email you within one month.",
       deleteH: 'Delete your account',
       deleteBody:
@@ -730,6 +731,10 @@ export const copy = {
       state: 'Account',
       active: 'Active',
       banned: 'Banned',
+      handle: 'Handle',
+      idLine: (id: string) => `Account id ${id}`,
+      summaryH: 'Summary',
+      historyH: 'History',
       post: 'Post',
       noPost: 'No post',
       window: (d: number) => `History covers the last ${d} days.`,
@@ -740,7 +745,7 @@ export const copy = {
       unban: 'Unban account',
       unbanDialog: {
         h2: 'Unban this account?',
-        body: 'It can sign in again. Its post stays as it is.',
+        body: (who: string) => `${who} can sign in again. Their post stays as it is.`,
         confirm: 'Unban account',
         cancel: 'Keep the account banned',
       },
@@ -752,6 +757,7 @@ export const copy = {
       h1: 'Audit',
       // In the order of AUDIT_ACTIONS: hide, restore, ban, unban, dismiss.
       actions: ['Post hidden', 'Post restored', 'Account banned', 'Account unbanned', 'Report dismissed'],
+      entriesH: 'Entries',
       filterLegend: 'Filter audit',
       actionLabel: 'Action',
       anyAction: 'Any action',

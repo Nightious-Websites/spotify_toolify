@@ -35,7 +35,7 @@ const ROUTES = [
   // 02.1-19: the language, match updates (off with the English consent line, on with the date) and export panels, and the two failure states.
   { path: '/finder/settings', name: 'settings', cookie: 'viewer', has: ['form[data-signout]', 'form.lang-form select[name="locale"]', 'form[action="/api/finder/match-updates"] .btn-primary', 'p.consent[lang="en"]', 'form[action="/api/finder/export"] .btn-primary'], open: ['dlg-delete-account'] },
   { path: '/finder/settings', name: 'settings, match updates on', cookie: 'matchOn', has: ['form[action="/api/finder/match-updates"] .btn-outline', '.state .caption:not(.state-label)'] },
-  { path: '/finder/settings?status=exportLimit', name: 'settings, export limit', cookie: 'viewer', has: '[data-finder-status]:not(:empty)' },
+  { path: '/finder/settings?status=exportLimit', name: 'settings, export limit', cookie: 'viewer', has: '[data-alert="data"]:not(:empty)' },
   { path: '/finder/settings?status=rateLimited', name: 'settings, match updates alert', cookie: 'viewer', has: '[data-alert="match"]:not(:empty)' },
   // 02.1-18: the signed-out unsubscribe page, which takes its language from Accept-Language (a GET only verifies the token's signature).
   { path: `/finder/unsubscribe?t=${encodeURIComponent(unsubToken('locale-unsub'))}`, name: 'unsubscribe, confirm', has: 'form[data-unsub] button' },

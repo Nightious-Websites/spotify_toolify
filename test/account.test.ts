@@ -216,7 +216,7 @@ describe('POST /api/finder/data-request', () => {
     const first = await handleDataRequest(form(), deps(viewer));
     expect([first.status, first.headers.get('location')]).toEqual([303, '/finder/settings?status=dataDone']);
     const second = await handleDataRequest(form(), deps(viewer));
-    expect([second.status, second.headers.get('location')]).toEqual([303, '/finder/settings?status=rateLimited']);
+    expect([second.status, second.headers.get('location')]).toEqual([303, '/finder/settings?status=dataLimited#data-alert']);
   });
 
   it('JSON answers ok, then 429 rate_limited', async () => {

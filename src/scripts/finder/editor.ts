@@ -2,7 +2,7 @@
 // shared confirm dialog). The body is the flat shape of 02-04 and server errors reuse its field names, so each lands in its own slot.
 // Client checks mirror parsePostInput as a convenience only; the server is authoritative (T-02-47). Text is set through textContent only.
 import { bindDialogs } from './dialogs';
-import { announce, clearErrors, DRAFT_KEY, dropDraft, errorKey, errorSummary, mountTurnstile, postJson, readCopy, setBusy, showErrors, type Reply } from './forms';
+import { announce, clearErrors, DRAFT_KEY, dropDraft, errorKey, errorSummary, mountTurnstile, postJson, readCopy, setAlert, setBusy, showErrors, type Reply } from './forms';
 
 const ENDPOINT = '/api/finder/post';
 const SIDES = ['own', 'twin'] as const;
@@ -64,8 +64,8 @@ function init(form: HTMLFormElement) {
   const serverMessage = (name: string, code: string) =>
     code === 'ageRange' ? (name.startsWith('own') ? copy.ageOwn! : copy.ageTwin!) : code === 'invalid' ? copy.contactInvalid! : (copy[code] ?? copy.postFailed!);
 
-  const showAlert = (message: string) => {
-    alertEl.textContent = message;
+  const showAlert = (key: string) => {
+    setAlert(alertEl, key);
     alertEl.focus();
   };
 
@@ -86,12 +86,12 @@ function init(form: HTMLFormElement) {
       const messages = Object.fromEntries(Object.entries(reply.body.errors as Record<string, string>).map(([k, v]) => [k, serverMessage(k, v)]));
       // Only codes with a slot on this page go to the summary; if none has one (a stale or hand-edited form) the form alert says so.
       const slotted = Object.fromEntries(Object.entries(messages).filter(([k]) => form.querySelector(`[data-error-for="${k}"]`)));
-      if (!Object.keys(slotted).length) return showAlert(copy.postFailed!);
+      if (!Object.keys(slotted).length) return showAlert('postFailed');
       showErrors(form, slotted);
       return errorSummary(form, slotted);
     }
     const key = errorKey(reply);
-    showAlert(['turnstileFailed', 'rateLimited', 'network'].includes(key) ? copy[key]! : copy.postFailed!);
+    showAlert(['turnstileFailed', 'rateLimited', 'network'].includes(key) ? key : 'postFailed');
   };
 
   form.addEventListener('submit', async (event) => {
@@ -108,7 +108,7 @@ function init(form: HTMLFormElement) {
     const token = await turnstile.take();
     if (!token) {
       restore();
-      return showAlert(copy.turnstileFailed!);
+      return showAlert('turnstileFailed');
     }
     body['cf-turnstile-response'] = token;
     const reply = await postJson(ENDPOINT, body, edit ? 'PUT' : 'POST');
@@ -119,6 +119,10 @@ function init(form: HTMLFormElement) {
       // Clear first so a second save is announced again; focus stays on Save.
       announce('');
       setTimeout(() => announce(copy.saved!), 50);
+      // The field shows what the server stored (the canonical link, or nothing once removed), not the text that was pasted.
+      const input = form.elements.namedItem('playlist') as HTMLInputElement | null;
+      const stored = (reply.body.post as { playlistId?: string | null } | undefined)?.playlistId;
+      if (input && stored !== undefined) input.value = stored ? `${input.dataset.base}${stored}` : '';
       return;
     }
     dropDraft();

@@ -36,7 +36,7 @@ const heading = { confirm: unsub.h1, done: unsub.doneH, invalid: unsub.invalidH 
               <>
                 <p>{unsub.body}</p>
                 <form method="post" action={routes.unsubscribe} data-unsub>
-                  <p role="alert" tabindex="-1">{alert}</p>
+                  <p role="alert" tabindex="-1" lang={alert && Astro.locals.locale !== 'en' ? 'en' : undefined}>{alert}</p>
                   <input type="hidden" name="token" value={token} />
                   <button class="btn btn-primary" type="submit">{unsub.confirm}</button>
                 </form>
@@ -88,7 +88,7 @@ const heading = { confirm: unsub.h1, done: unsub.doneH, invalid: unsub.invalidH 
     gap: var(--space-lg);
   }
 
-  /* Stays in the tree so an insert is announced, but takes no gap while empty. */
+  /* Filled only by the server (a reload with ?status=), never by script, so an empty one is hidden; unsubscribe.ts focuses a filled one. */
   [role='alert']:empty {
     display: none;
   }

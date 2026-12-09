@@ -238,7 +238,7 @@ module.exports = async function a11y(t) {
     ['/finder/requests?state=updates', 'updates, 60-character handle', u.long],
     ['/finder/settings', 'settings, language visible, match updates off with the consent line, your data', v],
     ['/finder/settings', 'settings, match updates on', matchOn],
-    ['/finder/settings?status=exportLimit', 'settings, export limit in the status region', v],
+    ['/finder/settings?status=exportLimit', 'settings, export limit in the Your data alert', v],
     ['/finder/settings?status=rateLimited', 'settings, match updates alert', v],
     // 02.1-18: signed out; a GET only verifies the signature, so the token needs no account behind it.
     [`/finder/unsubscribe?t=${encodeURIComponent(unsubToken('a11y-unsub'))}`, 'confirm', undefined],

@@ -10,7 +10,8 @@ export const prerender = false;
 export type DataRequestDeps = { viewer: Viewer | null; db: D1Database; now(): Date };
 
 const refuse = (code: string, status: number) => jsonResponse({ ok: false, code }, status);
-const back = (status: string) => new Response(null, { status: 303, headers: { location: `${routes.settings}?status=${status}`, 'cache-control': 'no-store' } });
+// A refused request lands on the Your data panel, whose own alert carries it (the match panel's `rateLimited` is a different failure).
+const back = (status: string) => new Response(null, { status: 303, headers: { location: `${routes.settings}?status=${status}${status === 'dataDone' ? '' : '#data-alert'}`, 'cache-control': 'no-store' } });
 
 /** POST: records a data request for the signed-in viewer (the operator answers within a month). JSON gets `{ ok }`; the plain form on /finder/settings gets a 303 back. */
 export async function handleDataRequest(request: Request, deps: DataRequestDeps): Promise<Response> {
@@ -19,7 +20,7 @@ export async function handleDataRequest(request: Request, deps: DataRequestDeps)
     const parsed = await readBody(request);
     if (!parsed.ok) return refuse('bad_request', parsed.status);
     const made = await requestData(deps.db, deps.viewer.id, deps.now());
-    if (parsed.mode === 'form') return back(made.ok ? 'dataDone' : 'rateLimited');
+    if (parsed.mode === 'form') return back(made.ok ? 'dataDone' : 'dataLimited');
     return made.ok ? jsonResponse({ ok: true }) : refuse(made.code, 429);
   } catch (e) {
     console.error('data_request_error', e instanceof Error ? e.name : 'unknown');

@@ -36,6 +36,8 @@ const strings = Object.fromEntries(
     summaryOne: finder.post.summaryHeading(1),
     summaryMany: finder.post.summaryHeading(2).replace('2', '{n}'),
     ...clientCopy,
+    // The copy.errors keys no locale deck overrides: they stay English inside an es or pt-BR page, so a client alert showing one is marked lang="en" (SC 3.1.2).
+    enKeys: Object.keys(copy.errors).filter((k) => !(k in finder.errors)).join(','),
   }).filter(([, v]) => typeof v === 'string'),
 );
 // The Requests badge (pending incoming requests plus the Updates badge, so a request counts once, R-35): once per request, for every signed-in page that shows the nav. A failed count hides the badge, never the page.

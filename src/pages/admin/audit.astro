@@ -62,6 +62,7 @@ const nextHref = (c: string) => `${routes.adminAudit}?${new URLSearchParams({ ..
             {action && <a class="textlink" href={routes.adminAudit}>{copy.finder.filters.clear}</a>}
           </div>
         </form>
+        {rows && <h2 class="label">{t.entriesH}</h2>}
         {rows === null && <p role="alert">{t.error}</p>}
         {rows?.length === 0 && <p>{t.empty(AUDIT_DAYS)}</p>}
         {
@@ -70,7 +71,10 @@ const nextHref = (c: string) => `${routes.adminAudit}?${new URLSearchParams({ ..
               {rows.map((r) => (
                 <li class="tile admin-row">
                   <time class="caption" datetime={r.at}>{when.format(new Date(r.at))} UTC</time>
-                  <span class="strong">{t.actions[AUDIT_ACTIONS.indexOf(r.action)] ?? r.action}</span>
+                  <span class="what">
+                    <span class="strong">{t.actions[AUDIT_ACTIONS.indexOf(r.action)] ?? r.action}</span>
+                    {r.handle && <span class="caption">{r.handle}</span>}
+                  </span>
                   <span>{t.by(r.moderator ?? '')}</span>
                   <span class="links">
                     {r.target ? <a class="textlink" href={`/admin/accounts/${encodeURIComponent(r.target)}`}>{rp.history}</a> : <span>{t.deleted}</span>}

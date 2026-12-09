@@ -1,9 +1,16 @@
 // /finder/settings: the busy label on the sign-out, match updates, language and export forms (each still posts natively) and account deletion
 // through the shared confirm dialog. Labels come from data-* attributes; text is set through textContent only. The data-request form is a plain post and needs nothing here.
 import { bindDialogs } from './dialogs';
-import { dropDraft, errorKey, postJson, readCopy, setBusy } from './forms';
+import { dropDraft, errorKey, focusResult, postJson, readCopy, setAlert, setBusy } from './forms';
 
 const copy = readCopy();
+
+// Saving the language reloads with ?status=localeDone: the h1 is where focus starts. Any other result is focused by focusResult().
+if (new URLSearchParams(location.search).get('status') === 'localeDone') {
+  const h1 = document.querySelector<HTMLElement>('h1');
+  h1?.setAttribute('tabindex', '-1');
+  h1?.focus();
+} else focusResult();
 
 document.querySelector<HTMLFormElement>('form[data-signout]')?.addEventListener('submit', (e) => {
   const button = (e.currentTarget as HTMLFormElement).querySelector<HTMLButtonElement>('button[type="submit"]')!;
@@ -19,7 +26,9 @@ for (const form of document.querySelectorAll<HTMLFormElement>('form[data-busy]')
     if (!restore) return e.preventDefault();
     addEventListener('pageshow', (p) => p.persisted && restore(), { once: true });
     if (form.dataset.started) {
-      document.querySelector('[data-finder-status]')!.textContent = form.dataset.started;
+      // A refused export (the daily limit) answers 303 and unloads the page: say "started" only if the page is still here after a moment.
+      const started = setTimeout(() => (document.querySelector('[data-finder-status]')!.textContent = form.dataset.started!), 1500);
+      addEventListener('pagehide', () => clearTimeout(started), { once: true });
       setTimeout(restore, 3000);
     }
   });
@@ -37,7 +46,7 @@ bindDialogs(document, {
     }
     const alertEl = document.querySelector<HTMLElement>('[data-alert="delete"]');
     if (alertEl && reply.status !== 401) {
-      alertEl.textContent = copy[errorKey(reply)] ?? copy.server!;
+      setAlert(alertEl, errorKey(reply));
       alertEl.focus();
     }
   },

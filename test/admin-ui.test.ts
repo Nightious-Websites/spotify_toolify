@@ -309,6 +309,15 @@ describe('listAudit', () => {
     expect(p1.rows[0]!.target).toBe(u);
   });
 
+  it('names the account an action touched by the handle of its latest post, and no handle when it has none', async () => {
+    const u = await who();
+    const bare = await who();
+    await createPost(env.DB, u, { handle: 'Pale Lark 74' });
+    await audit('h1', { target_user_id: u, created_at: ago(HOUR) });
+    await audit('h2', { target_user_id: bare, created_at: ago(2 * HOUR) });
+    expect((await listAudit(env.DB, {}, NOW, KEY_A)).rows.map((r) => r.handle)).toEqual(['Pale Lark 74', null]);
+  });
+
   it('filters by action, ignores an action outside the five, and returns a deleted account as target null', async () => {
     await audit('x1', { action: 'hide', created_at: ago(3 * HOUR) });
     await audit('x2', { action: 'unban', created_at: ago(2 * HOUR), target_user_id: crypto.randomUUID() });

@@ -1,7 +1,7 @@
 // Sign-in, two steps in one panel (form[data-finder-form="sign-in"]). The email and the code live only in the form fields:
 // no web storage, no URL. The final redirect is the server's (safeNext), so this file never decides where to land.
 import { OTP_RESEND_SECONDS } from '../../config/finder';
-import { announce, clearErrors, dropDraft, errorKey, mountTurnstile, postJson, readCopy, setBusy, showErrors, type Reply } from './forms';
+import { announce, clearErrors, dropDraft, errorKey, mountTurnstile, postJson, readCopy, setAlert, setBusy, showErrors, type Reply } from './forms';
 
 // Same rule as the server: one @, a dot after it.
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -38,9 +38,9 @@ function init(form: HTMLFormElement) {
   let step: 'email' | 'code' = 'email';
   let lockTimer: ReturnType<typeof setTimeout> | undefined;
 
-  const alertNow = (message: string, focus = true) => {
+  const alertNow = (key: string, focus = true) => {
     const el = (step === 'email' ? emailStep : codeStep).querySelector<HTMLElement>('[role="alert"]')!;
-    el.textContent = message;
+    setAlert(el, key);
     if (focus) el.focus();
   };
 
@@ -51,7 +51,7 @@ function init(form: HTMLFormElement) {
     const key = errorKey(reply);
     const message = copy[key]!;
     const name = SLOT[key];
-    if (!name) return alertNow(message);
+    if (!name) return alertNow(key);
     showErrors(form, { [name]: message });
     form.querySelector<HTMLElement>(`[name="${name}"]`)?.focus();
   };

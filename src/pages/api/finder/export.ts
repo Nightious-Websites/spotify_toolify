@@ -15,7 +15,7 @@ export type ExportDeps = { viewer: Viewer | null; db: D1Database; now(): Date };
 const refuse = (request: Request, key: 'exportLimit' | 'exportFailed', code: string, status: number) =>
   request.headers.get('accept')?.includes('application/json')
     ? jsonResponse({ ok: false, code }, status)
-    : new Response(null, { status: 303, headers: { location: `${routes.settings}?status=${key}`, 'cache-control': 'no-store' } });
+    : new Response(null, { status: 303, headers: { location: `${routes.settings}?status=${key}#data-alert`, 'cache-control': 'no-store' } });
 
 /** POST: the signed-in viewer's own data as a JSON attachment, 3 a day. Never emailed; the body is not read (a field-less form post works). */
 export async function handleExport(request: Request, deps: ExportDeps): Promise<Response> {

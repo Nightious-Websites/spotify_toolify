@@ -109,7 +109,7 @@ describe('export tracer', () => {
     for (let i = 1; i <= EXPORTS_PER_DAY; i++) expect((await exportAs(v)).status, `export ${i}`).toBe(200);
     const form = await exportAs(v, { accept: 'text/html' });
     expect(form.status).toBe(303);
-    expect(form.headers.get('location')).toBe('/finder/settings?status=exportLimit');
+    expect(form.headers.get('location')).toBe('/finder/settings?status=exportLimit#data-alert');
     const json = await exportAs(v, { accept: 'application/json' });
     expect(json.status).toBe(429);
     expect(await exportAs(await newViewer())).toHaveProperty('status', 200); // the cap is per viewer
@@ -120,6 +120,6 @@ describe('export tracer', () => {
     const broken = { prepare: () => { throw new Error('boom'); }, batch: () => { throw new Error('boom'); } } as unknown as D1Database;
     const res = await handleExport(new Request(`${ORIGIN}/api/finder/export`, { method: 'POST', headers: { accept: 'text/html' } }), { viewer: v, db: broken, now: () => NOW });
     expect(res.status).toBe(303);
-    expect(res.headers.get('location')).toBe('/finder/settings?status=exportFailed');
+    expect(res.headers.get('location')).toBe('/finder/settings?status=exportFailed#data-alert');
   });
 });

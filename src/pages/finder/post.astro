@@ -64,15 +64,6 @@ const clientCopy = {
         {!edit && <p class="caption">{p.draftNote}</p>}
       </header>
 
-      {
-        own && (
-          <div class="tile own-reactions">
-            <p class="label">{react.ownHeading}</p>
-            {anyReaction ? <ReactionRow postId={post!.id} reactions={own} mode="readonly" legend={false} /> : <p class="caption">{react.ownNone}</p>}
-          </div>
-        )
-      }
-
       <form class="post" method="post" novalidate data-finder-form="post" data-mode={edit ? 'edit' : 'create'}>
         <ErrorSummary />
         {
@@ -80,6 +71,15 @@ const clientCopy = {
             <div class="draft-note" role="status" data-draft-restored hidden>
               <p class="caption">{p.draftRestored}</p>
               <button class="textlink linkbtn" type="button">{p.draftClear}</button>
+            </div>
+          )
+        }
+        {/* Under the error summary, so a failed save shows its summary first and the reactions tile after it. */}
+        {
+          own && (
+            <div class="tile own-reactions">
+              <h2 class="label" id="own-reactions-h">{react.ownHeading}</h2>
+              {anyReaction ? <ReactionRow postId={post!.id} reactions={own} mode="readonly" legend={false} headingId="own-reactions-h" /> : <p class="caption">{react.ownNone}</p>}
             </div>
           )
         }
@@ -105,7 +105,7 @@ const clientCopy = {
           <fieldset class="panel case" id="post-playlist-panel">
             <legend class="case-legend">{pl.legend}</legend>
             <div class="stack">
-              <p>{pl.intro}</p>
+              <p class="caption">{pl.intro}</p>
               <div class="field">
                 <label for="post-playlist">{pl.label}</label>
                 <input
@@ -119,11 +119,12 @@ const clientCopy = {
                   autocorrect="off"
                   spellcheck="false"
                   value={post?.playlistId ? playlistUrl(post.playlistId) : ''}
+                  data-base={playlistUrl('')}
                   aria-invalid="false"
                   aria-describedby="post-playlist-hint"
                 />
-                <p id="post-playlist-hint" class="caption">{pl.hint}</p>
                 <p id="post-playlist-error" data-error-for="playlist"></p>
+                <p id="post-playlist-hint" class="caption">{pl.hint}</p>
               </div>
             </div>
           </fieldset>
@@ -140,7 +141,8 @@ const clientCopy = {
             {edit && <button class="btn btn-outline-danger" type="button" data-opens="dlg-delete-post">{p.delete}</button>}
           </div>
         </div>
-        <noscript><p>{copy.errors.noscript}</p></noscript>
+        {/* copy.errors is frozen English in every locale (B-02): say so to a screen reader. */}
+        <noscript><p lang={Astro.locals.locale === 'en' ? undefined : 'en'}>{copy.errors.noscript}</p></noscript>
       </form>
 
       {
@@ -180,7 +182,6 @@ const clientCopy = {
     flex-direction: column;
     gap: var(--space-sm);
     max-inline-size: 44rem;
-    margin-block-end: var(--space-lg);
   }
 
   .post {

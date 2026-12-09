@@ -63,17 +63,21 @@ module.exports = async (t) => {
     const doc = JSON.parse(require('node:fs').readFileSync(await dl.path(), 'utf8'));
     t.check(typeof doc === 'object' && doc !== null, 'data: the download parses as JSON');
     t.check(new URL(xp.url()).pathname === '/finder/settings' && !xp.url().includes('status='), 'data: the page did not navigate');
+    // The message waits 1.5 s (a refused export unloads the page first), so poll for it; the busy state below lasts 3 s.
+    await xp.waitForFunction(() => document.querySelector('[data-finder-status]')?.textContent.trim() === 'Your download has started.', null, { timeout: 4000 }).catch(() => {});
     t.check((await status(xp)) === 'Your download has started.', 'data: the started message shows');
     const busy = data.locator('form[action="/api/finder/export"] button');
     t.check((await busy.getAttribute('aria-busy')) === 'true' && (await busy.textContent()).trim() === 'Preparing…', 'data: busy while preparing');
     await xp.waitForFunction(() => !document.querySelector('form[action="/api/finder/export"] button[aria-busy]'), null, { timeout: 8000 });
     t.check((await busy.textContent()).trim() === 'Download my data', 'data: the button is re-enabled after the download');
   }
-  await Promise.all([xp.waitForURL(`${base}/finder/settings?status=exportLimit`), data.getByRole('button', { name: 'Download my data' }).click()]);
-  t.check((await status(xp)) === 'You can download your data 3 times a day. Try again tomorrow.', 'data: the limit message shows');
+  await Promise.all([xp.waitForURL(`${base}/finder/settings?status=exportLimit#data-alert`), data.getByRole('button', { name: 'Download my data' }).click()]);
+  t.check((await xp.locator('[data-alert="data"]').textContent()).trim() === 'You can download your data 3 times a day. Try again tomorrow.', 'data: the limit message shows in the Your data alert');
+  await xp.waitForFunction(() => document.activeElement?.getAttribute('data-alert') === 'data', null, { timeout: 4000 }).catch(() => {});
+  t.check((await xp.evaluate(() => document.activeElement?.getAttribute('data-alert'))) === 'data', 'data: the alert takes focus after the reload');
   t.check((await xp.locator('form[action="/api/finder/export"] button[aria-busy]').count()) === 0, 'data: the button is usable after the limit');
   await xp.goto(`${base}/finder/settings?status=exportFailed`);
-  t.check((await status(xp)) === "We couldn't make your file. Try again in a minute, or use the email request.", 'data: the failed message shows');
+  t.check((await xp.locator('[data-alert="data"]').textContent()).trim() === "We couldn't make your file. Try again in a minute, or use the email request.", 'data: the failed message shows');
   // Preference failures land in the Match updates alert.
   await xp.goto(`${base}/finder/settings?status=rateLimited`);
   t.check((await xp.locator('[data-alert="match"]').textContent()).trim() === 'Too many attempts from this connection. Wait a minute and try again.', 'match: rate-limited alert');
@@ -92,6 +96,9 @@ module.exports = async (t) => {
 
   await Promise.all([page.waitForURL(`${base}/finder/settings?status=dataDone`), page.getByRole('button', { name: 'Request my data' }).click()]);
   t.check((await status(page)) === "Request received. We'll email you within one month.", 'the done status shows after the data request');
+  // A second request the same day is refused: the Your data panel carries it (not the Match updates alert), in English.
+  await Promise.all([page.waitForURL(`${base}/finder/settings?status=dataLimited#data-alert`), page.getByRole('button', { name: 'Request my data' }).click()]);
+  t.check((await page.locator('[data-alert="data"]').textContent()).trim().startsWith('Too many attempts') && (await page.locator('[data-alert="match"]').textContent()).trim() === '', 'a refused data request shows in the Your data alert only');
 
   await Promise.all([page.waitForURL(`${base}/finder/sign-in?status=signedOut`), page.getByRole('button', { name: 'Sign out' }).click()]);
   t.check((await status(page)) === "You're signed out.", 'the signed-out status shows after sign out');
