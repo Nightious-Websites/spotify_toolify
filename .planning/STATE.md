@@ -4,14 +4,14 @@ milestone: v1.0
 current_phase: "02.1"
 current_phase_name: Finder slice 1B
 status: executing
-stopped_at: Completed 02.1-21-PLAN.md
-last_updated: "2026-12-09T00:03:23.623Z"
-state_head: 95b01deb1da3456277c6acbf32b9c2c5b83b4b69
+stopped_at: 02.1-22 Tasks 1 and 2 done; Task 3 owner review pending
+last_updated: "2026-12-09T04:10:40.491Z"
+state_head: 9f6fb058c0630fefb782abeb4e51805176320c62
 progress:
   total_phases: 7
   completed_phases: 1
   total_plans: 72
-  completed_plans: 71
+  completed_plans: 72
 milestone_name: Toolify launch
 ---
 
@@ -139,9 +139,9 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 
 ## Session
 
-**Last session:** 2026-12-09T00:03:23.254Z
-**Stopped at:** Completed 02.1-21-PLAN.md
-**Resume file:** None
+**Last session:** 2026-12-09T04:10:38.860Z
+**Stopped at:** 02.1-22 Tasks 1 and 2 done; Task 3 owner review pending
+**Resume file:** .planning/phases/02.1-finder-slice-1b/02.1-22-SUMMARY.md
 
 ## Accumulated Context
 
@@ -340,3 +340,4 @@ Name Toolify / `toolify.services`. Order: landing â†’ finder (launches alone) â†
 - [Phase 02.1]: 02.1-19: .btn-outline is now a general neutral outlined button in finder.css; one primary per Settings panel (R-55)
 - [Phase 02.1]: 02.1-20: the admin post-status filter key is post (status is the flash key); the account page reads the newest event to tell Account unbanned from Post restored; ReportView carries accountId and playlistId
 - [Phase 02.1]: 02.1-21: consentVersion 2026-12-v3; match-updates consent line hash pinned per version; LEGAL_SHA256 re-pinned; new copy baseline 02.1-copy-baseline.json
+- [Phase 02.1]: 02.1-22: Requests chip = Pending + Updates badge; gone and request rows never New or counted; unread marker is a neutral New badge plus a full 1px heading border (R-36 changed)
