@@ -67,8 +67,8 @@ done
 git diff --quiet "$PHASE_BASE" -- src/scripts/form.ts public/_headers \
   || fail 9 "frozen file differs from $PHASE_BASE"
 # legal-text.ts was unfrozen for the finder legal set (02-06, D-15). Any later edit to it must update LEGAL_SHA256 deliberately
-# (sha256sum src/config/legal-text.ts); 02-15 re-pins if its fix batch touches legal copy.
-LEGAL_SHA256=047bf22f2131425da264340454e6f836c86e1ad1712af082269cf0a32e68b9e9
+# (sha256sum src/config/legal-text.ts); 02-15 re-pinned for its fix batch, and 02.1-21 re-pinned it for the 1B finder legal set (B-15).
+LEGAL_SHA256=736a4a862756eec715239a5cab9944d6d9aadf42a9d9f8d4071c88293f52aa37
 [ "$(sha256sum src/config/legal-text.ts | cut -d' ' -f1)" = "$LEGAL_SHA256" ] \
   || fail 9 "src/config/legal-text.ts differs from the reviewed finder draft (re-pin LEGAL_SHA256 if the edit is deliberate)"
 # 11 (data blocks such as type=application/json are never executed, so they pass)

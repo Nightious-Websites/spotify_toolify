@@ -46,8 +46,8 @@ export const legal = {
   controller: '{CONTROLLER}',
   contactEmail: `privacy@${domain}`,
   // Bump whenever copy.updates.consent or the privacy notice scope changes.
-  consentVersion: '2026-12-v2',
-  updatedAt: '2026-12-06',
+  consentVersion: '2026-12-v3',
+  updatedAt: '2026-12-08',
   reviewed: false,
 } as const;
 
