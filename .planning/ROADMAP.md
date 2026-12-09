@@ -227,7 +227,7 @@ Plans:
 **Requirements**: FIND-04, FIND-06 (daily digest), SAFE-02 (admin UI), QUAL-01, QUAL-02. **UI hint:** yes.
 **Estimate:** ≈24.5 pd (range 19–30; re-estimated in 02.1-RESEARCH.md, replacing 12–16 pd).
 **Depends on:** Phase 2
-**Plans:** 20/22 plans executed
+**Plans:** 21/22 plans executed
 
 Plans:
 **Wave 1**
@@ -275,7 +275,7 @@ Plans:
 - [x] 02.1-20-PLAN.md — Admin pages: queue filters and SLA tile, account history, audit
 
 **Wave 13** *(blocked on Wave 12 completion)*
-- [ ] 02.1-21-PLAN.md — Legal text, consent version, DPIA rows and copy baseline
+- [x] 02.1-21-PLAN.md — Legal text, consent version, DPIA rows and copy baseline
 
 **Wave 14** *(blocked on Wave 13 completion)*
 - [ ] 02.1-22-PLAN.md — Phase close: full gates, isolated reviews, owner shot review
