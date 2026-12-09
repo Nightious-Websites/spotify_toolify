@@ -102,7 +102,7 @@ const statusLabel = { live: t.statuses[0], hidden: t.statuses[1], banned: t.stat
         {
           sla && (
             <div class:list={['tile', 'sla', { 'is-over': sla.over }]}>
-              <p class="caption">{t.sla.label}</p>
+              <p class="label">{t.sla.label}</p>
               {
                 sla.oldestHours === null ? (
                   <p class="sla-age">{t.sla.none}</p>
