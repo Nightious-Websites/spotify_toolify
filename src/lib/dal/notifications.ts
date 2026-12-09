@@ -30,21 +30,27 @@ export async function listUpdates(db: D1Database, viewerId: string, opts: { curs
   return { updates: page.map((r) => ({ id: r.id, kind: r.kind, createdAt: r.created_at, read: r.read_at !== null, handle: r.handle, refId: r.ref_id })), nextCursor };
 }
 
-/** The badge: pending incoming requests plus unread accepted and match updates, both under the same visibility filter as the list. */
-export async function badgeCount(db: D1Database, viewerId: string): Promise<number> {
+/**
+ * Unread updates that count: accepted and match rows about a person who is still live, under the list's visibility filter. A request row is not counted
+ * here (its action lives in Pending, which counts it), and a row whose person is gone is never counted. This is the Updates segment's badge and the
+ * rows that carry the New marker, so the badge equals the markers.
+ */
+export async function unreadCount(db: D1Database, viewerId: string, now: Date = new Date()): Promise<number> {
   const vis = visibleTo(viewerId, 'n.ref_id');
+  const live = livePreviewWhere('p', now);
   const r = await db
-    .prepare(`SELECT count(*) AS n FROM notification n WHERE n.user_id = ? AND n.read_at IS NULL AND n.kind IN ('accepted', 'match') AND ${vis.sql}`)
-    .bind(viewerId, ...vis.binds)
+    .prepare(
+      `SELECT count(*) AS n FROM notification n WHERE n.user_id = ? AND n.read_at IS NULL AND n.kind IN ('accepted', 'match') AND ${vis.sql}
+         AND EXISTS (SELECT 1 FROM posts p WHERE p.user_id = n.ref_id AND ${live.sql})`,
+    )
+    .bind(viewerId, ...vis.binds, ...live.binds)
     .first<{ n: number }>();
-  return (await pendingCount(db, viewerId)) + (r?.n ?? 0);
+  return r?.n ?? 0;
 }
 
-/** Unread updates of every kind under the list's visibility filter: the Updates segment's badge, its Mark all as read button and the default segment. */
-export async function unreadCount(db: D1Database, viewerId: string): Promise<number> {
-  const vis = visibleTo(viewerId, 'n.ref_id');
-  const r = await db.prepare(`SELECT count(*) AS n FROM notification n WHERE n.user_id = ? AND n.read_at IS NULL AND ${vis.sql}`).bind(viewerId, ...vis.binds).first<{ n: number }>();
-  return r?.n ?? 0;
+/** The Requests chip: pending incoming requests plus the Updates badge, so each request is counted once (in Pending) and the two numbers add up. */
+export async function badgeCount(db: D1Database, viewerId: string, now: Date = new Date()): Promise<number> {
+  return (await pendingCount(db, viewerId)) + (await unreadCount(db, viewerId, now));
 }
 
 /** Marks every unread update of the viewer read (B-11). Only the viewer's own rows, so it needs no other check. */

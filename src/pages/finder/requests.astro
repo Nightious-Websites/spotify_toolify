@@ -4,7 +4,6 @@
 // The Updates segment (B-11, UI-SPEC section 2) is the notification centre: listUpdates rows, and Mark all as read as a plain POST form.
 import { env } from 'cloudflare:workers';
 import FinderLayout from '../../layouts/FinderLayout.astro';
-import Sprite from '../../components/Sprite.astro';
 import CardDialogs from '../../components/finder/CardDialogs.astro';
 import InboxRow from '../../components/finder/InboxRow.astro';
 import UpdateRow from '../../components/finder/UpdateRow.astro';
@@ -34,7 +33,7 @@ const asked = Astro.url.searchParams.get('state');
 const now = new Date();
 // The badge numbers (the Updates segment's unread count) and the default segment: Pending when a request waits, else Updates when anything is unread, else Pending.
 // A failed count reads as 0, so the page still opens on Pending.
-const [waiting, unread] = await Promise.all([pendingCount(env.DB, viewer.id).catch(() => 0), unreadCount(env.DB, viewer.id).catch(() => 0)]);
+const [waiting, unread] = await Promise.all([pendingCount(env.DB, viewer.id).catch(() => 0), unreadCount(env.DB, viewer.id, now).catch(() => 0)]);
 const fallback: Tab = waiting > 0 ? 'pending' : unread > 0 ? 'updates' : 'pending';
 const tab: Tab = tabs.find((t) => t === asked) ?? (statusKey === 'accepted' || statusKey === 'declined' ? statusKey : statusKey === 'updatesRead' || statusKey === 'updatesFailed' ? 'updates' : fallback);
 
@@ -61,7 +60,6 @@ const nextHref = (c: string) => `${routes.requests}?${new URLSearchParams({ stat
 ---
 
 <FinderLayout title={ib.title} description={brand.description} path={routes.requests} status={status}>
-  <Sprite />
   <section class="finder-page spill-requests" data-inbox>
     <div class="container">
       <div class="col">

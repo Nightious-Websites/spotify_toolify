@@ -48,7 +48,7 @@ async function tracer(t) {
   t.check((await current(page)) === 'Updates', 'the default segment is Updates when an update is unread');
   const row = page.locator('ol.updates > li').first();
   t.check((await page.locator('ol.updates > li').count()) === 1 && (await text(row, '.sentence')) === 'Linen Quill 417 accepted your request.', 'one row: the accepted sentence with the handle');
-  t.check((await text(row, '.new')) === 'New' && (await row.evaluate((e) => e.classList.contains('unread'))), 'the unread row carries the word New and the unread rule');
+  t.check((await text(row, '.new')) === 'New' && (await row.evaluate((e) => e.classList.contains('unread'))), 'the unread row carries the New badge and the unread border');
   t.check(/^Received (less than an hour ago|1 hour ago)$/.test(await text(row, 'time')) && /^\d{4}-\d\d-\d\dT/.test(await row.locator('time').getAttribute('datetime')), 'the time element has an ISO datetime and the relative text');
   t.check((await text(row, 'a')) === 'See their details (Linen Quill 417)' && (await row.locator('a').getAttribute('href')) === '/finder/requests?state=accepted', 'the action is See their details, named with the handle for screen readers');
   t.check((await text(page, `${SEG} .badge`)) === '1' && (await text(page, `${SEG} .sr-only`)) === '(1 new)', 'the Updates segment shows 1 with the spoken form (1 new)');
@@ -67,7 +67,8 @@ async function tracer(t) {
 
 const q = (v) => (v == null ? 'NULL' : `'${String(v).replace(/'/g, "''")}'`);
 
-// The chip badge equals pending incoming requests plus unread accepted and match updates; the Updates segment counts unread rows of every kind.
+// The Updates badge counts the unread accepted and match rows about a person who is still live (and only those carry New); the Requests chip is the pending
+// requests plus that number, so a request is counted once, in Pending.
 // A blocked person's update is neither listed nor counted, nor is there any hint that a row was left out (T-02.1-58).
 async function badge(t) {
   const day = 86_400_000;
@@ -95,9 +96,9 @@ async function badge(t) {
   const page = await t.page({ cookie: ids['updates-v@example.com'].cookie, viewport: { width: 1280, height: 900 } });
   await page.goto(`${t.base}/finder/requests`);
   t.check((await current(page)) === 'Pending', 'one request waits, so the default segment is Pending even with unread updates');
-  // One pending request + unread accepted (p2) + unread match (p3) + unread match about a gone person (p5); the blocked person's accepted update is not counted.
-  t.check((await text(page, '.finder-nav .badge')) === '4' && (await text(page, '.finder-nav .sr-only')) === '(4 new)', 'the Requests chip counts 1 pending + 3 unread accepted and match = 4');
-  t.check((await text(page, `${SEG} .badge`)) === '3', 'the Updates segment counts the 3 unread rows that can be seen (the read request row and the blocked row are not in it)');
+  // One pending request + unread accepted (p2) + unread match (p3); the unread match about a gone person (p5) and the blocked person's accepted update are not counted.
+  t.check((await text(page, '.finder-nav .badge')) === '3' && (await text(page, '.finder-nav .sr-only')) === '(3 new)', 'the Requests chip counts 1 pending + 2 unread live accepted and match = 3');
+  t.check((await text(page, `${SEG} .badge`)) === '2', 'the Updates segment counts the 2 unread live rows, so chip = Pending (1) + Updates (2)');
 
   await page.goto(`${t.base}/finder/requests?state=updates`);
   const sentences = (await page.locator('ol.updates .sentence').allTextContents()).map((x) => x.trim());
@@ -106,7 +107,7 @@ async function badge(t) {
   const main = await text(page, '[data-inbox]'); // the page's own content (the card dialogs below it say "blocked" for the Block action)
   t.check(!html.includes('Hazel Newt 777') && !/hidden|blocked|removed|omitted/i.test(main), `the blocked person is not in the page and nothing says a row was hidden (${/hidden|blocked|removed|omitted/i.exec(main)?.[0] ?? html.includes('Hazel Newt 777')})`);
   const rows = page.locator('ol.updates > li');
-  t.check((await rows.nth(0).locator('.new').count()) === 0 && (await rows.nth(1).locator('.new').count()) === 1 && (await rows.nth(2).locator('.new').count()) === 1 && (await rows.nth(3).locator('.new').count()) === 1, 'the New marker shows only on unread rows (the read request row has none)');
+  t.check((await rows.nth(0).locator('.new').count()) === 0 && (await rows.nth(1).locator('.new').count()) === 1 && (await rows.nth(2).locator('.new').count()) === 1 && (await rows.nth(3).locator('.new').count()) === 0, 'the New marker shows only on unread rows about a live person (not the read request row, not the gone row)');
   t.check((await rows.nth(0).locator('a').getAttribute('href')) === '/finder/requests?state=pending' && (await text(rows.nth(0), 'a')) === 'Review request (Moss Linnet 218)', 'a request row links to Pending');
   t.check((await rows.nth(2).locator('a').getAttribute('href')) === '/finder' && (await text(rows.nth(2), 'a')) === 'See your matches (Dune Pipit 455)', 'a match row links to the matches');
   t.check((await rows.nth(3).locator('a').count()) === 0 && (await rows.nth(3).locator('time').count()) === 1, 'a gone row shows No longer available with its time and no action');
@@ -128,7 +129,7 @@ async function backstop(t) {
   for (const locale of ['en', 'es', 'pt-BR', 'en-XA']) {
     const page = await t.page({ cookie: u.paged, viewport: { width: 320, height: 800 }, locale });
     await page.goto(`${t.base}/finder/requests?state=updates`);
-    t.check((await text(page, 'ul.segments .badge')) === '45', `${locale}: the Updates badge is two digits (45)`);
+    t.check((await text(page, 'ul.segments .badge')) === '12', `${locale}: the Updates badge is two digits (12)`);
     const chips = await page.locator('ul.segments .chip').evaluateAll((e) => e.map((c) => c.getBoundingClientRect()).map((r) => ({ top: Math.round(r.top), h: r.height })));
     // en-XA pads every label by 40% and brackets it (about 150-190px a chip against a 288px row), so it can only fit one chip per row: it must still wrap, stay 48px and not overflow.
     const rows = new Set(chips.map((c) => c.top)).size;

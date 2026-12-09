@@ -196,6 +196,9 @@ async function updatesScenario(t, tag) {
     person('p1', `Quiet Heron ${tag} 482`),
     person('p2', `Calm Otter ${tag} 120`),
     person('p3', `Bright Finch ${tag} 305`),
+    person('p4', `Amber Wren ${tag} 710`),
+    person('p5', `Slate Plover ${tag} 826`),
+    person('p6', `Mossy Teal ${tag} 934`),
     person('plong', LONG),
   ]);
   const id = (n) => seeded[em(n)].id;
@@ -203,7 +206,9 @@ async function updatesScenario(t, tag) {
   const iso = (hoursAgo) => new Date(now - hoursAgo * 3_600_000).toISOString();
   const row = (user, kind, ref, hoursAgo, read) => `INSERT INTO notification (id, user_id, kind, ref_id, created_at, read_at) VALUES (${q(`n-${tag}-${user}-${kind}-${ref}`)}, ${q(id(user))}, ${q(kind)}, ${q(ref)}, ${q(iso(hoursAgo))}, ${read ? q(iso(0)) : 'NULL'});`;
   const four = (user, read) => [row(user, 'request', id('p1'), 2, read), row(user, 'match', id('p3'), 5, read), row(user, 'accepted', id('p2'), 72, read), row(user, 'match', `gone-${tag}-user`, 216, read)];
-  const paged = Array.from({ length: 45 }, (_, i) => (i < 3 ? row('paged', 'accepted', id(['p1', 'p2', 'p3'][i]), i + 1, false) : row('paged', 'accepted', `gone-${tag}-${i}`, i + 1, false)));
+  // 45 rows: the first 12 are live (six people, an accepted and a match row each, so the Updates badge is two digits: 12), the rest are gone rows.
+  const live6 = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'];
+  const paged = Array.from({ length: 45 }, (_, i) => (i < 12 ? row('paged', i < 6 ? 'accepted' : 'match', id(live6[i % 6]), i + 1, false) : row('paged', 'accepted', `gone-${tag}-${i}`, i + 1, false)));
   execSql(t, [...four('unread', false), ...four('read', true), row('one', 'accepted', id('p2'), 3, false), ...paged, row('long', 'accepted', id('plong'), 1, false)].join(' '));
   return Object.fromEntries(['empty', 'unread', 'read', 'one', 'paged', 'long'].map((n) => [n, seeded[em(n)].cookie]));
 }

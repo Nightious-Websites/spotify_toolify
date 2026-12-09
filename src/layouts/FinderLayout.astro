@@ -2,6 +2,7 @@
 // Finder shell (D-13): Base, the signed-in sub-nav, the page's single polite status region and the client copy block.
 import Base from './Base.astro';
 import FinderNav from '../components/finder/FinderNav.astro';
+import Sprite from '../components/Sprite.astro';
 import '../styles/finder.css';
 import serifItalicUrl from '@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-italic.woff2?url';
 import { env } from 'cloudflare:workers';
@@ -37,7 +38,7 @@ const strings = Object.fromEntries(
     ...clientCopy,
   }).filter(([, v]) => typeof v === 'string'),
 );
-// The Requests badge (pending incoming requests plus unread accepted and match updates, R-35): once per request, for every signed-in page that shows the nav. A failed count hides the badge, never the page.
+// The Requests badge (pending incoming requests plus the Updates badge, so a request counts once, R-35): once per request, for every signed-in page that shows the nav. A failed count hides the badge, never the page.
 const viewer = Astro.locals.viewer;
 const pending = nav && viewer ? await badgeCount(env.DB, viewer.id).catch(() => 0) : 0;
 const data = JSON.stringify(strings).replace(/</g, '\\u003c');
@@ -46,6 +47,8 @@ const data = JSON.stringify(strings).replace(/</g, '\\u003c');
 <Base title={title} description={description} path={path} noindex={noindex}>
   {/* Italic serif sets the card lines and the locked notice; unpreloaded, its fallback wrapped differently and shifted what sits below (a11y sweep). */}
   <link slot="head" rel="preload" href={serifItalicUrl} as="font" type="font/woff2" crossorigin />
+  {/* The status icons (#s-agrees and the rest) are mounted once here for every finder and admin page; a page or card must not mount them again (duplicate ids). */}
+  <Sprite />
   {nav && viewer && <FinderNav pending={pending} />}
   <div class={frame}>
     <div role="status" aria-label={finder.status.regionLabel} class="finder-status" data-finder-status>{status}</div>

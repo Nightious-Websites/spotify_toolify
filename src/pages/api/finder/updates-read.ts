@@ -29,7 +29,7 @@ export async function handleUpdatesRead(request: Request, deps: UpdatesReadDeps)
       return parsed.mode === 'form' ? back('updatesFailed') : refuse('server_error', 500);
     }
     if (parsed.mode === 'form') return back('updatesRead');
-    return jsonResponse({ ok: true, badge: await badgeCount(deps.db, deps.viewer.id) });
+    return jsonResponse({ ok: true, badge: await badgeCount(deps.db, deps.viewer.id, deps.now()) });
   } catch (e) {
     console.error('updates_read_error', e instanceof Error ? e.name : 'unknown');
     return refuse('server_error', 500);

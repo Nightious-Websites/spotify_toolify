@@ -3,7 +3,6 @@
 // Signed out: the Persuade preview (three concealed cards, nothing a viewer could identify). Signed in without a live post: the gate (02-22).
 import { env } from 'cloudflare:workers';
 import FinderLayout from '../../layouts/FinderLayout.astro';
-import Sprite from '../../components/Sprite.astro';
 import Field from '../../components/Field.astro';
 import ConcealedCard from '../../components/finder/ConcealedCard.astro';
 import EvidenceCard from '../../components/finder/EvidenceCard.astro';
@@ -77,7 +76,6 @@ const title = !viewer ? preview.title : own ? feed.title : `${h1} | ${brand.name
 ---
 
 <FinderLayout title={title} description={brand.description} path={routes.finder} status={status} noindex={!!viewer}>
-  <Sprite />
   {
     own ? (
       <section class="finder-page spill-feed">

@@ -114,16 +114,28 @@ describe('listUpdates', () => {
 });
 
 describe('badgeCount', () => {
-  it('equals pending incoming requests plus unread accepted and match rows', async () => {
+  it('equals pending incoming requests plus unread live accepted and match rows', async () => {
     const { a, b, bPost } = await pair();
     await createRequest(env.DB, a.id, bPost, null, NOW); // pending incoming for b
     const c = await newViewer();
     await createPost(env.DB, c.id, { handle: 'Cedar Wren 03' });
+    const d = await newViewer();
+    await createPost(env.DB, d.id, { handle: 'Dune Wren 04' });
+    const e = await newViewer();
+    await createPost(env.DB, e.id, { handle: 'Elm Wren 05' });
     await seed(b.id, 'accepted', c.id, iso(1));
-    await seed(b.id, 'match', 'm1', iso(2));
-    await seed(b.id, 'match', 'm2', iso(3), iso(4)); // read: not counted
-    expect(await badgeCount(env.DB, b.id)).toBe(3);
-    expect((await listUpdates(env.DB, b.id, {}, at(10), KEY)).updates.filter((u) => !u.read && u.kind !== 'request').length).toBe(2);
+    await seed(b.id, 'match', d.id, iso(2));
+    await seed(b.id, 'match', e.id, iso(3), iso(4)); // read: not counted
+    expect(await badgeCount(env.DB, b.id, at(10))).toBe(3);
+    expect((await listUpdates(env.DB, b.id, {}, at(10), KEY)).updates.filter((u) => !u.read && u.kind !== 'request' && u.handle !== null).length).toBe(2);
+  });
+
+  it('counts a request once: the chip is Pending plus the Updates badge, and the request row is in neither unread number', async () => {
+    const { a, b, bPost } = await pair();
+    await createRequest(env.DB, a.id, bPost, null, NOW); // pending incoming for b
+    expect(await count('notification WHERE user_id = ? AND kind = ? AND read_at IS NULL', b.id, 'request')).toBe(1); // the request wrote its own unread row
+    expect(await unreadCount(env.DB, b.id, at(10))).toBe(0);
+    expect(await badgeCount(env.DB, b.id, at(10))).toBe(1);
   });
 
   it('does not count a blocked person', async () => {
@@ -131,21 +143,34 @@ describe('badgeCount', () => {
     const other = await newViewer();
     await seed(v.id, 'accepted', other.id, iso(1));
     await blockPair(env.DB, v.id, other.id);
-    expect(await badgeCount(env.DB, v.id)).toBe(0);
+    expect(await badgeCount(env.DB, v.id, at(5))).toBe(0);
     expect((await listUpdates(env.DB, v.id, {}, at(5), KEY)).updates.length).toBe(0);
+  });
+
+  it('does not count a row about a person who is gone', async () => {
+    const v = await newViewer();
+    await seed(v.id, 'match', 'nobody-here', iso(1));
+    await seed(v.id, 'accepted', 'nobody-else', iso(2));
+    expect(await badgeCount(env.DB, v.id, at(5))).toBe(0);
   });
 });
 
 describe('unreadCount', () => {
-  it('counts unread rows of every kind but not read rows or a blocked person', async () => {
+  it('counts unread accepted and match rows about a live person, not requests, read rows, gone people or a blocked person', async () => {
     const v = await newViewer();
     const other = await newViewer();
-    await seed(v.id, 'request', 'r1', iso(1));
-    await seed(v.id, 'match', 'm1', iso(2));
-    await seed(v.id, 'accepted', 'a1', iso(3), iso(4)); // read
-    await seed(v.id, 'accepted', other.id, iso(5));
+    const live = await newViewer();
+    await createPost(env.DB, live.id, { handle: 'Live Wren 06' });
+    const live2 = await newViewer();
+    await createPost(env.DB, live2.id, { handle: 'Live Wren 07' });
+    await createPost(env.DB, other.id, { handle: 'Other Wren 08' });
+    await seed(v.id, 'request', live.id, iso(1)); // request: Pending counts it
+    await seed(v.id, 'match', live.id, iso(2));
+    await seed(v.id, 'accepted', live2.id, iso(3), iso(4)); // read
+    await seed(v.id, 'accepted', 'a1', iso(5)); // gone
+    await seed(v.id, 'accepted', other.id, iso(6));
     await blockPair(env.DB, v.id, other.id);
-    expect(await unreadCount(env.DB, v.id)).toBe(2);
+    expect(await unreadCount(env.DB, v.id, at(10))).toBe(1);
   });
 });
 

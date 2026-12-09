@@ -450,8 +450,9 @@ li.reaction {
   }
 }
 
-/* Notification centre (UI-SPEC section 2): one dense case tile per update. Unread = the word New plus a 2px inline-start rule, never colour alone;
-   read rows are the same tile, not dimmed. User-visible handles wrap anywhere. */
+/* Notification centre (UI-SPEC section 2): one dense case tile per update. Unread = a neutral New badge on the time line plus a full 1px --heading border
+   (the over-target SLA tile's look; 02.1-22 replaced the 2px side stripe and the uppercase eyebrow), never colour alone; read rows are the same tile, not
+   dimmed. User-visible handles wrap anywhere. */
 .updates {
   display: flex;
   flex-direction: column;
@@ -470,9 +471,15 @@ li.reaction {
   overflow-wrap: anywhere;
 }
 
-.update > .new,
 .update > a {
   flex-basis: 100%;
+}
+
+.update .when {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-sm);
 }
 
 .update .sentence {
@@ -488,18 +495,13 @@ li.reaction {
   margin-inline-end: var(--space-xs);
 }
 
-.update > .new {
-  color: var(--heading);
-  font-weight: 600;
-}
-
 .unread {
-  border-inline-start: 2px solid var(--heading);
+  border-color: var(--heading);
 }
 
 @media (forced-colors: active) {
   .unread {
-    border-inline-start-color: CanvasText;
+    border-color: CanvasText;
   }
 }
 

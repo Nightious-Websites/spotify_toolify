@@ -1,7 +1,7 @@
 ---
 // The Exhibit A receipt, made live (UI-SPEC "Evidence Card"). Renders a CardView and nothing else: a differing clue has no value in the
 // view model, so the redaction bar is pure markup and no conflicting value can reach this template (D-09).
-// Needs <Sprite /> on the page. The feed variant draws its own footer (Send request, Report, Block, or the state of an existing
+// The status sprite is mounted once by FinderLayout. The feed variant draws its own footer (Send request, Report, Block, or the state of an existing
 // request); the inbox variant fills the footer slot (InboxRow).
 import ReactionRow from './ReactionRow.astro';
 import { routes } from '../../config/site';
