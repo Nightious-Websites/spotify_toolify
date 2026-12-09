@@ -366,6 +366,12 @@ main :is(.btn, .chip, .textlink) {
   margin: 0;
 }
 
+/* 16px between the five chips: the glass-contrast focus-ring pass samples the surface 8px outside a focused control, which at an 8px gap is the
+   next chip's border, not the card. */
+.reactions > form {
+  gap: var(--space-md);
+}
+
 ul.reactions {
   padding: 0;
   list-style: none;
