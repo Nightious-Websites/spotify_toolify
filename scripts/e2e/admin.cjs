@@ -7,6 +7,7 @@ const path = require('node:path');
 const { seedPosts, execSql } = require('../lib/e2e-seed.cjs');
 
 const MODERATOR = 'mod@example.com';
+// Greece and Cyprus are used by no other flow: this flow's accounts end up live (restore, unban), and in ES or PT they would join the feed flow's ranked order.
 const SUBJECT_HANDLE = 'Reported Heron 77';
 // A script tag and markup in a detail must stay inert text; the long unbroken tail must wrap inside the tile at 320px.
 const DETAIL = `<script>document.title='pwned';window.__xss=1</script><b>bold</b>${'W'.repeat(420)}`;
@@ -19,8 +20,8 @@ module.exports = async (t) => {
   t.check(new RegExp(`^MODERATOR_EMAILS=.*${MODERATOR}`, 'm').test(vars), `.dev.vars must hold MODERATOR_EMAILS=${MODERATOR} (run npm run typegen)`);
 
   const seeded = await seedPosts(t, [
-    { email: 'admin-e2e-reporter@example.com', signIn: true, handle: 'Quiet Heron 12', own: { cc: 'ES', city: 'Barcelona' }, twin: { cc: 'PT', city: 'Lisbon' } },
-    { email: 'admin-e2e-subject@example.com', handle: SUBJECT_HANDLE, own: { cc: 'PT', city: 'Lisbon', genre: 'fado' }, twin: { cc: 'ES', city: 'Barcelona', age: 31 } },
+    { email: 'admin-e2e-reporter@example.com', signIn: true, handle: 'Quiet Heron 12', own: { cc: 'GR', city: 'Athens' }, twin: { cc: 'CY', city: 'Nicosia' } },
+    { email: 'admin-e2e-subject@example.com', handle: SUBJECT_HANDLE, own: { cc: 'CY', city: 'Nicosia', genre: 'fado' }, twin: { cc: 'GR', city: 'Athens', age: 31 } },
   ]);
   const reporter = seeded['admin-e2e-reporter@example.com'];
   const subject = seeded['admin-e2e-subject@example.com'];
@@ -157,9 +158,9 @@ async function history(t, page, reporter, subject, modCookie) {
   const { base } = t;
   const MOD_EMAIL = MODERATOR;
   const seeded = await seedPosts(t, [
-    { email: 'admin-e2e-banned@example.com', handle: 'Banned Wren 31', own: { cc: 'PT', city: 'Lisbon' }, twin: { cc: 'ES', city: 'Barcelona' }, post: { hidden_at: new Date().toISOString() } },
-    { email: 'admin-e2e-empty@example.com', handle: 'Calm Finch 52', own: { cc: 'PT', city: 'Lisbon' }, twin: { cc: 'ES', city: 'Barcelona' } },
-    { email: 'admin-e2e-busy@example.com', handle: 'Busy Crane 63', own: { cc: 'PT', city: 'Lisbon' }, twin: { cc: 'ES', city: 'Barcelona' } },
+    { email: 'admin-e2e-banned@example.com', handle: 'Banned Wren 31', own: { cc: 'CY', city: 'Nicosia' }, twin: { cc: 'GR', city: 'Athens' }, post: { hidden_at: new Date().toISOString() } },
+    { email: 'admin-e2e-empty@example.com', handle: 'Calm Finch 52', own: { cc: 'CY', city: 'Nicosia' }, twin: { cc: 'GR', city: 'Athens' } },
+    { email: 'admin-e2e-busy@example.com', handle: 'Busy Crane 63', own: { cc: 'CY', city: 'Nicosia' }, twin: { cc: 'GR', city: 'Athens' } },
   ]);
   const banned = seeded['admin-e2e-banned@example.com'];
   const empty = seeded['admin-e2e-empty@example.com'];
