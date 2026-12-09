@@ -26,8 +26,6 @@ const status = { dataDone: settings.dataDone, matchOnDone: match.onDone, matchOf
 // The failures of a preference post show in the Match updates alert (role=alert), not the polite status region.
 // The failures of the Your data panel (export limit, export failure, a data request over its limit) show in its own alert, above its buttons.
 const dataError = key === 'exportLimit' ? errors.exportLimit : key === 'exportFailed' ? errors.exportFailed : key === 'dataLimited' ? copy.errors.rateLimited : '';
-// The signed-in line puts the address in its own span, so a long address moves to the next line whole instead of breaking at its hyphen.
-const [signedPre = '', signedPost = ''] = settings.signedInAs('\u0000').split('\u0000');
 const matchError = key === 'rateLimited' ? copy.errors.rateLimited : key === 'server' ? copy.errors.server : '';
 ---
 
@@ -40,7 +38,7 @@ const matchError = key === 'rateLimited' ? copy.errors.rateLimited : key === 'se
         </header>
         <div class="panel finder-case">
           <h2>{settings.accountH}</h2>
-          <p>{signedPre}<strong class="who">{viewer.email}</strong>{signedPost}</p>
+          <p>{settings.signedInAs(viewer.email)}</p>
           {confirmedOn && <p>{settings.confirmed(confirmedOn)}</p>}
           <form method="post" action="/api/auth/sign-out" data-signout>
             <button class="btn btn-primary" type="submit">{settings.signOut}</button>
@@ -133,11 +131,6 @@ const matchError = key === 'rateLimited' ? copy.errors.rateLimited : key === 'se
   .danger-tile > [role='alert']:empty,
   [data-alert='data']:empty {
     margin-block-end: calc(-1 * var(--space-md));
-  }
-
-  .who {
-    display: inline-block;
-    overflow-wrap: anywhere;
   }
 
   /* The two data actions are separate things: a hairline groups each sentence with its own button. */
