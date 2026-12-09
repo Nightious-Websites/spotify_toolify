@@ -13,9 +13,11 @@ interface Props {
   next?: string;
   /** Readonly: show the "Reactions" caption above the pills (the editor tile has its own heading). */
   legend?: boolean;
+  /** The id of the heading that names whose reactions these are (a card's h2); the group is named by it after its own label. */
+  headingId?: string;
 }
 
-const { postId, reactions, mode, next = '/finder', legend = true } = Astro.props;
+const { postId, reactions, mode, next = '/finder', legend = true, headingId = `card-${postId}-h` } = Astro.props;
 const { locale } = Astro.locals;
 const r = Astro.locals.copy.finder.react;
 
@@ -28,12 +30,16 @@ const counted = REACTION_KINDS.filter((k) => counts[k] > 0);
 const name = (k: ReactionKind) => r[k];
 // aria-label and title: `{label}, {n}` (the label alone at 0). The group also carries the template so script can rebuild it without importing copy.
 const labelFor = (k: ReactionKind) => r.label(name(k), counts[k]);
+// The group is named `Reactions {handle}` (its label, then the card's heading), so 35 chips on a feed page sit in 7 distinct groups.
+const labelId = `rx-${postId}-l`;
+const named = legend ? `${labelId} ${headingId}` : headingId;
 const template = r.label('{l}', 1).replace('1', '{n}');
 ---
 
 {
   mode === 'interactive' ? (
-    <div class="reactions" role="group" aria-label={r.group} data-reactions data-label-template={template}>
+    <div class="reactions" role="group" aria-labelledby={named} data-reactions data-label-template={template}>
+      {legend && <p class="label" id={labelId} aria-hidden="true">{r.group}</p>}
       <form method="post" action="/api/finder/react" data-react>
         <input type="hidden" name="postId" value={postId} />
         <input type="hidden" name="next" value={next} />
@@ -54,12 +60,14 @@ const template = r.label('{l}', 1).replace('1', '{n}');
           </button>
         ))}
       </form>
+      {/* The failure sits beside the chips, not only in the status region at the top of the page (which can be screens away); the region still announces it once. */}
+      <p class="caption reaction-error" data-react-error aria-hidden="true"></p>
     </div>
   ) : (
     counted.length > 0 && (
       <div class="reactions-ro">
-        {legend && <p class="caption" aria-hidden="true">{r.group}</p>}
-        <ul class="reactions" aria-label={r.group}>
+        {legend && <p class="label" id={labelId} aria-hidden="true">{r.group}</p>}
+        <ul class="reactions" aria-labelledby={named}>
           {counted.map((k) => (
             <li class="reaction" title={labelFor(k)}>
               <span aria-hidden="true">{EMOJI[k]}</span>

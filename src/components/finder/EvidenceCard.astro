@@ -58,7 +58,7 @@ const back = here.pathname + here.search;
 
 <article id={`card-${card.postId}`} class:list={['tile', 'evidence', { 'is-mutual': card.mutual, 'is-inbox': variant === 'inbox' }]}>
   <header>
-    <h2>{card.handle}</h2>
+    <h2 id={`card-${card.postId}-h`}>{card.handle}</h2>
     {
       direction && (
         <span class="direction">
@@ -165,12 +165,14 @@ const back = here.pathname + here.search;
             </p>
           </>
         )}
-        <button class="textlink linkbtn" type="button" data-opens="dlg-report" data-title={rp.h2(card.handle)} {...trigger}>
-          {c.report}<span class="sr-only"> {card.handle}</span>
-        </button>
-        <button class="textlink linkbtn" type="button" data-opens="dlg-block" data-title={bk.h2(card.handle)} {...trigger}>
-          {c.block}<span class="sr-only"> {card.handle}</span>
-        </button>
+        <span class="quiet">
+          <button class="textlink linkbtn" type="button" data-opens="dlg-report" data-title={rp.h2(card.handle)} {...trigger}>
+            {c.report}<span class="sr-only"> {card.handle}</span>
+          </button>
+          <button class="textlink linkbtn" type="button" data-opens="dlg-block" data-title={bk.h2(card.handle)} {...trigger}>
+            {c.block}<span class="sr-only"> {card.handle}</span>
+          </button>
+        </span>
         <noscript><p class="caption">{c.noscript}</p></noscript>
       </footer>
     ) : (
@@ -350,6 +352,14 @@ const back = here.pathname + here.search;
   footer {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-md);
+  }
+
+  /* Report and Block wrap as one pair under the primary, never Block alone (the 320px card). */
+  .quiet {
+    display: inline-flex;
+    flex-wrap: nowrap;
     align-items: center;
     gap: var(--space-md);
   }

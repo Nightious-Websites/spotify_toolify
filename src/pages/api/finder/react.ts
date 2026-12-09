@@ -29,7 +29,10 @@ export async function handleReact(request: Request, deps: ReactDeps): Promise<Re
     const { viewer, db } = deps;
     if (!viewer) return refuse('signed_out', 401);
     if (!(await burst(deps.reactionWrite, viewer.id))) {
-      return request.headers.get('content-type')?.toLowerCase().startsWith('application/x-www-form-urlencoded') ? back(DEFAULT_NEXT, null, 'reactLimit') : refuse('rate_limited', 429);
+      if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/x-www-form-urlencoded')) return refuse('rate_limited', 429);
+      // A plain form still goes back to its own card: read the two fields the redirect needs (the body is only parsed, nothing is written).
+      const own = await readBody(request);
+      return own.ok ? back(safeNext(typeof own.body.next === 'string' ? own.body.next : null), own.body.postId, 'reactLimit') : back(DEFAULT_NEXT, null, 'reactLimit');
     }
     const parsed = await readBody(request);
     if (!parsed.ok) return refuse('bad_request', parsed.status);

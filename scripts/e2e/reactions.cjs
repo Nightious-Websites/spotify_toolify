@@ -38,7 +38,7 @@ module.exports = async (t) => {
   await page.goto(`${t.base}/finder`);
   let card = cardOf(page);
   t.check((await card.count()) === 1, `${HANDLE_A}'s card is in B's feed`);
-  t.check((await card.locator('[role="group"][aria-label="Reactions"] button.reaction').count()) === 5, 'the group holds five chips');
+  t.check((await card.locator('[data-reactions] button.reaction').count()) === 5, 'the group holds five chips');
   t.check(JSON.stringify(await card.locator('button.reaction').evaluateAll((bs) => bs.map((b) => b.dataset.kind))) === JSON.stringify(KINDS), 'the chips come in the fixed order');
   const empty = await state(card, 'heart');
   t.check(empty.pressed === 'false' && empty.count === '' && empty.label === 'Love this' && empty.title === 'Love this', `an unreacted chip is unpressed with no count and title equal to aria-label, got ${JSON.stringify(empty)}`);
@@ -74,7 +74,7 @@ module.exports = async (t) => {
 
 const MSG = { reactLimit: "You've reacted a lot today. Try again tomorrow.", reactNoPost: "Post your own clues to react to other people's posts.", reactFailed: "That reaction didn't save. Reload the page and try again." };
 
-// Script on: the fetch path updates the chips in place (no navigation), the group is aria-busy with its chips disabled and the card's size is
+// Script on: the fetch path updates the chips in place (no navigation), the group is aria-busy with its chips aria-disabled and the card's size is
 // unchanged while it saves, focus stays on the chip, and a failure leaves the state alone and writes the fixed message into the status region.
 async function scriptOn(t, B) {
   const page = await t.page({ cookie: B.cookie, viewport: PHONE });
@@ -118,7 +118,7 @@ async function scriptOn(t, B) {
   t.check(KINDS.every((k) => st[k].pressed === 'false' && st[k].count === ''), 'Enter on the pressed chip removes the reaction');
   t.check((await page.evaluate(() => document.activeElement?.dataset.kind)) === 'fire', 'focus is still on the chip after the keyboard press');
 
-  // Busy: aria-busy on the group, chips disabled, no skeleton and no change in the card's size, then back.
+  // Busy: aria-busy on the group, chips aria-disabled, no skeleton and no change in the card's size, then back.
   const before = await card.boundingBox();
   await page.route('**/api/finder/react', async (route) => {
     await new Promise((r) => setTimeout(r, 600));
@@ -126,11 +126,11 @@ async function scriptOn(t, B) {
   });
   await chip(card, 'sparkles').click();
   await page.waitForFunction(() => document.querySelector('[data-reactions]')?.getAttribute('aria-busy') === 'true', null, { timeout: 2000 });
-  t.check((await card.locator('button.reaction:disabled').count()) === 5, 'while saving all five chips are disabled');
+  t.check((await card.locator('button.reaction[aria-disabled="true"]').count()) === 5, 'while saving all five chips are aria-disabled');
   const during = await card.boundingBox();
   t.check(before.height === during.height && before.width === during.width, `no layout change while busy (${before.height} to ${during.height})`);
   await page.waitForFunction(() => !document.querySelector('[data-reactions][aria-busy="true"]'));
-  t.check((await card.locator('button.reaction:disabled').count()) === 0 && (await state(card, 'sparkles')).pressed === 'true', 'after the reply the chips are enabled and sparkles is pressed');
+  t.check((await card.locator('button.reaction[aria-disabled="true"]').count()) === 0 && (await state(card, 'sparkles')).pressed === 'true', 'after the reply the chips are enabled and sparkles is pressed');
   await page.unroute('**/api/finder/react');
 
   // Failure: state untouched, fixed message in the status region, focus not moved to it.
@@ -140,12 +140,14 @@ async function scriptOn(t, B) {
     await chip(card, 'cheer').click();
     await page.waitForFunction((m) => document.querySelector('[data-finder-status]')?.textContent.trim() === m, MSG[key]);
     t.check(JSON.stringify(await states()) === JSON.stringify(was), `${code}: the previous state is restored`);
-    t.check((await group.getAttribute('aria-busy')) === null && (await card.locator('button.reaction:disabled').count()) === 0, `${code}: busy is cleared`);
+    t.check((await group.getAttribute('aria-busy')) === null && (await card.locator('button.reaction[aria-disabled="true"]').count()) === 0, `${code}: busy is cleared`);
     t.check((await page.evaluate(() => document.activeElement?.dataset.kind)) === 'cheer', `${code}: focus stays on the chip`);
+    t.check((await card.locator('[data-react-error]').textContent()).trim() === MSG[key], `${code}: the failure is also written under the chips, on the card`);
     await page.unroute('**/api/finder/react');
   }
   await press('cheer'); // the real server again: it saves, and success clears the stale message
   t.check((await status()) === '', 'a later success clears the failure message');
+  t.check((await card.locator('[data-react-error]').textContent()).trim() === '', 'and the line under the chips');
   t.check(await same(), 'no navigation through any of it');
   await page.context().close();
 }
@@ -162,7 +164,7 @@ async function ownAndInbox(t, A, B) {
   t.check((await row.count()) === 1 && (await row.locator('button.reaction').count()) === 0, "the inbox card has no reaction buttons");
   const pills = row.locator('ul.reactions > li.reaction');
   t.check((await pills.count()) === 1 && (await pills.first().textContent()).replace(/\s+/g, ' ').trim().endsWith('Cheering you on, 1'), 'the inbox card lists only the counted emoji, named for assistive tech');
-  t.check((await row.locator('.reactions-ro > .caption').textContent()).trim() === 'Reactions', 'a read-only row shows the Reactions legend');
+  t.check((await row.locator('.reactions-ro > .label').textContent()).trim() === 'Reactions', 'a read-only row shows the Reactions legend');
   t.check((await pills.first().getAttribute('title')) === 'Cheering you on, 1', 'the pill title equals its accessible name');
   t.check((await pills.first().boundingBox()).height >= 24, 'a pill is at least 24px tall');
   await inbox.context().close();

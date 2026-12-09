@@ -49,6 +49,29 @@
   border-color: var(--heading);
 }
 
+/* Below 30rem both navs are a two-column grid with the chips filling their cells, so a chip's place never depends on whether it carries a badge or
+   how long its label is in this locale; a long label wraps inside its 48px chip (it keeps its height) instead of pushing a chip to a row of its own. */
+@media (max-width: 30rem) {
+  :is(.finder-nav, .admin-nav) ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  :is(.finder-nav, .admin-nav) .chip {
+    display: flex;
+    justify-content: center;
+    padding-inline: var(--space-sm);
+    text-align: center;
+  }
+}
+
+/* Focus moved to an h1 by script (after paging, a filter or a result) is a place marker, not a control: no box around the caps (WCAG 2.4.7 covers operable
+   controls). */
+h1[tabindex='-1']:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
 /* Pending badge: neutral on purpose (ice is the action colour, and a badge is not an action). */
 .badge {
   display: inline-grid;
@@ -372,6 +395,27 @@ main :is(.btn, .chip, .textlink) {
   gap: var(--space-md);
 }
 
+/* The interactive group stacks its label, the chips and the failure line. It is a size container so a narrow card (a 320px phone, a three-column card at
+   1440) lays the five chips out as a deliberate 3 + 2 instead of 4 + 1: five 48px chips and four 16px gaps need 304px (19rem). */
+[data-reactions] {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: var(--space-xs);
+  container-type: inline-size;
+}
+
+@container (max-width: 19rem) {
+  [data-reactions] > form {
+    display: grid;
+    grid-template-columns: repeat(3, max-content);
+    justify-content: start;
+  }
+}
+
+.reaction-error:empty {
+  display: none;
+}
+
 ul.reactions {
   padding: 0;
   list-style: none;
@@ -390,7 +434,7 @@ ul.reactions {
   gap: var(--space-xs);
   min-block-size: 3rem;
   min-inline-size: 3rem;
-  padding-inline: var(--space-sm);
+  padding-inline: var(--space-xs);
   background: var(--case);
   color: var(--heading);
   border: 1px solid var(--control-border);
@@ -408,6 +452,11 @@ ul.reactions {
   font-variant-numeric: tabular-nums;
 }
 
+/* On the ice-tinted mutual card five filled chips are the heaviest thing on it; unpressed chips go transparent and keep their border. */
+.is-mutual .reaction:not(.is-pressed) {
+  background: transparent;
+}
+
 .reaction.is-pressed {
   background: var(--surface-3);
   border-color: var(--heading);
@@ -422,7 +471,7 @@ ul.reactions {
 }
 
 @media (hover: hover) {
-  button.reaction:hover:not(:disabled) {
+  button.reaction:hover:not([aria-disabled="true"]) {
     background: var(--surface-3);
     border-color: var(--heading);
   }
@@ -600,6 +649,11 @@ li.reaction {
   min-inline-size: 0;
 }
 
+.admin-row .what {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
 .admin-row .strong {
   font: 600 var(--fs-body) / 1.5 var(--font-ui);
 }
@@ -613,7 +667,8 @@ li.reaction {
 
 @media (min-width: 40rem) {
   .admin-row {
-    grid-template-columns: 11rem minmax(0, 1fr) minmax(0, 1fr) auto;
+    /* Fixed first and last tracks: every row has the same columns, so time, action, actor and links line up down the list (a trailing `auto` track moved the middle two per row). */
+    grid-template-columns: 11rem minmax(0, 1.4fr) minmax(0, 1fr) 13rem;
     align-items: center;
     column-gap: var(--space-md);
   }
@@ -629,6 +684,14 @@ li.reaction {
 .admin-summary dd {
   margin: 0;
   overflow-wrap: anywhere;
+}
+.admin-summary .id-line {
+  display: block;
+}
+.admin-summary .state {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
 }
 
 .admin-summary + .caption {

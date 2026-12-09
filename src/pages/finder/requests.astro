@@ -171,6 +171,21 @@ const nextHref = (c: string) => `${routes.requests}?${new URLSearchParams({ stat
     gap: var(--space-sm);
   }
 
+  /* The same two-column phone grid as the finder nav (finder.css), so no chip is orphaned on a row of its own. */
+  @media (max-width: 30rem) {
+    .segments {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .segments .chip {
+      display: flex;
+      justify-content: center;
+      padding-inline: var(--space-sm);
+      text-align: center;
+    }
+  }
+
   .segments .chip {
     font: 600 var(--fs-body) / 1.2 var(--font-ui);
     text-decoration: none;

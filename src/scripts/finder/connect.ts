@@ -1,7 +1,7 @@
 // Card and inbox actions (UI-SPEC sections 6 to 8): the request, report and block dialogs from CardDialogs.astro, and the busy label on the
 // inbox's plain accept and decline forms. Text goes in through textContent only (no HTML is ever parsed); the page keeps one status region.
 import { bindDialogs } from './dialogs';
-import { clearErrors, errorKey, postJson, readCopy, setBusy, announce, type Reply } from './forms';
+import { clearErrors, errorKey, focusResult, postJson, readCopy, setAlert, setBusy, announce, type Reply } from './forms';
 
 const copy = readCopy();
 const triggers = new Map<string, HTMLElement>(); // dialog id -> the control that opened it
@@ -67,7 +67,7 @@ for (const form of document.querySelectorAll<HTMLFormElement>('form[data-finder-
     if (reply.status === 401) return; // postJson is sending the browser to sign in
 
     if (!isDone(kind, reply)) {
-      alertEl.textContent = copy[errorKey(reply)] ?? copy.server!;
+      setAlert(alertEl, errorKey(reply));
       alertEl.focus();
       return;
     }
@@ -104,29 +104,27 @@ for (const form of document.querySelectorAll<HTMLFormElement>('form[data-decide]
 }
 
 // After a decide form redirects back with ?status=, the message in the status region is what the user needs to hear and see.
-if (document.querySelector('[data-inbox]') && new URLSearchParams(location.search).has('status')) {
-  const el = document.querySelector<HTMLElement>('[data-finder-status]');
-  el?.setAttribute('tabindex', '-1');
-  el?.focus();
-}
+if (document.querySelector('[data-inbox]')) focusResult();
 
 // Reactions: the form works without script (303 back to the card); this upgrades it to fetch. While it saves the group is aria-busy and its chips are
-// disabled. Success rewrites every chip from the reply (counts, own pressed chip, value, names) and announces nothing: aria-pressed is the announcement
-// while focus stays on the chip. Failure leaves the chips as they were and writes the fixed message for the code into the status region.
+// aria-disabled. Success rewrites every chip from the reply (counts, own pressed chip, value, names) and announces nothing: aria-pressed is the announcement
+// while focus stays on the chip. Failure leaves the chips as they were and writes the fixed message for the code into the status region and the line under the chips.
 const count = new Intl.NumberFormat(document.documentElement.lang || undefined);
 const REACT_ERRORS: Record<string, string> = { react_no_post: 'reactNoPost', react_limit: 'reactLimit' };
 
 for (const form of document.querySelectorAll<HTMLFormElement>('form[data-react]')) {
   const group = form.closest<HTMLElement>('[data-reactions]')!;
   const chips = [...form.querySelectorAll<HTMLButtonElement>('button.reaction')];
+  const note = group.querySelector<HTMLElement>('[data-react-error]');
   form.addEventListener('submit', async (e) => {
     const submitter = (e as SubmitEvent).submitter as HTMLButtonElement | null;
     e.preventDefault();
     if (!submitter || group.getAttribute('aria-busy') === 'true') return;
     const focused = document.activeElement === submitter;
     announce(''); // a stale failure goes, and the same failure twice is announced twice
+    if (note) note.textContent = '';
     group.setAttribute('aria-busy', 'true');
-    for (const c of chips) c.disabled = true;
+    for (const c of chips) c.setAttribute('aria-disabled', 'true'); // not `disabled`: that would blur the focused chip while it saves
 
     const reply = await postJson('/api/finder/react', { postId: form.querySelector<HTMLInputElement>('[name="postId"]')!.value, kind: submitter.value });
     const reactions = reply.body?.reactions as { counts: Record<string, number>; mine: string | null } | undefined;
@@ -143,17 +141,21 @@ for (const form of document.querySelectorAll<HTMLFormElement>('form[data-react]'
           c.appendChild(badge);
         }
         if (badge) n > 0 ? (badge.textContent = n > 99 ? '99+' : count.format(n)) : badge.remove();
-        const label = n > 0 ? group.dataset.labelTemplate!.replace('{l}', c.dataset.name!).replace('{n}', String(n)) : c.dataset.name!;
+        const label = n > 0 ? group.dataset.labelTemplate!.replace('{l}', c.dataset.name!).replace('{n}', count.format(n)) : c.dataset.name!;
         c.setAttribute('aria-label', label);
         c.title = label;
         c.setAttribute('aria-pressed', String(mine));
         c.classList.toggle('is-pressed', mine);
         c.value = mine ? '' : kind;
       }
-    } else if (reply.status !== 401) announce(copy[REACT_ERRORS[String(reply.body?.code ?? '')] ?? 'reactFailed']!);
+    } else if (reply.status !== 401) {
+      const message = copy[REACT_ERRORS[String(reply.body?.code ?? '')] ?? 'reactFailed']!;
+      announce(message); // the status region says it once; the line beside the chips is for sighted users and is hidden from the tree
+      if (note) note.textContent = message;
+    }
 
-    for (const c of chips) c.disabled = false;
+    for (const c of chips) c.removeAttribute('aria-disabled');
     group.removeAttribute('aria-busy');
-    if (focused) submitter.focus(); // a disabled control drops focus in some engines
+    if (focused && document.activeElement !== submitter) submitter.focus();
   });
 }

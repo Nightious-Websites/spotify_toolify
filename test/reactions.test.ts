@@ -114,6 +114,14 @@ describe('react tracer', () => {
     expect(results).toEqual([200, 200, 429]);
   });
 
+  it('sends a script-off burst refusal back to its own card', async () => {
+    const { a, bPost } = await pair();
+    const refuse: RateLimit = { limit: async () => ({ success: false }) };
+    const res = await post(a, { postId: bPost, kind: 'heart', next: '/finder' }, { form: true, limiter: refuse });
+    expect([res.status, res.headers.get('location')]).toEqual([303, `/finder?status=reactLimit#card-${bPost}`]);
+    expect((await rows(bPost)).length).toBe(0);
+  });
+
   it('answers five integer counts plus mine, and no user id or handle', async () => {
     const { a, b, bPost } = await pair();
     const c = await newViewer();
