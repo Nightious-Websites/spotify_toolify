@@ -1,64 +1,76 @@
 # Toolify
 
-Landing page and launch list for Toolify, starting with the Audio Twin finder. Astro on Cloudflare Workers, with D1 for the list and Cloudflare Turnstile on the forms.
+> [!IMPORTANT]
+> **This project is archived and no longer in development.**
+> Toolify was meant to be a set of tools for Spotify listeners. Its first feature was a "find my Audio Twin" finder that helps people track down the stranger their 2026 Wrapped matched them with. It was shelved before launch because several established services already do this. The code stays up for anyone who wants to look at it or pick it up.
 
-## Local quickstart
+Toolify is not affiliated with or endorsed by Spotify AB.
 
-Needs Node 22.23.4 or newer.
+## The idea
+
+At the end of 2026, Spotify Wrapped showed each listener an anonymous "Audio Twin": someone with very similar listening taste. Wrapped doesn't tell you who that person is, only a few clues.
+
+Toolify's finder was a free community board for meeting them:
+
+- **Post your clues.** Share what Wrapped told you about yourself and about your twin: rough location, genre, top artists and similar hints.
+- **Compare candidates.** The finder ranks other people's posts against yours and shows which clues agree, which are missing and which conflict. It treats matches as evidence, never as proof.
+- **Connect safely.** Contact details are shared only after both people accept a request, and only the details each person chose to share. Reporting, blocking, moderation, expiring posts and anti-scraping limits were built in from the start.
+
+Later stages were planned but never started: a partner network with other finder sites, then a small set of paid tools for your own listening data under one subscription. Everything is in `.planning/ROADMAP.md`.
+
+## Where it stopped
+
+| Part | State |
+|------|-------|
+| Landing page and launch-list signup | Built and tested |
+| Finder: posts, matching, requests, contact sharing, moderation | Built and tested |
+| Finder extras: reactions, playlist links, notifications, daily match email, settings, data export, admin pages, Spanish and Portuguese drafts | Built and tested; the owner's final design review was still open |
+| Deployment | Never deployed (see below) |
+
+## Technologies
+
+- **[Astro](https://astro.build)**: the website framework, in TypeScript
+- **[Cloudflare Workers](https://workers.cloudflare.com)**: hosting and server code
+- **Cloudflare D1** (SQLite): the database
+- **Cloudflare Turnstile**: bot checks on forms
+- **[Better Auth](https://www.better-auth.com)**: email sign-in codes, with no passwords
+- **Vitest** and **Playwright** with axe-core: unit tests, browser tests and accessibility checks
+- **GSD** (in `.planning/`) for planning, plus **Impeccable** and **Refero** for design review and references
+
+## Running it locally
+
+You need Node 22 or newer. Everything runs on your machine, and nothing logs in to Cloudflare.
 
 ```bash
-npm ci
-npm run typegen                        # creates .dev.vars from .dev.vars.example (Cloudflare's public test keys)
-npm run db:local                       # applies the D1 migrations to the local database
-npm run preview -- --port 8790         # build and serve the site locally
-npm test                               # unit tests
-npm run smoke                          # end-to-end checks against a local server
-bash scripts/check-brand.sh            # brand guard over source and built output
+npm ci                          # install
+npm run preview -- --port 8790  # build and open the site at http://localhost:8790
+npm test                        # unit tests
 ```
 
-Everything runs locally. Nothing here logs in to Cloudflare or deploys.
+Sign-in codes aren't emailed locally. They're printed in the server output as a `MAIL_STUB` line.
 
-## City data
+## Picking it up
 
-City data © GeoNames, CC BY 4.0. The finder city typeahead reads the GeoNames `cities15000` file (primary names only, no alternate names). The generated SQL stays under the ignored `.wrangler/` directory; nothing from the download is committed.
+All the project history is in `.planning/`:
 
-```bash
-python3 -I scripts/seed-cities.py --write                              # download, validate, write .wrangler/seed/cities.sql
-python3 -I scripts/seed-cities.py --check                              # re-validate the generated SQL
-npx wrangler d1 execute DB --local --file .wrangler/seed/cities.sql    # load into the local database
-```
+- `PRODUCT.md` and `.planning/PROJECT.md`: what the product is and why
+- `.planning/ROADMAP.md`: every phase, done and planned
+- `.planning/STATE.md`: where work stopped and what comes next
+- `.planning/phases/02.1-finder-slice-1b/.continue-here.md`: the exact handoff from the last session
 
-Owner step, after `wrangler login` and `d1 create`: `npx wrangler d1 execute DB --remote --file .wrangler/seed/cities.sql`.
+Work was done with [GSD](https://www.npmjs.com/package/@opengsd/gsd-core) in Claude Code. To continue, open the project and run `/gsd-resume-work`. Work stopped at the owner's design review of the last finder slice. After that review, the remaining steps are a final verification pass, then the deployment steps below.
 
-## Finder mail and running costs
+### Before it could go live
 
-Sign-in codes and finder notices leave through one function, `sendMail` in `src/lib/mail.ts`. Providers are `qbox` (Qboxmail Email Delivery HTTP Send API), `cf` (Cloudflare Email Sending, the `EMAIL` binding) and `stub` (local only). **`MAIL_PRIMARY` and `MAIL_FALLBACK` in `wrangler.jsonc` are the only switch**; no code path picks a provider. The fallback is tried only after a retryable failure (429, 5xx, timeout, network error, Cloudflare `E_DAILY_LIMIT_EXCEEDED` or `E_RATE_LIMIT_EXCEEDED`), never after a validation error or `E_RECIPIENT_SUPPRESSED`. Both vars are `stub` today and the deploy check refuses the stub.
+These steps need real accounts and decisions:
 
-Every figure below is an estimate to re-check at the credentials stop. They rest on research assumption A2 (1.3 sign-in mails per signup) and on prices as published at research time. The low case (a tenth of base) is an assumption of this README, not a research number.
+- Choose a domain and a legal entity, and run a trademark check on the name.
+- Create the Cloudflare D1 database and the Turnstile widget, and set the real secrets.
+- Pick an email provider for sign-in codes and the daily match email, and verify the sending domain.
+- Have a lawyer review the privacy notice and terms. The controller and governing-law values are still placeholders.
+- Get a human review of the Spanish and Portuguese text.
+- Replace or license the home page artwork. The images in `public/art/` are crops of third-party campaign art, used only as pre-launch placeholders.
 
-| Case | Signups | Mails | Qboxmail Delivery (per month) | Cloudflare Email overflow (Workers Paid, $0.35 per 1,000 after 3,000 included) |
-|------|---------|-------|-------------------------------|------------------------------------------------|
-| Low | about 700 | about 910 | Free plan, 5,000 messages | about $0 (inside the 3,000 included) |
-| Base | about 7,000 | about 9,100 | 50,000 messages, EUR 20 | about $2.1 |
-| Spike | about 70,000 | about 91,000 | 100,000 messages, EUR 40 | about $30.8 |
+## Credits
 
-A Qboxmail hosting mailbox over SMTP is capped at 250 messages a day (5,000 at most), which is below the base day, so it cannot carry launch.
-
-Mail owner stops (nothing here is done by the code or by an agent):
-
-1. Choose the primary provider (Qboxmail Email Delivery or Cloudflare Email Sending) and record it in `STATE.md`; then set `MAIL_PRIMARY` and `MAIL_FALLBACK`.
-2. Create a Qboxmail Send API token (a Management API token does not work) and store it with `wrangler secret put QBOX_SEND_TOKEN`.
-3. Verify the sending domain for each active provider: SPF, DKIM and DMARC. Cloudflare Email needs the domain on Cloudflare DNS.
-4. File the Cloudflare Email Sending daily-quota increase request before launch; the new-account quota is unpublished.
-5. Set budget alerts for Workers, D1 and Email Sending in the Cloudflare dashboard.
-
-## Deploy is held
-
-The site is not deployed yet. Before it can be, the owner has to:
-
-1. Create the real Turnstile widget and put its site key in `wrangler.jsonc`.
-2. Create the D1 database and put its id in `wrangler.jsonc`.
-3. Store the Turnstile secret as a Worker secret.
-4. Set up the `privacy@` contact alias in Cloudflare Email Routing.
-5. Replace the controller value in `src/config/site.ts` and the governing-law placeholder in `src/config/legal-text.ts`, then have counsel review the privacy notice and terms.
-6. Clear or replace the home page art. `public/art/*` and `public/og.png` are crops of third-party campaign artwork (cut by `scripts/art-crops.py` from `references/`, logo-free). Shipping them is an accepted pre-launch risk recorded on 2026-12-04; before launch, license them or swap in original art made with the same pipeline. This sits next to the trademark knockout search as a launch blocker.
+City data © [GeoNames](https://www.geonames.org), CC BY 4.0.

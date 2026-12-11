@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # BRAND-01 guard (D-08): the third-party trademark may appear only as the plain capitalised word inside
-# string values of the two config files. Read-only: no writes, no temp files.
+# string values of the two config files (and the README archive note). Read-only: no writes, no temp files.
 #   Rule A  every scanned source file except the two config files: no mark, no word starting with its prefix
 #   Rule B  the two config files: only the exact capitalised standalone word, no identifier or object key
 #   Rule C  built output in dist/client: file names and content
@@ -16,7 +16,7 @@ mark="$first$rest"
 cap="S${first#s}$rest"
 glue='[A-Za-z0-9_-]'
 
-allow=(src/config/site.ts src/config/legal-text.ts)
+allow=(src/config/site.ts src/config/legal-text.ts README.md) # README: archive note names the platform it was built for
 fails=0
 
 report() { # rule path, reads "line:..." rows from stdin
